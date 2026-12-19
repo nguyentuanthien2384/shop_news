@@ -1,6 +1,7 @@
 import re
 
 from django.core.paginator import Paginator
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -28,14 +29,13 @@ def index(request):
         :SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL
     ]
 
-    items_category = Category.objects.filter(
-        status=APP_VALUE_STATUS_ACTIVE, is_homepage=True
-    ).order_by("ordering")
-
-    for category in items_category:
-        category.article_filter = category.article_set.filter(
-            status=APP_VALUE_STATUS_ACTIVE, publish_date__lte=timezone.now()
-        ).order_by("-publish_date")
+    # Các mẫu list và grid đều hiển thị bốn bài mới nhất của mỗi chuyên mục.
+    recent = published_articles().order_by("-publish_date", "-pk")[:4]
+    items_category = (
+        Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE, is_homepage=True)
+        .order_by("ordering")
+        .prefetch_related(Prefetch("article_set", queryset=recent, to_attr="article_filter"))
+    )
 
     return render(
         request,

@@ -38,11 +38,13 @@ class ProductAdmin(admin.ModelAdmin):
         js = ADMIN_SRC_JS
         css = ADMIN_SRC_CSS
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("category").prefetch_related("planting_methods")
+
     @admin.display(description="Planting Methods")
     def get_planting_methods(self, obj):
         methods = [method.name for method in obj.planting_methods.all()]
         return ", ".join(methods)
-        # ['Đất Nền', 'Thủy Sinh'] => 'Đất Nền, Thủy Sinh'
 
     @admin.display(description="Price")
     def price_formatted(self, obj):
@@ -96,6 +98,9 @@ class OrderItemInline(admin.TabularInline):
     fields = ("order", "product", "quantity", "price_formatted", "total_formatted")
 
     can_delete = False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("product")
 
     def has_add_permission(self, request, obj=None):
         return False

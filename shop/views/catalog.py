@@ -1,6 +1,7 @@
 import re
 
 from django.core.paginator import Paginator
+from django.db.models import Prefetch
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -90,24 +91,27 @@ def update_favorite(request):
 
 
 def index(request):
-    items_category = Category.objects.filter(
-        status=APP_VALUE_STATUS_ACTIVE, is_homepage=True
-    ).order_by("ordering")
+    featured = (
+        Product.objects.filter(status=APP_VALUE_STATUS_ACTIVE, special=True)
+        .defer("content", "summary")
+        .order_by("ordering", "pk")[:SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX]
+    )
+    items_category = (
+        Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE, is_homepage=True)
+        .order_by("ordering")
+        .prefetch_related(Prefetch("product_set", queryset=featured, to_attr="product_filter"))
+    )
 
-    for category in items_category:
-        category.product_filter = category.product_set.filter(
-            status=APP_VALUE_STATUS_ACTIVE, special=True
-        ).order_by("ordering")[:SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX]
-
-    items_product_latest = products().order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_INDEX]
+    cards = products().defer("content", "summary")
+    items_product_latest = cards.order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_INDEX]
 
     items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
-    items_product_hot = products().order_by("-total_sold")[:SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX]
+    items_product_hot = cards.order_by("-total_sold")[:SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX]
 
     items_product_hot = chunked(items_product_hot, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
-    items_product_random = products().order_by("?")[:SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX]
+    items_product_random = cards.order_by("?")[:SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX]
 
     items_product_random = chunked(items_product_random, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
@@ -133,7 +137,7 @@ def product(request, product_slug, product_id):
 
     items_product_related = (
         products()
-        .filter(category=item_product.category)
+        .filter(category_id=item_product.category_id)
         .order_by("-id")
         .exclude(id=product_id)[:SETTING_PRODUCT_TOTAL_ITEMS_RELATED]
     )
@@ -168,7 +172,7 @@ def category(request, category_slug="shop"):
     }
 
     target = request.headers.get("HX-Target")
-    items_product = products().order_by(params["order"] + "_real", "pk")
+    items_product = products().defer("content", "summary").order_by(params["order"] + "_real", "pk")
 
     if item_category:
         items_product = items_product.filter(category=item_category)

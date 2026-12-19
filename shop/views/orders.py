@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -106,10 +107,11 @@ def contact(request):
 @never_cache
 @customer_required
 def order_history(request):
+    lines = OrderItem.objects.select_related("product").defer("product__content", "product__summary")
     orders = (
         Order.objects.filter(customer=request.user)
         .order_by("-created", "-pk")
-        .prefetch_related("orderitem_set__product")
+        .prefetch_related(Prefetch("orderitem_set", queryset=lines))
     )
     page = Paginator(orders, 5).get_page(request.GET.get("page"))
     return render(

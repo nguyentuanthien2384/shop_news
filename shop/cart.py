@@ -7,6 +7,10 @@ MAX_QUANTITY = 999
 
 
 def cart_lines(request):
+    # Trang giỏ hàng và thanh toán dùng chung dữ liệu với phần đầu trang trong một request.
+    if hasattr(request, "_cart_lines"):
+        return request._cart_lines
+
     saved = request.session.get("cart", {})
     ids = {
         int(key): value
@@ -20,11 +24,11 @@ def cart_lines(request):
     }
     products = Product.objects.filter(
         status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE
-    ).in_bulk(ids)
+    ).defer("summary", "content").in_bulk(ids)
     valid = {str(pk): quantity for pk, quantity in ids.items() if pk in products}
     if saved != valid:
         request.session["cart"] = valid
-    return [
+    request._cart_lines = [
         {
             "product": products[pk],
             "quantity": quantity,
@@ -33,3 +37,4 @@ def cart_lines(request):
         for pk, quantity in ids.items()
         if pk in products
     ]
+    return request._cart_lines

@@ -1,5 +1,5 @@
 {% load render_share %}
-{% for itemChild in item.article_filter|slice:":4" %}
+{% for itemChild in item.article_filter %}
 
     {% render_share 'grid.html' itemChild %}
     
