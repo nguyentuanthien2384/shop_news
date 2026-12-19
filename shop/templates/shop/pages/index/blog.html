@@ -7,7 +7,7 @@
     <div class="col-lg-4 col-md-4 col-sm-6">
         <article class="blog__item">
             <a href="{{ article.get_absolute_url }}" class="blog__item__pic">
-                <img src="{{ article.image.url }}" alt="{{ article.name }}" style="width:100%;height:225px;object-fit:cover">
+                <img loading="lazy" src="{{ article.image.url }}" alt="{{ article.name }}" style="width:100%;height:225px;object-fit:cover">
             </a>
             <div class="blog__item__text">
                 <ul><li><i class="fa fa-calendar-o"></i> {{ article.publish_date|date:"d/m/Y" }}</li>

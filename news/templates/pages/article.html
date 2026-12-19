@@ -32,7 +32,7 @@
         <div class="d-flex flex-wrap">
             {% for item in items_article_related %}
                 <div class="post-item col-6">
-                    <img src="{{ item.image.url }}"
+                    <img loading="lazy" src="{{ item.image.url }}"
                         alt="post" style="width: 30%;">
                     <div class="post-body">
                         <a href="{{ item.get_absolute_url }}">
@@ -51,7 +51,7 @@
 </div>
 <div class="blog-author">
     <div class="media align-items-center">
-        <img src="{% static 'news/assets/img/article/author.png' %}" alt="">
+        <img loading="lazy" src="{% static 'news/assets/img/article/author.png' %}" alt="">
         <div class="media-body">
             <a href="{% url 'about' %}" >
                 <h4>ZendVN</h4>
