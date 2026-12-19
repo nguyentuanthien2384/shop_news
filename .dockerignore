@@ -1,6 +1,8 @@
 # Only send application code, dependencies and public demo assets to Docker.
 **
 !requirements.txt
+!requirements-production.txt
+!docker/production.sh
 !manage.py
 !docker/start.sh
 !mysite/**

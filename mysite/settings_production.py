@@ -12,6 +12,10 @@ if not SECRET_KEY.strip():
 if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
     raise ImproperlyConfigured("Hãy khai báo tên miền cụ thể trong DJANGO_ALLOWED_HOSTS.")
 
+# Only enable this behind a proxy that replaces the client's forwarding header.
+if os.getenv("DJANGO_BEHIND_HTTPS_PROXY") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
