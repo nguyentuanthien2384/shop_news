@@ -1,0 +1,17 @@
+name: shopnews-local
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      DJANGO_DEBUG: "1"
+      DB_ENGINE: sqlite
+      MAIL_MODE: console
+    volumes:
+      - data:/data
+      - media:/app/media
+
+volumes:
+  data:
+  media:
