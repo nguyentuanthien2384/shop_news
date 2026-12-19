@@ -32,6 +32,9 @@ class Order(models.Model):
     created = models.DateTimeField(default=now)
 
     class Meta:
+        indexes = [
+            models.Index(fields=["customer", "-created", "-id"], name="shop_order_history_idx"),
+        ]
         verbose_name_plural = TABLE_ORDER_SHOW
 
     @property

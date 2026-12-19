@@ -33,6 +33,9 @@ class Product(models.Model):
     planting_methods = models.ManyToManyField(PlantingMethod)
 
     class Meta:
+        indexes = [
+            models.Index(fields=["status", "-price_real", "id"], name="shop_product_price_idx"),
+        ]
         verbose_name_plural = TABLE_PRODUCT_SHOW
 
     def __str__(self):

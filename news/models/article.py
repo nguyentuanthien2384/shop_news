@@ -27,6 +27,9 @@ class Article(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
 
     class Meta:
+        indexes = [
+            models.Index(fields=["status", "-publish_date"], name="news_article_date_idx"),
+        ]
         verbose_name_plural = TABLE_ARTICLE_SHOW
 
     def __str__(self):
