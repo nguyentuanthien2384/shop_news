@@ -36,9 +36,10 @@ def main():
         subprocess.run([str(python), *command], check=True)
 
     stamp = env / ".requirements.sha256"
-    digest = hashlib.sha256((BASE / "requirements.txt").read_bytes()).hexdigest()
+    requirements = (BASE / "requirements.txt").read_bytes() + (BASE / "requirements-dev.txt").read_bytes()
+    digest = hashlib.sha256(requirements).hexdigest()
     if not stamp.exists() or stamp.read_text() != digest:
-        run("-m", "pip", "install", "--disable-pip-version-check", "-r", "requirements.txt")
+        run("-m", "pip", "install", "--disable-pip-version-check", "-r", "requirements-dev.txt")
         stamp.write_text(digest)
     run("manage.py", "check")
     run("manage.py", "migrate", "--noinput")

@@ -1,5 +1,8 @@
 """Chạy thử trên máy cá nhân."""
 
+import os
+import sys
+
 from django.core.management.utils import get_random_secret_key
 
 from .settings_base import *
@@ -13,3 +16,8 @@ if not SECRET_KEY:
         key_file.write_text(get_random_secret_key(), encoding="utf-8")
         key_file.chmod(0o600)
     SECRET_KEY = key_file.read_text(encoding="utf-8").strip()
+
+if os.getenv("DJANGO_DEBUG_TOOLBAR") == "1" and "test" not in sys.argv:
+    INSTALLED_APPS = [*INSTALLED_APPS, "debug_toolbar"]
+    MIDDLEWARE = ["debug_toolbar.middleware.DebugToolbarMiddleware", *MIDDLEWARE]
+    INTERNAL_IPS = ["127.0.0.1", "::1"]
