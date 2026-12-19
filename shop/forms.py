@@ -4,13 +4,26 @@ from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, Use
 from .models import Contact, CustomerProfile, Order
 
 
-class CheckoutForm(forms.ModelForm):
+class CustomerDetailsForm(forms.ModelForm):
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"]
+        digits = phone.removeprefix("+").replace(" ", "").replace("-", "").replace(".", "")
+        if phone and (not digits.isascii() or not digits.isdecimal() or not 8 <= len(digits) <= 15):
+            raise forms.ValidationError("Vui lòng nhập số điện thoại hợp lệ.")
+        return phone
+
+
+class CheckoutForm(CustomerDetailsForm):
+    address = forms.CharField(max_length=500, widget=forms.Textarea)
+
     class Meta:
         model = Order
         fields = ("name", "email", "phone", "address")
 
 
-class ContactForm(forms.ModelForm):
+class ContactForm(CustomerDetailsForm):
+    message = forms.CharField(max_length=2000, widget=forms.Textarea)
+
     class Meta:
         model = Contact
         fields = ("name", "email", "phone", "message")
@@ -20,23 +33,20 @@ def is_customer(user):
     return user.is_active and not user.is_staff and not user.is_superuser
 
 
-class CustomerProfileForm(forms.ModelForm):
+class CustomerProfileForm(CustomerDetailsForm):
+    address = forms.CharField(
+        label="Địa chỉ giao hàng", required=False, max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3, "autocomplete": "street-address"}),
+    )
+
     class Meta:
         model = CustomerProfile
         fields = ("name", "phone", "address")
-        labels = {"name": "Họ và tên", "phone": "Số điện thoại", "address": "Địa chỉ giao hàng"}
+        labels = {"name": "Họ và tên", "phone": "Số điện thoại"}
         widgets = {
             "name": forms.TextInput(attrs={"autocomplete": "name"}),
             "phone": forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
-            "address": forms.Textarea(attrs={"rows": 3, "autocomplete": "street-address"}),
         }
-
-    def clean_phone(self):
-        phone = self.cleaned_data["phone"]
-        digits = phone.removeprefix("+").replace(" ", "").replace("-", "").replace(".", "")
-        if phone and (not digits.isdecimal() or not 8 <= len(digits) <= 15):
-            raise forms.ValidationError("Vui lòng nhập số điện thoại hợp lệ.")
-        return phone
 
 
 class CustomerLoginForm(AuthenticationForm):

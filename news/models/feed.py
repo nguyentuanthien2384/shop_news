@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import models
 from django.urls import reverse
 
@@ -19,6 +21,13 @@ class Feed(models.Model):
 
     class Meta:
         verbose_name_plural = TABLE_FEED_SHOW
+
+    def clean(self):
+        super().clean()
+        try:
+            URLValidator(schemes=["http", "https"])(self.link)
+        except ValidationError as error:
+            raise ValidationError({"link": "Hãy nhập địa chỉ RSS bắt đầu bằng http hoặc https."}) from error
 
     def __str__(self):
         return self.name

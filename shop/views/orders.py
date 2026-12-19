@@ -130,7 +130,8 @@ def check_order(request):
         if not order_code:
             error = NOTIFY_ORDER_CHECK_NOT_NULL
         else:
-            order = Order.objects.filter(code=order_code).first() if len(order_code) <= 10 else None
+            if len(order_code) <= 10 and order_code.isascii() and order_code.isalnum():
+                order = Order.objects.filter(code=order_code).first()
             if order is None:
                 error = NOTIFY_ORDER_CHECK_NOT_EXIST
     return render(

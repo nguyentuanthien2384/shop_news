@@ -65,14 +65,14 @@
                         <div class="col-sm-12">
                             <div class="form-group">
                                 <label for="form_phone">Điện thoại</label>
-                                <input id="form_phone" name="phone" class="form-control" type="text" value="{% check_and_show_value form.phone.value %}">
+                                <input id="form_phone" name="phone" class="form-control" type="tel" maxlength="20" value="{% check_and_show_value form.phone.value %}">
                                 {% check_and_show_error form.errors.phone %}
                             </div>
                         </div>
                         <div class="col-sm-12">
                             <div class="form-group">
                                 <label for="form_message">Lời nhắn</label>
-                                <textarea id="form_message" name="message" class="form-control" rows="5">{% check_and_show_value form.message.value %}</textarea>
+                                <textarea id="form_message" name="message" maxlength="{{ form.message.field.max_length }}" class="form-control" rows="5">{% check_and_show_value form.message.value %}</textarea>
                                 {% check_and_show_error form.errors.message %}
                             </div>
                             <div class="form-group ui_kit_button mb0"><button type="submit"

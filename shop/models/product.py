@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from tinymce.models import HTMLField
@@ -43,6 +44,14 @@ class Product(models.Model):
 
     def get_absolute_url(self):
         return reverse("shop:product", kwargs={"product_slug": self.slug, "product_id": self.id})
+
+    def clean(self):
+        super().clean()
+        if self.price is not None and self.price <= 0:
+            raise ValidationError({"price": "Giá sản phẩm phải lớn hơn 0."})
+        if self.price_sale is not None and self.price is not None:
+            if not 0 < self.price_sale < self.price:
+                raise ValidationError({"price_sale": "Giá khuyến mãi phải lớn hơn 0 và thấp hơn giá gốc."})
 
     def save(self, *args, **kwargs):
         if self.price_sale:
