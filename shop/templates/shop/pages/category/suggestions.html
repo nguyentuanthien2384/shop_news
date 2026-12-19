@@ -1,0 +1,11 @@
+{% load format_currency_vietnam highlight_shop %}
+{% if keyword %}
+    {% for item in items %}
+        <a href="{{ item.get_absolute_url }}">
+            <span>{{ item.name|highlight_shop:keyword }}</span>
+            <strong>{{ item.price_real|format_currency_vietnam }}</strong>
+        </a>
+    {% empty %}
+        <p>Không có sản phẩm phù hợp.</p>
+    {% endfor %}
+{% endif %}

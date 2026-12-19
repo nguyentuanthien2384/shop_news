@@ -1,5 +1,6 @@
 <div class="col-lg-4 col-md-5">
-    <form class="filter__sort" method="get" action="{{ request.path }}">
+    <form class="filter__sort" method="get" action="{{ request.path }}"
+          hx-target="#catalog" hx-swap="innerHTML show:none">
         <span>Sắp Xếp</span>
         {% for name, value in params.items %}
             {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}

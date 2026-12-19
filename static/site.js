@@ -16,13 +16,14 @@ function initializePage() {
 document.addEventListener('DOMContentLoaded', initializePage);
 document.addEventListener('htmx:afterSwap', event => {
     if (event.target === document.body) initializePage();
+    if (event.target.id === 'catalog') initializeCatalog();
     if (event.target.id === 'notice') showNotice(event.target.textContent.trim());
 });
 
 // Hủy bộ hẹn giờ của slider trước khi HTMX gỡ trang cũ.
 document.addEventListener('htmx:beforeCleanupElement', event => {
-    if (event.target.id === 'shop-page') {
-        $(event.target).find('.owl-loaded').trigger('destroy.owl.carousel');
+    if (event.target.classList?.contains('owl-loaded')) {
+        $(event.target).trigger('destroy.owl.carousel');
     } else if (event.target.id === 'news-page') {
         $(event.target).find('.slick-initialized').slick('unslick');
     }

@@ -16,10 +16,21 @@
         <div class="col-lg-9">
             <div class="hero__search">
                 <div class="hero__search__form">
-                    <form action="{% url 'shop:shop' %}" method="get">
-                        <input type="text" placeholder="Bạn cần tìm sản phẩm gì?" name="keyword" value="{{params.keyword}}">
+                    <form action="{% url 'shop:shop' %}" method="get"
+                          {% if params and not item_category %}
+                              hx-get="{% url 'shop:shop' %}" hx-target="#catalog"
+                              hx-trigger="input delay:300ms, submit" hx-sync="this:replace"
+                              hx-include=".filter__sort [name]:not([name=keyword])" hx-replace-url="true"
+                          {% endif %}>
+                        <input type="search" name="keyword" value="{{ params.keyword }}" maxlength="100"
+                               autocomplete="off" aria-label="Tìm sản phẩm" placeholder="Bạn cần tìm sản phẩm gì?"
+                               {% if not params or item_category %}
+                                   hx-get="{% url 'shop:shop' %}" hx-target="#product-suggestions"
+                                   hx-trigger="input changed delay:300ms" hx-sync="this:replace"
+                               {% endif %}>
                         <button type="submit" class="site-btn">Tìm Kiếm</button>
                     </form>
+                    <div id="product-suggestions" aria-live="polite"></div>
                 </div>
                 <div class="hero__search__phone">
                     <div class="hero__search__phone__icon">

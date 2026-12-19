@@ -1,6 +1,6 @@
 {% load query_to_string %}
 <h4>Phương Pháp Trồng</h4>
-<div class="list-planting-method">
+<div class="list-planting-method" hx-target="#catalog" hx-swap="innerHTML show:none">
     {% for item in items_planting_methods %}
         
         <a href="?{% query_to_string params 'planting' item.id %}" class="sidebar__item__size">

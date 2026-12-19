@@ -3,6 +3,7 @@ import re
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.decorators.vary import vary_on_headers
 
 from news.models import Article
 
@@ -89,6 +90,7 @@ def product(request, product_slug, product_id):
     )
 
 
+@vary_on_headers("HX-Target")
 def category(request, category_slug="shop"):
     item_category = None
 
@@ -105,6 +107,7 @@ def category(request, category_slug="shop"):
         "keyword": request.GET.get("keyword", "").strip()[:100],
     }
 
+    target = request.headers.get("HX-Target")
     items_product = products().order_by(params["order"] + "_real", "pk")
 
     if item_category:
@@ -122,6 +125,16 @@ def category(request, category_slug="shop"):
     if params["keyword"]:
         items_product = items_product.filter(name__iregex=re.escape(params["keyword"]))
 
+    if target == "product-suggestions":
+        return render(
+            request,
+            APP_PATH_PAGES + "category/suggestions.html",
+            {
+                "items": items_product[:5] if params["keyword"] else [],
+                "keyword": params["keyword"],
+            },
+        )
+
     paginator = Paginator(items_product, SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE)
 
     items_product = paginator.get_page(request.GET.get("page"))
@@ -138,9 +151,10 @@ def category(request, category_slug="shop"):
 
     items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
+    template = "category/results.html" if target == "catalog" else "category.html"
     return render(
         request,
-        APP_PATH_PAGES + "category.html",
+        APP_PATH_PAGES + template,
         {
             "title_page": item_category.name if item_category else "Cửa Hàng",
             "item_category": item_category,

@@ -1,7 +1,7 @@
 <h4>Giá Tiền</h4>
 <div class="price-range-wrap">
     <div class="range-slider">
-        <form action="{% if item_category %}{{ item_category.get_absolute_url }}{% else %}{% url 'shop:shop' %}{% endif %}" method="get">
+        <form action="{{ request.path }}" method="get" hx-target="#catalog" hx-swap="innerHTML show:none">
             <div class="row justify-content-between">
                 <div class="col">
                     <input type="number" min="0" class="form-control" name="minPrice" placeholder="Từ"

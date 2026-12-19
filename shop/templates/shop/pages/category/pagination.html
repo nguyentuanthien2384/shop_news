@@ -1,7 +1,7 @@
 {% load query_to_string %}
 
 {% if paginator.num_pages >= 2 %}
-<div class="product__pagination">
+<div class="product__pagination" hx-target="#catalog" hx-swap="innerHTML show:#catalog:top">
 
     {% if items_product.has_previous %}
 

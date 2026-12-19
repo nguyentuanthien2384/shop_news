@@ -10,7 +10,7 @@
 'use strict';
 
 function initializeShop() {
-    highlightShopNavigation();
+    initializeCatalog();
     $('.mobile-menu').slicknav({prependTo: '#mobile-menu-wrap', allowParentLinks: true});
     $('.humberger__open').on('click', function () {
         $('.humberger__menu__wrapper').addClass('show__humberger__menu__wrapper');
@@ -36,20 +36,19 @@ function initializeShop() {
         });
     }
 
-    $('.latest-product__slider').owlCarousel({
-        loop: true, items: 1, dots: false, nav: true, smartSpeed: 1200, autoplay: true,
-        navText: ["<span class='fa fa-angle-left'></span>", "<span class='fa fa-angle-right'></span>"]
-    });
-
     $('.pro-qty').on('click', 'span.qtybtn', function () {
         const input = this.parentElement.querySelector('input');
         if (this.classList.contains('inc')) input.stepUp();
         else input.stepDown();
     });
-    initializeSort();
 }
 
-function initializeSort() {
+function initializeCatalog() {
+    highlightShopNavigation();
+    $('.latest-product__slider').owlCarousel({
+        loop: true, items: 1, dots: false, nav: true, smartSpeed: 1200, autoplay: true,
+        navText: ["<span class='fa fa-angle-left'></span>", "<span class='fa fa-angle-right'></span>"]
+    });
     $('#sort-product').niceSelect().on('change', function () {
         this.form.requestSubmit();
     });

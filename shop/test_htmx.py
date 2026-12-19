@@ -41,3 +41,42 @@ class CartFragmentTests(TestCase):
         client = Client(enforce_csrf_checks=True, headers={"HX-Request": "true"})
         self.assertEqual(client.post(reverse("shop:add_to_cart")).status_code, 403)
         self.assertEqual(client.post(reverse("shop:update_cart")).status_code, 403)
+
+
+class CatalogFragmentTests(TestCase):
+    fixtures = ["demo.json"]
+
+    def test_live_suggestions(self):
+        url = reverse("shop:shop")
+        headers = {"HX-Request": "true", "HX-Target": "product-suggestions"}
+        response = self.client.get(url, {"keyword": "Vạn"}, headers=headers)
+        self.assertContains(response, "/cay-van-loc-a22.html")
+        self.assertContains(response, 'class="highlight"')
+        self.assertNotContains(response, "<html")
+        self.assertIn("HX-Target", response.headers["Vary"])
+        self.assertFalse(self.client.get(url, headers=headers).content.strip())
+        self.assertNotContains(
+            self.client.get(url, {"keyword": "<script>"}, headers=headers), "<script>"
+        )
+
+    def test_filters_and_direct_links(self):
+        url = reverse("shop:shop")
+        params = {"minPrice": 70000, "maxPrice": 300000, "planting": 1, "order": "price", "page": 2}
+        response = self.client.get(url, params, headers={"HX-Request": "true", "HX-Target": "catalog"})
+        self.assertNotContains(response, "<header")
+        self.assertContains(response, 'id="sort-product"')
+        self.assertEqual(response.context["items_product"].number, 2)
+        self.assertContains(response, "planting=1")
+        full = self.client.get(url, params)
+        self.assertContains(full, '<body hx-boost="true"')
+        self.assertContains(full, 'id="catalog"')
+        self.assertEqual(list(full.context["items_product"]), list(response.context["items_product"]))
+
+    def test_navigation_uses_the_same_base_for_both_themes(self):
+        for url in ["/", "/shop.html", "/news/", "/news/search.html"]:
+            with self.subTest(url=url):
+                page = self.client.get(url)
+                self.assertTemplateUsed(page, "base.html")
+                self.assertContains(page, "htmx-2.0.11.min.js", count=1)
+                self.assertNotContains(page, 'id="preloder"')
+                self.assertNotContains(page, 'id="preloader-active"')
