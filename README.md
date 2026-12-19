@@ -1,0 +1,94 @@
+# ShopNews • Cửa hàng cây cảnh và Tin tức
+
+Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị cho hai ứng dụng `shop` và `news`. Bản này phù hợp để học, chạy thử và phát triển tiếp trên máy cá nhân. Dữ liệu lấy từ bộ nguồn khóa học năm 2023.
+
+**Khuyến nghị Python 3.12** (tối thiểu 3.11.5). Sau khi clone kho mã hoặc giải nén ZIP, mở thư mục chứa `manage.py`. Lần đầu cần Internet để cài các gói vào `.venv`. Cấu hình mặc định dùng SQLite, không cần XAMPP, nhập SQL hoặc cấu hình Gmail.
+
+## Chạy trên Windows
+
+1. Nhấp đúp `CHAY-WINDOWS.bat`. Chờ đến khi cửa sổ lệnh hiện địa chỉ máy chủ. Giữ cửa sổ này mở.
+2. Mở [cửa hàng](http://127.0.0.1:8000/), [tin tức](http://127.0.0.1:8000/news/) hoặc [danh sách sản phẩm](http://127.0.0.1:8000/shop.html).
+3. Để quản trị, nhấp đúp `TAO-ADMIN.bat` một lần. Tự đặt tên đăng nhập và mật khẩu. Khi nhập mật khẩu, cửa sổ không hiện ký tự. Đăng nhập tại [trang quản trị](http://127.0.0.1:8000/admin/).
+4. Nhấn Ctrl+C trong cửa sổ máy chủ để dừng. Lần sau chạy lại `CHAY-WINDOWS.bat`.
+
+Trong PowerShell, có thể chạy trực tiếp các lệnh sau. Trình khởi động ưu tiên Python trong `.venv` nếu đã cài.
+
+```powershell
+.\CHAY-WINDOWS.bat --setup
+.\CHAY-WINDOWS.bat
+```
+
+Lệnh đầu chỉ cài thư viện, tạo bảng và nạp dữ liệu mẫu. Có thể bỏ qua lệnh này vì lệnh thứ hai tự làm các bước đó trước khi chạy máy chủ. Nếu cổng 8000 bận, dùng `.\CHAY-WINDOWS.bat --port 8001`.
+
+Nếu có nhiều bản Python, có thể chọn Python 3.12 khi tạo môi trường lần đầu bằng `py -3.12 start.py --setup`. Nếu dùng uv, chạy `uv run --python 3.12 start.py --setup`. Sau khi cài đặt, chọn `.venv\Scripts\python.exe` làm trình thông dịch trong IDE.
+
+## Chạy trên macOS hoặc Linux
+
+Dùng Terminal trong thư mục chứa `manage.py`. Máy cần có Python 3.12, pip và venv. Nếu lệnh Python trên máy là `python3`, thay `python3.12` trong các lệnh sau.
+
+```sh
+python3.12 start.py --setup
+python3.12 start.py --admin
+python3.12 start.py
+```
+
+Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối để tự cài và chạy trang công khai. Lệnh `--setup` dừng sau khi cài đặt và nạp mẫu. Lệnh `--admin` tạo tài khoản mới.
+
+## Kiểm tra nhanh chức năng
+
+- Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
+- Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Phiên vừa đặt đơn hiển thị thêm thông tin người nhận. Phiên khác chỉ hiện mã, ngày và trạng thái.
+- Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
+- Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
+- Vào [Tìm bài viết](http://127.0.0.1:8000/news/search.html), tìm từ “Phật”. Từ menu Tin tức có thể quay lại Cửa hàng.
+
+## Dữ liệu và cấu hình
+
+| Thành phần | Chức năng |
+| --- | --- |
+| `mysite/` | Cấu hình chung và tuyến URL |
+| `shop/`, `news/` | Mã Python, giao diện, quản trị, migration và kiểm thử |
+| `fixtures/demo.json` | 88 bản ghi và 65 liên kết sản phẩm với phương pháp trồng |
+| `media/` | Ảnh sản phẩm, bài viết và ảnh dự phòng |
+| `static/` | CSS, JavaScript, phông chữ và ảnh giao diện |
+| `news/rss_sample.json` | 50 tiêu đề và liên kết VnExpress lưu tháng 5/2023 |
+
+Lần chạy đầu tạo `.venv/`, `.local-key` và `db.sqlite3`. Lệnh `init_demo` chỉ nạp mẫu nếu các bảng ứng dụng còn trống. Tài khoản quản trị do bạn tự tạo trên từng máy. Khi cần làm lại từ đầu, clone hoặc giải nén sang một thư mục mới.
+
+Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu và ảnh tải lên mới. Kho mã đã chứa 74 ảnh mẫu trong `media/`. Nếu sửa hoặc xóa ảnh mẫu qua quản trị, Git vẫn ghi nhận thay đổi ở các tệp này. Hãy sao lưu cả cơ sở dữ liệu và `media/` trước khi thay đổi.
+
+**Không nhập tệp SQL cũ vào bản này.** Lịch sử migration Shop trong bản SQL khác với mã nguồn. Dữ liệu ứng dụng đã chuyển sang `fixtures/demo.json`. Dùng cơ sở dữ liệu mới cho lần cài đầu.
+
+### Tùy chọn MySQL hoặc MariaDB
+
+Mặc định cứ dùng SQLite. Muốn dùng MariaDB, hãy tạo một cơ sở dữ liệu trống dùng `utf8mb4`, ví dụ `shop_news`, và một tài khoản có quyền tạo và sửa bảng trong cơ sở dữ liệu đó. Bản kiểm thử dùng MariaDB 11.8.9.
+
+1. Chạy `python start.py --setup` một lần ở cấu hình SQLite để tạo môi trường, hoặc tự tạo `.venv` bằng `python -m venv .venv`.
+2. Trên Windows chạy `.venv\Scripts\python.exe -m pip install -r requirements-mysql.txt`. Trên macOS/Linux chạy `.venv/bin/python -m pip install -r requirements-mysql.txt`. Nếu pip phải biên dịch mysqlclient, máy cần bộ công cụ biên dịch, pkg-config và thư viện phát triển MySQL/MariaDB.
+3. Sao chép `.env.example` thành `.env`. Đặt `DB_ENGINE=mysql`, điền `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` và `DB_PORT`.
+4. Chạy lại trình khởi động để tạo bảng và nạp mẫu trên cơ sở dữ liệu mới. Tạo quản trị viên riêng ở cơ sở dữ liệu đó. Việc đổi cấu hình không chuyển các thay đổi từ SQLite sang MariaDB.
+
+### Thư xác nhận và nguồn tin
+
+Nếu muốn thay đổi cấu hình, sao chép `.env.example` thành `.env` và khởi động lại máy chủ sau khi sửa.
+
+- `MAIL_MODE=console` chỉ in nội dung thư ra cửa sổ máy chủ. Chỉ dùng dữ liệu giả khi thử. Muốn gửi thật, đặt `MAIL_MODE=smtp` và điền các trường `EMAIL_*`, `DEFAULT_FROM_EMAIL`. Trường `ADMIN_EMAIL_RECEIVE` là địa chỉ nhận bản sao ẩn, có thể bỏ trống.
+- `LIVE_RSS=0` dùng tệp mẫu cho VnExpress. Hai nguồn còn lại sẽ báo chưa có tin trực tuyến. Đặt `LIVE_RSS=1` để thử tải RSS. Đặt `LIVE_PRICES=1` nếu cần hai bảng giá từ dịch vụ ngoài ở `news/define.py`. Khi nguồn không trả về dữ liệu hợp lệ, bảng giá được ẩn.
+- Bản đồ Google, phông chữ trực tuyến và liên kết tới báo gốc phụ thuộc mạng. Trang chính vẫn dùng được khi chặn các dịch vụ này.
+
+## Phát triển và kiểm thử
+
+Sau khi cài đặt, chạy các lệnh dưới đây bằng Python trong `.venv`. Trên Windows dùng `.venv\Scripts\python.exe` thay cho `.venv/bin/python`.
+
+```sh
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py test
+.venv/bin/python manage.py runserver
+```
+
+Lệnh cuối bật tự tải lại khi sửa mã. Khi kiểm thử với MySQL/MariaDB, Django cần quyền tạo và xóa cơ sở dữ liệu kiểm thử riêng. Dùng SQLite cho việc kiểm thử nếu tài khoản không có quyền đó.
+
+## Trước khi đưa lên mạng
+
+Trang thanh toán hiện **ghi nhận đơn hàng**, chưa thu tiền trực tuyến. Nội dung, thương hiệu, ảnh và thông tin liên hệ là dữ liệu khóa học. Cần thay bằng nội dung phù hợp trước khi kinh doanh. Không đưa `.env`, khóa cục bộ, thư thử hay dữ liệu khách hàng lên kho mã công khai.
