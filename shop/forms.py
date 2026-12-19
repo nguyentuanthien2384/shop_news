@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 
 from .models import Contact, Order
 
@@ -16,6 +16,10 @@ class ContactForm(forms.ModelForm):
         fields = ("name", "email", "phone", "message")
 
 
+def is_customer(user):
+    return user.is_active and not user.is_staff and not user.is_superuser
+
+
 class CustomerLoginForm(AuthenticationForm):
     error_messages = {
         **AuthenticationForm.error_messages,
@@ -24,7 +28,7 @@ class CustomerLoginForm(AuthenticationForm):
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
-        if user.is_staff or user.is_superuser:
+        if not is_customer(user):
             raise self.get_invalid_login_error()
 
 
@@ -45,3 +49,8 @@ class CustomerRegistrationForm(UserCreationForm):
         if self.Meta.model.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Email này đã được sử dụng.")
         return email
+
+
+class CustomerPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        return (user for user in super().get_users(email) if is_customer(user))

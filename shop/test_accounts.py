@@ -1,7 +1,9 @@
 from secrets import token_urlsafe
+from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.core import mail
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 User = get_user_model()
@@ -100,3 +102,64 @@ class RegistrationTests(TestCase):
         self.client.force_login(User.objects.create_user("already_signed_in"))
         self.assertRedirects(self.client.post(self.url, self.data), reverse("shop:index"))
         self.assertEqual(User.objects.count(), 1)
+
+
+class PasswordResetTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.password = token_urlsafe()
+        cls.user = User.objects.create_user("khach", "khach@example.invalid", cls.password)
+        cls.url = reverse("shop:password_reset")
+
+    def request_link(self):
+        response = self.client.post(self.url, {"email": self.user.email.upper()})
+        self.assertRedirects(response, reverse("shop:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.user.email])
+        self.assertFalse(message.bcc)
+        self.assertNotIn(self.password, message.body)
+        link = next(line for line in message.body.splitlines() if line.startswith("http"))
+        return urlsplit(link).path
+
+    def test_reset_changes_password_and_prevents_link_reuse(self):
+        link = self.request_link()
+        response = self.client.get(link, follow=True)
+        self.assertTrue(response.context["validlink"])
+        form_url = response.request["PATH_INFO"]
+        self.assertNotEqual(form_url, link)
+        new_password = token_urlsafe()
+        response = self.client.post(
+            form_url, {"new_password1": new_password, "new_password2": new_password}
+        )
+        self.assertRedirects(response, reverse("shop:password_reset_complete"))
+        self.assertFalse(self.client.login(username=self.user.username, password=self.password))
+        self.assertTrue(self.client.login(username=self.user.username, password=new_password))
+        self.assert_invalid_link(link)
+
+    def assert_invalid_link(self, link):
+        response = self.client.get(link)
+        self.assertContains(response, "Liên kết không hợp lệ")
+        self.assertNotContains(response, 'name="new_password1"')
+
+    def test_expired_and_invalid_links(self):
+        link = self.request_link()
+        with override_settings(PASSWORD_RESET_TIMEOUT=-1):
+            self.assert_invalid_link(link)
+        self.assert_invalid_link("/dat-lai-mat-khau/invalid/invalid/")
+
+    def test_privilege_change_invalidates_link(self):
+        link = self.request_link()
+        User.objects.filter(pk=self.user.pk).update(is_staff=True)
+        self.assert_invalid_link(link)
+
+    def test_unknown_inactive_and_staff_emails_receive_the_same_page(self):
+        User.objects.create_user("inactive", "inactive@example.invalid", token_urlsafe(), is_active=False)
+        User.objects.create_superuser("admin", "admin@example.invalid", token_urlsafe())
+        for email in ["unknown@example.invalid", "inactive@example.invalid", "admin@example.invalid"]:
+            with self.subTest(email=email):
+                response = self.client.post(self.url, {"email": email}, follow=True)
+                self.assertRedirects(response, reverse("shop:password_reset_done"))
+                self.assertContains(response, "Nếu email khớp")
+                self.assertNotContains(response, email)
+        self.assertFalse(mail.outbox)

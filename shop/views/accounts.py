@@ -1,11 +1,25 @@
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
-from shop.forms import CustomerLoginForm, CustomerRegistrationForm
+from shop.forms import (
+    CustomerLoginForm,
+    CustomerPasswordResetForm,
+    CustomerRegistrationForm,
+    is_customer,
+)
 
 
 @sensitive_post_parameters("password1", "password2")
@@ -38,3 +52,36 @@ class CustomerLoginView(LoginView):
 
 class CustomerLogoutView(LogoutView):
     next_page = "shop:index"
+
+
+class CustomerPasswordResetView(PasswordResetView):
+    form_class = CustomerPasswordResetForm
+    template_name = "shop/pages/account/password_reset.html"
+    email_template_name = "shop/pages/account/reset_email.txt"
+    subject_template_name = "shop/pages/account/reset_subject.txt"
+    success_url = reverse_lazy("shop:password_reset_done")
+    extra_context = {"title_page": "Quên mật khẩu", "submit_label": "Gửi liên kết"}
+
+
+class CustomerPasswordResetDoneView(PasswordResetDoneView):
+    template_name = "shop/pages/account/password_reset_done.html"
+    extra_context = {
+        "title_page": "Kiểm tra email",
+        "console_email": settings.DEBUG and settings.MAIL_MODE == "console",
+    }
+
+
+class CustomerPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = "shop/pages/account/password_reset_confirm.html"
+    success_url = reverse_lazy("shop:password_reset_complete")
+    extra_context = {"title_page": "Đặt lại mật khẩu", "submit_label": "Lưu mật khẩu mới"}
+
+    def get_user(self, uidb64):
+        # Tài khoản có thể bị khóa hoặc được cấp quyền quản trị sau khi gửi thư.
+        user = super().get_user(uidb64)
+        return user if user and is_customer(user) else None
+
+
+class CustomerPasswordResetCompleteView(PasswordResetCompleteView):
+    template_name = "shop/pages/account/password_reset_complete.html"
+    extra_context = {"title_page": "Đã đổi mật khẩu"}

@@ -120,6 +120,7 @@ else:
     raise ImproperlyConfigured("DB_ENGINE phải là sqlite hoặc mysql.")
 
 LOGIN_URL = "shop:login"
+PASSWORD_RESET_TIMEOUT = 60 * 60  # Một giờ
 
 AUTH_PASSWORD_VALIDATORS = [
     {

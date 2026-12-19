@@ -9,6 +9,22 @@ urlpatterns = [
     path("dang-ky.html", accounts.register, name="register"),
     path("dang-nhap.html", accounts.CustomerLoginView.as_view(), name="login"),
     path("dang-xuat.html", accounts.CustomerLogoutView.as_view(), name="logout"),
+    path("quen-mat-khau.html", accounts.CustomerPasswordResetView.as_view(), name="password_reset"),
+    path(
+        "kiem-tra-email.html",
+        accounts.CustomerPasswordResetDoneView.as_view(),
+        name="password_reset_done",
+    ),
+    path(
+        "dat-lai-mat-khau/<uidb64>/<token>/",
+        accounts.CustomerPasswordResetConfirmView.as_view(),
+        name="password_reset_confirm",
+    ),
+    path(
+        "da-doi-mat-khau.html",
+        accounts.CustomerPasswordResetCompleteView.as_view(),
+        name="password_reset_complete",
+    ),
     re_path(
         r"^(?P<product_slug>[\w-]+)-a(?P<product_id>[0-9]{1,18})\.html$",
         catalog.product,

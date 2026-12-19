@@ -1,5 +1,6 @@
 {% extends "shop/pages/account/base.html" %}
 
 {% block links %}
+    <a href="{% url 'shop:password_reset' %}">Quên mật khẩu?</a>
     <a href="{% url 'shop:register' %}">Tạo tài khoản mới</a>
 {% endblock %}
