@@ -1,0 +1,5 @@
+{% load format_currency_vietnam %}
+<ul>
+    <li><a href="{% url 'shop:cart' %}"><i class="fa fa-shopping-bag"></i> <span>{{item_cart_info.quantity_cart}}</span></a></li>
+</ul>
+<div class="header__cart__price">Tiền Hàng: <span>{{item_cart_info.total_cart|format_currency_vietnam}}</span></div>

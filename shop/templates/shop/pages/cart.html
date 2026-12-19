@@ -1,0 +1,88 @@
+{% extends "shop/layout.html" %}
+
+{% load static %}
+{% load format_currency_vietnam %}
+{% load get_price_old %}
+
+{% block content %}
+<section class="shoping-cart spad">
+    <div class="container">
+        {% if items_product_cart|length > 0 %}
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="shoping__cart__table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="shoping__product">Sản Phẩm</th>
+                                    <th>Đơn Giá</th>
+                                    <th>Số Lượng</th>
+                                    <th>Thành Tiền</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items_product_cart %}
+                                    <tr>
+                                        <td class="shoping__cart__item">
+                                            <img src="{{ item.product.image.url }}"
+                                                alt="{{ item.product.name }}" class="img_thumb_cart">
+                                            <h5>{{ item.product.name }}</h5>
+                                        </td>
+                                        <td class="shoping__cart__price">
+                                            <span class="price_old">{% get_price_old item.product.price item.product.price_sale %}</span>
+                                            <span>{{item.product.price_real|format_currency_vietnam}}</span>
+                                        </td>
+                                        <td class="shoping__cart__quantity">
+                                            <form action="{% url 'shop:update_cart' %}" method="post" class="quantity">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="productId" value="{{item.product.id}}">
+                                                <div class="pro-qty">
+                                                    <button name="action" value="decrease" aria-label="Giảm" class="dec qtybtn">−</button>
+                                                    <input aria-label="Số lượng" type="text" readonly value="{{item.quantity}}">
+                                                    <button name="action" value="increase" aria-label="Tăng" class="inc qtybtn">+</button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="shoping__cart__total">
+                                            {{ item.item_price|format_currency_vietnam }}
+                                        </td>
+                                        <td class="shoping__cart__item__close">
+                                            <form action="{% url 'shop:update_cart' %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="productId" value="{{item.product.id}}">
+                                                <button name="action" value="delete" aria-label="Xóa" class="icon_close"></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row justify-content-end">
+                <div class="col-lg-12">
+                    <div class="shoping__cart__btns">
+                        <a href="{% url 'shop:shop' %}" class="primary-btn cart-btn">Tiếp Tục Mua Hàng</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="shoping__checkout">
+                        <ul>
+                            <li>Tổng Tiền <span>{{ total_price|format_currency_vietnam }}</span></li>
+                        </ul>
+                        <a href="{% url 'shop:checkout' %}" class="primary-btn">Tiến Hành Đặt Hàng</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-lg-12 row justify-content-center pt-5 pb-5">
+                <img src="{% static 'shop/assets/img/empty-cart.jpg' %}">
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

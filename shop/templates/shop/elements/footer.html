@@ -1,0 +1,56 @@
+{% load static %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="footer__about">
+                <div class="footer__about__logo">
+                    <a href="{% url 'shop:index' %}"><img src="{% static 'shop/assets/img/logo-zendvn.png' %}" alt=""></a>
+                </div>
+                <ul>
+                    <li>Địa chỉ: Số 01, A01, Tòa Nhà Đạt Gia</li>
+                    <li>Số điện thoại: +84 383.308.983</li>
+                    <li>Email: training@zendvn.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-6 offset-lg-1">
+            <div class="footer__widget">
+                <h6>Liên Kết Hữu Ích</h6>
+                <ul>
+                    <li><a href="{% url 'shop:shop' %}">Cửa hàng</a></li>
+                    <li><a href="{% url 'shop:contact' %}">Liên hệ</a></li>
+                    <li><a href="{% url 'about' %}">Giới thiệu</a></li>
+                </ul>
+                <ul>
+                    <li><a href="{% url 'shop:cart' %}">Giỏ hàng</a></li>
+                    <li><a href="{% url 'shop:check_order' %}">Tra cứu đơn hàng</a></li>
+                    <li><a href="{% url 'index' %}">Tin tức</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-12">
+            <div class="footer__widget">
+                <h6>Danh mục sản phẩm</h6>
+                <ul style="width:100%">
+                    {% for category in items_category_menu %}
+                    <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="footer__copyright">
+                <div class="footer__copyright__text">
+                    <p><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                        Copyright &copy;
+                        <script>document.write(new Date().getFullYear());</script> Giao diện <a href="https://colorlib.com/" rel="noopener">Colorlib</a>
+                        <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                    </p>
+                </div>
+                <div class="footer__copyright__payment"><img src="{% static 'shop/assets/img/payment-item.png' %}" alt=""></div>
+            </div>
+        </div>
+    </div>
+</div>
