@@ -46,9 +46,26 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 | Tìm sản phẩm, lọc giá và phân trang | `shop/views/catalog.py`, `shop/templates/shop/pages/category/` |
 | Tính giá và cập nhật giỏ hàng | `shop/cart.py`, `shop/views/cart.py`, `shop/templates/shop/pages/cart/` |
 | Đặt hàng, tra cứu và liên hệ | `shop/views/orders.py` |
+| Đăng ký, đăng nhập và quên mật khẩu | `shop/views/accounts.py`, `shop/forms.py`, `shop/templates/shop/pages/account/` |
 | Xem bài viết, chuyên mục và nguồn tin | `news/views.py` |
 
 Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/shop.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
+
+## Tài khoản khách hàng
+
+Khách có thể đặt hàng mà không cần đăng nhập. Trên máy tính, các liên kết tài khoản nằm ở góc trên bên phải của cửa hàng. Trên điện thoại, mở menu ☰.
+
+1. Mở [Đăng ký](http://127.0.0.1:8000/dang-ky.html), nhập tên đăng nhập, email và mật khẩu hai lần. Mỗi email chỉ dùng để đăng ký một tài khoản khách hàng.
+2. Sau khi đăng ký, dùng **tên đăng nhập** và mật khẩu ở [Đăng nhập](http://127.0.0.1:8000/dang-nhap.html). Giỏ hàng được giữ lại khi đăng nhập. Nếu vào từ giỏ hàng hoặc trang thanh toán, bạn sẽ quay lại trang đó.
+3. Khi chọn **Đăng xuất**, Django kết thúc phiên hiện tại, bao gồm giỏ hàng và mã đơn gần nhất. Tài khoản quản trị vẫn đăng nhập tại [Django Admin](http://127.0.0.1:8000/admin/).
+
+### Thử đặt lại mật khẩu
+
+1. Mở [Quên mật khẩu](http://127.0.0.1:8000/quen-mat-khau.html) và nhập email đã đăng ký.
+2. Với `MAIL_MODE=console` mặc định, Django in nội dung thư trong cửa sổ máy chủ. Tìm dòng chứa `/dat-lai-mat-khau/`, sao chép toàn bộ liên kết và mở trong trình duyệt. Nếu dùng SMTP, kiểm tra hộp thư đã đăng ký. Trang xác nhận hiển thị cùng một thông báo dù email có khớp với tài khoản hay không.
+3. Nhập mật khẩu mới hai lần rồi đăng nhập lại. Liên kết có hiệu lực trong 1 giờ và hết hiệu lực sau khi đổi mật khẩu thành công. Không chia sẻ liên kết này.
+
+Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_accounts`.
 
 ## Kiểm tra nhanh chức năng
 
@@ -89,7 +106,7 @@ Mặc định cứ dùng SQLite. Muốn dùng MariaDB, hãy tạo một cơ sở
 
 Nếu muốn thay đổi cấu hình, sao chép `.env.example` thành `.env` và khởi động lại máy chủ sau khi sửa.
 
-- `MAIL_MODE=console` chỉ in nội dung thư ra cửa sổ máy chủ. Chỉ dùng dữ liệu giả khi thử. Muốn gửi thật, đặt `MAIL_MODE=smtp` và điền các trường `EMAIL_*`, `DEFAULT_FROM_EMAIL`. Trường `ADMIN_EMAIL_RECEIVE` là địa chỉ nhận bản sao ẩn, có thể bỏ trống.
+- `MAIL_MODE=console` chỉ in nội dung thư ra cửa sổ máy chủ. Chỉ dùng dữ liệu giả khi thử. Muốn gửi thật, đặt `MAIL_MODE=smtp` và điền các trường `EMAIL_*`, `DEFAULT_FROM_EMAIL`. Trường `ADMIN_EMAIL_RECEIVE` là địa chỉ nhận bản sao ẩn của thư đặt hàng và liên hệ, có thể bỏ trống. Thư đặt lại mật khẩu chỉ gửi cho khách hàng.
 - `LIVE_RSS=0` dùng tệp mẫu cho VnExpress. Hai nguồn còn lại sẽ báo chưa có tin trực tuyến. Đặt `LIVE_RSS=1` để thử tải RSS. Đặt `LIVE_PRICES=1` nếu cần hai bảng giá từ dịch vụ ngoài ở `news/define.py`. Khi nguồn không trả về dữ liệu hợp lệ, bảng giá được ẩn.
 - Bản đồ Google, phông chữ trực tuyến và liên kết tới báo gốc phụ thuộc mạng. Trang chính vẫn dùng được khi chặn các dịch vụ này.
 
