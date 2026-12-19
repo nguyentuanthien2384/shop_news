@@ -1,7 +1,10 @@
 from django.contrib import admin
+from django.db import models
 from django.db.models import F
 from django.http.request import HttpRequest
 from django.utils.html import format_html
+
+from mysite.forms import AdminImageField
 
 from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
@@ -19,6 +22,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 
 class ProductAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
     list_display = (
         "display_image",
         "name",
