@@ -13,9 +13,9 @@ from shop.define import (
     NOTIFY_ORDER_CHECK_NOT_NULL,
     NOTIFY_ORDER_SUCCESS,
 )
-from shop.forms import CheckoutForm, ContactForm
+from shop.forms import CheckoutForm, ContactForm, is_customer
 from shop.helpers import generate_order_code
-from shop.models import Order, OrderItem
+from shop.models import CustomerProfile, Order, OrderItem
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
 
 
@@ -23,7 +23,13 @@ def checkout(request):
     lines = cart_lines(request)
     if not lines:
         return redirect("shop:cart")
-    form = CheckoutForm(request.POST if request.method == "POST" else None)
+    initial = {}
+    if request.method == "GET" and is_customer(request.user):
+        initial["email"] = request.user.email
+        profile = CustomerProfile.objects.filter(user=request.user).first()
+        if profile:
+            initial.update(name=profile.name, phone=profile.phone, address=profile.address)
+    form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial)
     total = sum(line["item_price"] for line in lines)
     if form.is_valid():
         with transaction.atomic():

@@ -1,0 +1,9 @@
+{% extends "shop/pages/account/base.html" %}
+
+{% block introduction %}
+    <p class="text-break">
+        <strong>Tên đăng nhập</strong> {{ user.username }}<br>
+        <strong>Email</strong> {{ user.email }}
+    </p>
+    <p>Thông tin dưới đây sẽ được điền sẵn khi bạn thanh toán.</p>
+{% endblock %}

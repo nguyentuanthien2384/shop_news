@@ -14,12 +14,36 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from shop.decorators import customer_required
 from shop.forms import (
     CustomerLoginForm,
     CustomerPasswordResetForm,
+    CustomerProfileForm,
     CustomerRegistrationForm,
     is_customer,
 )
+from shop.models import CustomerProfile
+
+
+@never_cache
+@customer_required
+@require_http_methods(["GET", "POST"])
+def profile(request):
+    profile = CustomerProfile.objects.filter(user=request.user).first()
+    form = CustomerProfileForm(
+        request.POST if request.method == "POST" else None,
+        instance=profile or CustomerProfile(user=request.user),
+    )
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Đã cập nhật hồ sơ cá nhân.")
+        return redirect("shop:profile")
+
+    return render(
+        request,
+        "shop/pages/account/profile.html",
+        {"title_page": "Hồ sơ cá nhân", "form": form, "submit_label": "Lưu thay đổi"},
+    )
 
 
 @sensitive_post_parameters("password1", "password2")

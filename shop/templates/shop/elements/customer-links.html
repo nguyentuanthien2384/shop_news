@@ -1,6 +1,12 @@
 <div class="header__top__right__auth customer-links">
     {% if user.is_authenticated %}
-        <span class="customer-name"><i class="fa fa-user" aria-hidden="true"></i> {{ user.username }}</span>
+        {% if user.is_staff or user.is_superuser %}
+            <span class="customer-name">{{ user.username }}</span>
+        {% else %}
+            <a class="customer-name" href="{% url 'shop:profile' %}" title="Hồ sơ cá nhân">
+                <i class="fa fa-user" aria-hidden="true"></i> {{ user.username }}
+            </a>
+        {% endif %}
         <form method="post" action="{% url 'shop:logout' %}" hx-disabled-elt="find button">
             {% csrf_token %}
             <button type="submit">Đăng xuất</button>

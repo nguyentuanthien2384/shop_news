@@ -93,11 +93,17 @@
     text-decoration: underline;
 }
 
+.customer-account .checkout__input textarea {
+    padding: 12px;
+    color: #252525;
+}
+
 .customer-account .checkout__input input {
     color: #252525;
     padding: 0 12px;
 }
 
+.customer-account textarea:focus,
 .customer-account input:focus {
     outline: 2px solid #7fad39;
 }
