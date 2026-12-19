@@ -10,7 +10,7 @@
     <div class="container">
         <div class="checkout__form">
             <h4>Thông Tin Người Nhận</h4>
-            <form action="{% url 'shop:checkout' %}" method="post">
+            <form action="{% url 'shop:checkout' %}" method="post" hx-disabled-elt="find button">
                 {% csrf_token %}
                 <div class="row">
                     <div class="col-lg-8 col-md-6">

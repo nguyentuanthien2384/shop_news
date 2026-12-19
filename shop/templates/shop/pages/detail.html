@@ -26,7 +26,9 @@
                         <span class="price_old">{% get_price_old item_product.price item_product.price_sale %}</span>
                     </div>
                     <p>{{item_product.summary}}</p>
-                    <form action="{% url 'shop:add_to_cart' %}" method="post">
+                    <form action="{% url 'shop:add_to_cart' %}" method="post"
+                          hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice"
+                          hx-disabled-elt="find button">
                         {% csrf_token %}
                         <div class="product__details__quantity">
                             <div class="quantity">

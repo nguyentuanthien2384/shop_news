@@ -16,6 +16,7 @@ function initializePage() {
 document.addEventListener('DOMContentLoaded', initializePage);
 document.addEventListener('htmx:afterSwap', event => {
     if (event.target === document.body) initializePage();
+    if (event.target.id === 'notice') showNotice(event.target.textContent.trim());
 });
 
 // Hủy bộ hẹn giờ của slider trước khi HTMX gỡ trang cũ.

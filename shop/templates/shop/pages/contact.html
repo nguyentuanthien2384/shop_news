@@ -44,7 +44,7 @@
                     bên dưới, sau khi nhận được thông tin này chúng tôi sẽ liên hệ với các bạn trong thời gian sớm
                     nhất.</p>
                 <form class="contact_form" id="contact_form" name="contact_form" action="{% url 'shop:contact' %}"
-                    method="post">
+                    method="post" hx-disabled-elt="find button">
                     {% csrf_token %}
                     <div class="row">
                         <div class="col-sm-12">

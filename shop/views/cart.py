@@ -9,17 +9,29 @@ from shop.helpers import numeric
 from .catalog import products
 
 
-def cart(request):
+def cart_context(request):
     lines = cart_lines(request)
-    return render(
-        request,
-        APP_PATH_PAGES + "cart.html",
-        {
-            "title_page": "Giỏ Hàng",
-            "items_product_cart": lines,
-            "total_price": sum(line["item_price"] for line in lines),
-        },
-    )
+    return {
+        "items_product_cart": lines,
+        "total_price": sum(line["item_price"] for line in lines),
+    }
+
+
+def cart(request):
+    context = cart_context(request)
+    context["title_page"] = "Giỏ Hàng"
+    return render(request, APP_PATH_PAGES + "cart.html", context)
+
+
+def cart_response(request, notice, *, update_items=False, error=False):
+    if request.headers.get("HX-Request") != "true":
+        if error:
+            messages.error(request, notice)
+        return redirect("shop:cart")
+
+    context = cart_context(request) if update_items else {}
+    context.update(notice=notice, update_items=update_items)
+    return render(request, APP_PATH_PAGES + "cart/update.html", context)
 
 
 @require_POST
@@ -27,17 +39,21 @@ def add_to_cart(request):
     product_id = numeric(request.POST.get("id", ""), 18)
     quantity = int(numeric(request.POST.get("quantity", ""), 3) or 0)
     if not product_id or not 1 <= quantity <= MAX_QUANTITY:
-        messages.error(request, f"Vui lòng chọn số lượng từ 1 đến {MAX_QUANTITY}.")
-        return redirect("shop:cart")
+        return cart_response(
+            request, f"Vui lòng chọn số lượng từ 1 đến {MAX_QUANTITY}.", error=True
+        )
+
     product = get_object_or_404(products(), pk=product_id)
     key = str(product.pk)
     saved = request.session.get("cart", {})
     if saved.get(key, 0) + quantity > MAX_QUANTITY:
-        messages.error(request, f"Mỗi sản phẩm tối đa {MAX_QUANTITY} đơn vị trong giỏ.")
-    else:
-        saved[key] = saved.get(key, 0) + quantity
-        request.session["cart"] = saved
-    return redirect("shop:cart")
+        return cart_response(
+            request, f"Mỗi sản phẩm tối đa {MAX_QUANTITY} đơn vị trong giỏ.", error=True
+        )
+
+    saved[key] = saved.get(key, 0) + quantity
+    request.session["cart"] = saved
+    return cart_response(request, f"Đã thêm {quantity} × {product.name} vào giỏ hàng.")
 
 
 @require_POST
@@ -45,12 +61,24 @@ def update_cart(request):
     saved = request.session.get("cart", {})
     key = request.POST.get("productId")
     action = request.POST.get("action")
-    if key in saved:
-        if action == "delete" or (action == "decrease" and saved[key] == 1):
-            del saved[key]
-        elif action == "decrease":
-            saved[key] -= 1
-        elif action == "increase" and saved[key] < MAX_QUANTITY:
-            saved[key] += 1
-        request.session["cart"] = saved
-    return redirect("shop:cart")
+    if key not in saved or action not in {"increase", "decrease", "delete"}:
+        return cart_response(request, "Giỏ hàng không thay đổi.", update_items=True)
+
+    notice = "Đã cập nhật giỏ hàng."
+    if action == "delete" or (action == "decrease" and saved[key] == 1):
+        del saved[key]
+        notice = "Đã xóa sản phẩm khỏi giỏ hàng."
+    elif action == "increase":
+        if saved[key] >= MAX_QUANTITY:
+            return cart_response(
+                request,
+                f"Mỗi sản phẩm tối đa {MAX_QUANTITY} đơn vị trong giỏ.",
+                update_items=True,
+                error=True,
+            )
+        saved[key] += 1
+    else:
+        saved[key] -= 1
+
+    request.session["cart"] = saved
+    return cart_response(request, notice, update_items=True)
