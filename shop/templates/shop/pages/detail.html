@@ -1,7 +1,6 @@
 {% extends "shop/layout.html" %}
 
 {% load static %}
-{% load render_share_shop %}
 {% load format_currency_vietnam %}
 {% load get_price_old %}
 
@@ -12,7 +11,8 @@
         <div class="row">
             <div class="col-lg-6 col-md-6">
                 <div class="product__details__pic">
-                    <div class="product__details__pic__item">
+                    <div class="product__details__pic__item position-relative">
+                        {% include 'shop/pages/share/favorite-button.html' with item=item_product %}
                         <img class="product__details__pic__item--large"
                             src="{{item_product.image.url}}" alt="">
                     </div>
@@ -80,7 +80,7 @@
         </div>
         <div class="row">
 
-            {% render_share_shop 'product-grid.html' items_product_related %}
+            {% include 'shop/pages/share/product-grid.html' with items=items_product_related keyword='' %}
 
         </div>
     </div>

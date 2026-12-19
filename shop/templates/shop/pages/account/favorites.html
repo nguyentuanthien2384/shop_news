@@ -1,0 +1,18 @@
+{% extends "shop/layout.html" %}
+
+{% block content %}
+<section class="container py-5">
+    {% include 'shop/elements/account-nav.html' %}
+    {% if favorite_page %}
+        <div class="row">
+            {% include 'shop/pages/share/product-grid.html' with items=favorite_page keyword="" %}
+        </div>
+        {% include 'shop/elements/account-pagination.html' with page=favorite_page %}
+    {% else %}
+        <div class="text-center">
+            <p>Bạn chưa có sản phẩm yêu thích nào.</p>
+            <a href="{% url 'shop:shop' %}" class="primary-btn">Xem sản phẩm</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -28,9 +28,8 @@
                     <div class="featured__item__pic">
                         <img class="plant-cover" src="{{ item.image.url }}" alt="{{ item.name }}"
                              {% if not forloop.parentloop.first or forloop.counter > 4 %}loading="lazy"{% endif %}>
+                        {% include 'shop/pages/share/favorite-button.html' %}
                         <ul class="featured__item__pic__hover">
-                            
-                            
                             <li><a href="{{item.get_absolute_url}}"><i class="fa fa-shopping-cart"></i></a></li>
                         </ul>
                     </div>

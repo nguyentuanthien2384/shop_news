@@ -7,6 +7,7 @@
                 <i class="fa fa-user" aria-hidden="true"></i> {{ user.username }}
             </a>
             <a href="{% url 'shop:order_history' %}" title="Lịch sử mua hàng">Đơn mua</a>
+            <a href="{% url 'shop:favorites' %}" title="Sản phẩm yêu thích"><i class="fa fa-heart" aria-hidden="true"></i>Yêu thích</a>
         {% endif %}
         <form method="post" action="{% url 'shop:logout' %}" hx-disabled-elt="find button">
             {% csrf_token %}

@@ -1,5 +1,3 @@
-{% load render_share_shop %}
-
 <div class="container">
     <div class="row">
         <div class="col-lg-3 col-md-5">
@@ -14,7 +12,7 @@
             <div class="row">
 
                 {% if items_product %}
-                    {% render_share_shop 'product-grid.html' items_product params.keyword %}
+                    {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword %}
                 {% else %}<p class="col-12">Không có sản phẩm phù hợp.</p>{% endif %}
 
             </div>

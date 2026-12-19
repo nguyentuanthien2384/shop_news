@@ -1,12 +1,17 @@
 import re
 
 from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, render
+from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
 from news.models import Article
 
+from shop.decorators import customer_required
 from shop.define import (
     APP_PATH_PAGES,
     APP_VALUE_STATUS_ACTIVE,
@@ -21,14 +26,67 @@ from shop.define import (
     SETTING_PRODUCT_TOTAL_ITEMS_RELATED,
     SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX,
 )
+from shop.forms import is_customer
 from shop.helpers import chunked, numeric
-from shop.models import Category, PlantingMethod, Product
+from shop.models import Category, Favorite, PlantingMethod, Product
 
 
 def products():
     return Product.objects.filter(
         status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE
     )
+
+
+def favorite_ids(request):
+    if not is_customer(request.user):
+        return set()
+    return set(Favorite.objects.filter(customer=request.user).values_list("product_id", flat=True))
+
+
+@never_cache
+@customer_required
+def favorites(request):
+    items = products().filter(favorite__customer=request.user).order_by("-favorite__pk")
+    page = Paginator(items, SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE).get_page(request.GET.get("page"))
+    return render(
+        request,
+        APP_PATH_PAGES + "account/favorites.html",
+        {"title_page": "Sản phẩm yêu thích", "favorite_page": page},
+    )
+
+
+@require_POST
+def update_favorite(request):
+    product_id = numeric(request.POST.get("product_id", ""), 18)
+    item = get_object_or_404(products(), pk=product_id or 0)
+    if not is_customer(request.user):
+        # Khi phiên hết hạn, mở trang đăng nhập thay vì chèn biểu mẫu vào nút tim.
+        login_url = reverse("shop:login", query={"next": item.get_absolute_url()})
+        if request.headers.get("HX-Request") == "true":
+            return HttpResponse(headers={"HX-Location": login_url})
+        return redirect(login_url)
+
+    action = request.POST.get("action")
+    if action == "add":
+        Favorite.objects.get_or_create(customer=request.user, product=item)
+    elif action == "remove":
+        Favorite.objects.filter(customer=request.user, product=item).delete()
+    else:
+        return HttpResponseBadRequest("Thao tác không hợp lệ.")
+
+    # Xóa ngay trên danh sách yêu thích thì cần cập nhật cả phân trang.
+    page = numeric(request.POST.get("favorite_page", ""))
+    if page:
+        query = {"page": page} if page != "1" else None
+        return redirect(reverse("shop:favorites", query=query))
+
+    if request.headers.get("HX-Request") == "true":
+        return render(
+            request,
+            APP_PATH_PAGES + "share/favorite-button.html",
+            {"item": item, "favorite_ids": {item.pk} if action == "add" else set()},
+        )
+    return redirect(item)
 
 
 def index(request):
@@ -58,6 +116,7 @@ def index(request):
         APP_PATH_PAGES + "index.html",
         {
             "title_page": "Trang chủ",
+            "favorite_ids": favorite_ids(request),
             "latest_articles": Article.objects.select_related("category").filter(
                 status="published", category__status="published", publish_date__lte=timezone.now()
             ).order_by("-publish_date")[:3],
@@ -84,6 +143,7 @@ def product(request, product_slug, product_id):
         APP_PATH_PAGES + "detail.html",
         {
             "title_page": item_product.name,
+            "favorite_ids": favorite_ids(request),
             "item_product": item_product,
             "items_product_related": items_product_related,
         },
@@ -157,6 +217,7 @@ def category(request, category_slug="shop"):
         APP_PATH_PAGES + template,
         {
             "title_page": item_category.name if item_category else "Cửa Hàng",
+            "favorite_ids": favorite_ids(request),
             "item_category": item_category,
             "items_product": items_product,
             "params": params,

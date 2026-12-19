@@ -1,0 +1,30 @@
+{% if not user.is_authenticated %}
+    <a class="favorite-button" href="{% url 'shop:login' %}?next={{ request.get_full_path|urlencode:'' }}"
+       title="Đăng nhập để lưu sản phẩm" aria-label="Đăng nhập để lưu {{ item.name }}">
+        <i class="fa fa-heart-o" aria-hidden="true"></i>
+    </a>
+{% elif not user.is_staff and not user.is_superuser %}
+    {% url 'shop:update_favorite' as update_url %}
+    <form method="post" action="{{ update_url }}" hx-disabled-elt="find button"
+          {% if favorite_page %}hx-swap="innerHTML show:none" hx-push-url="false"
+          {% else %}hx-post="{{ update_url }}" hx-target="this" hx-swap="outerHTML"{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ item.pk }}">
+        {% if favorite_page %}
+            <input type="hidden" name="favorite_page" value="{{ favorite_page.number }}">
+        {% endif %}
+        {% if favorite_page or item.pk in favorite_ids %}
+            <input type="hidden" name="action" value="remove">
+            <button type="submit" class="favorite-button" aria-pressed="true"
+                    title="Bỏ yêu thích" aria-label="Bỏ yêu thích {{ item.name }}">
+                <i class="fa fa-heart" aria-hidden="true"></i>
+            </button>
+        {% else %}
+            <input type="hidden" name="action" value="add">
+            <button type="submit" class="favorite-button" aria-pressed="false"
+                    title="Thêm vào yêu thích" aria-label="Thêm {{ item.name }} vào yêu thích">
+                <i class="fa fa-heart-o" aria-hidden="true"></i>
+            </button>
+        {% endif %}
+    </form>
+{% endif %}
