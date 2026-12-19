@@ -6,6 +6,8 @@ services:
       - "127.0.0.1:8001:8000"
     environment:
       DJANGO_DEBUG: "1"
+      DJANGO_SESSION_COOKIE_NAME: shopnews_demo_session
+      DJANGO_CSRF_COOKIE_NAME: shopnews_demo_csrf
       DB_ENGINE: sqlite
       MAIL_MODE: console
     volumes:
