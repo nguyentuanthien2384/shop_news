@@ -34,9 +34,26 @@ python3.12 start.py
 
 Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối để tự cài và chạy trang công khai. Lệnh `--setup` dừng sau khi cài đặt và nạp mẫu. Lệnh `--admin` tạo tài khoản mới.
 
+## Cách chuyển trang và cập nhật giỏ hàng
+
+Django vẫn xử lý URL, đọc dữ liệu và trả về HTML. Tệp `templates/base.html` dùng `hx-boost` để HTMX thay nội dung trang khi bạn mở liên kết nội bộ hoặc gửi biểu mẫu. Trình duyệt giữ nguyên tài liệu, cập nhật địa chỉ và tiêu đề. Trang quản trị Django và các liên kết ra ngoài vẫn mở theo cách thông thường.
+
+HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các bước cài đặt Python ở trên. Khi tắt JavaScript, các liên kết và biểu mẫu Django vẫn gửi yêu cầu theo cách truyền thống.
+
+| Muốn tìm hiểu | Tệp nên đọc |
+| --- | --- |
+| Chuyển trang, đổi giao diện cửa hàng và tin tức | `templates/base.html`, `static/site.js` |
+| Tìm sản phẩm, lọc giá và phân trang | `shop/views/catalog.py`, `shop/templates/shop/pages/category/` |
+| Tính giá và cập nhật giỏ hàng | `shop/cart.py`, `shop/views/cart.py`, `shop/templates/shop/pages/cart/` |
+| Đặt hàng, tra cứu và liên hệ | `shop/views/orders.py` |
+| Xem bài viết, chuyên mục và nguồn tin | `news/views.py` |
+
+Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/shop.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
+
 ## Kiểm tra nhanh chức năng
 
 - Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
+- Mở giỏ hàng bằng biểu tượng túi ở đầu trang. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền và số lượng ở đầu trang cùng thay đổi.
 - Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Phiên vừa đặt đơn hiển thị thêm thông tin người nhận. Phiên khác chỉ hiện mã, ngày và trạng thái.
 - Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
 - Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
