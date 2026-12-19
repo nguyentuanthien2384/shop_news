@@ -6,6 +6,7 @@
             <a class="customer-name" href="{% url 'shop:profile' %}" title="Hồ sơ cá nhân">
                 <i class="fa fa-user" aria-hidden="true"></i> {{ user.username }}
             </a>
+            <a href="{% url 'shop:order_history' %}" title="Lịch sử mua hàng">Đơn mua</a>
         {% endif %}
         <form method="post" action="{% url 'shop:logout' %}" hx-disabled-elt="find button">
             {% csrf_token %}

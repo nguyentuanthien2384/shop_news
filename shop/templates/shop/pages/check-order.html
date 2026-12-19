@@ -24,7 +24,7 @@
                         <article class="card">
                             <div class="card-body row">
                                 <div class="col"> <strong>Ngày đặt hàng:</strong> <br>{{item_order.created|date:"d/m/Y"}} </div>
-                                {% if item_order.code == request.session.last_order %}
+                                {% if show_recipient %}
                                 <div class="col"> <strong>Tên người nhận:</strong> <br>{{item_order.name}}  </div>
                                 <div class="col"> <strong>Số điện thoại:</strong> <br> <i class="fa fa-phone"></i> {{item_order.phone}}  </div>
                                 <div class="col"> <strong>Địa chỉ nhận:</strong> <br> {{item_order.address}}  </div>

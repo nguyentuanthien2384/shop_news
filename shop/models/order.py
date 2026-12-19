@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils.timezone import now
 
@@ -9,6 +10,13 @@ from shop.define import (
 
 
 class Order(models.Model):
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="orders",
+    )
     code = models.CharField(max_length=10, unique=True)
     email = models.EmailField()
     name = models.CharField(max_length=100)
@@ -25,6 +33,15 @@ class Order(models.Model):
 
     class Meta:
         verbose_name_plural = TABLE_ORDER_SHOW
+
+    @property
+    def status_label(self):
+        return {
+            "order": "Chờ xác nhận",
+            "confirm": "Đã xác nhận",
+            "delivery": "Đang giao hàng",
+            "finish": "Giao thành công",
+        }.get(self.status, self.get_status_display())
 
     def __str__(self):
         return self.name

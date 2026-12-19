@@ -12,6 +12,9 @@
             {% if order_code %}
             <p>Mã đơn hàng của bạn là <strong id="order-code">{{ order_code }}</strong>.
                 <a href="{% url 'shop:check_order' %}">Kiểm tra đơn hàng</a></p>
+            {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+                <p><a href="{% url 'shop:order_history' %}">Xem lịch sử mua hàng</a></p>
+            {% endif %}
             {% endif %}
             <p>Chúng tôi sẽ liên hệ bạn trong thời gian sớm nhất.</p>
             <img src="{% static 'shop/assets/img/thank-you.gif' %}" alt="Thank You Image" class="img-fluid mt-4" style="height: 400px;">

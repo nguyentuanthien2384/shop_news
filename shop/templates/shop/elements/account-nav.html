@@ -1,0 +1,6 @@
+<nav class="account-nav d-flex flex-wrap justify-content-center mb-4" aria-label="Tài khoản">
+    {% with current=request.resolver_match.url_name %}
+        <a href="{% url 'shop:profile' %}" {% if current == "profile" %}aria-current="page"{% endif %}>Hồ sơ cá nhân</a>
+        <a href="{% url 'shop:order_history' %}" {% if current == "order_history" %}aria-current="page"{% endif %}>Lịch sử mua hàng</a>
+    {% endwith %}
+</nav>

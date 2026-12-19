@@ -1,5 +1,7 @@
 {% extends "shop/pages/account/base.html" %}
 
+{% block navigation %}{% include 'shop/elements/account-nav.html' %}{% endblock %}
+
 {% block introduction %}
     <p class="text-break">
         <strong>Tên đăng nhập</strong> {{ user.username }}<br>

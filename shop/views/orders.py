@@ -1,9 +1,12 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 
 from shop.cart import cart_lines
+from shop.decorators import customer_required
 from shop.define import (
     APP_PATH_PAGES,
     NOTIFY_CONTACT_SUCCESS,
@@ -19,6 +22,7 @@ from shop.models import CustomerProfile, Order, OrderItem
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
 
 
+@never_cache
 def checkout(request):
     lines = cart_lines(request)
     if not lines:
@@ -34,6 +38,8 @@ def checkout(request):
     if form.is_valid():
         with transaction.atomic():
             order = form.save(commit=False)
+            if is_customer(request.user):
+                order.customer = request.user
             order.code = generate_order_code()
             order.total = total
             order.quantity = sum(line["quantity"] for line in lines)
@@ -97,6 +103,23 @@ def contact(request):
     return render(request, APP_PATH_PAGES + "contact.html", {"title_page": "Liên Hệ", "form": form})
 
 
+@never_cache
+@customer_required
+def order_history(request):
+    orders = (
+        Order.objects.filter(customer=request.user)
+        .order_by("-created", "-pk")
+        .prefetch_related("orderitem_set__product")
+    )
+    page = Paginator(orders, 5).get_page(request.GET.get("page"))
+    return render(
+        request,
+        APP_PATH_PAGES + "account/order_history.html",
+        {"title_page": "Lịch sử mua hàng", "orders": page},
+    )
+
+
+@never_cache
 def check_order(request):
     order_code = request.session.get("last_order", "")
     error, order = None, None
@@ -116,5 +139,9 @@ def check_order(request):
             "order_code": order_code,
             "error_message": error,
             "item_order": order,
+            "show_recipient": order and (
+                order.code == request.session.get("last_order")
+                or (request.user.is_authenticated and order.customer_id == request.user.pk)
+            ),
         },
     )

@@ -111,6 +111,7 @@ class OrderItemInline(admin.TabularInline):
 
 class OrderAdmin(admin.ModelAdmin):
     readonly_fields = (
+        "customer",
         "code",
         "name",
         "email",
@@ -123,6 +124,7 @@ class OrderAdmin(admin.ModelAdmin):
     )
     fields = (
         "status",
+        "customer",
         "code",
         "name",
         "email",

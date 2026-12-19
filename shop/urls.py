@@ -7,6 +7,7 @@ app_name = "shop"
 urlpatterns = [
     path("", catalog.index, name="index"),
     path("ho-so-ca-nhan.html", accounts.profile, name="profile"),
+    path("lich-su-mua-hang.html", orders.order_history, name="order_history"),
     path("dang-ky.html", accounts.register, name="register"),
     path("dang-nhap.html", accounts.CustomerLoginView.as_view(), name="login"),
     path("dang-xuat.html", accounts.CustomerLogoutView.as_view(), name="logout"),
