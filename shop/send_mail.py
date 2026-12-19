@@ -1,0 +1,83 @@
+import logging
+from smtplib import SMTPException
+from string import Template
+
+from django.conf import settings
+from django.core.mail import EmailMessage
+from django.utils.html import escape
+
+from .helpers import format_currency_vietnam
+
+template_contact = Template("""
+    <p>Chào bạn.</p>
+    <p>Sau đây là thông tin mà bạn đã để lại:</p>
+    <p>Họ Tên: $name</p>
+    <p>Email: $email</p>
+    <p>Số Điện Thoại: $phone</p>
+    <p>Lời Nhắn: $message</p>
+    <p>Chúng tôi sẽ liên hệ lại với bạn trong thời gian sớm nhất!</p>
+""")
+
+template_order = Template("""
+    <p>Chào bạn, cảm ơn bạn đã đặt hàng.</p>
+    <p>Sau đây là thông tin đơn hàng:</p>
+    <p>Mã Đơn Hàng: <b>$order_code</b></p>
+    <p>Họ Tên: $name</p>
+    <p>Email: $email</p>
+    <p>Số Điện Thoại: $phone</p>
+    <p>Địa Chỉ: $address</p>
+    <p>Tổng tiền: $total_order</p>
+    <p><b>Danh Sách Sản Phẩm:</b></p>
+    <ol>
+        $order_items
+    </ol>
+    <p>Bạn có thể kiểm tra trạng thái đơn hàng tại liên kết sau đây: <a href="$link_order_check">Kiểm tra đơn hàng</a></p>
+""")
+
+template_order_items = Template("""
+    <li>$product - Số lượng: $quantity - Đơn giá: $price - Thành tiền: $total</li>
+""")
+
+logger = logging.getLogger(__name__)
+
+
+def mail_content_order(order, lines, link_order_check):
+    items = "".join(
+        template_order_items.substitute(
+            product=escape(line["product"].name),
+            quantity=line["quantity"],
+            price=format_currency_vietnam(line["product"].price_real),
+            total=format_currency_vietnam(line["item_price"]),
+        )
+        for line in lines
+    )
+    return template_order.substitute(
+        order_code=order.code,
+        name=escape(order.name),
+        email=escape(order.email),
+        phone=escape(order.phone),
+        address=escape(order.address),
+        total_order=format_currency_vietnam(order.total),
+        order_items=items,
+        link_order_check=escape(link_order_check),
+    )
+
+
+def mail_content_contact(contact):
+    return template_contact.substitute(
+        name=escape(contact.name),
+        email=escape(contact.email),
+        phone=escape(contact.phone),
+        message=escape(contact.message),
+    )
+
+
+def send_mail(subject, content, email):
+    bcc = [settings.ADMIN_EMAIL_RECEIVE] if settings.ADMIN_EMAIL_RECEIVE else []
+    message = EmailMessage(subject, content, to=[email], bcc=bcc)
+    message.content_subtype = "html"
+    try:
+        return bool(message.send())
+    except (SMTPException, OSError, ValueError):
+        logger.warning("Không gửi được email xác nhận. Kiểm tra cấu hình email.")
+        return False
