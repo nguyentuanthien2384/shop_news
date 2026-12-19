@@ -1,0 +1,39 @@
+import os
+import secrets
+import subprocess
+import sys
+
+from django.conf import settings
+from django.test import SimpleTestCase
+
+
+class ProductionSettingsTests(SimpleTestCase):
+    def run_check(self, **overrides):
+        env = {
+            **os.environ,
+            "DJANGO_SETTINGS_MODULE": "mysite.settings",
+            "DJANGO_DEBUG": "0",
+            "DJANGO_ALLOWED_HOSTS": "shop.example.invalid",
+            "DJANGO_SECRET_KEY": secrets.token_urlsafe(55),
+            "DB_ENGINE": "sqlite",
+            "MAIL_MODE": "smtp",
+            "DJANGO_HSTS_SECONDS": "31536000",
+            "DJANGO_HSTS_INCLUDE_SUBDOMAINS": "1",
+            "DJANGO_HSTS_PRELOAD": "1",
+            **overrides,
+        }
+        return subprocess.run(
+            [sys.executable, "manage.py", "check", "--deploy", "--fail-level", "WARNING"],
+            cwd=settings.BASE_DIR, env=env, capture_output=True, encoding="utf-8",
+        )
+
+    def test_https_configuration_passes_deployment_checks(self):
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_missing_key_and_wildcard_host_are_rejected(self):
+        for key, value in [("DJANGO_SECRET_KEY", ""), ("DJANGO_ALLOWED_HOSTS", "*")]:
+            with self.subTest(setting=key):
+                result = self.run_check(**{key: value})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(key, result.stderr)
