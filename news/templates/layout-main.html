@@ -1,46 +1,18 @@
+{% extends "base.html" %}
 {% load static %}
-<!doctype html>
-<html class="no-js" lang="vi">
 
-<head>
-    {% include 'elements/head.html' %}
-</head>
-
-<body>
-    <!-- Preloader Start -->
-    <div id="preloader-active">
-        <div class="preloader d-flex align-items-center justify-content-center">
-            <div class="preloader-inner position-relative">
-                <div class="preloader-circle"></div>
-                <div class="preloader-img pere-text">
-                    <img src="{% static 'news/assets/img/logo/logo_zendvn.png' %}" alt="">
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Preloader Start -->
+{% block page %}
+<div id="news-page" data-favicon="{% static 'news/assets/img/logo/favicon.ico' %}">
     <header>
         {% include 'elements/header.html' %}
-        
     </header>
     <main>
-        {% block main_content %}
-        {% endblock %}
+        {% block main_content %}{% endblock %}
     </main>
     <footer>
         {% include 'elements/footer.html' %}
-        
     </footer>
-    <!-- Search model Begin -->
-        {% include 'elements/search.html' %}
-
-    <!-- Search model end -->
-
-    <!-- JS here -->
-
-    {% include 'elements/scripts.html' %}
-
-
-</body>
-
-</html>
+    {% include 'elements/search.html' %}
+    <a id="scrollUp" href="#" aria-label="Lên đầu trang" style="display:none"><i class="ti-arrow-up"></i></a>
+</div>
+{% endblock %}

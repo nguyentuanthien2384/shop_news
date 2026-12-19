@@ -1437,8 +1437,8 @@ ol {
 	border: none;
 	display: inline-block;
 	float: none;
-	height: 0;
-	line-height: 0;
+	height: 24px;
+	line-height: 24px;
 	padding-left: 18px;
 	padding-right: 30px;
 	font-size: 16px;
@@ -1458,7 +1458,7 @@ ol {
 	margin-top: 0;
 	right: 16px;
 	width: 8px;
-	top: -5px;
+	top: 7px;
 }
 
 .filter__sort .nice-select.open .list {
@@ -1472,7 +1472,7 @@ ol {
 .filter__sort .nice-select .list {
 	border-radius: 0;
 	margin-top: 0;
-	top: 15px;
+	top: 27px;
 }
 
 .filter__sort .nice-select .option {

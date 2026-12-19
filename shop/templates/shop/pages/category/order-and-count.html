@@ -1,13 +1,15 @@
-{% load query_to_string %}
 <div class="col-lg-4 col-md-5">
-    <div class="filter__sort">
+    <form class="filter__sort" method="get" action="{{ request.path }}">
         <span>Sắp Xếp</span>
-        <select id="sort-product">
-            <option value="?{% query_to_string params "order" "-price" %}" data-active="-price">GIÁ GIẢM DẦN</option>
-
-            <option value="?{% query_to_string params "order" "price" %}" data-active="price">GIÁ TĂNG DẦN</option>
+        {% for name, value in params.items %}
+            {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+        {% endfor %}
+        <select id="sort-product" name="order" aria-label="Sắp xếp theo giá">
+            <option value="-price">GIÁ GIẢM DẦN</option>
+            <option value="price" {% if params.order == 'price' %}selected{% endif %}>GIÁ TĂNG DẦN</option>
         </select>
-    </div>
+        <noscript><button type="submit">Sắp xếp</button></noscript>
+    </form>
 </div>
 <div class="col-lg-4 col-md-4">
     <div class="filter__found text-right">

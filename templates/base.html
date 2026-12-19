@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Cửa hàng cây cảnh và tin tức ZendVN">
+    <meta name="htmx-config" content='{"allowScriptTags":false,"historyRestoreAsHxRequest":false}'>
+    <title>{% block title %}{{ title_page }}{% endblock %}</title>
+
+    {% if request.resolver_match.namespace == 'shop' %}
+        <link rel="icon" href="{% static 'shop/assets/img/favicon.png' %}">
+        {% include 'shop/elements/head.html' with media='all' %}
+        {% include 'elements/head.html' with media='not all' %}
+    {% else %}
+        <link rel="icon" href="{% static 'news/assets/img/logo/favicon.ico' %}">
+        {% include 'shop/elements/head.html' with media='not all' %}
+        {% include 'elements/head.html' with media='all' %}
+    {% endif %}
+    <link rel="stylesheet" href="{% static 'site.css' %}">
+
+    <script defer src="{% static 'shop/assets/js/jquery-3.3.1.min.js' %}"></script>
+    <script defer src="{% static 'shop/assets/js/jquery.slicknav.js' %}"></script>
+    {% include 'shop/elements/scripts.html' %}
+    {% include 'elements/scripts.html' %}
+    <script defer src="{% static 'site.js' %}"></script>
+    <script defer src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}"></script>
+</head>
+<!-- Back/Forward lấy lại dữ liệu từ Django để giỏ hàng luôn đúng với phiên hiện tại. -->
+<body hx-boost="true" hx-history="false">
+    {% block page %}{% endblock %}
+    <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
