@@ -1,0 +1,64 @@
+# Deploy ShopNews on one HTTPS server
+
+[Project overview](../README.md) · [Local Docker demo](../compose.yaml) · [Production services](../compose.production.yaml)
+
+Use this setup for a small, single-server installation. Caddy serves static files and images, redirects HTTP to HTTPS, and forwards application requests to Gunicorn. Django stores orders, accounts and content in SQLite on a named Docker volume.
+
+The local demo and the production stack have separate project names and volumes. Production starts with **no sample records**. Both images include the public demo images listed in [`.dockerignore`](../.dockerignore). Replace course materials and review the public assets before publishing.
+
+## 1. Prepare the server
+
+Use a server with Docker Engine and the Docker Compose plugin. Point a domain you control to the server and make TCP ports 80 and 443 available to Caddy. Check any IPv6 records as well. Caddy uses the domain for [automatic HTTPS](https://caddyserver.com/docs/automatic-https).
+
+From a clean checkout on the server, create a private environment file.
+
+```sh
+cp docker/production.env.example .env.production
+chmod 600 .env.production
+```
+
+Open `.env.production` in an editor. Keep it out of Git and shared logs.
+
+| Variable | What to enter |
+| --- | --- |
+| `SITE_DOMAIN` | One hostname such as `shop.example.com`, without a scheme or path |
+| `DJANGO_SECRET_KEY` | A new random secret used only by this installation. Keep the same value across restarts. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS` | Your SMTP server and connection settings |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Credentials required by your SMTP provider |
+| `DEFAULT_FROM_EMAIL` | A sender address accepted by that provider |
+| `ADMIN_EMAIL_RECEIVE` | Optional copy of contact and order emails |
+
+Generate a key privately with `python3 -c "import secrets; print(secrets.token_urlsafe(64))"` or a password manager. Use single quotes around values containing dollar signs in the [Compose environment file](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/). Check the shell for existing environment variables that might override the file.
+
+## 2. Start the services
+
+Run the following on the server when you are ready to publish. The production configuration binds public HTTP and HTTPS ports. For a local demo use the default `docker compose up -d --build` instead.
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml config --quiet
+docker compose --env-file .env.production -f compose.production.yaml up -d --build
+docker compose --env-file .env.production -f compose.production.yaml ps
+docker compose --env-file .env.production -f compose.production.yaml logs --tail 40 web caddy
+```
+
+The [startup script](../docker/production.sh) checks deployment settings, applies migrations, creates the staff group, collects static files and starts Gunicorn. Wait for the worker to start before creating the first admin account.
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml exec web python manage.py createsuperuser
+docker compose --env-file .env.production -f compose.production.yaml exec web python manage.py check --deploy
+```
+
+Keep Gunicorn on the internal Docker network. The production settings trust the HTTPS header from [Caddy's reverse proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#defaults). Review [Django's proxy settings](https://docs.djangoproject.com/en/5.2/ref/settings/#secure-proxy-ssl-header) before changing that arrangement.
+
+## 3. Verify the installation
+
+1. Open the domain over HTTP. Confirm it redirects to the same host over HTTPS.
+2. Open `/admin/`, sign in and create a product category and a product with an image. Confirm the image and styles load over HTTPS. Only publish files intended for everyone to see.
+3. Register a test customer using a mailbox you control. Check a password reset email, place a small test order and verify its status in the customer account and admin.
+4. Review the [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/). The initial HSTS period is one hour. Warnings `security.W005` and `security.W021` are expected with the supplied defaults. Review subdomain coverage and [HSTS preload requirements](https://docs.djangoproject.com/en/5.2/ref/middleware/#http-strict-transport-security) before opting in.
+
+## Updates and backups
+
+Keep the project name stable so Compose reuses the same volumes. The `data` volume holds `/data/db.sqlite3`, `media` holds uploaded files, and `certificates` holds Caddy's certificate data. Django regenerates `static` during startup.
+
+Before upgrades, pause writes, take consistent backups of the database and uploaded files, and verify the backups can be restored. Keep a secure copy of the environment file. After updating the source, repeat step 2 without creating another admin. Avoid `down -v` on an installation you want to keep because it removes the named volumes.
