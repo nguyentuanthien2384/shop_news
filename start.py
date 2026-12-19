@@ -43,6 +43,7 @@ def main():
         stamp.write_text(digest)
     run("manage.py", "check")
     run("manage.py", "migrate", "--noinput")
+    run("manage.py", "setup_shop_staff")
     if args.admin:
         run("manage.py", "createsuperuser")
         return
