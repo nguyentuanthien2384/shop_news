@@ -86,6 +86,18 @@ Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Sc
 - Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
 - Vào [Tìm bài viết](http://127.0.0.1:8000/news/search.html), tìm từ “Phật”. Từ menu Tin tức có thể quay lại Cửa hàng.
 
+## Phân quyền trong cửa hàng
+
+Dự án dùng tài khoản, nhóm và quyền có sẵn của Django. Trình khởi động tự chạy `manage.py setup_shop_staff` sau khi tạo bảng. Lệnh này tạo nhóm **Nhân viên cửa hàng** một lần, giữ nguyên quyền đã chỉnh sửa và không tự gán người dùng vào nhóm.
+
+| Vai trò | Thao tác |
+| --- | --- |
+| Quản trị viên (superuser) | Quản lý dữ liệu, tài khoản và quyền trong Django Admin. |
+| Nhân viên cửa hàng | Xem sản phẩm và chi tiết đơn hàng, cập nhật trạng thái đơn và xử lý liên hệ. Nhóm này không cấp quyền sửa giá, xóa đơn hoặc quản lý tài khoản. |
+| Khách hàng | Đăng ký tại cửa hàng, quản lý hồ sơ và sản phẩm yêu thích, xem đơn mua của mình. |
+
+Để thử vai trò nhân viên, đăng nhập [Django Admin](http://127.0.0.1:8000/admin/) bằng tài khoản quản trị. Tạo người dùng riêng, bật **Staff status**, chọn nhóm **Nhân viên cửa hàng** và lưu. Giữ **Superuser status** tắt. Quyền cấp riêng và quyền từ các nhóm khác có thể mở rộng phạm vi trên.
+
 ## Dữ liệu và cấu hình
 
 | Thành phần | Chức năng |
@@ -133,6 +145,35 @@ Sau khi cài đặt, chạy các lệnh dưới đây bằng Python trong `.venv
 
 Lệnh cuối bật tự tải lại khi sửa mã. Khi kiểm thử với MySQL/MariaDB, Django cần quyền tạo và xóa cơ sở dữ liệu kiểm thử riêng. Dùng SQLite cho việc kiểm thử nếu tài khoản không có quyền đó.
 
+### Đo số truy vấn SQL
+
+Trình khởi động cài `requirements-dev.txt`, bao gồm [Django Debug Toolbar](https://django-debug-toolbar.readthedocs.io/en/stable/installation.html). Để xem số truy vấn, đặt `DJANGO_DEBUG=1` và `DJANGO_DEBUG_TOOLBAR=1` trong `.env`, khởi động lại rồi mở trực tiếp trang cần đo tại `127.0.0.1`. Chọn mục **SQL**. Khi dùng xong, đặt lại `DJANGO_DEBUG_TOOLBAR=0` rồi khởi động lại. Thanh công cụ chỉ dành cho máy cá nhân.
+
+Với dữ liệu mẫu SQLite, các lần mở trực tiếp trang cho kết quả dưới đây. Mỗi lần đo dùng cùng dữ liệu và tắt thanh công cụ.
+
+| Trang | Số truy vấn trước | Số truy vấn sau |
+| --- | ---: | ---: |
+| Trang chủ cửa hàng | 12 | 7 |
+| Trang chủ tin tức | 10 | 8 |
+| Chi tiết Cây Vạn Lộc | 4 | 3 |
+| Giỏ hàng hoặc thanh toán với một sản phẩm | 4 | 3 |
+| Quản trị danh sách 58 sản phẩm | 64 | 7 |
+
+Trong `shop/admin.py`, `select_related("category")` lấy danh mục cùng sản phẩm. `prefetch_related("planting_methods")` lấy các phương pháp trồng cho cả danh sách trong một truy vấn. Xem `shop/test_queries.py` để biết cách đếm và kiểm tra truy vấn.
+
+### Kiểm tra dữ liệu
+
+- Hồ sơ, liên hệ và thanh toán dùng chung quy tắc số điện thoại từ 8 đến 15 chữ số. Có thể dùng dấu cộng ở đầu, dấu cách, dấu chấm hoặc dấu gạch ngang. Địa chỉ tối đa 500 ký tự, lời nhắn tối đa 2.000 ký tự.
+- Giá bán phải lớn hơn 0. Giá khuyến mãi, nếu nhập, phải lớn hơn 0 và thấp hơn giá gốc.
+- Ảnh mới trong trang quản trị sản phẩm và bài viết phải là JPEG, PNG, WebP hoặc GIF có đuôi tệp khớp với nội dung, tối đa 5 MB và 20 triệu điểm ảnh.
+
 ## Trước khi đưa lên mạng
+
+`mysite/settings.py` chọn cấu hình theo `DJANGO_DEBUG`. Cấu hình dùng chung ở `settings_base.py`. Máy cá nhân dùng `settings_development.py` theo mặc định. Để kiểm tra `settings_production.py`, dùng một môi trường riêng có HTTPS.
+
+1. Cài thư viện từ `requirements.txt`. Đặt `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên riêng cho máy chủ và `DJANGO_ALLOWED_HOSTS` gồm các tên miền cụ thể, phân cách bằng dấu phẩy. Đặt `MAIL_MODE=smtp` và cấu hình gửi thư để tránh in thông tin khách hàng và liên kết đặt lại mật khẩu vào nhật ký.
+2. Chạy `python manage.py migrate`, `python manage.py setup_shop_staff`, `python manage.py collectstatic` và `python manage.py check --deploy` trong môi trường đó. Cấu hình triển khai chuyển HTTP sang HTTPS và yêu cầu cookie phiên, CSRF qua HTTPS.
+3. HSTS mặc định có hiệu lực một giờ. Hai cảnh báo `security.W005` và `security.W021` nhắc kiểm tra phạm vi tên miền con và tùy chọn preload. Chỉ bật `DJANGO_HSTS_INCLUDE_SUBDOMAINS` sau khi mọi tên miền con đều dùng HTTPS. Cân nhắc `DJANGO_HSTS_PRELOAD` và tăng `DJANGO_HSTS_SECONDS` theo [hướng dẫn HSTS của Django](https://docs.djangoproject.com/en/5.2/ref/middleware/#http-strict-transport-security).
+4. Dùng máy chủ WSGI hoặc ASGI phù hợp. Cấu hình phục vụ tệp tĩnh, giới hạn dung lượng tải lên ở máy chủ web và tách tệp người dùng khỏi mã thực thi. Chỉ cấp quyền sửa nội dung HTML và nguồn RSS cho người tin cậy. Xem [danh sách kiểm tra triển khai Django](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
 
 Trang thanh toán hiện **ghi nhận đơn hàng**, chưa thu tiền trực tuyến. Nội dung, thương hiệu, ảnh và thông tin liên hệ là dữ liệu khóa học. Cần thay bằng nội dung phù hợp trước khi kinh doanh. Không đưa `.env`, khóa cục bộ, thư thử hay dữ liệu khách hàng lên kho mã công khai.
