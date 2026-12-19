@@ -9,5 +9,6 @@
         <a href="{% url 'shop:login' %}{% if request.resolver_match.url_name == 'cart' or request.resolver_match.url_name == 'checkout' %}?next={{ request.path|urlencode }}{% endif %}">
             <i class="fa fa-user" aria-hidden="true"></i>Đăng nhập
         </a>
+        <a href="{% url 'shop:register' %}">Đăng ký</a>
     {% endif %}
 </div>

@@ -6,6 +6,7 @@ app_name = "shop"
 
 urlpatterns = [
     path("", catalog.index, name="index"),
+    path("dang-ky.html", accounts.register, name="register"),
     path("dang-nhap.html", accounts.CustomerLoginView.as_view(), name="login"),
     path("dang-xuat.html", accounts.CustomerLogoutView.as_view(), name="logout"),
     re_path(

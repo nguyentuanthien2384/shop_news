@@ -16,7 +16,7 @@
         {% include 'shop/elements/breadcrumb.html' %}
     </section>
     {% for message in messages %}
-        <div class="container mt-3 alert alert-warning" role="alert">{{ message }}</div>
+        <div class="container mt-3 alert {% if message.tags == 'success' %}alert-success{% else %}alert-warning{% endif %}" role="alert">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
     <footer class="footer spad">

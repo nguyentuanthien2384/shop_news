@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 from .models import Contact, Order
 
@@ -26,3 +26,22 @@ class CustomerLoginForm(AuthenticationForm):
         super().confirm_login_allowed(user)
         if user.is_staff or user.is_superuser:
             raise self.get_invalid_login_error()
+
+
+class CustomerRegistrationForm(UserCreationForm):
+    email = forms.EmailField(
+        label="Email",
+        max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+        help_text="Dùng để nhận liên kết đặt lại mật khẩu.",
+    )
+
+    class Meta(UserCreationForm.Meta):
+        fields = ("username", "email")
+        help_texts = {"username": "Dùng chữ cái, chữ số hoặc các ký tự @ . + - _"}
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower()
+        if self.Meta.model.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Email này đã được sử dụng.")
+        return email

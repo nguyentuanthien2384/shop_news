@@ -51,3 +51,52 @@ class LoginTests(TestCase):
         self.assertEqual(client.post(url).status_code, 403)
         self.assertRedirects(self.client.post(url), reverse("shop:index"))
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class RegistrationTests(TestCase):
+    def setUp(self):
+        self.url = reverse("shop:register")
+        password = token_urlsafe()
+        self.data = {
+            "username": "khach_hang",
+            "email": "Khach@example.invalid",
+            "password1": password,
+            "password2": password,
+        }
+
+    def test_registration_creates_an_ordinary_customer(self):
+        response = self.client.post(
+            self.url, {**self.data, "is_superuser": "1", "is_staff": "1"}, follow=True
+        )
+        self.assertRedirects(response, reverse("shop:login"))
+        self.assertContains(response, "Đăng ký thành công")
+        user = User.objects.get(username=self.data["username"])
+        self.assertEqual(user.email, "khach@example.invalid")
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.check_password(self.data["password1"]))
+
+    def test_duplicate_username_and_email(self):
+        User.objects.create_user("KHACH_HANG", "khach@example.invalid")
+        response = self.client.post(self.url, self.data)
+        self.assertIn("username", response.context["form"].errors)
+        self.assertContains(response, "Email này đã được sử dụng.")
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_invalid_registration_preserves_no_password(self):
+        for changes, field in [
+            ({"email": ""}, "email"),
+            ({"email": "sai"}, "email"),
+            ({"password2": token_urlsafe()}, "password2"),
+            ({"password1": "123", "password2": "123"}, "password2"),
+        ]:
+            with self.subTest(field=field):
+                response = self.client.post(self.url, {**self.data, **changes})
+                self.assertIn(field, response.context["form"].errors)
+                self.assertNotContains(response, self.data["password1"])
+        self.assertFalse(User.objects.exists())
+
+    def test_existing_session_cannot_register_another_customer(self):
+        self.client.force_login(User.objects.create_user("already_signed_in"))
+        self.assertRedirects(self.client.post(self.url, self.data), reverse("shop:index"))
+        self.assertEqual(User.objects.count(), 1)
