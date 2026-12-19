@@ -55,3 +55,8 @@
 .product__item__pic .plant-cover {
     object-position: top center;
 }
+
+/* Khi thay danh sách, giữ vị trí cuộn thay vì bám theo phần tử sắp bị gỡ. */
+#catalog, #cart-content {
+    overflow-anchor: none;
+}

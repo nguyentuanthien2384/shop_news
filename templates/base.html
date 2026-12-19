@@ -5,7 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Cửa hàng cây cảnh và tin tức ZendVN">
-    <meta name="htmx-config" content='{"allowScriptTags":false,"historyRestoreAsHxRequest":false}'>
+    {# Giữ nguyên các lớp và kiểu hiển thị mà slider và ô sắp xếp vừa thiết lập. #}
+    <meta name="htmx-config" content='{"allowScriptTags":false,"attributesToSettle":[],"historyRestoreAsHxRequest":false}'>
     <title>{% block title %}{{ title_page }}{% endblock %}</title>
 
     {% if request.resolver_match.namespace == 'shop' %}
