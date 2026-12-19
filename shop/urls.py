@@ -1,11 +1,13 @@
 from django.urls import path, re_path
 
-from .views import cart, catalog, orders
+from .views import accounts, cart, catalog, orders
 
 app_name = "shop"
 
 urlpatterns = [
     path("", catalog.index, name="index"),
+    path("dang-nhap.html", accounts.CustomerLoginView.as_view(), name="login"),
+    path("dang-xuat.html", accounts.CustomerLogoutView.as_view(), name="logout"),
     re_path(
         r"^(?P<product_slug>[\w-]+)-a(?P<product_id>[0-9]{1,18})\.html$",
         catalog.product,

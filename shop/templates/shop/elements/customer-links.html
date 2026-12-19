@@ -1,0 +1,13 @@
+<div class="header__top__right__auth customer-links">
+    {% if user.is_authenticated %}
+        <span class="customer-name"><i class="fa fa-user" aria-hidden="true"></i> {{ user.username }}</span>
+        <form method="post" action="{% url 'shop:logout' %}" hx-disabled-elt="find button">
+            {% csrf_token %}
+            <button type="submit">Đăng xuất</button>
+        </form>
+    {% else %}
+        <a href="{% url 'shop:login' %}{% if request.resolver_match.url_name == 'cart' or request.resolver_match.url_name == 'checkout' %}?next={{ request.path|urlencode }}{% endif %}">
+            <i class="fa fa-user" aria-hidden="true"></i>Đăng nhập
+        </a>
+    {% endif %}
+</div>

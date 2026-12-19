@@ -119,6 +119,8 @@ elif DB_ENGINE == "sqlite":
 else:
     raise ImproperlyConfigured("DB_ENGINE phải là sqlite hoặc mysql.")
 
+LOGIN_URL = "shop:login"
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",

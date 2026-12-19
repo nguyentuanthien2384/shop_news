@@ -60,3 +60,48 @@
 #catalog, #cart-content {
     overflow-anchor: none;
 }
+
+/* Tài khoản khách hàng ở thanh trên và trong menu điện thoại. */
+.customer-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    vertical-align: top;
+}
+
+.customer-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-links button {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #1c1c1c;
+    cursor: pointer;
+}
+
+.customer-links a:hover, .customer-links button:hover, .customer-account a {
+    color: #537a1d;
+}
+
+.customer-account a:hover {
+    text-decoration: underline;
+}
+
+.customer-account .checkout__input input {
+    color: #252525;
+    padding: 0 12px;
+}
+
+.customer-account input:focus {
+    outline: 2px solid #7fad39;
+}
+
+.customer-account .small ul {
+    padding-left: 18px;
+}
