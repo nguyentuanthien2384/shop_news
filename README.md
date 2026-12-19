@@ -45,8 +45,10 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 | Chuyển trang, đổi giao diện cửa hàng và tin tức | `templates/base.html`, `static/site.js` |
 | Tìm sản phẩm, lọc giá và phân trang | `shop/views/catalog.py`, `shop/templates/shop/pages/category/` |
 | Tính giá và cập nhật giỏ hàng | `shop/cart.py`, `shop/views/cart.py`, `shop/templates/shop/pages/cart/` |
-| Đặt hàng, tra cứu và liên hệ | `shop/views/orders.py` |
+| Đặt hàng, lịch sử mua hàng, tra cứu và liên hệ | `shop/models/order.py`, `shop/views/orders.py` |
 | Đăng ký, đăng nhập và quên mật khẩu | `shop/views/accounts.py`, `shop/forms.py`, `shop/templates/shop/pages/account/` |
+| Hồ sơ và thông tin giao hàng | `shop/models/customer_profile.py`, `shop/forms.py`, `shop/views/accounts.py` |
+| Thêm và bỏ yêu thích | `shop/models/favorite.py`, `shop/views/catalog.py`, `shop/templates/shop/pages/share/favorite-button.html` |
 | Xem bài viết, chuyên mục và nguồn tin | `news/views.py` |
 
 Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/shop.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
@@ -59,19 +61,27 @@ Khách có thể đặt hàng mà không cần đăng nhập. Trên máy tính, 
 2. Sau khi đăng ký, dùng **tên đăng nhập** và mật khẩu ở [Đăng nhập](http://127.0.0.1:8000/dang-nhap.html). Giỏ hàng được giữ lại khi đăng nhập. Nếu vào từ giỏ hàng hoặc trang thanh toán, bạn sẽ quay lại trang đó.
 3. Khi chọn **Đăng xuất**, Django kết thúc phiên hiện tại, bao gồm giỏ hàng và mã đơn gần nhất. Tài khoản quản trị vẫn đăng nhập tại [Django Admin](http://127.0.0.1:8000/admin/).
 
+### Hồ sơ, đơn mua và sản phẩm yêu thích
+
+Sau khi đăng nhập, bạn có thể thử lần lượt ba mục ở đầu trang.
+
+- Bấm **tên tài khoản** để mở [Hồ sơ cá nhân](http://127.0.0.1:8000/ho-so-ca-nhan.html). Lưu họ tên, số điện thoại và địa chỉ. Tên đăng nhập và email khôi phục chỉ hiển thị để bạn kiểm tra. Khi thanh toán, bạn có thể sửa thông tin người nhận cho riêng đơn đó.
+- Chọn **Đơn mua** để xem [Lịch sử mua hàng](http://127.0.0.1:8000/lich-su-mua-hang.html). Mỗi đơn hiển thị mã, ngày đặt, trạng thái, số lượng, đơn giá lúc đặt và tổng tiền. Mở **Thông tin người nhận** để xem địa chỉ. Django chỉ gắn đơn mới với tài khoản đang đăng nhập lúc đặt hàng. Đơn cũ và đơn đặt khi chưa đăng nhập vẫn [tra cứu bằng mã](http://127.0.0.1:8000/kiem-tra-don-hang.html), kể cả khi email nhận hàng trùng với email tài khoản.
+- Bấm **trái tim** trên ảnh sản phẩm để thêm hoặc bỏ yêu thích. Khi đang lọc sản phẩm, HTMX chỉ cập nhật nút vừa bấm. Mở [Yêu thích](http://127.0.0.1:8000/san-pham-yeu-thich.html) để xem các sản phẩm đã lưu còn hiển thị trong cửa hàng. Sản phẩm vừa lưu xuất hiện đầu tiên. Nếu được yêu cầu đăng nhập, hãy bấm lại trái tim sau khi quay về.
+
 ### Thử đặt lại mật khẩu
 
 1. Mở [Quên mật khẩu](http://127.0.0.1:8000/quen-mat-khau.html) và nhập email đã đăng ký.
 2. Với `MAIL_MODE=console` mặc định, Django in nội dung thư trong cửa sổ máy chủ. Tìm dòng chứa `/dat-lai-mat-khau/`, sao chép toàn bộ liên kết và mở trong trình duyệt. Nếu dùng SMTP, kiểm tra hộp thư đã đăng ký. Trang xác nhận hiển thị cùng một thông báo dù email có khớp với tài khoản hay không.
 3. Nhập mật khẩu mới hai lần rồi đăng nhập lại. Liên kết có hiệu lực trong 1 giờ và hết hiệu lực sau khi đổi mật khẩu thành công. Không chia sẻ liên kết này.
 
-Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_accounts`.
+Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_accounts shop.test_profile shop.test_order_history shop.test_favorites`.
 
 ## Kiểm tra nhanh chức năng
 
 - Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
 - Mở giỏ hàng bằng biểu tượng túi ở đầu trang. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền và số lượng ở đầu trang cùng thay đổi.
-- Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Phiên vừa đặt đơn hiển thị thêm thông tin người nhận. Phiên khác chỉ hiện mã, ngày và trạng thái.
+- Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
 - Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
 - Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
 - Vào [Tìm bài viết](http://127.0.0.1:8000/news/search.html), tìm từ “Phật”. Từ menu Tin tức có thể quay lại Cửa hàng.
