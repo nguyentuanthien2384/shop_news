@@ -1,0 +1,14 @@
+{% load highlight %}
+<div class="col-xl-6 col-lg-12">
+    <div class="whats-news-single mb-40 mb-40">
+        <div class="whates-img">
+            <img src="{{ item.image.url }}"
+                alt="" style="height: 200px;">
+        </div>
+        <div class="whates-caption">
+            <h4><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h4>
+            <span>by Admin - {{ item.publish_date|date:"d/m/Y" }}</span>
+            <p>{{ item.content|excerpt|truncatechars:200 }}</p>
+        </div>
+    </div>
+</div>

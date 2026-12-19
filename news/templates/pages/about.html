@@ -1,0 +1,9 @@
+{% extends "layout-no-sidebar.html" %}
+{% block content %}
+<section class="py-5">
+    <h2>Giới thiệu</h2>
+    <p>Đây là website thực hành Django của khóa học ZendVN. Bạn có thể đọc bài viết theo chuyên mục, tìm tin và xem các nguồn tin tổng hợp.</p>
+    <p><a class="text-primary" href="{% url 'shop:shop' %}">Khám phá cửa hàng cây cảnh</a> hoặc
+    <a class="text-primary" href="{% url 'shop:contact' %}">gửi lời nhắn</a>.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load highlight %}
+{% for item in items_article %}
+    <div class="col-xl-12">
+        <div class="whats-news-single mb-40 mb-40 d-flex">
+            <div class="whates-img" style="width: 35%;">
+                <img src="{{ item.image.url }}"
+                    alt="" style="object-fit: cover; height: 100%;">
+            </div>
+            <div class="whates-caption whates-caption2"
+                style="width: 75%; margin-left: 30px;">
+
+                <h4><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h4>
+                <span>by Admin - {{ item.publish_date|date:"d/m/Y" }}</span>
+                <p>{{ item.content|excerpt|truncatechars:200 }}</p>
+            </div>
+        </div>
+    </div>
+{% endfor %}
