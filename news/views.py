@@ -15,13 +15,18 @@ from .feeds import get_entries
 from .models import Article, Category, Feed
 
 
-def index(request):
-    items_article_special = Article.objects.filter(
+def published_articles():
+    return Article.objects.filter(
         category__status=APP_VALUE_STATUS_ACTIVE,
-        special=True,
         status=APP_VALUE_STATUS_ACTIVE,
         publish_date__lte=timezone.now(),
-    ).order_by("-publish_date")[:SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL]
+    ).order_by("-publish_date")
+
+
+def index(request):
+    items_article_special = published_articles().select_related("category").filter(special=True)[
+        :SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL
+    ]
 
     items_category = Category.objects.filter(
         status=APP_VALUE_STATUS_ACTIVE, is_homepage=True
@@ -44,22 +49,10 @@ def index(request):
 
 
 def category(request, category_slug):
-    # category_slug => thông tin category => article thuộc category => đổ dữ liệu ra phía client
-
     item_category = get_object_or_404(Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE)
-
-    items_article = Article.objects.filter(
-        category__status=APP_VALUE_STATUS_ACTIVE,
-        category=item_category,
-        status=APP_VALUE_STATUS_ACTIVE,
-        publish_date__lte=timezone.now(),
-    ).order_by("-publish_date")
-
+    items_article = published_articles().filter(category=item_category)
     paginator = Paginator(items_article, SETTING_ARTICLE_TOTAL_ITEMS_PER_PAGE)
-
-    page = request.GET.get("page")
-
-    items_article = paginator.get_page(page)
+    items_article = paginator.get_page(request.GET.get("page"))
 
     return render(
         request,
@@ -75,24 +68,11 @@ def category(request, category_slug):
 
 def article(request, article_slug, article_id):
     item_article = get_object_or_404(
-        Article,
-        category__status=APP_VALUE_STATUS_ACTIVE,
-        id=article_id,
-        slug=article_slug,
-        status=APP_VALUE_STATUS_ACTIVE,
-        publish_date__lte=timezone.now(),
+        published_articles().select_related("category"), id=article_id, slug=article_slug
     )
-
-    items_article_related = (
-        Article.objects.filter(
-            category__status=APP_VALUE_STATUS_ACTIVE,
-            category=item_article.category,
-            status=APP_VALUE_STATUS_ACTIVE,
-            publish_date__lte=timezone.now(),
-        )
-        .order_by("-publish_date")
-        .exclude(slug=article_slug)[:SETTING_ARTICLE_TOTAL_ITEMS_RELATED]
-    )
+    items_article_related = published_articles().filter(category=item_article.category).exclude(
+        pk=item_article.pk
+    )[:SETTING_ARTICLE_TOTAL_ITEMS_RELATED]
 
     return render(
         request,
@@ -123,18 +103,9 @@ def feed(request, feed_slug):
 def search(request):
     keyword = request.GET.get("keyword", "").strip()[:100]
 
-    items_article = Article.objects.filter(
-        category__status=APP_VALUE_STATUS_ACTIVE,
-        name__iregex=re.escape(keyword),
-        status=APP_VALUE_STATUS_ACTIVE,
-        publish_date__lte=timezone.now(),
-    ).order_by("-publish_date")
-
+    items_article = published_articles().filter(name__iregex=re.escape(keyword))
     paginator = Paginator(items_article, SETTING_ARTICLE_TOTAL_ITEMS_PER_PAGE)
-
-    page = request.GET.get("page")
-
-    items_article = paginator.get_page(page)
+    items_article = paginator.get_page(request.GET.get("page"))
 
     return render(
         request,
@@ -149,7 +120,6 @@ def search(request):
 
 
 def about(request):
-
     return render(request, APP_PATH_PAGES + "about.html", {"title_page": "Giới Thiệu"})
 
 

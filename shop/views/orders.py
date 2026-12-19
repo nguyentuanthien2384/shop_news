@@ -1,0 +1,114 @@
+from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.urls import reverse
+
+from shop.cart import cart_lines
+from shop.define import (
+    APP_PATH_PAGES,
+    NOTIFY_CONTACT_SUCCESS,
+    NOTIFY_EMAIL_SUBJECT_CONTACT,
+    NOTIFY_EMAIL_SUBJECT_ORDER,
+    NOTIFY_ORDER_CHECK_NOT_EXIST,
+    NOTIFY_ORDER_CHECK_NOT_NULL,
+    NOTIFY_ORDER_SUCCESS,
+)
+from shop.forms import CheckoutForm, ContactForm
+from shop.helpers import generate_order_code
+from shop.models import Order, OrderItem
+from shop.send_mail import mail_content_contact, mail_content_order, send_mail
+
+
+def checkout(request):
+    lines = cart_lines(request)
+    if not lines:
+        return redirect("shop:cart")
+    form = CheckoutForm(request.POST if request.method == "POST" else None)
+    total = sum(line["item_price"] for line in lines)
+    if form.is_valid():
+        with transaction.atomic():
+            order = form.save(commit=False)
+            order.code = generate_order_code()
+            order.total = total
+            order.quantity = sum(line["quantity"] for line in lines)
+            order.save()
+            OrderItem.objects.bulk_create(
+                [
+                    OrderItem(
+                        order=order,
+                        product=line["product"],
+                        quantity=line["quantity"],
+                        price=line["product"].price_real,
+                        total=line["item_price"],
+                    )
+                    for line in lines
+                ]
+            )
+        request.session.pop("cart", None)
+        request.session["last_order"] = order.code
+        link = request.build_absolute_uri(reverse("shop:check_order"))
+        if not send_mail(
+            NOTIFY_EMAIL_SUBJECT_ORDER, mail_content_order(order, lines, link), order.email
+        ):
+            messages.warning(
+                request, "Đơn đã được lưu. Chưa gửi được email, vui lòng lưu lại mã đơn."
+            )
+        return redirect(reverse("shop:success") + "?t=order")
+    return render(
+        request,
+        APP_PATH_PAGES + "checkout.html",
+        {
+            "title_page": "Thanh Toán Đơn Hàng",
+            "items_product_checkout": lines,
+            "total_order": total,
+            "form": form,
+        },
+    )
+
+
+def success(request):
+    is_contact = request.GET.get("t") == "contact"
+    return render(
+        request,
+        APP_PATH_PAGES + "success.html",
+        {
+            "title_page": "Thông Báo",
+            "notify": NOTIFY_CONTACT_SUCCESS if is_contact else NOTIFY_ORDER_SUCCESS,
+            "order_code": None if is_contact else request.session.get("last_order"),
+        },
+    )
+
+
+def contact(request):
+    form = ContactForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        item = form.save(commit=False)
+        item.contacted = False
+        item.save()
+        if not send_mail(NOTIFY_EMAIL_SUBJECT_CONTACT, mail_content_contact(item), item.email):
+            messages.warning(request, "Tin nhắn đã được lưu. Chưa gửi được email xác nhận.")
+        return redirect(reverse("shop:success") + "?t=contact")
+    return render(request, APP_PATH_PAGES + "contact.html", {"title_page": "Liên Hệ", "form": form})
+
+
+def check_order(request):
+    order_code = request.session.get("last_order", "")
+    error, order = None, None
+    if request.method == "POST":
+        order_code = request.POST.get("code", "").strip().upper()
+        if not order_code:
+            error = NOTIFY_ORDER_CHECK_NOT_NULL
+        else:
+            order = Order.objects.filter(code=order_code).first() if len(order_code) <= 10 else None
+            if order is None:
+                error = NOTIFY_ORDER_CHECK_NOT_EXIST
+    return render(
+        request,
+        APP_PATH_PAGES + "check-order.html",
+        {
+            "title_page": "Kiểm Tra Đơn Hàng",
+            "order_code": order_code,
+            "error_message": error,
+            "item_order": order,
+        },
+    )

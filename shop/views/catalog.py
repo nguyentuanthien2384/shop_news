@@ -1,0 +1,155 @@
+import re
+
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+
+from news.models import Article
+
+from shop.define import (
+    APP_PATH_PAGES,
+    APP_VALUE_STATUS_ACTIVE,
+    SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR,
+    SETTING_PLANTING_METHOD_TOTAL_ITEMS_SIDEBAR,
+    SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX,
+    SETTING_PRODUCT_TOTAL_ITEMS_LATEST_INDEX,
+    SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR,
+    SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE,
+    SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE,
+    SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX,
+    SETTING_PRODUCT_TOTAL_ITEMS_RELATED,
+    SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX,
+)
+from shop.helpers import chunked, numeric
+from shop.models import Category, PlantingMethod, Product
+
+
+def products():
+    return Product.objects.filter(
+        status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE
+    )
+
+
+def index(request):
+    items_category = Category.objects.filter(
+        status=APP_VALUE_STATUS_ACTIVE, is_homepage=True
+    ).order_by("ordering")
+
+    for category in items_category:
+        category.product_filter = category.product_set.filter(
+            status=APP_VALUE_STATUS_ACTIVE, special=True
+        ).order_by("ordering")[:SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX]
+
+    items_product_latest = products().order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_INDEX]
+
+    items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
+
+    items_product_hot = products().order_by("-total_sold")[:SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX]
+
+    items_product_hot = chunked(items_product_hot, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
+
+    items_product_random = products().order_by("?")[:SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX]
+
+    items_product_random = chunked(items_product_random, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
+
+    return render(
+        request,
+        APP_PATH_PAGES + "index.html",
+        {
+            "title_page": "Trang chủ",
+            "latest_articles": Article.objects.select_related("category").filter(
+                status="published", category__status="published", publish_date__lte=timezone.now()
+            ).order_by("-publish_date")[:3],
+            "items_product_latest": items_product_latest,
+            "items_product_hot": items_product_hot,
+            "items_product_random": items_product_random,
+            "items_category": items_category,
+        },
+    )
+
+
+def product(request, product_slug, product_id):
+    item_product = get_object_or_404(products(), id=product_id, slug=product_slug)
+
+    items_product_related = (
+        products()
+        .filter(category=item_product.category)
+        .order_by("-id")
+        .exclude(id=product_id)[:SETTING_PRODUCT_TOTAL_ITEMS_RELATED]
+    )
+
+    return render(
+        request,
+        APP_PATH_PAGES + "detail.html",
+        {
+            "title_page": item_product.name,
+            "item_product": item_product,
+            "items_product_related": items_product_related,
+        },
+    )
+
+
+def category(request, category_slug="shop"):
+    item_category = None
+
+    if category_slug != "shop":
+        item_category = get_object_or_404(
+            Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE
+        )
+
+    params = {
+        "order": request.GET.get("order") if request.GET.get("order") == "price" else "-price",
+        "minPrice": numeric(request.GET.get("minPrice", "")),
+        "maxPrice": numeric(request.GET.get("maxPrice", "")),
+        "planting": numeric(request.GET.get("planting", "")),
+        "keyword": request.GET.get("keyword", "").strip()[:100],
+    }
+
+    items_product = products().order_by(params["order"] + "_real", "pk")
+
+    if item_category:
+        items_product = items_product.filter(category=item_category)
+
+    if params["minPrice"]:
+        items_product = items_product.filter(price_real__gte=params["minPrice"])
+
+    if params["maxPrice"]:
+        items_product = items_product.filter(price_real__lte=params["maxPrice"])
+
+    if params["planting"]:
+        items_product = items_product.filter(planting_methods__id=params["planting"])
+
+    if params["keyword"]:
+        items_product = items_product.filter(name__iregex=re.escape(params["keyword"]))
+
+    paginator = Paginator(items_product, SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE)
+
+    items_product = paginator.get_page(request.GET.get("page"))
+
+    items_category = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering")[
+        :SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR
+    ]
+
+    items_planting_methods = PlantingMethod.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by(
+        "ordering"
+    )[:SETTING_PLANTING_METHOD_TOTAL_ITEMS_SIDEBAR]
+
+    items_product_latest = products().order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR]
+
+    items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
+
+    return render(
+        request,
+        APP_PATH_PAGES + "category.html",
+        {
+            "title_page": item_category.name if item_category else "Cửa Hàng",
+            "item_category": item_category,
+            "items_product": items_product,
+            "params": params,
+            "items_category": items_category,
+            "items_planting_methods": items_planting_methods,
+            "paginator": paginator,
+            "items_product_latest": items_product_latest,
+            "product_count": paginator.count,
+        },
+    )
