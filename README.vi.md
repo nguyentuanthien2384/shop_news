@@ -1,0 +1,205 @@
+# ShopNews • Cửa hàng cây cảnh và Tin tức
+
+Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị cho hai ứng dụng `shop` và `news`. Bản này phù hợp để học, chạy thử và phát triển tiếp trên máy cá nhân. Dữ liệu lấy từ bộ nguồn khóa học năm 2023.
+
+**Khuyến nghị Python 3.12** (tối thiểu 3.11.5). Sau khi clone kho mã hoặc giải nén ZIP, mở thư mục chứa `manage.py`. Lần đầu cần Internet để cài các gói vào `.venv`. Cấu hình mặc định dùng SQLite, không cần XAMPP, nhập SQL hoặc cấu hình Gmail.
+
+[English](README.md) · [Sơ đồ cơ sở dữ liệu](docs/database.md) · [Hướng dẫn triển khai](docs/deployment.md)
+
+## Chạy nhanh bằng Docker
+
+Mở Docker Desktop rồi chạy lệnh sau trong thư mục chứa `compose.yaml`.
+
+```powershell
+docker compose up -d --build
+```
+
+Mở [cửa hàng](http://127.0.0.1:8001/) hoặc [tin tức](http://127.0.0.1:8001/news/). Lần đầu, Docker tạo cơ sở dữ liệu riêng, áp dụng migration và nạp 58 sản phẩm cùng 15 bài viết mẫu. Tài khoản, giỏ hàng và ảnh tải lên của bản Docker được tách riêng với bản chạy Python ở cổng 8000. Các liên kết hướng dẫn bên dưới dùng cổng 8000. Nếu thử trên Docker, thay bằng 8001.
+
+| Thao tác | Lệnh |
+| --- | --- |
+| Xem nhật ký và thư đặt lại mật khẩu | `docker compose logs -f web` |
+| Tạo quản trị viên trong Docker | `docker compose exec web python manage.py createsuperuser` |
+| Chạy kiểm thử | `docker compose exec web python manage.py test` |
+| Cập nhật sau khi sửa mã nguồn | `docker compose up -d --build` |
+| Dừng Docker, giữ dữ liệu | `docker compose down` |
+
+Nếu đang học và muốn thấy thay đổi ngay khi sửa mã, dùng cách chạy Python bên dưới với `manage.py runserver`. Bản Docker dùng mã nguồn tại lần dựng image gần nhất.
+
+## Chạy trên Windows
+
+1. Nhấp đúp `CHAY-WINDOWS.bat`. Chờ đến khi cửa sổ lệnh hiện địa chỉ máy chủ. Giữ cửa sổ này mở.
+2. Mở [cửa hàng](http://127.0.0.1:8000/), [tin tức](http://127.0.0.1:8000/news/) hoặc [danh sách sản phẩm](http://127.0.0.1:8000/shop.html).
+3. Để quản trị, nhấp đúp `TAO-ADMIN.bat` một lần. Tự đặt tên đăng nhập và mật khẩu. Khi nhập mật khẩu, cửa sổ không hiện ký tự. Đăng nhập tại [trang quản trị](http://127.0.0.1:8000/admin/).
+4. Nhấn Ctrl+C trong cửa sổ máy chủ để dừng. Lần sau chạy lại `CHAY-WINDOWS.bat`.
+
+Trong PowerShell, có thể chạy trực tiếp các lệnh sau. Trình khởi động ưu tiên Python trong `.venv` nếu đã cài.
+
+```powershell
+.\CHAY-WINDOWS.bat --setup
+.\CHAY-WINDOWS.bat
+```
+
+Lệnh đầu chỉ cài thư viện, tạo bảng và nạp dữ liệu mẫu. Có thể bỏ qua lệnh này vì lệnh thứ hai tự làm các bước đó trước khi chạy máy chủ. Nếu cổng 8000 bận, dùng `.\CHAY-WINDOWS.bat --port 8002`.
+
+Nếu có nhiều bản Python, có thể chọn Python 3.12 khi tạo môi trường lần đầu bằng `py -3.12 start.py --setup`. Nếu dùng uv, chạy `uv run --python 3.12 start.py --setup`. Sau khi cài đặt, chọn `.venv\Scripts\python.exe` làm trình thông dịch trong IDE.
+
+## Chạy trên macOS hoặc Linux
+
+Dùng Terminal trong thư mục chứa `manage.py`. Máy cần có Python 3.12, pip và venv. Nếu lệnh Python trên máy là `python3`, thay `python3.12` trong các lệnh sau.
+
+```sh
+python3.12 start.py --setup
+python3.12 start.py --admin
+python3.12 start.py
+```
+
+Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối để tự cài và chạy trang công khai. Lệnh `--setup` dừng sau khi cài đặt và nạp mẫu. Lệnh `--admin` tạo tài khoản mới.
+
+## Cách chuyển trang và cập nhật giỏ hàng
+
+Django vẫn xử lý URL, đọc dữ liệu và trả về HTML. Tệp `templates/base.html` dùng `hx-boost` để HTMX thay nội dung trang khi bạn mở liên kết nội bộ hoặc gửi biểu mẫu. Trình duyệt giữ nguyên tài liệu, cập nhật địa chỉ và tiêu đề. Trang quản trị Django và các liên kết ra ngoài vẫn mở theo cách thông thường.
+
+HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các bước cài đặt Python ở trên. Khi tắt JavaScript, các liên kết và biểu mẫu Django vẫn gửi yêu cầu theo cách truyền thống.
+
+| Muốn tìm hiểu | Tệp nên đọc |
+| --- | --- |
+| Chuyển trang, đổi giao diện cửa hàng và tin tức | `templates/base.html`, `static/site.js` |
+| Tìm sản phẩm, lọc giá và phân trang | `shop/views/catalog.py`, `shop/templates/shop/pages/category/` |
+| Tính giá và cập nhật giỏ hàng | `shop/cart.py`, `shop/views/cart.py`, `shop/templates/shop/pages/cart/` |
+| Đặt hàng, lịch sử mua hàng, tra cứu và liên hệ | `shop/models/order.py`, `shop/views/orders.py` |
+| Đăng ký, đăng nhập và quên mật khẩu | `shop/views/accounts.py`, `shop/forms.py`, `shop/templates/shop/pages/account/` |
+| Hồ sơ và thông tin giao hàng | `shop/models/customer_profile.py`, `shop/forms.py`, `shop/views/accounts.py` |
+| Thêm và bỏ yêu thích | `shop/models/favorite.py`, `shop/views/catalog.py`, `shop/templates/shop/pages/share/favorite-button.html` |
+| Xem bài viết, chuyên mục và nguồn tin | `news/views.py` |
+
+Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/shop.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
+
+## Tài khoản khách hàng
+
+Khách có thể đặt hàng mà không cần đăng nhập. Trên máy tính, các liên kết tài khoản nằm ở góc trên bên phải của cửa hàng. Trên điện thoại, mở menu ☰.
+
+1. Mở [Đăng ký](http://127.0.0.1:8000/dang-ky.html), nhập tên đăng nhập, email và mật khẩu hai lần. Mỗi email chỉ dùng để đăng ký một tài khoản khách hàng.
+2. Sau khi đăng ký, dùng **tên đăng nhập** và mật khẩu ở [Đăng nhập](http://127.0.0.1:8000/dang-nhap.html). Giỏ hàng được giữ lại khi đăng nhập. Nếu vào từ giỏ hàng hoặc trang thanh toán, bạn sẽ quay lại trang đó.
+3. Khi chọn **Đăng xuất**, Django kết thúc phiên hiện tại, bao gồm giỏ hàng và mã đơn gần nhất. Tài khoản quản trị vẫn đăng nhập tại [Django Admin](http://127.0.0.1:8000/admin/).
+
+### Hồ sơ, đơn mua và sản phẩm yêu thích
+
+Sau khi đăng nhập, bạn có thể thử lần lượt ba mục ở đầu trang.
+
+- Bấm **tên tài khoản** để mở [Hồ sơ cá nhân](http://127.0.0.1:8000/ho-so-ca-nhan.html). Lưu họ tên, số điện thoại và địa chỉ. Tên đăng nhập và email khôi phục chỉ hiển thị để bạn kiểm tra. Khi thanh toán, bạn có thể sửa thông tin người nhận cho riêng đơn đó.
+- Chọn **Đơn mua** để xem [Lịch sử mua hàng](http://127.0.0.1:8000/lich-su-mua-hang.html). Mỗi đơn hiển thị mã, ngày đặt, trạng thái, số lượng, đơn giá lúc đặt và tổng tiền. Mở **Thông tin người nhận** để xem địa chỉ. Django chỉ gắn đơn mới với tài khoản đang đăng nhập lúc đặt hàng. Đơn cũ và đơn đặt khi chưa đăng nhập vẫn [tra cứu bằng mã](http://127.0.0.1:8000/kiem-tra-don-hang.html), kể cả khi email nhận hàng trùng với email tài khoản.
+- Bấm **trái tim** trên ảnh sản phẩm để thêm hoặc bỏ yêu thích. Khi đang lọc sản phẩm, HTMX chỉ cập nhật nút vừa bấm. Mở [Yêu thích](http://127.0.0.1:8000/san-pham-yeu-thich.html) để xem các sản phẩm đã lưu còn hiển thị trong cửa hàng. Sản phẩm vừa lưu xuất hiện đầu tiên. Nếu được yêu cầu đăng nhập, hãy bấm lại trái tim sau khi quay về.
+
+### Thử đặt lại mật khẩu
+
+1. Mở [Quên mật khẩu](http://127.0.0.1:8000/quen-mat-khau.html) và nhập email đã đăng ký.
+2. Với `MAIL_MODE=console` mặc định, Django in nội dung thư trong cửa sổ máy chủ. Tìm dòng chứa `/dat-lai-mat-khau/`, sao chép toàn bộ liên kết và mở trong trình duyệt. Nếu dùng SMTP, kiểm tra hộp thư đã đăng ký. Trang xác nhận hiển thị cùng một thông báo dù email có khớp với tài khoản hay không.
+3. Nhập mật khẩu mới hai lần rồi đăng nhập lại. Liên kết có hiệu lực trong 1 giờ và hết hiệu lực sau khi đổi mật khẩu thành công. Không chia sẻ liên kết này.
+
+Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_accounts shop.test_profile shop.test_order_history shop.test_favorites`.
+
+## Kiểm tra nhanh chức năng
+
+- Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
+- Mở giỏ hàng bằng biểu tượng túi ở đầu trang. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền và số lượng ở đầu trang cùng thay đổi.
+- Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
+- Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
+- Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
+- Vào [Tìm bài viết](http://127.0.0.1:8000/news/search.html), tìm từ “Phật”. Từ menu Tin tức có thể quay lại Cửa hàng.
+
+## Phân quyền trong cửa hàng
+
+Dự án dùng tài khoản, nhóm và quyền có sẵn của Django. Trình khởi động tự chạy `manage.py setup_shop_staff` sau khi tạo bảng. Lệnh này tạo nhóm **Nhân viên cửa hàng** một lần, giữ nguyên quyền đã chỉnh sửa và không tự gán người dùng vào nhóm.
+
+| Vai trò | Thao tác |
+| --- | --- |
+| Quản trị viên (superuser) | Quản lý dữ liệu, tài khoản và quyền trong Django Admin. |
+| Nhân viên cửa hàng | Xem sản phẩm và chi tiết đơn hàng, cập nhật trạng thái đơn và xử lý liên hệ. Nhóm này không cấp quyền sửa giá, xóa đơn hoặc quản lý tài khoản. |
+| Khách hàng | Đăng ký tại cửa hàng, quản lý hồ sơ và sản phẩm yêu thích, xem đơn mua của mình. |
+
+Để thử vai trò nhân viên, đăng nhập [Django Admin](http://127.0.0.1:8000/admin/) bằng tài khoản quản trị. Tạo người dùng riêng, bật **Staff status**, chọn nhóm **Nhân viên cửa hàng** và lưu. Giữ **Superuser status** tắt. Quyền cấp riêng và quyền từ các nhóm khác có thể mở rộng phạm vi trên.
+
+## Dữ liệu và cấu hình
+
+| Thành phần | Chức năng |
+| --- | --- |
+| `mysite/` | Cấu hình chung và tuyến URL |
+| `shop/`, `news/` | Mã Python, giao diện, quản trị, migration và kiểm thử |
+| `fixtures/demo.json` | 88 bản ghi và 65 liên kết sản phẩm với phương pháp trồng |
+| `media/` | Ảnh sản phẩm, bài viết và ảnh dự phòng |
+| `static/` | CSS, JavaScript, phông chữ và ảnh giao diện |
+| `news/rss_sample.json` | 50 tiêu đề và liên kết VnExpress lưu tháng 5/2023 |
+
+Lần chạy đầu tạo `.venv/`, `.local-key` và `db.sqlite3`. Lệnh `init_demo` chỉ nạp mẫu nếu các bảng ứng dụng còn trống. Tài khoản quản trị do bạn tự tạo trên từng máy. Khi cần làm lại từ đầu, clone hoặc giải nén sang một thư mục mới.
+
+Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu và ảnh tải lên mới. Kho mã đã chứa 74 ảnh mẫu trong `media/`. Nếu sửa hoặc xóa ảnh mẫu qua quản trị, Git vẫn ghi nhận thay đổi ở các tệp này. Hãy sao lưu cả cơ sở dữ liệu và `media/` trước khi thay đổi.
+
+**Không nhập tệp SQL cũ vào bản này.** Lịch sử migration Shop trong bản SQL khác với mã nguồn. Dữ liệu ứng dụng đã chuyển sang `fixtures/demo.json`. Dùng cơ sở dữ liệu mới cho lần cài đầu.
+
+### Tùy chọn MySQL hoặc MariaDB
+
+Mặc định cứ dùng SQLite. Muốn dùng MariaDB, hãy tạo một cơ sở dữ liệu trống dùng `utf8mb4`, ví dụ `shop_news`, và một tài khoản có quyền tạo và sửa bảng trong cơ sở dữ liệu đó. Bản kiểm thử dùng MariaDB 11.8.9.
+
+1. Chạy `python start.py --setup` một lần ở cấu hình SQLite để tạo môi trường, hoặc tự tạo `.venv` bằng `python -m venv .venv`.
+2. Trên Windows chạy `.venv\Scripts\python.exe -m pip install -r requirements-mysql.txt`. Trên macOS/Linux chạy `.venv/bin/python -m pip install -r requirements-mysql.txt`. Nếu pip phải biên dịch mysqlclient, máy cần bộ công cụ biên dịch, pkg-config và thư viện phát triển MySQL/MariaDB.
+3. Sao chép `.env.example` thành `.env`. Đặt `DB_ENGINE=mysql`, điền `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` và `DB_PORT`.
+4. Chạy lại trình khởi động để tạo bảng và nạp mẫu trên cơ sở dữ liệu mới. Tạo quản trị viên riêng ở cơ sở dữ liệu đó. Việc đổi cấu hình không chuyển các thay đổi từ SQLite sang MariaDB.
+
+### Thư xác nhận và nguồn tin
+
+Nếu muốn thay đổi cấu hình, sao chép `.env.example` thành `.env` và khởi động lại máy chủ sau khi sửa.
+
+- `MAIL_MODE=console` chỉ in nội dung thư ra cửa sổ máy chủ. Chỉ dùng dữ liệu giả khi thử. Muốn gửi thật, đặt `MAIL_MODE=smtp` và điền các trường `EMAIL_*`, `DEFAULT_FROM_EMAIL`. Trường `ADMIN_EMAIL_RECEIVE` là địa chỉ nhận bản sao ẩn của thư đặt hàng và liên hệ, có thể bỏ trống. Thư đặt lại mật khẩu chỉ gửi cho khách hàng.
+- `LIVE_RSS=0` dùng tệp mẫu cho VnExpress. Hai nguồn còn lại sẽ báo chưa có tin trực tuyến. Đặt `LIVE_RSS=1` để thử tải RSS. Đặt `LIVE_PRICES=1` nếu cần hai bảng giá từ dịch vụ ngoài ở `news/define.py`. Khi nguồn không trả về dữ liệu hợp lệ, bảng giá được ẩn.
+- Bản đồ Google, phông chữ trực tuyến và liên kết tới báo gốc phụ thuộc mạng. Trang chính vẫn dùng được khi chặn các dịch vụ này.
+
+## Phát triển và kiểm thử
+
+Sau khi bạn push mã lên GitHub, [workflow kiểm thử](.github/workflows/tests.yml) sẽ chạy trên Linux với Python 3.12 và SQLite. Mở thẻ **Actions** trong repository để xem kết quả từng bước. Bạn cũng có thể mở pull request hoặc chạy thủ công trong thẻ này.
+
+Sau khi cài đặt, chạy các lệnh dưới đây bằng Python trong `.venv`. Trên Windows dùng `.venv\Scripts\python.exe` thay cho `.venv/bin/python`.
+
+```sh
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py test
+.venv/bin/python manage.py runserver
+```
+
+Lệnh cuối bật tự tải lại khi sửa mã. Khi kiểm thử với MySQL/MariaDB, Django cần quyền tạo và xóa cơ sở dữ liệu kiểm thử riêng. Dùng SQLite cho việc kiểm thử nếu tài khoản không có quyền đó.
+
+### Đo số truy vấn SQL
+
+Trình khởi động cài `requirements-dev.txt`, bao gồm [Django Debug Toolbar](https://django-debug-toolbar.readthedocs.io/en/stable/installation.html). Để xem số truy vấn, đặt `DJANGO_DEBUG=1` và `DJANGO_DEBUG_TOOLBAR=1` trong `.env`, khởi động lại rồi mở trực tiếp trang cần đo tại `127.0.0.1`. Chọn mục **SQL**. Khi dùng xong, đặt lại `DJANGO_DEBUG_TOOLBAR=0` rồi khởi động lại. Thanh công cụ chỉ dành cho máy cá nhân.
+
+Với dữ liệu mẫu SQLite, các lần mở trực tiếp trang cho kết quả dưới đây. Mỗi lần đo dùng cùng dữ liệu và tắt thanh công cụ.
+
+| Trang | Số truy vấn trước | Số truy vấn sau |
+| --- | ---: | ---: |
+| Trang chủ cửa hàng | 12 | 7 |
+| Trang chủ tin tức | 10 | 8 |
+| Chi tiết Cây Vạn Lộc | 4 | 3 |
+| Giỏ hàng hoặc thanh toán với một sản phẩm | 4 | 3 |
+| Quản trị danh sách 58 sản phẩm | 64 | 7 |
+
+Trong `shop/admin.py`, `select_related("category")` lấy danh mục cùng sản phẩm. `prefetch_related("planting_methods")` lấy các phương pháp trồng cho cả danh sách trong một truy vấn. Xem `shop/test_queries.py` để biết cách đếm và kiểm tra truy vấn.
+
+### Kiểm tra dữ liệu
+
+- Hồ sơ, liên hệ và thanh toán dùng chung quy tắc số điện thoại từ 8 đến 15 chữ số. Có thể dùng dấu cộng ở đầu, dấu cách, dấu chấm hoặc dấu gạch ngang. Địa chỉ tối đa 500 ký tự, lời nhắn tối đa 2.000 ký tự.
+- Giá bán phải lớn hơn 0. Giá khuyến mãi, nếu nhập, phải lớn hơn 0 và thấp hơn giá gốc.
+- Ảnh mới trong trang quản trị sản phẩm và bài viết phải là JPEG, PNG, WebP hoặc GIF có đuôi tệp khớp với nội dung, tối đa 5 MB và 20 triệu điểm ảnh.
+
+## Trước khi đưa lên mạng
+
+Bản Docker trên máy dùng `compose.yaml`. Nếu đã có máy chủ và tên miền, xem [hướng dẫn triển khai riêng bằng Gunicorn và Caddy](docs/deployment.md) cùng [tệp cấu hình mẫu](docker/production.env.example). Bản triển khai dùng cơ sở dữ liệu riêng và không tự nạp bản ghi mẫu. Đừng dùng thông tin thật khi chạy thử với email in ra màn hình.
+
+`mysite/settings.py` chọn cấu hình theo `DJANGO_DEBUG`. Cấu hình dùng chung ở `settings_base.py`. Máy cá nhân dùng `settings_development.py` theo mặc định. Để kiểm tra `settings_production.py`, dùng một môi trường riêng có HTTPS.
+
+1. Cài thư viện từ `requirements.txt`. Đặt `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên riêng cho máy chủ và `DJANGO_ALLOWED_HOSTS` gồm các tên miền cụ thể, phân cách bằng dấu phẩy. Đặt `MAIL_MODE=smtp` và cấu hình gửi thư để tránh in thông tin khách hàng và liên kết đặt lại mật khẩu vào nhật ký.
+2. Chạy `python manage.py migrate`, `python manage.py setup_shop_staff`, `python manage.py collectstatic` và `python manage.py check --deploy` trong môi trường đó. Cấu hình triển khai chuyển HTTP sang HTTPS và yêu cầu cookie phiên, CSRF qua HTTPS.
+3. HSTS mặc định có hiệu lực một giờ. Hai cảnh báo `security.W005` và `security.W021` nhắc kiểm tra phạm vi tên miền con và tùy chọn preload. Chỉ bật `DJANGO_HSTS_INCLUDE_SUBDOMAINS` sau khi mọi tên miền con đều dùng HTTPS. Cân nhắc `DJANGO_HSTS_PRELOAD` và tăng `DJANGO_HSTS_SECONDS` theo [hướng dẫn HSTS của Django](https://docs.djangoproject.com/en/5.2/ref/middleware/#http-strict-transport-security).
+4. Dùng máy chủ WSGI hoặc ASGI phù hợp. Cấu hình phục vụ tệp tĩnh, giới hạn dung lượng tải lên ở máy chủ web và tách tệp người dùng khỏi mã thực thi. Chỉ cấp quyền sửa nội dung HTML và nguồn RSS cho người tin cậy. Xem [danh sách kiểm tra triển khai Django](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
+
+Trang thanh toán hiện **ghi nhận đơn hàng**, chưa thu tiền trực tuyến. Nội dung, thương hiệu, ảnh và thông tin liên hệ là dữ liệu khóa học. Cần thay bằng nội dung phù hợp trước khi kinh doanh. Không đưa `.env`, khóa cục bộ, thư thử hay dữ liệu khách hàng lên kho mã công khai.
