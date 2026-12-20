@@ -1,0 +1,17 @@
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: .2em;
+    font: 700 32px/1.3 lora, Georgia, serif;
+    letter-spacing: -.045em;
+    color: #174832;
+}
+.brand img {
+    flex: none;
+    width: 1.375em;
+    height: 1.375em;
+    object-fit: contain;
+}
+.brand i { color: #357953; }
+.brand span { padding-right: .1em; }

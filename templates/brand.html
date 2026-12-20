@@ -1,5 +1,6 @@
-{% load static %}
-<a class="brand" href="{% url 'shop:index' %}" aria-label="{{ store.name }}, trang chủ">
-    <img src="{% if store.logo %}{{ store.logo.url }}{% else %}{% static 'ui/leaf.svg' %}{% endif %}" width="38" height="38" alt="">
-    <span>{{ store.name }}</span>
+<a class="brand" href="{% url brand_home|default:'shop:index' %}" aria-label="{{ store.name }}, {{ brand_label|default:'trang chủ' }}">
+    <img src="{{ store.logo_url }}" width="44" height="44" alt="">
+    {% with words=store.name.split %}
+        <span>{% if words|length == 2 %}{{ words.0 }} <i>{{ words.1 }}</i>{% else %}{{ store.name }}{% endif %}</span>
+    {% endwith %}
 </a>

@@ -4,7 +4,7 @@ from django.db import models
 from mysite.admin import SlugAdmin
 from mysite.forms import AdminImageField
 
-from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
+from .define import ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .models import Article, Category, Feed
 
 
@@ -42,5 +42,3 @@ class FeedAdmin(SlugAdmin):
 admin.site.register(Category, CategoryAdmin)
 admin.site.register(Article, ArticleAdmin)
 admin.site.register(Feed, FeedAdmin)
-
-admin.site.site_header = ADMIN_HEADER_NAME

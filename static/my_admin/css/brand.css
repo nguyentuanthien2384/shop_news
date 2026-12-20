@@ -1,0 +1,38 @@
+#header {
+    --header-bg: #edf5ef;
+    --header-link-color: #174832;
+    --header-color: #31714e;
+    --accent: var(--header-link-color);
+}
+#site-name {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--header-color);
+}
+#site-name .brand {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+    flex-shrink: 1;
+}
+#site-name > span {
+    border-left: 1px solid #aec8b5;
+    padding-left: 14px;
+    font: 500 13px be-vietnam-pro, sans-serif;
+    white-space: nowrap;
+}
+div.breadcrumbs {
+    --breadcrumbs-bg: #174832;
+    --breadcrumbs-fg: #d3e8d3;
+    --breadcrumbs-link-fg: #fff;
+}
+.login .submit-row input { --button-bg: #174832; --button-hover-bg: #31714e; }
+
+@supports (color: light-dark(white, black)) {
+    #header {
+        --header-bg: light-dark(#edf5ef, #0e291e);
+        --header-link-color: light-dark(#174832, #fff8e8);
+        --header-color: light-dark(#31714e, #d3e8d3);
+    }
+    #site-name .brand i { color: light-dark(#357953, #b6dd98); }
+}

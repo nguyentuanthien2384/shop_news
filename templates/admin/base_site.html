@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Quản trị {{ store.name }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="icon" href="{{ store.logo_url }}">
+    <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'ui/brand.css' %}">
+    <link rel="stylesheet" href="{% static 'my_admin/css/brand.css' %}">
+{% endblock %}
+
+{% block branding %}
+    <div id="site-name">
+        {% include "brand.html" with brand_home="admin:index" brand_label="trang quản trị" %}
+        <span>Quản trị</span>
+    </div>
+    {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}

@@ -7,7 +7,7 @@ from django.utils.html import format_html
 from mysite.admin import SlugAdmin
 from mysite.forms import AdminImageField
 
-from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
+from .define import ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
 from .models import Category, Contact, Coupon, Order, OrderItem, PlantingMethod, Product, Review, SiteSettings
 
@@ -15,7 +15,7 @@ from .models import Category, Contact, Coupon, Order, OrderItem, PlantingMethod,
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
     formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
-    list_display = ("name", "phone", "email")
+    list_display = ("name", "phone", "email", "address", "hours")
 
     def has_add_permission(self, request):
         return super().has_add_permission(request) and not SiteSettings.objects.exists()
@@ -227,5 +227,3 @@ admin.site.register(Product, ProductAdmin)
 admin.site.register(PlantingMethod, PlantingMethodAdmin)
 admin.site.register(Contact, ContactAdmin)
 admin.site.register(Order, OrderAdmin)
-
-admin.site.site_header = ADMIN_HEADER_NAME

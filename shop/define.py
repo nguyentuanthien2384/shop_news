@@ -45,7 +45,6 @@ ADMIN_SRC_JS = (
 )
 
 ADMIN_SRC_CSS = {"all": ("my_admin/css/custom.css",)}
-ADMIN_HEADER_NAME = "ZendVN Administration"
 
 
 NOTIFY_ORDER_SUCCESS = "Cảm ơn bạn đã đặt hàng từ chúng tôi!"
