@@ -17,6 +17,128 @@ async function fits(page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 }
 
+// Swiper reorders the same elements to keep the next and previous groups adjacent.
+function group(list, index) {
+    return list.locator(`[data-swiper-slide-index="${index}"]`);
+}
+
+async function groupOffset(list, index) {
+    return group(list, index).evaluate(slide =>
+        slide.getBoundingClientRect().left - slide.closest('.swiper').getBoundingClientRect().left);
+}
+
+async function expectGroup(list, index) {
+    const slide = group(list, index);
+    await expect(slide).toHaveClass(/swiper-slide-active/);
+    await expect(slide).toHaveCSS('opacity', '1');
+    await expect.poll(async () => Math.abs(await groupOffset(list, index))).toBeLessThan(1);
+}
+
+test('dragging recommendations follows the mouse and snaps without opening a product', async ({ page }) => {
+    await page.goto('/');
+    const track = page.locator('[data-slider="recommendations"] .swiper');
+    await track.evaluate(el => el.scrollIntoView({block: 'center'}));
+    const { x, y, width } = await track.boundingBox();
+    const mouse = page.mouse;
+    await mouse.move(x + 32, y + 30);
+    await mouse.down();
+    await mouse.move(x - 48, y + 30, {steps: 6});
+    expect(await groupOffset(track, 0)).toBeCloseTo(-80, 0);
+    await expect(group(track, 0)).toHaveCSS('opacity', '1');
+    await expect(group(track, 1)).toHaveCSS('opacity', '1');
+    await mouse.move(x + 32 - width * 0.7, y + 30, {steps: 8});
+    expect(Math.abs(await groupOffset(track, 0) + width * 0.7)).toBeLessThan(1);
+    await mouse.up();
+    await expectGroup(track, 1);
+
+    // A fast flick may produce only one move event over the same link.
+    await mouse.move(x + width - 20, y + 30);
+    await mouse.down();
+    await mouse.move(x + width - 120, y + 30);
+    await mouse.up();
+    await expectGroup(track, 2);
+
+    // Losing focus or reversing the drag must leave the current group in place.
+    await mouse.down();
+    await mouse.move(x + width - 20, y + 30, {steps: 4});
+    expect(await groupOffset(track, 2)).toBeCloseTo(100, 0);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await mouse.up();
+    await expectGroup(track, 2);
+    await mouse.down();
+    await mouse.move(x + width - 120, y + 30, {steps: 4});
+    await mouse.move(x + width - 20, y + 30, {steps: 4});
+    await mouse.up();
+    await expectGroup(track, 2);
+    await mouse.down();
+    await mouse.move(x + width - 2, y + 30, {steps: 3});
+    expect(await groupOffset(track, 2)).toBeCloseTo(18, 0);
+    await mouse.up();
+    await expectGroup(track, 2);
+
+    // Grab the track again before the first snap has finished.
+    for (let i = 0; i < 2; i++) {
+        await mouse.move(x + 40, y + 30);
+        await mouse.down();
+        await mouse.move(x + 130, y + 30);
+        await mouse.up();
+    }
+    await expectGroup(track, 0);
+    await expect(page).toHaveURL('/');
+    await group(track, 0).locator('.pick').first().click();
+    await expect(page.locator('.detail-copy')).toBeVisible();
+});
+
+test('product groups wrap in both directions without gaps or duplicate links', async ({ page }) => {
+    await page.goto('/');
+    const track = page.locator('[data-slider="recommendations"] .swiper');
+    await track.evaluate(el => el.scrollIntoView({block: 'center'}));
+    const { x, y, width } = await track.boundingBox();
+    const stride = await groupOffset(track, 1);
+    const products = await group(track, 2).locator('.pick').allTextContents();
+    const mouse = page.mouse;
+    let current = 0;
+    for (const direction of [1, -1, -1, -1, -1, 1]) {
+        const next = (current - direction + 3) % 3;
+        const start = x + width * (direction === 1 ? 0.2 : 0.8);
+        await mouse.move(start, y + 30);
+        await mouse.down();
+        for (const distance of [30, 100, 240]) {
+            await mouse.move(start + direction * distance, y + 30, {steps: 3});
+            expect(await groupOffset(track, current)).toBeCloseTo(direction * distance, 0);
+            expect(await groupOffset(track, next)).toBeCloseTo(direction * (distance - stride), 0);
+        }
+        await mouse.up();
+        await expectGroup(track, next);
+        current = next;
+    }
+    await expect(track.locator('.pick')).toHaveCount(9);
+    await expect(track.locator('.swiper-slide-active .pick')).toHaveText(products);
+    await group(track, 2).locator('.pick').first().click();
+    await expect(page.locator('.detail-copy')).toBeVisible();
+    await page.goBack();
+    await expectGroup(track, 2);
+    await expect(track.locator('.swiper-slide-active .pick')).toHaveText(products);
+});
+
+test('horizontal wheel moves one product list and vertical wheel scrolls the page', async ({page}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const list = page.locator('[data-slider="recommendations"]');
+    await list.locator('.swiper').hover();
+    await expect(list.locator('.swiper-wrapper')).toHaveCSS('transition-duration', '0s');
+    const y = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(-100, 0);
+    await expectGroup(list, 2);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await page.mouse.wheel(0, 100);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
+    await expectGroup(list, 2);
+    await expectGroup(page.locator('[data-slider="latest"]'), 0);
+    await list.locator('[data-next]').click();
+    await expectGroup(list, 0);
+});
+
 test('returning from a product keeps each slider on the same group', async ({ page }) => {
     await page.goto('/');
     const lists = page.locator('.rankings .pick-list');
@@ -24,7 +146,7 @@ test('returning from a product keeps each slider on the same group', async ({ pa
     for (const [i, position] of positions.entries()) {
         const list = lists.nth(i);
         await list.locator(position === 1 ? '[data-next]' : '[data-prev]').click();
-        await expect(list.locator('.swiper-slide').nth(position)).toHaveClass(/swiper-slide-active/);
+        await expectGroup(list, position);
     }
 
     const picks = lists.locator('.swiper-slide-active .pick');
@@ -48,9 +170,9 @@ test('returning from a product keeps each slider on the same group', async ({ pa
         const list = lists.nth(i);
         await expect(list.locator('.swiper-wrapper')).not.toHaveCSS('overflow-x', /auto|scroll/);
         await list.locator('[data-prev]').click();
-        await expect(list.locator('.swiper-slide').nth(position - 1)).toHaveClass(/swiper-slide-active/);
+        await expectGroup(list, position - 1);
         await list.locator('[data-next]').click();
-        await expect(list.locator('.swiper-slide').nth(position)).toHaveClass(/swiper-slide-active/);
+        await expectGroup(list, position);
     }
 });
 
