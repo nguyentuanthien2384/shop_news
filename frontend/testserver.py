@@ -30,9 +30,10 @@ def main():
             raise RuntimeError("Expected a temporary SQLite database.")
         call_command("migrate", interactive=False, verbosity=0)
         call_command("init_demo", verbosity=0)
-        from shop.models import Product
+        from shop.models import Coupon, Product
 
         Product.objects.filter(pk=24).update(stock=2)
+        Coupon.objects.create(code="XANH10", value=10)
         call_command("runserver", "127.0.0.1:8029", use_reloader=False)
 
 

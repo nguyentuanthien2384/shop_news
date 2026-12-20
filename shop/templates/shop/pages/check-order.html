@@ -18,6 +18,7 @@
             <p>Ngày đặt hàng {{ item_order.created|date:"d/m/Y" }}</p>
             {% if show_recipient %}
                 <p>{{ item_order.name }} · {{ item_order.phone }}<br>{{ item_order.address|linebreaksbr }}</p>
+                {% include "shop/pages/share/totals.html" with totals=item_order %}
             {% endif %}
             <ol class="track">
                 <li class="done">{% icon "clock-3" %} Chờ Xác Nhận</li>

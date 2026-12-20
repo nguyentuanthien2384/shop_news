@@ -1,0 +1,11 @@
+{% load format_currency_vietnam %}
+{% if totals.coupon_code and not totals.coupon_error %}
+    <div class="flex justify-between gap-3 mb-2 text-sm">
+        Tạm tính <span>{{ totals.subtotal|format_currency_vietnam }}</span>
+    </div>
+    <div class="flex justify-between gap-3 mb-4 text-sm text-leaf">
+        <span>Mã {{ totals.coupon_code }}</span>
+        <strong>−{{ totals.discount|format_currency_vietnam }}</strong>
+    </div>
+{% endif %}
+<div class="total">Tổng tiền <strong>{{ totals.total|format_currency_vietnam }}</strong></div>

@@ -23,6 +23,8 @@ class Order(models.Model):
     address = models.TextField()
     phone = models.CharField(max_length=20)
     quantity = models.IntegerField(default=0)
+    coupon_code = models.CharField(max_length=32, blank=True)
+    discount = models.DecimalField(max_digits=15, decimal_places=0, default=0)
     total = models.DecimalField(max_digits=15, decimal_places=0, default=0)
     status = models.CharField(
         max_length=20,
@@ -36,6 +38,10 @@ class Order(models.Model):
             models.Index(fields=["customer", "-created", "-id"], name="shop_order_history_idx"),
         ]
         verbose_name_plural = TABLE_ORDER_SHOW
+
+    @property
+    def subtotal(self):
+        return self.total + self.discount
 
     @property
     def status_label(self):

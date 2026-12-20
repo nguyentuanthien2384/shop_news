@@ -1,10 +1,11 @@
 {% extends "shop/layout.html" %}
 {% load ui %}
-{% load format_currency_vietnam %}
+{% load format_currency_vietnam l10n %}
 {% block content %}
 <div class="page-heading"><h1>Thanh toán</h1></div>
 <form method="post" action="{% url 'shop:checkout' %}" class="two-col" hx-disabled-elt="find button">
     {% csrf_token %}
+    <input type="hidden" name="expected_total" value="{{ totals.total|unlocalize }}">
     <section class="panel">
         <h2>Thông tin người nhận</h2>
         {% include "shop/elements/fields.html" %}
@@ -18,7 +19,7 @@
                 <strong>{{ item.item_price|format_currency_vietnam }}</strong>
             </div>
         {% endfor %}
-        <div class="total">Tổng tiền <strong>{{ total_order|format_currency_vietnam }}</strong></div>
+        {% include "shop/pages/share/totals.html" %}
         <button class="btn w-full">Đặt hàng {% icon "arrow-right" 18 %}</button>
     </aside>
 </form>

@@ -107,7 +107,10 @@
     #cart-drawer .cart-line { grid-template-columns: 73px 1fr auto; gap: 10px 14px; font-size: 14px; }
     #cart-drawer .cart-line form { grid-column: 2 / -1; }
     #cart-drawer .summary { margin-top: 22px; }
-    .summary { @apply bg-mint border-none text-center; align-self: start; }
+    .summary { @apply bg-mint border-none text-center; align-self: start; overflow-wrap: anywhere; }
+    .coupon-form { @apply flex items-center gap-3 mb-4; }
+    .coupon-form input { flex: 1; width: 0; padding: 10px 12px; }
+    .coupon-form button { min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
     .total { @apply text-forest text-lg font-semibold; padding: 20px 0; border-top: 1px solid #d4dfd4; }
     .total:first-child { padding-top: 0; border: none; }
     .checkout-item { @apply flex gap-3 text-sm items-center text-left mb-4; }

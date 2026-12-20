@@ -1,5 +1,6 @@
 from .category import Category
 from .contact import Contact
+from .coupon import Coupon
 from .customer_profile import CustomerProfile
 from .favorite import Favorite
 from .order import Order
@@ -10,5 +11,5 @@ from .review import Review
 
 __all__ = [
     "Category", "Product", "PlantingMethod", "Contact", "Order", "OrderItem",
-    "CustomerProfile", "Favorite", "Review",
+    "CustomerProfile", "Favorite", "Review", "Coupon",
 ]

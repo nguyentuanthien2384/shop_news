@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
-from shop.cart import cart_lines
+from shop.cart import calculate_totals, cart_lines, cart_totals
 from shop.define import APP_PATH_PAGES, MAX_QUANTITY
 from shop.helpers import numeric
 
@@ -15,7 +15,7 @@ def cart_context(request):
     return {
         "items_product_cart": lines,
         "insufficient_stock": any(line["insufficient_stock"] for line in lines),
-        "total_price": sum(line["item_price"] for line in lines),
+        "totals": cart_totals(request),
     }
 
 
@@ -84,13 +84,33 @@ def update_cart(request):
         product = products().filter(pk=key).first()
         if not product:
             del saved[key]
-            request.session["cart"] = saved
-            return cart_response(request, "Sản phẩm đã ngừng bán.", update_items=True, error=True)
-        if saved[key] >= product.quantity_limit:
+            notice = "Sản phẩm đã ngừng bán."
+        elif saved[key] >= product.quantity_limit:
             return cart_response(request, quantity_error(product), update_items=True, error=True)
-        saved[key] += 1
+        else:
+            saved[key] += 1
     else:
         saved[key] -= 1
 
     request.session["cart"] = saved
+    if not saved:
+        request.session.pop("coupon_code", None)
     return cart_response(request, notice, update_items=True)
+
+
+@require_POST
+def update_coupon(request):
+    if request.POST.get("action") == "remove":
+        request.session.pop("coupon_code", None)
+        return cart_response(request, "Đã gỡ mã giảm giá.", update_items=True)
+
+    lines = cart_lines(request)
+    code = request.POST.get("code", "").strip().upper()
+    if not lines or not code or len(code) > 32 or not code.isascii():
+        return cart_response(request, "Mã giảm giá không hợp lệ.", update_items=True, error=True)
+    totals = calculate_totals(lines, code)
+    if totals["coupon_error"]:
+        return cart_response(request, totals["coupon_error"], update_items=True, error=True)
+    request.session["coupon_code"] = code
+    request._cart_totals = totals
+    return cart_response(request, "Đã áp dụng mã giảm giá.", update_items=True)

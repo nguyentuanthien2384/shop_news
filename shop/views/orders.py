@@ -6,7 +6,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 
-from shop.cart import cart_lines
+from shop.cart import cart_lines, cart_totals
 from shop.decorators import customer_required
 from shop.define import (
     APP_PATH_PAGES,
@@ -66,6 +66,9 @@ def checkout(request):
     if any(line["insufficient_stock"] for line in lines):
         messages.error(request, "Không đủ hàng. Vui lòng kiểm tra lại số lượng trong giỏ.")
         return redirect("shop:cart")
+    totals = cart_totals(request)
+    if totals["coupon_error"]:
+        return redirect("shop:cart")
     initial = {}
     if request.method == "GET" and is_customer(request.user):
         initial["email"] = request.user.email
@@ -73,18 +76,22 @@ def checkout(request):
         if profile:
             initial.update(name=profile.name, phone=profile.phone, address=profile.address)
     form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial)
-    total = sum(line["item_price"] for line in lines)
+    if "expected_total" in request.POST and request.POST["expected_total"] != str(totals["total"]):
+        form.add_error(None, "Tổng tiền đã thay đổi. Vui lòng kiểm tra lại trước khi đặt hàng.")
     if form.is_valid():
         order = form.save(commit=False)
         if is_customer(request.user):
             order.customer = request.user
-        order.total = total
+        order.coupon_code = totals["coupon_code"]
+        order.discount = totals["discount"]
+        order.total = totals["total"]
         try:
             place_order(order, lines)
         except InsufficientStock:
             messages.error(request, "Tồn kho vừa thay đổi. Vui lòng kiểm tra lại giỏ hàng.")
             return redirect("shop:cart")
         request.session.pop("cart", None)
+        request.session.pop("coupon_code", None)
         request.session["last_order"] = order.code
         link = request.build_absolute_uri(reverse("shop:check_order"))
         if not send_mail(
@@ -100,7 +107,7 @@ def checkout(request):
         {
             "title_page": "Thanh Toán Đơn Hàng",
             "items_product_checkout": lines,
-            "total_order": total,
+            "totals": totals,
             "form": form,
         },
     )

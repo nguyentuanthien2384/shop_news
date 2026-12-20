@@ -26,6 +26,7 @@ template_order = Template("""
     <p>Email: $email</p>
     <p>Số Điện Thoại: $phone</p>
     <p>Địa Chỉ: $address</p>
+    $coupon_details
     <p>Tổng tiền: $total_order</p>
     <p><b>Danh Sách Sản Phẩm:</b></p>
     <ol>
@@ -42,6 +43,12 @@ logger = logging.getLogger(__name__)
 
 
 def mail_content_order(order, lines, link_order_check):
+    coupon_details = ""
+    if order.coupon_code:
+        coupon_details = (
+            f"<p>Tạm tính: {format_currency_vietnam(order.subtotal)}</p>"
+            f"<p>Mã {escape(order.coupon_code)}: −{format_currency_vietnam(order.discount)}</p>"
+        )
     items = "".join(
         template_order_items.substitute(
             product=escape(line["product"].name),
@@ -57,6 +64,7 @@ def mail_content_order(order, lines, link_order_check):
         email=escape(order.email),
         phone=escape(order.phone),
         address=escape(order.address),
+        coupon_details=coupon_details,
         total_order=format_currency_vietnam(order.total),
         order_items=items,
         link_order_check=escape(link_order_check),

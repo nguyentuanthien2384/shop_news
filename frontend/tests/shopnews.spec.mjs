@@ -56,7 +56,7 @@ test('stock limits on the product page and in the cart drawer', async ({ page })
     await page.locator('.buy-form button[type=submit]').click();
     const drawer = page.locator('#cart-drawer');
     await expect(drawer.getByLabel('Tăng')).toBeDisabled();
-    await drawer.getByLabel('Giảm').click();
+    await drawer.getByRole('button', {name: 'Giảm', exact: true}).click();
     await expect(drawer.getByLabel('Tăng')).toBeEnabled();
     await fits(page);
 });
@@ -67,6 +67,12 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     const drawer = page.locator('#cart-drawer');
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('.total')).toContainText('190.000đ');
+    await drawer.getByLabel('Mã giảm giá').fill('xanh10');
+    await drawer.getByRole('button', {name: 'Áp dụng'}).click();
+    await expect(drawer.locator('.total')).toContainText('171.000đ');
+    expect(await drawer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+    await drawer.getByRole('button', {name: 'Gỡ mã XANH10'}).click();
+    await expect(drawer.locator('.total')).toContainText('190.000đ');
     await drawer.getByLabel('Tăng').click();
     await expect(drawer.locator('.total')).toContainText('380.000đ');
     await expect(page.locator('.bag span')).toHaveText('2');
@@ -74,9 +80,15 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     await page.locator('.bag').click();
     await drawer.getByText('Xem trang giỏ hàng').click();
     await expect(page).toHaveURL(/gio-hang.html/);
-    await page.getByLabel('Giảm').click();
+    await page.getByRole('button', {name: 'Giảm', exact: true}).click();
     await expect(page.locator('.total')).toContainText('190.000đ');
+    await page.getByLabel('Mã giảm giá').fill('XANH10');
+    await page.getByRole('button', {name: 'Áp dụng'}).click();
+    await expect(page.locator('.total')).toContainText('171.000đ');
+    await fits(page);
     await page.getByText('Tiến hành đặt hàng').click();
+    await expect(page.locator('.summary')).toContainText('−19.000đ');
+    await expect(page.locator('.total')).toContainText('171.000đ');
     await page.getByLabel('Họ và tên').fill('Nguyễn An');
     await page.getByLabel('Email', {exact:true}).fill('an@example.invalid');
     await page.getByLabel('Số điện thoại').fill('0912345678');
@@ -88,6 +100,7 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     await page.getByRole('button', {name:'Tra cứu'}).click();
     await expect(page.locator('.track')).toContainText('Chờ Xác Nhận');
     await expect(page.locator('main')).toContainText('Thủ Đức');
+    await expect(page.locator('.total')).toContainText('171.000đ');
 });
 
 test('account, favorites, product reviews and logout', async ({ page }) => {
@@ -179,6 +192,9 @@ test.describe('Django fallback', () => {
         await page.locator('.buy-form input[type=number]').fill('2');
         await page.locator('.buy-form button[type=submit]').click();
         await expect(page.locator('.total')).toContainText('380.000đ');
+        await page.getByLabel('Mã giảm giá').fill('XANH10');
+        await page.getByRole('button', {name: 'Áp dụng'}).click();
+        await expect(page.locator('.total')).toContainText('342.000đ');
         await page.getByLabel('Xóa', {exact:true}).click();
         await expect(page.locator('#cart-content')).toContainText('Giỏ hàng đang trống');
     });

@@ -1,7 +1,10 @@
-"""Giỏ hàng lưu ID và số lượng trong phiên. Giá luôn đọc từ sản phẩm."""
+"""Phiên lưu ID, số lượng và mã giảm giá. Django tính lại số tiền từ dữ liệu hiện tại."""
+
+from django.utils import timezone
 
 from .define import APP_VALUE_STATUS_ACTIVE, MAX_QUANTITY
-from .models import Product
+from .helpers import format_currency_vietnam
+from .models import Coupon, Product
 
 
 def cart_lines(request):
@@ -26,6 +29,8 @@ def cart_lines(request):
     valid = {str(pk): quantity for pk, quantity in ids.items() if pk in products}
     if saved != valid:
         request.session["cart"] = valid
+    if not valid:
+        request.session.pop("coupon_code", None)
     request._cart_lines = [
         {
             "product": products[pk],
@@ -37,3 +42,33 @@ def cart_lines(request):
         if pk in products
     ]
     return request._cart_lines
+
+
+def calculate_totals(lines, code):
+    subtotal = sum(line["item_price"] for line in lines)
+    discount = 0
+    error = ""
+    if code:
+        coupon = Coupon.objects.filter(code=code, is_active=True).first()
+        if not coupon:
+            error = "Mã giảm giá không hợp lệ."
+        elif coupon.expires_on and coupon.expires_on < timezone.localdate():
+            error = "Mã giảm giá đã hết hạn."
+        elif subtotal < coupon.minimum_order:
+            error = f"Mã áp dụng cho đơn từ {format_currency_vietnam(coupon.minimum_order)}."
+        else:
+            discount = coupon.discount_for(subtotal)
+    return {
+        "subtotal": subtotal,
+        "coupon_code": code,
+        "coupon_error": error,
+        "discount": discount,
+        "total": subtotal - discount,
+    }
+
+
+def cart_totals(request):
+    if not hasattr(request, "_cart_totals"):
+        lines = cart_lines(request)
+        request._cart_totals = calculate_totals(lines, request.session.get("coupon_code", ""))
+    return request._cart_totals

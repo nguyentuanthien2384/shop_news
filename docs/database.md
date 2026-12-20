@@ -11,6 +11,8 @@ erDiagram
     auth_user ||--o| shop_customerprofile : has
     auth_user ||--o{ shop_favorite : saves
     shop_product ||--o{ shop_favorite : appears_in
+    auth_user ||--o{ shop_review : writes
+    shop_product ||--o{ shop_review : receives
     auth_user |o--o{ shop_order : places
     shop_order ||--o{ shop_orderitem : contains
     shop_product ||--o{ shop_orderitem : identifies
@@ -52,6 +54,7 @@ erDiagram
         decimal price
         decimal price_sale
         decimal price_real
+        int stock "optional"
         int total_sold
         text summary
         text content
@@ -73,6 +76,24 @@ erDiagram
         int customer_id FK
         int product_id FK
     }
+    shop_review {
+        int id PK
+        int customer_id FK
+        int product_id FK
+        int rating
+        text comment
+        boolean is_visible
+        datetime updated
+    }
+    shop_coupon {
+        int id PK
+        string code UK
+        string discount_type
+        int value
+        int minimum_order
+        date expires_on
+        boolean is_active
+    }
     shop_order {
         int id PK
         int customer_id FK "optional"
@@ -82,6 +103,8 @@ erDiagram
         text address
         string phone
         int quantity
+        string coupon_code
+        decimal discount
         decimal total
         string status
         datetime created
@@ -98,8 +121,9 @@ erDiagram
 
 - A signed-in customer can have one delivery profile. Saving a new address leaves earlier orders unchanged.
 - A guest order has no customer ID. Deleting an account also clears that link. Matching an email address does not grant access to an order.
-- The cart stores product IDs and quantities in the Django session. Checkout reads the current prices and writes the order and its items in one transaction. Order items keep the price at checkout and protect referenced products from deletion.
-- Each customer and product pair is unique in `shop_favorite`. Django creates a similar unique pair for each product and planting method.
+- The session cart holds product IDs, quantities and an optional coupon code. Checkout reads current prices and validates the coupon. The order stores the code and amount saved so later coupon changes leave the order total intact.
+- Checkout deducts tracked stock and writes the order and items in one transaction. A null stock value disables tracking for that product. Order items keep the price at checkout and protect referenced products from deletion.
+- Each customer and product pair is unique in both `shop_favorite` and `shop_review`. Only visible ratings contribute to the product average.
 - This diagram shows the user fields used by the shop. Django also manages passwords, sessions, groups, permissions and admin logs.
 
 ## News and contact forms

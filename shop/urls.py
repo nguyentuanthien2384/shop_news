@@ -36,6 +36,7 @@ urlpatterns = [
     ),
     path("them-vao-gio-hang.html", cart.add_to_cart, name="add_to_cart"),
     path("cap-nhat-gio-hang.html", cart.update_cart, name="update_cart"),
+    path("ma-giam-gia.html", cart.update_coupon, name="update_coupon"),
     path("gio-hang.html", cart.cart, name="cart"),
     path("thanh-toan.html", orders.checkout, name="checkout"),
     path("thong-bao.html", orders.success, name="success"),

@@ -1,4 +1,4 @@
-from .cart import cart_lines
+from .cart import cart_lines, cart_totals
 from .define import APP_VALUE_STATUS_ACTIVE, SETTING_CATEGORY_TOTAL_ITEMS_MENU
 from .models import Category
 
@@ -14,7 +14,7 @@ def item_cart_info(request):
     lines = cart_lines(request)
     return {
         "item_cart_info": {
-            "total_cart": sum(row["item_price"] for row in lines),
+            "total_cart": cart_totals(request)["total"],
             "quantity_cart": sum(row["quantity"] for row in lines),
         }
     }

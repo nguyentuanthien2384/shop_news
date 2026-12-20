@@ -32,9 +32,22 @@
             {% endfor %}
         </div>
         <aside class="summary">
-            <div class="total">Tổng tiền <strong>{{ total_price|format_currency_vietnam }}</strong></div>
+            <form class="coupon-form" method="post" action="{% url 'shop:update_coupon' %}"
+                  hx-post="{% url 'shop:update_coupon' %}" hx-target="#notice" hx-swap="innerHTML show:none"
+                  hx-disabled-elt="find button" hx-push-url="false" hx-sync="#cart-content:queue all">
+                {% csrf_token %}
+                {% if totals.coupon_code %}
+                    <button name="action" value="remove" class="text-link">{% icon "x" 16 %} Gỡ mã {{ totals.coupon_code }}</button>
+                {% else %}
+                    <input name="code" aria-label="Mã giảm giá" placeholder="Mã giảm giá" maxlength="32" required>
+                    <button class="text-link">Áp dụng</button>
+                {% endif %}
+            </form>
+            {% include "shop/pages/share/totals.html" %}
             {% if insufficient_stock %}
                 <p class="error-message">Vui lòng giảm số lượng hoặc xóa sản phẩm hết hàng.</p>
+            {% elif totals.coupon_error %}
+                <p class="error-message" role="alert">{{ totals.coupon_error }} Gỡ mã để tiếp tục.</p>
             {% else %}
                 <a class="btn w-full" href="{% url 'shop:checkout' %}">Tiến hành đặt hàng {% icon "arrow-right" 18 %}</a>
             {% endif %}

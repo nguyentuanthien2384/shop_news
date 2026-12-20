@@ -78,6 +78,9 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 | Màu sắc, phông chữ, bố cục dùng chung và từng chuyên trang | `frontend/app.css`, `frontend/common.css`, `frontend/shop.css`, `frontend/news.css` |
 | Tìm sản phẩm, lọc giá và phân trang | `shop/views/catalog.py`, `shop/templates/shop/pages/category/` |
 | Tính giá và cập nhật giỏ hàng | `shop/cart.py`, `shop/views/cart.py`, `shop/templates/shop/pages/cart/` |
+| Đánh giá sản phẩm | `shop/models/review.py`, `shop/views/catalog.py`, `shop/templates/shop/pages/share/reviews.html` |
+| Theo dõi và trừ tồn kho | `shop/models/product.py`, `shop/views/orders.py` |
+| Mã giảm giá và tổng tiền | `shop/models/coupon.py`, `shop/cart.py`, `shop/templates/shop/pages/share/totals.html` |
 | Đặt hàng, lịch sử mua hàng, tra cứu và liên hệ | `shop/models/order.py`, `shop/views/orders.py` |
 | Đăng ký, đăng nhập và quên mật khẩu | `shop/views/accounts.py`, `shop/forms.py`, `shop/templates/shop/pages/account/` |
 | Hồ sơ và thông tin giao hàng | `shop/models/customer_profile.py`, `shop/forms.py`, `shop/views/accounts.py` |
@@ -119,6 +122,14 @@ Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Sc
 Trong [Product](http://127.0.0.1:8000/admin/shop/product/), mở một sản phẩm và nhập số lượng có thể bán vào **Stock**. Để trống nếu chưa theo dõi tồn kho, kể cả với sản phẩm cũ. Nhập `0` để hiện **Hết hàng** và ngừng nhận đơn cho sản phẩm đó.
 
 Giỏ hàng không giữ chỗ. Nếu có người mua trước, khách có thể giảm số lượng hoặc xóa món đã hết. Django trừ kho và lưu đơn trong cùng một giao dịch. Khi giao thành công, **Finish** chỉ cập nhật số đã bán. Nếu nhập thêm hàng hoặc nhận hàng trả lại, hãy cập nhật **Stock** trong quản trị.
+
+## Mã giảm giá
+
+1. Trong [Coupons](http://127.0.0.1:8000/admin/shop/coupon/), tạo mã ví dụ `XANH10`. Chọn **Phần trăm (%)**, nhập `10` vào **Value** và bật **Is active**. Với **Số tiền (đ)**, nhập số đồng muốn giảm. **Minimum order** là giá trị đơn tối thiểu. Để **Expires on** trống nếu không giới hạn thời gian, hoặc chọn ngày cuối cùng được dùng mã.
+2. Thêm 2 Cây Vạn Lộc vào giỏ hàng. Nhập `xanh10` rồi bấm **Áp dụng**. Với giá mẫu, tạm tính là 380.000đ, giảm 38.000đ và còn 342.000đ. Khách chưa đăng nhập cũng dùng được mã. Để thay mã, bấm **Gỡ mã** rồi nhập mã khác.
+3. Kiểm tra tổng tiền ở trang thanh toán. Hệ thống tính giảm trên giá đang bán, làm tròn đến đồng và giới hạn mức giảm bằng giá trị giỏ hàng. Mỗi đơn dùng một mã. Nếu mã hết hiệu lực trước khi đặt hàng, hãy gỡ mã trong giỏ. Đơn đã đặt giữ nguyên mã và số tiền giảm ngay cả khi quản trị viên sửa hoặc xóa mã.
+
+Chạy riêng kiểm thử ba chức năng trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_reviews shop.test_stock shop.test_coupons`.
 
 ## Kiểm tra nhanh chức năng
 

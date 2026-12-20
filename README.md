@@ -57,6 +57,8 @@ Signed-in customers can leave one rating from 1 to 5 stars per product, add an o
 
 Set **Stock** on a product in Django Admin to track its available quantity. Leave it blank to keep existing products on sale without tracking, or enter zero to mark a product sold out. Checkout deducts stock when it saves the order. Setting an order to **Finish** updates the sold count separately.
 
+Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed amount in VND, with an optional minimum order and expiry date. Guests and signed-in customers can apply one code in the cart or remove it before checkout. For example, a 10% code reduces 380,000đ to 342,000đ. Each order retains the code and discount amount even after the coupon changes.
+
 | Product details | Session cart |
 | --- | --- |
 | ![Cây Vạn Lộc with a sale price and quantity selector](docs/screenshots/product.jpg) | ![Cart with two plants and a total of 380,000 VND](docs/screenshots/cart.jpg) |
@@ -67,7 +69,7 @@ Set **Stock** on a product in Django Admin to track its available quantity. Leav
 | --- | --- |
 | Navigation | [HTMX in the base template](templates/base.html) updates pages and browser history. Standard Django links and forms also work with JavaScript disabled. |
 | Catalog | [Catalog views](shop/views/catalog.py) handle suggestions, filters, pagination, related products and per-customer favorites. |
-| Checkout | The [session cart](shop/cart.py) stores IDs and quantities. [Order views](shop/views/orders.py) read current prices and save the order and its items together. |
+| Checkout | The [session cart](shop/cart.py) stores product IDs, quantities and an optional coupon code. [Order views](shop/views/orders.py) deduct stock and save the order and items together. |
 | Accounts | [Django authentication](shop/views/accounts.py) supports sign-up, sign-in, password reset and delivery profiles. |
 | Staff | [The staff group](shop/management/commands/setup_shop_staff.py) can view products, process orders and respond to contacts. Assign it to a staff user in Django Admin. |
 | News | [News views](news/views.py) handle dated articles, categories, search and optional RSS feeds. |

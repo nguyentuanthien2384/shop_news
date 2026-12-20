@@ -8,7 +8,7 @@ from mysite.forms import AdminImageField
 
 from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
-from .models import Category, Contact, Order, OrderItem, PlantingMethod, Product, Review
+from .models import Category, Contact, Coupon, Order, OrderItem, PlantingMethod, Product, Review
 
 
 class CategoryAdmin(admin.ModelAdmin):
@@ -101,6 +101,13 @@ class ContactAdmin(admin.ModelAdmin):
         return False
 
 
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = ("code", "discount_type", "value", "minimum_order", "expires_on", "is_active")
+    list_filter = ("is_active", "discount_type")
+    search_fields = ("code",)
+
+
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     readonly_fields = (
@@ -140,6 +147,8 @@ class OrderAdmin(admin.ModelAdmin):
         "phone",
         "created",
         "quantity",
+        "coupon_code",
+        "discount_formatted",
         "total_formatted",
         "address",
         "total",
@@ -153,6 +162,8 @@ class OrderAdmin(admin.ModelAdmin):
         "phone",
         "created",
         "quantity",
+        "coupon_code",
+        "discount_formatted",
         "total_formatted",
         "address",
     )
@@ -178,6 +189,10 @@ class OrderAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    @admin.display(description="Discount")
+    def discount_formatted(self, obj):
+        return format_currency_vietnam(obj.discount)
 
     @admin.display(description="Total")
     def total_formatted(self, obj):

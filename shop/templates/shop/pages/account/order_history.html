@@ -17,7 +17,7 @@
                     <span>{{ line.total|format_currency_vietnam }}</span>
                 </div>
             {% endfor %}
-            <div class="total">Tổng tiền <strong>{{ order.total|format_currency_vietnam }}</strong></div>
+            {% include "shop/pages/share/totals.html" with totals=order %}
             <details>
                 <summary>Thông tin người nhận</summary>
                 <p class="mt-2">{{ order.name }} · {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
