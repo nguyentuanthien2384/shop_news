@@ -4,6 +4,7 @@
 !.env.example
 .local-key
 *.sqlite3*
+backups/
 __pycache__/
 *.py[cod]
 staticfiles/

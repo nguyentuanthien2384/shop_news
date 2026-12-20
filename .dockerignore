@@ -15,6 +15,7 @@
 **/*.py[cod]
 **/.env*
 **/*.sqlite3*
+**/backups/
 **/*.log
 
 # New uploads under media/ must stay outside the image.
