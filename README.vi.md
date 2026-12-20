@@ -31,7 +31,7 @@ Nếu đang học và muốn thấy thay đổi ngay khi sửa mã, dùng cách 
 ## Chạy trên Windows
 
 1. Nhấp đúp `CHAY-WINDOWS.bat`. Chờ đến khi cửa sổ lệnh hiện địa chỉ máy chủ. Giữ cửa sổ này mở.
-2. Mở [cửa hàng](http://127.0.0.1:8000/), [cẩm nang](http://127.0.0.1:8000/cam-nang/) hoặc [danh sách sản phẩm](http://127.0.0.1:8000/cua-hang.html).
+2. Mở [cửa hàng](http://127.0.0.1:8000/), [cẩm nang](http://127.0.0.1:8000/cam-nang/) hoặc [danh sách sản phẩm](http://127.0.0.1:8000/cua-hang/).
 3. Để quản trị, nhấp đúp `TAO-ADMIN.bat` một lần. Tự đặt tên đăng nhập và mật khẩu. Khi nhập mật khẩu, cửa sổ không hiện ký tự. Đăng nhập tại [trang quản trị](http://127.0.0.1:8000/admin/).
 4. Nhấn Ctrl+C trong cửa sổ máy chủ để dừng. Lần sau chạy lại `CHAY-WINDOWS.bat`.
 
@@ -60,13 +60,29 @@ Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối đ�
 
 ## Quản lý cửa hàng và cẩm nang
 
-[Trang chủ](http://127.0.0.1:8000/) · [Cửa hàng](http://127.0.0.1:8000/cua-hang.html) · [Cẩm nang](http://127.0.0.1:8000/cam-nang/) · [Giới thiệu](http://127.0.0.1:8000/gioi-thieu.html) · [Liên hệ](http://127.0.0.1:8000/lien-he.html)
+[Trang chủ](http://127.0.0.1:8000/) · [Cửa hàng](http://127.0.0.1:8000/cua-hang/) · [Cẩm nang](http://127.0.0.1:8000/cam-nang/) · [Giới thiệu](http://127.0.0.1:8000/gioi-thieu/) · [Liên hệ](http://127.0.0.1:8000/lien-he/)
 
 [Menu máy tính](docs/screenshots/navigation.jpg) và [menu điện thoại](docs/screenshots/navigation-mobile.jpg) dùng chung `templates/navigation.html` với chân trang. Trong Cẩm nang, ô tìm kiếm tra tiêu đề bài viết. Ở bốn mục còn lại, ô này tìm sản phẩm.
 
 - Vào [Thông tin cửa hàng](http://127.0.0.1:8000/admin/shop/sitesettings/) trong Django Admin để sửa tên, logo, hotline, email, địa chỉ và giờ mở cửa. Bản đồ dùng địa chỉ này. Để trống logo để dùng biểu tượng lá. Nếu chưa nhập giờ, trang Liên hệ đề nghị gọi trước. Email công khai và địa chỉ nhận bản sao thư `ADMIN_EMAIL_RECEIVE` là hai thiết lập riêng.
 - Vào [bài viết](http://127.0.0.1:8000/admin/news/article/) và chọn **Cây liên quan**. Mỗi bài có thể gắn với nhiều sản phẩm. Chi tiết cây hiển thị tối đa 3 bài mới nhất đã đến ngày đăng. Bài viết, sản phẩm và danh mục tương ứng phải ở trạng thái **Published**.
 - Khi cập nhật bản mẫu cũ còn 4 chuyên mục tin tổng hợp, chạy `python manage.py migrate` rồi `python manage.py init_demo --guides` một lần trong môi trường dự án. Lệnh kiểm tra dữ liệu, sao lưu, chuyển chuyên mục cũ sang nháp, nạp 5 chuyên mục cùng 18 bài và chuẩn hóa tên danh mục cây. Giá, tồn kho, đơn hàng và tài khoản được giữ nguyên. Bản cài mới tự nạp cẩm nang qua `init_demo`. Nếu dùng Docker với volume ảnh cũ, cần chép thêm thư mục `media/news/images/guides` vào `/app/media/news/images/` của container trước khi chuyển mẫu.
+
+### Đường dẫn và slug
+
+Các trang dùng chữ thường, không dấu, phân cách từ bằng dấu gạch ngang và kết thúc bằng `/`. Dùng `{% url %}` cho trang cố định và `get_absolute_url` cho danh mục, sản phẩm, bài viết.
+
+| Nội dung | Ví dụ |
+| --- | --- |
+| Danh mục cây | [Cây văn phòng](http://127.0.0.1:8000/cua-hang/cay-van-phong/) |
+| Sản phẩm | [Cây Lưỡi Hổ](http://127.0.0.1:8000/san-pham/cay-luoi-ho/) |
+| Chuyên mục | [Chăm sóc cây](http://127.0.0.1:8000/cam-nang/cham-soc-cay/) |
+| Bài viết | [Tưới cây Lưỡi Hổ](http://127.0.0.1:8000/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/) |
+| Tìm kiếm | [Tìm bài về sen](http://127.0.0.1:8000/cam-nang/tim-kiem/?keyword=sen) |
+
+Trong Django Admin, để trống **Slug** để tạo từ tên hoặc nhập cụm từ ngắn khi tạo mới. Nếu trùng, Django thêm `-2`, `-3`… Riêng `tim-kiem` được dành cho trang tìm bài. Sau lần lưu đầu, trường này chỉ đọc để giữ địa chỉ khi sửa tên.
+
+Đường dẫn sản phẩm độc lập với danh mục. Khi chuyển chuyên mục của bài viết, liên kết trước đó dẫn đến địa chỉ mới. Các đường dẫn `.html` cũ của nội dung đang công khai chuyển hướng với mã 301 cho GET và 308 cho POST để giữ dữ liệu biểu mẫu. Tham số tìm kiếm, lọc và phân trang được giữ lại.
 
 ## Phát triển giao diện
 
@@ -97,23 +113,23 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 | Thêm và bỏ yêu thích | `shop/models/favorite.py`, `shop/views/catalog.py`, `shop/templates/shop/pages/share/favorite-button.html` |
 | Xem bài viết, chuyên mục và cây liên quan | `news/views.py` |
 
-Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/cua-hang.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
+Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/cua-hang/). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
 
 ## Tài khoản khách hàng
 
 Khách có thể đặt hàng mà không cần đăng nhập. Trên cả điện thoại và máy tính, bấm biểu tượng hình người cạnh trái tim ở góc trên bên phải để mở menu tài khoản.
 
-1. Mở [Đăng ký](http://127.0.0.1:8000/dang-ky.html), nhập tên đăng nhập, email và mật khẩu hai lần. Mỗi email chỉ dùng để đăng ký một tài khoản khách hàng.
-2. Sau khi đăng ký, dùng **tên đăng nhập** và mật khẩu ở [Đăng nhập](http://127.0.0.1:8000/dang-nhap.html). Giỏ hàng được giữ lại khi đăng nhập. Nếu vào từ giỏ hàng hoặc trang thanh toán, bạn sẽ quay lại trang đó.
+1. Mở [Đăng ký](http://127.0.0.1:8000/dang-ky/), nhập tên đăng nhập, email và mật khẩu hai lần. Mỗi email chỉ dùng để đăng ký một tài khoản khách hàng.
+2. Sau khi đăng ký, dùng **tên đăng nhập** và mật khẩu ở [Đăng nhập](http://127.0.0.1:8000/dang-nhap/). Giỏ hàng được giữ lại khi đăng nhập. Nếu vào từ giỏ hàng hoặc trang thanh toán, bạn sẽ quay lại trang đó.
 3. Khi chọn **Đăng xuất**, Django kết thúc phiên hiện tại, bao gồm giỏ hàng và mã đơn gần nhất. Tài khoản quản trị vẫn đăng nhập tại [Django Admin](http://127.0.0.1:8000/admin/).
 
 ### Hồ sơ, đơn mua và sản phẩm yêu thích
 
 Sau khi đăng nhập, bạn có thể thử lần lượt ba mục ở đầu trang.
 
-- Bấm **tên tài khoản** để mở [Hồ sơ cá nhân](http://127.0.0.1:8000/ho-so-ca-nhan.html). Lưu họ tên, số điện thoại và địa chỉ. Tên đăng nhập và email khôi phục chỉ hiển thị để bạn kiểm tra. Khi thanh toán, bạn có thể sửa thông tin người nhận cho riêng đơn đó.
-- Chọn **Đơn mua** để xem [Lịch sử mua hàng](http://127.0.0.1:8000/lich-su-mua-hang.html). Mỗi đơn hiển thị mã, ngày đặt, trạng thái, số lượng, đơn giá lúc đặt và tổng tiền. Mở **Thông tin người nhận** để xem địa chỉ. Django chỉ gắn đơn mới với tài khoản đang đăng nhập lúc đặt hàng. Đơn cũ và đơn đặt khi chưa đăng nhập vẫn [tra cứu bằng mã](http://127.0.0.1:8000/kiem-tra-don-hang.html), kể cả khi email nhận hàng trùng với email tài khoản.
-- Bấm **trái tim** trên ảnh sản phẩm để thêm hoặc bỏ yêu thích. Khi đang lọc sản phẩm, HTMX chỉ cập nhật nút vừa bấm. Mở [Yêu thích](http://127.0.0.1:8000/san-pham-yeu-thich.html) để xem các sản phẩm đã lưu còn hiển thị trong cửa hàng. Sản phẩm vừa lưu xuất hiện đầu tiên. Nếu được yêu cầu đăng nhập, hãy bấm lại trái tim sau khi quay về.
+- Bấm **tên tài khoản** để mở [Hồ sơ cá nhân](http://127.0.0.1:8000/ho-so-ca-nhan/). Lưu họ tên, số điện thoại và địa chỉ. Tên đăng nhập và email khôi phục chỉ hiển thị để bạn kiểm tra. Khi thanh toán, bạn có thể sửa thông tin người nhận cho riêng đơn đó.
+- Chọn **Đơn mua** để xem [Lịch sử mua hàng](http://127.0.0.1:8000/lich-su-mua-hang/). Mỗi đơn hiển thị mã, ngày đặt, trạng thái, số lượng, đơn giá lúc đặt và tổng tiền. Mở **Thông tin người nhận** để xem địa chỉ. Django chỉ gắn đơn mới với tài khoản đang đăng nhập lúc đặt hàng. Đơn cũ và đơn đặt khi chưa đăng nhập vẫn [tra cứu bằng mã](http://127.0.0.1:8000/kiem-tra-don-hang/), kể cả khi email nhận hàng trùng với email tài khoản.
+- Bấm **trái tim** trên ảnh sản phẩm để thêm hoặc bỏ yêu thích. Khi đang lọc sản phẩm, HTMX chỉ cập nhật nút vừa bấm. Mở [Yêu thích](http://127.0.0.1:8000/san-pham-yeu-thich/) để xem các sản phẩm đã lưu còn hiển thị trong cửa hàng. Sản phẩm vừa lưu xuất hiện đầu tiên. Nếu được yêu cầu đăng nhập, hãy bấm lại trái tim sau khi quay về.
 
 ### Đánh giá sản phẩm
 
@@ -121,7 +137,7 @@ Mở trang chi tiết sản phẩm sau khi đăng nhập. Trong **Đánh giá s�
 
 ### Thử đặt lại mật khẩu
 
-1. Mở [Quên mật khẩu](http://127.0.0.1:8000/quen-mat-khau.html) và nhập email đã đăng ký.
+1. Mở [Quên mật khẩu](http://127.0.0.1:8000/quen-mat-khau/) và nhập email đã đăng ký.
 2. Với `MAIL_MODE=console` mặc định, Django in nội dung thư trong cửa sổ máy chủ. Tìm dòng chứa `/dat-lai-mat-khau/`, sao chép toàn bộ liên kết và mở trong trình duyệt. Nếu dùng SMTP, kiểm tra hộp thư đã đăng ký. Trang xác nhận hiển thị cùng một thông báo dù email có khớp với tài khoản hay không.
 3. Nhập mật khẩu mới hai lần rồi đăng nhập lại. Liên kết có hiệu lực trong 1 giờ và hết hiệu lực sau khi đổi mật khẩu thành công. Không chia sẻ liên kết này.
 
@@ -143,12 +159,12 @@ Chạy riêng kiểm thử ba chức năng trên Windows bằng `.venv\Scripts\p
 
 ## Kiểm tra nhanh chức năng
 
-- Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
+- Mở [Cây Vạn Lộc](http://127.0.0.1:8000/san-pham/cay-van-loc/), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
 - Bấm biểu tượng túi ở đầu trang để mở giỏ hàng trượt. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền trong giỏ và số lượng ở đầu trang cùng thay đổi. Chọn **Xem trang giỏ hàng** để mở trang đầy đủ.
-- Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
+- Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang/). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
 - Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
-- Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
-- Vào [Tìm bài viết](http://127.0.0.1:8000/cam-nang/tim-kiem.html), tìm “Lưỡi Hổ”. Mở bài hướng dẫn tưới, chọn cây ở cuối bài rồi nhấn **Tư vấn về Cây Lưỡi Hổ** để điền sẵn lời nhắn.
+- Vào [Liên hệ](http://127.0.0.1:8000/lien-he/) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
+- Vào [Tìm bài viết](http://127.0.0.1:8000/cam-nang/tim-kiem/), tìm “Lưỡi Hổ”. Mở bài hướng dẫn tưới, chọn cây ở cuối bài rồi nhấn **Tư vấn về Cây Lưỡi Hổ** để điền sẵn lời nhắn.
 
 ## Phân quyền trong cửa hàng
 
