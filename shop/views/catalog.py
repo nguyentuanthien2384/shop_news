@@ -144,7 +144,7 @@ def index(request):
             "title_page": "Trang chủ · Cây cảnh cho nhà và văn phòng",
             "description": "Chọn cây cảnh cho góc làm việc, ban công và sân vườn. Khám phá cây mới về và cẩm nang chăm sóc cây tại nhà.",
             "favorite_ids": favorite_ids(request),
-            "latest_articles": Article.published()[:3],
+            "latest_articles": Article.published().defer("content")[:3],
             "items_product_latest": items_product_latest,
             "items_product_hot": items_product_hot,
             "items_product_random": items_product_random,
@@ -190,6 +190,7 @@ def product(request, product_slug):
 
     items_product_related = (
         products()
+        .defer("content", "summary")
         .filter(category_id=item_product.category_id)
         .order_by("-id")
         .exclude(pk=item_product.pk)[:SETTING_PRODUCT_TOTAL_ITEMS_RELATED]
@@ -202,7 +203,7 @@ def product(request, product_slug):
             "title_page": item_product.name,
             "favorite_ids": favorite_ids(request),
             "item_product": item_product,
-            "guides": Article.published().filter(products=item_product)[:3],
+            "guides": Article.published().defer("content").filter(products=item_product)[:3],
             "items_product_related": items_product_related,
             "review_form": review_form,
             "reviews": review_page,
