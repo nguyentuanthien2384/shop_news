@@ -32,6 +32,7 @@ class ProductAdmin(admin.ModelAdmin):
         "special",
         "price_formatted",
         "price_sale_formatted",
+        "stock",
         "get_planting_methods",
         "total_sold",
     )

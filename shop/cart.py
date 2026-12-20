@@ -1,9 +1,7 @@
 """Giỏ hàng lưu ID và số lượng trong phiên. Giá luôn đọc từ sản phẩm."""
 
-from .define import APP_VALUE_STATUS_ACTIVE
+from .define import APP_VALUE_STATUS_ACTIVE, MAX_QUANTITY
 from .models import Product
-
-MAX_QUANTITY = 999
 
 
 def cart_lines(request):
@@ -32,6 +30,7 @@ def cart_lines(request):
         {
             "product": products[pk],
             "quantity": quantity,
+            "insufficient_stock": quantity > products[pk].quantity_limit,
             "item_price": products[pk].price_real * quantity,
         }
         for pk, quantity in ids.items()

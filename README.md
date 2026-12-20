@@ -55,6 +55,8 @@ Checkout records orders without collecting online payments. Guest orders remain 
 
 Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Reviews** to exclude it from the public list and average.
 
+Set **Stock** on a product in Django Admin to track its available quantity. Leave it blank to keep existing products on sale without tracking, or enter zero to mark a product sold out. Checkout deducts stock when it saves the order. Setting an order to **Finish** updates the sold count separately.
+
 | Product details | Session cart |
 | --- | --- |
 | ![Cây Vạn Lộc with a sale price and quantity selector](docs/screenshots/product.jpg) | ![Cart with two plants and a total of 380,000 VND](docs/screenshots/cart.jpg) |

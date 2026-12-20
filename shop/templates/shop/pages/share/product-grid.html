@@ -6,7 +6,8 @@
             <a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true">
                 <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
             </a>
-            {% if item.price_sale %}<span class="sale">Giảm giá</span>{% endif %}
+            {% if item.stock == 0 %}<span class="sale">Hết hàng</span>
+            {% elif item.price_sale %}<span class="sale">Giảm giá</span>{% endif %}
             {% include 'shop/pages/share/favorite-button.html' %}
         </div>
         <div class="plant-info">
@@ -14,13 +15,15 @@
                 <h3><a href="{{ item.get_absolute_url }}">{% if keyword %}{{ item.name|highlight_shop:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
                 {% include 'shop/pages/share/price.html' %}
             </div>
-            <form method="post" action="{% url 'shop:add_to_cart' %}" hx-post="{% url 'shop:add_to_cart' %}"
-                  hx-target="#notice" hx-disabled-elt="find button" hx-push-url="false">
-                {% csrf_token %}
-                <input type="hidden" name="id" value="{{ item.pk }}">
-                <input type="hidden" name="quantity" value="1">
-                <button class="round add" aria-label="Thêm {{ item.name }} vào giỏ hàng" title="Thêm vào giỏ hàng">{% icon "shopping-bag" 19 %}</button>
-            </form>
+            {% if item.stock != 0 %}
+                <form method="post" action="{% url 'shop:add_to_cart' %}" hx-post="{% url 'shop:add_to_cart' %}"
+                      hx-target="#notice" hx-disabled-elt="find button" hx-push-url="false">
+                    {% csrf_token %}
+                    <input type="hidden" name="id" value="{{ item.pk }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button class="round add" aria-label="Thêm {{ item.name }} vào giỏ hàng" title="Thêm vào giỏ hàng">{% icon "shopping-bag" 19 %}</button>
+                </form>
+            {% endif %}
         </div>
     </article>
 {% empty %}

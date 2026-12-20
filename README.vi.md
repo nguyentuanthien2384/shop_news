@@ -114,6 +114,12 @@ Mở trang chi tiết sản phẩm sau khi đăng nhập. Trong **Đánh giá s�
 
 Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_accounts shop.test_profile shop.test_order_history shop.test_favorites`.
 
+## Quản lý tồn kho
+
+Trong [Product](http://127.0.0.1:8000/admin/shop/product/), mở một sản phẩm và nhập số lượng có thể bán vào **Stock**. Để trống nếu chưa theo dõi tồn kho, kể cả với sản phẩm cũ. Nhập `0` để hiện **Hết hàng** và ngừng nhận đơn cho sản phẩm đó.
+
+Giỏ hàng không giữ chỗ. Nếu có người mua trước, khách có thể giảm số lượng hoặc xóa món đã hết. Django trừ kho và lưu đơn trong cùng một giao dịch. Khi giao thành công, **Finish** chỉ cập nhật số đã bán. Nếu nhập thêm hàng hoặc nhận hàng trả lại, hãy cập nhật **Stock** trong quản trị.
+
 ## Kiểm tra nhanh chức năng
 
 - Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.

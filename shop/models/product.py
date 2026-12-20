@@ -7,6 +7,7 @@ from shop.custom_field import CustomBooleanField
 from shop.define import (
     APP_VALUE_STATUS_CHOICES,
     APP_VALUE_STATUS_DEFAULT,
+    MAX_QUANTITY,
     TABLE_PRODUCT_SHOW,
 )
 from shop.helpers import get_file_path
@@ -26,6 +27,9 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=0)
     price_sale = models.DecimalField(max_digits=10, decimal_places=0, null=True, blank=True)
     price_real = models.DecimalField(max_digits=10, decimal_places=0, editable=False)
+    stock = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Để trống nếu chưa theo dõi tồn kho. Nhập 0 khi hết hàng."
+    )
     total_sold = models.IntegerField(default=0, editable=False)
     summary = models.TextField()
     content = HTMLField()
@@ -44,6 +48,10 @@ class Product(models.Model):
 
     def get_absolute_url(self):
         return reverse("shop:product", kwargs={"product_slug": self.slug, "product_id": self.id})
+
+    @property
+    def quantity_limit(self):
+        return MAX_QUANTITY if self.stock is None else min(self.stock, MAX_QUANTITY)
 
     def clean(self):
         super().clean()

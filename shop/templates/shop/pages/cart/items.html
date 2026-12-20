@@ -9,6 +9,9 @@
                     <div>
                         <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
                         {% include 'shop/pages/share/price.html' with item=item.product %}
+                        {% if item.insufficient_stock %}
+                            <p class="error-message">{% if item.product.stock %}Chỉ còn {{ item.product.stock }} sản phẩm.{% else %}Hết hàng.{% endif %}</p>
+                        {% endif %}
                     </div>
                     <strong>{{ item.item_price|format_currency_vietnam }}</strong>
                     <form method="post" action="{% url 'shop:update_cart' %}"
@@ -20,7 +23,7 @@
                             <div class="stepper">
                                 <button name="action" value="decrease" aria-label="Giảm">{% icon "minus" 16 %}</button>
                                 <span>{{ item.quantity }}</span>
-                                <button name="action" value="increase" aria-label="Tăng">{% icon "plus" 16 %}</button>
+                                <button name="action" value="increase" aria-label="Tăng" {% if item.quantity >= item.product.quantity_limit %}disabled{% endif %}>{% icon "plus" 16 %}</button>
                             </div>
                             <button class="round remove" name="action" value="delete" aria-label="Xóa">{% icon "trash-2" 18 %}</button>
                         </fieldset>
@@ -30,7 +33,11 @@
         </div>
         <aside class="summary">
             <div class="total">Tổng tiền <strong>{{ total_price|format_currency_vietnam }}</strong></div>
-            <a class="btn w-full" href="{% url 'shop:checkout' %}">Tiến hành đặt hàng {% icon "arrow-right" 18 %}</a>
+            {% if insufficient_stock %}
+                <p class="error-message">Vui lòng giảm số lượng hoặc xóa sản phẩm hết hàng.</p>
+            {% else %}
+                <a class="btn w-full" href="{% url 'shop:checkout' %}">Tiến hành đặt hàng {% icon "arrow-right" 18 %}</a>
+            {% endif %}
             <a class="text-link mt-4" href="{% url 'shop:shop' %}">Tiếp tục mua sắm</a>
         </aside>
     </div>

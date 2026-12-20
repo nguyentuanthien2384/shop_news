@@ -46,6 +46,21 @@ test('featured categories, product search and catalog filters', async ({ page, i
     await fits(page);
 });
 
+test('stock limits on the product page and in the cart drawer', async ({ page }) => {
+    await page.goto('/cay-trang-nguyen-a24.html');
+    await expect(page.locator('.detail-copy')).toContainText('Còn 2 sản phẩm');
+    const increase = page.locator('.buy-form').getByLabel('Tăng');
+    await increase.click();
+    await increase.click();
+    await expect(page.getByRole('spinbutton', {name: 'Số lượng'})).toHaveValue('2');
+    await page.locator('.buy-form button[type=submit]').click();
+    const drawer = page.locator('#cart-drawer');
+    await expect(drawer.getByLabel('Tăng')).toBeDisabled();
+    await drawer.getByLabel('Giảm').click();
+    await expect(drawer.getByLabel('Tăng')).toBeEnabled();
+    await fits(page);
+});
+
 test('cart drawer, full cart, checkout and order tracking', async ({ page }) => {
     await page.goto('/');
     await page.locator('.plant:visible .add').first().click();

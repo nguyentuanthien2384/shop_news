@@ -72,6 +72,7 @@
     .buy-form { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0; }
     .stepper { @apply inline-flex items-center justify-center border border-line rounded-full bg-white; min-height: 44px; }
     .stepper button { display: grid; place-items: center; height: 100%; min-width: 38px; }
+    .stepper button:disabled { cursor: not-allowed; }
     .stepper input, .stepper span { width: 42px; text-align: center; padding: 0; border: 0; appearance: textfield; }
     .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
     .perks { @apply border-t border-line pt-5 grid gap-4 text-sm text-forest; }

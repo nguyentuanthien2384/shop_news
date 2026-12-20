@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import F, Prefetch, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -10,6 +10,7 @@ from shop.cart import cart_lines
 from shop.decorators import customer_required
 from shop.define import (
     APP_PATH_PAGES,
+    APP_VALUE_STATUS_ACTIVE,
     NOTIFY_CONTACT_SUCCESS,
     NOTIFY_EMAIL_SUBJECT_CONTACT,
     NOTIFY_EMAIL_SUBJECT_ORDER,
@@ -19,14 +20,51 @@ from shop.define import (
 )
 from shop.forms import CheckoutForm, ContactForm, is_customer
 from shop.helpers import generate_order_code
-from shop.models import CustomerProfile, Order, OrderItem
+from shop.models import CustomerProfile, Order, OrderItem, Product
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
+
+
+class InsufficientStock(Exception):
+    pass
+
+
+@transaction.atomic
+def place_order(order, lines):
+    # Trừ kho có điều kiện để hai đơn cùng lúc không thể mua quá số lượng còn lại.
+    for line in sorted(lines, key=lambda row: row["product"].pk):
+        quantity = line["quantity"]
+        updated = Product.objects.filter(
+            Q(stock__isnull=True) | Q(stock__gte=quantity),
+            pk=line["product"].pk,
+            status=APP_VALUE_STATUS_ACTIVE,
+        ).update(stock=F("stock") - quantity)
+        if not updated:
+            raise InsufficientStock
+
+    order.code = generate_order_code()
+    order.quantity = sum(line["quantity"] for line in lines)
+    order.save()
+    OrderItem.objects.bulk_create(
+        [
+            OrderItem(
+                order=order,
+                product=line["product"],
+                quantity=line["quantity"],
+                price=line["product"].price_real,
+                total=line["item_price"],
+            )
+            for line in lines
+        ]
+    )
 
 
 @never_cache
 def checkout(request):
     lines = cart_lines(request)
     if not lines:
+        return redirect("shop:cart")
+    if any(line["insufficient_stock"] for line in lines):
+        messages.error(request, "Không đủ hàng. Vui lòng kiểm tra lại số lượng trong giỏ.")
         return redirect("shop:cart")
     initial = {}
     if request.method == "GET" and is_customer(request.user):
@@ -37,26 +75,15 @@ def checkout(request):
     form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial)
     total = sum(line["item_price"] for line in lines)
     if form.is_valid():
-        with transaction.atomic():
-            order = form.save(commit=False)
-            if is_customer(request.user):
-                order.customer = request.user
-            order.code = generate_order_code()
-            order.total = total
-            order.quantity = sum(line["quantity"] for line in lines)
-            order.save()
-            OrderItem.objects.bulk_create(
-                [
-                    OrderItem(
-                        order=order,
-                        product=line["product"],
-                        quantity=line["quantity"],
-                        price=line["product"].price_real,
-                        total=line["item_price"],
-                    )
-                    for line in lines
-                ]
-            )
+        order = form.save(commit=False)
+        if is_customer(request.user):
+            order.customer = request.user
+        order.total = total
+        try:
+            place_order(order, lines)
+        except InsufficientStock:
+            messages.error(request, "Tồn kho vừa thay đổi. Vui lòng kiểm tra lại giỏ hàng.")
+            return redirect("shop:cart")
         request.session.pop("cart", None)
         request.session["last_order"] = order.code
         link = request.build_absolute_uri(reverse("shop:check_order"))

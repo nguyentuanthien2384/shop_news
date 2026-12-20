@@ -20,17 +20,22 @@
         {% endif %}
         {% include 'shop/pages/share/price.html' %}
         <p class="leading-relaxed">{{ item.summary }}</p>
-        <form method="post" action="{% url 'shop:add_to_cart' %}" class="buy-form" x-data
-              hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice" hx-disabled-elt="find button[type=submit]">
-            {% csrf_token %}
-            <div class="stepper">
-                <button type="button" aria-label="Giảm" @click="$refs.qty.stepDown()">{% icon "minus" 16 %}</button>
-                <input type="number" x-ref="qty" min="1" max="999" required value="1" aria-label="Số lượng" name="quantity">
-                <button type="button" aria-label="Tăng" @click="$refs.qty.stepUp()">{% icon "plus" 16 %}</button>
-            </div>
-            <input type="hidden" value="{{ item.id }}" name="id">
-            <button type="submit" class="btn">{% icon "shopping-bag" %} Thêm vào giỏ hàng</button>
-        </form>
+        {% if item.stock == 0 %}
+            <p class="error-message mb-5">Hết hàng</p>
+        {% else %}
+            {% if item.stock != None %}<p class="text-leaf mt-2">Còn {{ item.stock }} sản phẩm</p>{% endif %}
+            <form method="post" action="{% url 'shop:add_to_cart' %}" class="buy-form" x-data
+                  hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice" hx-disabled-elt="find button[type=submit]">
+                {% csrf_token %}
+                <div class="stepper">
+                    <button type="button" aria-label="Giảm" @click="$refs.qty.stepDown()">{% icon "minus" 16 %}</button>
+                    <input type="number" x-ref="qty" min="1" max="{{ item.quantity_limit }}" required value="1" aria-label="Số lượng" name="quantity">
+                    <button type="button" aria-label="Tăng" @click="$refs.qty.stepUp()">{% icon "plus" 16 %}</button>
+                </div>
+                <input type="hidden" value="{{ item.id }}" name="id">
+                <button type="submit" class="btn">{% icon "shopping-bag" %} Thêm vào giỏ hàng</button>
+            </form>
+        {% endif %}
         <ul class="perks">
             <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
             <li>{% icon "truck" %} Giao trong vòng 3 ngày từ ngày đặt</li>
