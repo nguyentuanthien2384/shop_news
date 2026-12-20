@@ -15,9 +15,9 @@
 {% include 'shop/pages/index/product-feature.html' %}
 
 <section class="rankings">
-    {% include "shop/pages/share/product-slider.html" with items=items_product_latest title="Cây mới về" %}
-    {% include "shop/pages/share/product-slider.html" with items=items_product_hot title="Bán chạy" %}
-    {% include "shop/pages/share/product-slider.html" with items=items_product_random title="Gợi ý cho bạn" %}
+    {% include "shop/pages/share/product-slider.html" with items=items_product_latest title="Cây mới về" slider="latest" %}
+    {% include "shop/pages/share/product-slider.html" with items=items_product_hot title="Bán chạy" slider="bestsellers" %}
+    {% include "shop/pages/share/product-slider.html" with items=items_product_random title="Gợi ý cho bạn" slider="recommendations" %}
 </section>
 {% include 'shop/pages/index/blog.html' %}
 {% endblock %}

@@ -17,6 +17,43 @@ async function fits(page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 }
 
+test('returning from a product keeps each slider on the same group', async ({ page }) => {
+    await page.goto('/');
+    const lists = page.locator('.rankings .pick-list');
+    const positions = [1, 2, 1];
+    for (const [i, position] of positions.entries()) {
+        const list = lists.nth(i);
+        await list.locator(position === 1 ? '[data-next]' : '[data-prev]').click();
+        await expect(list.locator('.swiper-slide').nth(position)).toHaveClass(/swiper-slide-active/);
+    }
+
+    const picks = lists.locator('.swiper-slide-active .pick');
+    const products = await picks.allTextContents();
+    for (const list of [lists.first(), lists.last()]) {
+        const product = list.locator('.swiper-slide-active .pick').first();
+        await product.click();
+        await expect(page.locator('.detail-copy')).toBeVisible();
+        await page.goBack();
+        await expect(lists.locator('.swiper-initialized')).toHaveCount(3);
+        await expect(picks).toHaveText(products);
+        await expect(product).toBeInViewport();
+    }
+
+    await page.goForward();
+    await expect(page.locator('.detail-copy')).toBeVisible();
+    await page.goBack();
+    await expect(picks).toHaveText(products);
+
+    for (const [i, position] of positions.entries()) {
+        const list = lists.nth(i);
+        await expect(list.locator('.swiper-wrapper')).not.toHaveCSS('overflow-x', /auto|scroll/);
+        await list.locator('[data-prev]').click();
+        await expect(list.locator('.swiper-slide').nth(position - 1)).toHaveClass(/swiper-slide-active/);
+        await list.locator('[data-next]').click();
+        await expect(list.locator('.swiper-slide').nth(position)).toHaveClass(/swiper-slide-active/);
+    }
+});
+
 test('featured categories, product search and catalog filters', async ({ page, isMobile }) => {
     await page.goto('/');
     await fits(page);
@@ -24,9 +61,6 @@ test('featured categories, product search and catalog filters', async ({ page, i
     await tabs.nth(1).click();
     await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.product-grid:visible')).toHaveCount(1);
-    const slides = page.locator('.pick-list').first();
-    await slides.locator('[data-next]').click();
-    await expect(slides.locator('.swiper-slide').nth(1)).toHaveClass(/swiper-slide-active/);
     await page.getByLabel('Tìm sản phẩm').fill('Vạn');
     await expect(page.locator('#product-suggestions')).toContainText('Cây Vạn Lộc');
     await page.getByLabel('Tìm sản phẩm').press('Enter');

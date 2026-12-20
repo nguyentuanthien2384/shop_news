@@ -91,6 +91,20 @@ def update_favorite(request):
     return redirect(item)
 
 
+def recommended_products(request, cards):
+    limit = SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX
+    if request.headers.get("HX-History-Restore-Request") == "true":
+        saved = request.headers.get("X-Recommended-Products", "").split(",")
+        if len(saved) <= limit and all(numeric(value, 18) for value in saved):
+            # Keep the original order, with current prices and published products only.
+            ids = list(dict.fromkeys(map(int, saved)))
+            available = cards.in_bulk(ids)
+            if available:
+                return [available[pk] for pk in ids if pk in available]
+    return cards.order_by("?")[:limit]
+
+
+@vary_on_headers("HX-History-Restore-Request", "X-Recommended-Products")
 def index(request):
     featured = (
         Product.objects.filter(status=APP_VALUE_STATUS_ACTIVE, special=True)
@@ -108,11 +122,11 @@ def index(request):
 
     items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
-    items_product_hot = cards.order_by("-total_sold")[:SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX]
+    items_product_hot = cards.order_by("-total_sold", "pk")[:SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX]
 
     items_product_hot = chunked(items_product_hot, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
-    items_product_random = cards.order_by("?")[:SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX]
+    items_product_random = recommended_products(request, cards)
 
     items_product_random = chunked(items_product_random, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 

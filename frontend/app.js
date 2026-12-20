@@ -20,12 +20,44 @@ Alpine.data('filters', () => ({
 }));
 Alpine.start();
 
-function initSliders(root) {
+// Save each visit separately without caching the page or its prices.
+document.addEventListener('htmx:beforeHistoryUpdate', () => {
+    const lists = document.querySelectorAll('.pick-list[data-slider]');
+    if (!lists.length) return;
+    const positions = {};
+    for (const list of lists) {
+        positions[list.dataset.slider] = list.querySelector('.swiper').swiper?.activeIndex ?? 0;
+    }
+    const picks = document.querySelectorAll('[data-slider="recommendations"] .pick');
+    const recommendations = Array.from(picks, pick => pick.dataset.productId).join(',');
+    const productSliders = { positions, recommendations, scroll: window.scrollY };
+    history.replaceState({ ...history.state, productSliders }, '');
+});
+
+// HTMX replaces history.state before fetching the page on Back/Forward.
+let restoringSliders;
+window.addEventListener('popstate', e => {
+    restoringSliders = e.state?.productSliders;
+}, { capture: true });
+document.addEventListener('htmx:historyCacheMiss', e => {
+    const saved = restoringSliders;
+    if (!saved) return;
+    restoringSliders = null;
+    history.replaceState({ ...history.state, productSliders: saved }, '');
+    e.detail.swapSpec.scroll = saved.scroll;
+    if (saved.recommendations) {
+        e.detail.xhr.setRequestHeader('X-Recommended-Products', saved.recommendations);
+    }
+});
+
+function initSliders(root, positions = {}) {
     root.querySelectorAll('[data-slider]').forEach(section => {
         const track = section.querySelector('.swiper');
         if (!track || track.swiper) return;
+        const lastSlide = track.querySelectorAll('.swiper-slide').length - 1;
         new Swiper(track, {
             modules: [Navigation, A11y],
+            initialSlide: Math.min(positions[section.dataset.slider] ?? 0, lastSlide),
             rewind: true,
             speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350,
             spaceBetween: 20,
@@ -51,13 +83,14 @@ function notify(message) {
     timers.set(output, setTimeout(() => { output.textContent = ''; }, 3000));
 }
 document.addEventListener('htmx:afterSwap', e => {
-    const node = e.detail.target;
+    // HTMX provides the swapped element even on history restores, which omit detail.target.
+    const node = e.detail.elt;
     if (node.id === 'notice') {
         const message = node.textContent.trim();
         node.textContent = '';
         notify(message);
     } else {
-        initSliders(node);
+        initSliders(node, history.state?.productSliders?.positions);
     }
 });
 document.addEventListener('htmx:responseError', e => {

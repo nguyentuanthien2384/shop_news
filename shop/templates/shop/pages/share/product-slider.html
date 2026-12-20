@@ -1,5 +1,5 @@
 {% if items %}
-    <div class="pick-list" data-slider>
+    <div class="pick-list" data-slider="{{ slider }}">
         <div class="section-head">
             <h3>{{ title }}</h3>
             {% if items|length > 1 %}{% include "slider-buttons.html" %}{% endif %}
@@ -9,7 +9,7 @@
                 {% for group in items %}
                     <div class="swiper-slide">
                         {% for item in group %}
-                            <a class="pick" href="{{ item.get_absolute_url }}">
+                            <a class="pick" data-product-id="{{ item.pk }}" href="{{ item.get_absolute_url }}">
                                 <img loading="lazy" src="{{ item.image.url }}" alt="">
                                 <div>{{ item.name }}{% include 'shop/pages/share/price.html' %}</div>
                             </a>

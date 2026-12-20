@@ -1,6 +1,9 @@
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from .define import SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX
+from .models import Product
+
 
 class CartFragmentTests(TestCase):
     fixtures = ["demo.json"]
@@ -59,6 +62,26 @@ class CartFragmentTests(TestCase):
 
 class CatalogFragmentTests(TestCase):
     fixtures = ["demo.json"]
+
+    def test_history_keeps_recommendations_in_order_with_current_product_data(self):
+        Product.objects.filter(pk=22).update(price_real=123000)
+        Product.objects.filter(pk=24).update(status="draft")
+        headers = {"HX-History-Restore-Request": "true", "X-Recommended-Products": "76,24,22,76"}
+        response = self.client.get(reverse("shop:index"), headers=headers)
+        items = [item for group in response.context["items_product_random"] for item in group]
+        self.assertEqual([item.pk for item in items], [76, 22])
+        self.assertEqual(items[1].price_real, 123000)
+
+    def test_invalid_or_non_history_recommendations_use_the_normal_selection(self):
+        for headers in [
+            {"X-Recommended-Products": "22"},
+            {"HX-History-Restore-Request": "true", "X-Recommended-Products": "22,invalid"},
+            {"HX-History-Restore-Request": "true", "X-Recommended-Products": ",".join(["22"] * 10)},
+        ]:
+            with self.subTest(headers=headers):
+                response = self.client.get(reverse("shop:index"), headers=headers)
+                groups = response.context["items_product_random"]
+                self.assertEqual(sum(map(len, groups)), SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX)
 
     def test_live_suggestions(self):
         url = reverse("shop:shop")
