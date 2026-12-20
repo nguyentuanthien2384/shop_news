@@ -171,4 +171,6 @@
 }
 @media(prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    /* Swiper reads the new offset immediately after moving a group across the loop. */
+    .pick-list .swiper-wrapper { transition-duration: 0s !important; }
 }

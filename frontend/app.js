@@ -1,6 +1,6 @@
 import Alpine from 'alpinejs';
 import Swiper from 'swiper';
-import { Navigation, A11y } from 'swiper/modules';
+import { Navigation, A11y, Mousewheel } from 'swiper/modules';
 
 Alpine.data('filters', () => ({
     mobile: matchMedia('(max-width: 899px)'),
@@ -26,10 +26,12 @@ document.addEventListener('htmx:beforeHistoryUpdate', () => {
     if (!lists.length) return;
     const positions = {};
     for (const list of lists) {
-        positions[list.dataset.slider] = list.querySelector('.swiper').swiper?.activeIndex ?? 0;
+        positions[list.dataset.slider] = list.querySelector('.swiper').swiper?.realIndex ?? 0;
     }
-    const picks = document.querySelectorAll('[data-slider="recommendations"] .pick');
-    const recommendations = Array.from(picks, pick => pick.dataset.productId).join(',');
+    // Loop mode moves slides in the DOM. Restore the original server order.
+    const groups = Array.from(document.querySelectorAll('[data-slider="recommendations"] .swiper-slide'));
+    const recommendations = groups.sort((a, b) => a.dataset.swiperSlideIndex - b.dataset.swiperSlideIndex)
+        .flatMap(group => Array.from(group.querySelectorAll('.pick'), pick => pick.dataset.productId)).join(',');
     const productSliders = { positions, recommendations, scroll: window.scrollY };
     history.replaceState({ ...history.state, productSliders }, '');
 });
@@ -50,16 +52,109 @@ document.addEventListener('htmx:historyCacheMiss', e => {
     }
 });
 
+// Mouse drags use the same slide positions as Swiper's touch and arrow controls.
+function enableProductDrag(swiper) {
+    const track = swiper.el;
+    const events = new AbortController();
+    const { signal } = events;
+    let drag;
+
+    function cancel() {
+        const moved = drag?.offset != null;
+        drag = null;
+        if (moved) swiper.slideTo(swiper.activeIndex);
+    }
+
+    // Move the offscreen group to the other end and compensate in the same
+    // frame, keeping the grabbed product under the cursor across each seam.
+    function move(dx) {
+        const grid = swiper.snapGrid;
+        const last = grid.length - 1;
+        if (!(grid[1] > 0)) return cancel();
+        let position = -drag.offset - dx;
+        // A second flick can start before the first one reaches the edge.
+        // Make room early, but only once the opposite slide is out of view.
+        const prev = dx > 0 && swiper.activeIndex === 0 && position <= grid[last - 1];
+        const next = dx < 0 && swiper.activeIndex === last && position >= grid[1];
+        if (prev || next || position < 0 || position > grid[last]) {
+            const before = prev || position < 0;
+            const shift = before ? grid[1] : -grid[1];
+            do {
+                swiper.loopFix({ direction: before ? 'prev' : 'next', activeSlideIndex: before ? 0 : last });
+                drag.offset -= shift;
+                position += shift;
+            } while (before ? position < 0 : position > grid[last]);
+        }
+        swiper.setTranslate(-position);
+    }
+
+    track.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || swiper.isLocked) return;
+        e.preventDefault();
+        e.target.setPointerCapture(e.pointerId);
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp };
+    }, { signal });
+    track.addEventListener('pointermove', e => {
+        if (drag?.id !== e.pointerId) return;
+        if (!(e.buttons & 1)) return cancel();
+        const dx = e.clientX - drag.x;
+        if (drag.offset == null) {
+            const dy = e.clientY - drag.y;
+            if (Math.hypot(dx, dy) < 5) return;
+            // Transfer the release away from the link, even for a single fast move.
+            track.setPointerCapture(e.pointerId);
+            if (Math.abs(dx) <= Math.abs(dy)) return cancel();
+            // Grab an unfinished snap at its visible position, without a jump.
+            drag.offset = swiper.getTranslate();
+            if (swiper.animating) swiper.transitionEnd(false);
+            swiper.setTransition(0);
+        }
+        move(dx);
+    }, { signal });
+    track.addEventListener('pointerup', e => {
+        if (drag?.id !== e.pointerId) return;
+        const start = drag;
+        drag = null;
+        if (start.offset == null) return;
+        const position = -swiper.getTranslate();
+        const grid = swiper.snapGrid;
+        let target = grid.reduce((best, x, i) =>
+            Math.abs(x - position) < Math.abs(grid[best] - position) ? i : best, 0);
+        // Count each flick even when the previous snap is still in motion.
+        const dx = e.clientX - start.x;
+        if (Math.abs(dx) >= 32 && e.timeStamp - start.time < 280) {
+            target = dx < 0 ? Math.max(target, swiper.activeIndex + 1) : Math.min(target, swiper.activeIndex - 1);
+        }
+        swiper.slideTo(Math.max(0, Math.min(target, grid.length - 1)));
+    }, { signal });
+    track.addEventListener('pointercancel', cancel, { signal });
+    track.addEventListener('lostpointercapture', e => {
+        if (e.target === track && drag?.id === e.pointerId) cancel();
+    }, { signal });
+    window.addEventListener('blur', cancel, { signal });
+    swiper.once('destroy', () => events.abort());
+}
+
 function initSliders(root, positions = {}) {
     root.querySelectorAll('[data-slider]').forEach(section => {
         const track = section.querySelector('.swiper');
         if (!track || track.swiper) return;
         const lastSlide = track.querySelectorAll('.swiper-slide').length - 1;
+        const products = section.classList.contains('pick-list');
+        const loopProducts = products && lastSlide > 0;
+        const duration = products ? 280 : 350;
         new Swiper(track, {
-            modules: [Navigation, A11y],
+            modules: loopProducts ? [Navigation, A11y, Mousewheel] : [Navigation, A11y],
             initialSlide: Math.min(positions[section.dataset.slider] ?? 0, lastSlide),
-            rewind: true,
-            speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350,
+            rewind: !products,
+            speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
+            ...(loopProducts && {
+                loop: true,
+                loopPreventsSliding: false,
+                simulateTouch: false,
+                mousewheel: { enabled: true, forceToAxis: true, thresholdDelta: 6 },
+                on: { init: enableProductDrag },
+            }),
             spaceBetween: 20,
             navigation: {
                 nextEl: section.querySelector('[data-next]'),

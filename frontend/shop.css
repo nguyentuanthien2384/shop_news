@@ -38,7 +38,9 @@
     .rankings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4%; margin-top: 56px; padding: 44px 0 24px; border-block: 1px solid var(--color-line); }
     .pick-list { min-width: 0; }
     .pick-list h3, .news-aside h3 { @apply text-forest font-serif font-semibold; font-size: 23px; letter-spacing: -.02em; }
-    .pick-list .swiper { z-index: 0; }
+    .pick-list .swiper { z-index: 0; --swiper-wrapper-transition-timing-function: cubic-bezier(.22,.75,.3,1); }
+    .pick-list .swiper-initialized { user-select: none; }
+    .pick-list .swiper-initialized:active, .pick-list .swiper-initialized:active .pick { cursor: grabbing; }
     .pick { @apply flex items-center gap-4 font-medium; margin-bottom: 18px; }
     .pick img { width: 76px; height: 76px; flex: none; object-fit: cover; border-radius: 13px; }
     .pick .price { font-size: 14px; }
