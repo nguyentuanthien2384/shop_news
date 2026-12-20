@@ -18,7 +18,7 @@ def main():
         sys.stderr.reconfigure(encoding="utf-8")
         os.environ.setdefault("PYTHONUTF8", "1")
 
-    parser = argparse.ArgumentParser(description="Chạy Hiên Lá trên máy cá nhân")
+    parser = argparse.ArgumentParser(description="Chạy Nopiko trên máy cá nhân")
     parser.add_argument("--setup", action="store_true", help="Chỉ cài đặt và tạo dữ liệu mẫu")
     parser.add_argument("--admin", action="store_true", help="Tạo tài khoản quản trị")
     parser.add_argument("--port", type=int, default=8000, help="Cổng HTTP cục bộ")

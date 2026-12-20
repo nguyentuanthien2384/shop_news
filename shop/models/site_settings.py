@@ -4,7 +4,7 @@ from django.templatetags.static import static
 
 
 class SiteSettings(models.Model):
-    name = models.CharField("Tên cửa hàng", max_length=50, default="Hiên Lá")
+    name = models.CharField("Tên cửa hàng", max_length=50, default="Nopiko")
     logo = models.ImageField("Logo", upload_to="shop/images/logo/", blank=True)
     phone = models.CharField("Hotline", max_length=20, default="028 0000 6868")
     email = models.EmailField("Email liên hệ", blank=True, default=settings.DEMO_CONTACT_EMAIL)
@@ -22,7 +22,7 @@ class SiteSettings(models.Model):
 
     @property
     def logo_url(self):
-        return self.logo.url if self.logo else static("ui/hien-la.svg")
+        return self.logo.url if self.logo else static("ui/nopiko.svg")
 
     @classmethod
     def current(cls):
