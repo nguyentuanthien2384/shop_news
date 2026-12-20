@@ -1,4 +1,4 @@
-# ShopNews • Cửa hàng cây cảnh và Cẩm nang
+# Hiên Lá • Cửa hàng cây cảnh và cẩm nang chăm cây
 
 Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị cho hai ứng dụng `shop` và `news`. Bản này phù hợp để học, chạy thử và phát triển tiếp trên máy cá nhân. Sản phẩm lấy từ bộ nguồn khóa học năm 2023, kèm bài viết mẫu về cây cảnh.
 
@@ -64,7 +64,9 @@ Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối đ�
 
 [Menu máy tính](docs/screenshots/navigation.jpg) và [menu điện thoại](docs/screenshots/navigation-mobile.jpg) dùng chung `templates/navigation.html` với chân trang. Trong Cẩm nang, ô tìm kiếm tra tiêu đề bài viết. Ở bốn mục còn lại, ô này tìm sản phẩm.
 
-- Vào [Thông tin cửa hàng](http://127.0.0.1:8000/admin/shop/sitesettings/) trong Django Admin để sửa tên, logo, hotline, email, địa chỉ và giờ mở cửa. Bản đồ dùng địa chỉ này. Để trống logo để dùng biểu tượng lá. Nếu chưa nhập giờ, trang Liên hệ đề nghị gọi trước. Email công khai và địa chỉ nhận bản sao thư `ADMIN_EMAIL_RECEIVE` là hai thiết lập riêng.
+- Vào [Thông tin cửa hàng](http://127.0.0.1:8000/admin/shop/sitesettings/) trong Django Admin để sửa tên, logo, hotline, email, địa chỉ và giờ mở cửa. Cửa hàng, cẩm nang và trang quản trị dùng chung tên và logo. Để trống trường logo để dùng [biểu tượng Hiên Lá](static/ui/hien-la.svg) trên trang và trên tab trình duyệt.
+- Thông tin mẫu của Hiên Lá gồm địa chỉ Đường Thảo Điền, phường An Khánh, TP. Hồ Chí Minh, số `028 0000 6868`, email `chao@hienla.example` và giờ mở cửa 08:00–18:00 hằng ngày. Số điện thoại và email chỉ dùng để minh họa. Hãy thay bằng thông tin thật trước khi công khai website.
+- Bản đồ và liên kết chỉ đường dùng địa chỉ cửa hàng. Thư xác nhận liên hệ, đặt hàng và đặt lại mật khẩu lấy chữ ký từ cùng mục **Thông tin cửa hàng**. Nếu để trống email, chân trang hiện **Gửi lời nhắn**. Nếu để trống giờ mở cửa, trang Liên hệ đề nghị gọi trước. Cấu hình gửi thư và địa chỉ nhận bản sao `ADMIN_EMAIL_RECEIVE` được quản lý riêng.
 - Vào [bài viết](http://127.0.0.1:8000/admin/news/article/) và chọn **Cây liên quan**. Mỗi bài có thể gắn với nhiều sản phẩm. Chi tiết cây hiển thị tối đa 3 bài mới nhất đã đến ngày đăng. Bài viết, sản phẩm và danh mục tương ứng phải ở trạng thái **Published**.
 - Khi cập nhật bản mẫu cũ còn 4 chuyên mục tin tổng hợp, chạy `python manage.py migrate` rồi `python manage.py init_demo --guides` một lần trong môi trường dự án. Lệnh kiểm tra dữ liệu, sao lưu, chuyển chuyên mục cũ sang nháp, nạp 5 chuyên mục cùng 18 bài và chuẩn hóa tên danh mục cây. Giá, tồn kho, đơn hàng và tài khoản được giữ nguyên. Bản cài mới tự nạp cẩm nang qua `init_demo`. Nếu dùng Docker với volume ảnh cũ, cần chép thêm thư mục `media/news/images/guides` vào `/app/media/news/images/` của container trước khi chuyển mẫu.
 
@@ -274,4 +276,4 @@ Bản Docker trên máy dùng `compose.yaml`. Nếu đã có máy chủ và tên
 3. HSTS mặc định có hiệu lực một giờ. Hai cảnh báo `security.W005` và `security.W021` nhắc kiểm tra phạm vi tên miền con và tùy chọn preload. Chỉ bật `DJANGO_HSTS_INCLUDE_SUBDOMAINS` sau khi mọi tên miền con đều dùng HTTPS. Cân nhắc `DJANGO_HSTS_PRELOAD` và tăng `DJANGO_HSTS_SECONDS` theo [hướng dẫn HSTS của Django](https://docs.djangoproject.com/en/5.2/ref/middleware/#http-strict-transport-security).
 4. Dùng máy chủ WSGI hoặc ASGI phù hợp. Cấu hình phục vụ tệp tĩnh, giới hạn dung lượng tải lên ở máy chủ web và tách tệp người dùng khỏi mã thực thi. Chỉ cấp quyền sửa nội dung HTML và nguồn RSS cho người tin cậy. Xem [danh sách kiểm tra triển khai Django](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
 
-Trang thanh toán hiện **ghi nhận đơn hàng**, chưa thu tiền trực tuyến. Nội dung, thương hiệu, ảnh và thông tin liên hệ là dữ liệu khóa học. Cần thay bằng nội dung phù hợp trước khi kinh doanh. Không đưa `.env`, khóa cục bộ, thư thử hay dữ liệu khách hàng lên kho mã công khai.
+Trang thanh toán hiện **ghi nhận đơn hàng**, chưa thu tiền trực tuyến. Trước khi kinh doanh, hãy kiểm tra thương hiệu, nội dung, ảnh và thay thông tin liên hệ mẫu bằng thông tin của cửa hàng. Không đưa `.env`, khóa cục bộ, thư thử hay dữ liệu khách hàng lên kho mã công khai.

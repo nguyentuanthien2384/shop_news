@@ -1,4 +1,4 @@
-# ShopNews database
+# Hiên Lá database
 
 [Project overview](../README.md) · [Vietnamese guide](../README.vi.md)
 

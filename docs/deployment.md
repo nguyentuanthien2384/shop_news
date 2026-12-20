@@ -1,10 +1,10 @@
-# Deploy ShopNews on one HTTPS server
+# Deploy Hiên Lá on one HTTPS server
 
 [Project overview](../README.md) · [Local Docker demo](../compose.yaml) · [Production services](../compose.production.yaml)
 
 Use this setup for a small, single-server installation. Caddy serves static files and images, redirects HTTP to HTTPS, and forwards application requests to Gunicorn. Django stores orders, accounts and content in SQLite on a named Docker volume.
 
-The local demo and the production stack have separate project names and volumes. Production starts with **no sample records**. Both images include the public demo images listed in [`.dockerignore`](../.dockerignore). Replace course materials and review the public assets before publishing.
+The local demo and the production stack have separate project names and volumes. Production skips sample products and articles. Migrations create the store settings with sample contact details. Replace the address, phone, public email and opening hours under **Thông tin cửa hàng** in Django Admin before publishing. Both images include the public demo images listed in [`.dockerignore`](../.dockerignore). Replace course materials and review the public assets before publishing.
 
 ## 1. Prepare the server
 
