@@ -1,4 +1,5 @@
 from django.urls import path, re_path
+from django.views.generic import RedirectView
 
 from .views import accounts, cart, catalog, orders
 
@@ -40,7 +41,9 @@ urlpatterns = [
     path("gio-hang.html", cart.cart, name="cart"),
     path("thanh-toan.html", orders.checkout, name="checkout"),
     path("thong-bao.html", orders.success, name="success"),
-    path("shop.html", catalog.category, name="shop"),
+    path("cua-hang.html", catalog.category, name="shop"),
+    path("shop.html", RedirectView.as_view(pattern_name="shop:shop", permanent=True, query_string=True)),
+    path("gioi-thieu.html", catalog.about, name="about"),
     path("lien-he.html", orders.contact, name="contact"),
     path("kiem-tra-don-hang.html", orders.check_order, name="check_order"),
     path("<slug:category_slug>.html", catalog.category, name="category"),

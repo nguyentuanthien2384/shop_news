@@ -1,25 +1,16 @@
 {% extends "base.html" %}
 {% load ui %}
-{% block title %}{{ title_page }} · ZendVN News{% endblock %}
 {% block page %}
 <div id="news-page">
     <div class="news-bar">
-        <a href="{% url 'index' %}" class="news-title">{% icon "newspaper" 25 %} Tin tức</a>
-        <nav class="news-links" aria-label="Chuyên mục tin tức">
+        <a href="{% url 'index' %}" class="news-title">{% icon "book-open" 25 %} Cẩm nang</a>
+        <nav class="news-links" aria-label="Chuyên mục bài viết">
             <a href="{% url 'index' %}" {% if current == 'index' %}aria-current="page"{% endif %}>Nổi bật</a>
             {% for topic in items_category_sidebar_menu %}
                 <a href="{{ topic.get_absolute_url }}" {% if topic == item_category or topic == item_article.category %}aria-current="page"{% endif %}>{{ topic.name }}</a>
             {% endfor %}
             <a href="{% url 'search' %}" {% if current == "search" %}aria-current="page"{% endif %}>Tất cả bài viết</a>
         </nav>
-        {% if items_feed_sidebar_menu %}
-            <details x-data @click.outside="$el.open = false" @keydown.escape="$el.open = false" class="pop">
-                <summary>{% icon "rss" 16 %} Tin tổng hợp {% icon "chevron-down" 16 %}</summary>
-                <div class="popup right-0">
-                    {% for item in items_feed_sidebar_menu %}<a href="{{ item.get_absolute_url }}">{{ item.name }}</a>{% endfor %}
-                </div>
-            </details>
-        {% endif %}
     </div>
     {% block main_content %}{% endblock %}
 </div>

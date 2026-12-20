@@ -6,6 +6,8 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from shop.models import Product
+
 from .models import Article
 from .templatetags.highlight import highlight
 
@@ -15,9 +17,9 @@ class NewsTests(TestCase):
     fixtures = ["demo.json"]
 
     def test_search_and_pagination(self):
-        self.assertContains(self.client.get("/news/search.html", {"keyword": "Phật"}), "highlight")
+        self.assertContains(self.client.get("/cam-nang/tim-kiem.html", {"keyword": "Lưỡi Hổ"}), "highlight")
         self.assertEqual(
-            self.client.get("/news/search.html?page=2").context["items_article"].number, 2
+            self.client.get("/cam-nang/tim-kiem.html?page=2").context["items_article"].number, 2
         )
         self.assertEqual(
             str(highlight("<a> & b", "b")), '&lt;a&gt; &amp; <span class="highlight">b</span>'
@@ -31,13 +33,38 @@ class NewsTests(TestCase):
         ]:
             Article.objects.filter(pk=article.pk).update(**changes)
             self.assertEqual(self.client.get(article.get_absolute_url()).status_code, 404)
-            self.assertNotContains(self.client.get("/news/"), article.get_absolute_url())
+            self.assertNotContains(self.client.get("/cam-nang/"), article.get_absolute_url())
+
+    def test_guides_and_plants_only_link_to_public_pages(self):
+        plant = Product.objects.get(pk=28)
+        guide = plant.articles.latest("publish_date")
+        self.assertContains(self.client.get(plant.get_absolute_url()), guide.get_absolute_url())
+        self.assertContains(self.client.get(guide.get_absolute_url()), plant.get_absolute_url())
+        plant.category.status = "draft"
+        plant.category.save()
+        self.assertNotContains(self.client.get(guide.get_absolute_url()), plant.get_absolute_url())
+        self.assertNotContains(self.client.get("/lien-he.html?product=28"), plant.name)
+        plant.category.status = "published"
+        plant.category.save()
+        guide.publish_date = timezone.now() + timedelta(days=1)
+        guide.save()
+        self.assertNotContains(self.client.get(plant.get_absolute_url()), guide.get_absolute_url())
+        self.assertNotContains(self.client.get("/"), guide.get_absolute_url())
+
+    @override_settings(LIVE_RSS=True, LIVE_PRICES=True)
+    @patch("requests.get")
+    def test_guide_does_not_request_external_news_or_prices(self, get):
+        for url in ["/", "/cam-nang/", Article.objects.first().get_absolute_url()]:
+            page = self.client.get(url)
+            self.assertNotContains(page, "Tin tổng hợp")
+            self.assertNotContains(page, "tin-tuc-tong-hop")
+        get.assert_not_called()
 
     @patch("requests.get")
     def test_offline(self, get):
         for url in [
             "/",
-            "/news/",
+            "/cam-nang/",
             "/news/tin-tuc-tong-hop-vnexpress.html",
             "/news/tin-tuc-tong-hop-thanh-nien.html",
         ]:

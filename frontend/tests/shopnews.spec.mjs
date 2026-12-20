@@ -175,35 +175,79 @@ test('account, favorites, product reviews and logout', async ({ page }) => {
     await expect(page.locator('.garden-hero')).toBeVisible();
 });
 
-test('shop to news, search, article, RSS and cart continuity', async ({ page, isMobile }) => {
+test('primary navigation, both submenus and metadata stay in sync', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const menu = page.locator(isMobile ? '.mobile-menu nav' : '.desktop-nav');
+    async function showMenu() {
+        if (isMobile) await page.locator('.mobile-menu > summary').click();
+        await expect(menu).toBeVisible();
+    }
+    for (const [label, path, search] of [
+        ['Cửa hàng', '/cua-hang.html', 'Tìm sản phẩm'],
+        ['Cẩm nang', '/cam-nang/', 'Tìm bài viết'],
+        ['Giới thiệu', '/gioi-thieu.html', 'Tìm sản phẩm'],
+        ['Liên hệ', '/lien-he.html', 'Tìm sản phẩm'],
+        ['Trang chủ', '/', 'Tìm sản phẩm'],
+    ]) {
+        await showMenu();
+        await menu.getByRole('link', {name:label, exact:true}).click();
+        await expect(page).toHaveURL(path);
+        await expect(menu.locator('a[aria-current="page"]')).toHaveText(label);
+        await expect(page.getByLabel(search, {exact:true})).toBeVisible();
+        await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', page.url());
+        await expect(page.locator('meta[name=description]')).toHaveAttribute('content', await page.locator('main').getAttribute('data-description'));
+        await fits(page);
+    }
+    for (const [name, label] of [['Danh mục cây', 'Cây văn phòng'], ['Chuyên mục cẩm nang', 'Chăm sóc cây']]) {
+        await showMenu();
+        const toggle = menu.getByLabel(name, {exact:true});
+        await toggle.click();
+        const item = menu.getByRole('link', {name:label, exact:true});
+        await expect(item).toBeVisible();
+        await fits(page);
+        await item.click();
+        await expect(page.locator('main h1')).toHaveText(label);
+        await expect(menu.locator('a[aria-current=true]')).toHaveText(label);
+    }
+    if (isMobile) {
+        await page.setViewportSize({width:320, height:640});
+        await fits(page);
+        expect(await page.locator('.masthead .brand span').evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+    }
+});
+
+test('store, plant guide, related products and cart continuity', async ({ page, isMobile }) => {
     await page.goto('/cay-van-loc-a22.html');
     await page.getByLabel('Tăng').click();
     await page.getByRole('button', {name:'Thêm vào giỏ hàng', exact:true}).click();
     await expect(page.locator('#cart-drawer .total')).toContainText('380.000đ');
     await page.keyboard.press('Escape');
-    if (isMobile) await page.locator('.mobile-menu summary').click();
-    await page.locator('.site-header').getByRole('link', {name:'Tin tức'}).click();
+    if (isMobile) await page.locator('.mobile-menu > summary').click();
+    await page.locator('.site-header').getByRole('link', {name:'Cẩm nang'}).click();
     await expect(page.locator('#news-page')).toBeVisible();
     await expect(page.locator('.bag span')).toHaveText('2');
     await fits(page);
     const search = page.getByLabel('Tìm bài viết');
-    await search.fill('Phật');
+    await search.fill('Lưỡi Hổ');
     await search.press('Enter');
     await page.locator('.story .highlight').first().click();
     await expect(page.locator('.article')).toBeVisible();
     await fits(page);
-    await page.locator('.news-bar summary').click();
-    await page.locator('.news-bar a[href*="vnexpress"]').click();
-    await expect(page.locator('main')).toContainText('Dữ liệu mẫu');
+    await expect(page.locator('#news-page')).not.toContainText('Tin tổng hợp');
+    await page.locator('.guide-plants h3').getByText('Cây Lưỡi Hổ').click();
+    await expect(page.locator('.detail-copy h1')).toHaveText('Cây Lưỡi Hổ');
+    await expect(page.locator('.plant-guides')).toContainText('Tưới cây Lưỡi Hổ');
+    await page.getByRole('link', {name:'Tư vấn về Cây Lưỡi Hổ'}).click();
+    await expect(page.getByLabel('Lời nhắn', {exact:true})).toHaveValue(/Cây Lưỡi Hổ/);
     await page.locator('.bag').click();
     await page.getByLabel('Xóa', {exact:true}).click();
     await expect(page.locator('#cart-drawer')).toContainText('Giỏ hàng đang trống');
 });
 
 test('category, article pagination and contact validation', async ({ page }) => {
-    await page.goto('/news/');
-    await page.locator('.news-links').getByText('Thể Thao').click();
-    await expect(page.locator('.news-layout h1')).toContainText('Thể Thao');
+    await page.goto('/cam-nang/');
+    await page.locator('.news-links').getByText('Chăm sóc cây').click();
+    await expect(page.locator('.news-layout h1')).toContainText('Chăm sóc cây');
     await page.locator('.news-links').getByText('Tất cả bài viết').click();
     await page.locator('.pagination').getByText('2', { exact: true }).click();
     await expect(page).toHaveURL(/page=2/);

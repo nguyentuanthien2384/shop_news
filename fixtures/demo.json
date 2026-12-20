@@ -1,10 +1,10 @@
 [
   {
     "model": "news.category",
-    "pk": 2,
+    "pk": 6,
     "fields": {
-      "name": "Thể Thao",
-      "slug": "the-thao",
+      "name": "Kiến thức cây cảnh",
+      "slug": "kien-thuc-cay-canh",
       "is_homepage": true,
       "layout": "list",
       "status": "published",
@@ -13,10 +13,10 @@
   },
   {
     "model": "news.category",
-    "pk": 3,
+    "pk": 7,
     "fields": {
-      "name": "Kinh Doanh",
-      "slug": "kinh-doanh",
+      "name": "Chăm sóc cây",
+      "slug": "cham-soc-cay",
       "is_homepage": true,
       "layout": "grid",
       "status": "published",
@@ -25,10 +25,10 @@
   },
   {
     "model": "news.category",
-    "pk": 4,
+    "pk": 8,
     "fields": {
-      "name": "Khoa Học",
-      "slug": "khoa-hoc",
+      "name": "Cây phong thủy",
+      "slug": "cay-phong-thuy",
       "is_homepage": true,
       "layout": "list",
       "status": "published",
@@ -37,14 +37,26 @@
   },
   {
     "model": "news.category",
-    "pk": 5,
+    "pk": 9,
     "fields": {
-      "name": "Chính Trị",
-      "slug": "chinh-tri",
-      "is_homepage": false,
-      "layout": "list",
+      "name": "Trang trí không gian",
+      "slug": "trang-tri-khong-gian",
+      "is_homepage": true,
+      "layout": "grid",
       "status": "published",
       "ordering": 4
+    }
+  },
+  {
+    "model": "news.category",
+    "pk": 10,
+    "fields": {
+      "name": "Khuyến mãi & sự kiện",
+      "slug": "khuyen-mai-su-kien",
+      "is_homepage": true,
+      "layout": "list",
+      "status": "published",
+      "ordering": 5
     }
   },
   {
@@ -81,235 +93,10 @@
     }
   },
   {
-    "model": "news.article",
-    "pk": 2,
-    "fields": {
-      "name": "Phát hiện tượng Phật 1.900 năm ở Ai Cập cổ đại",
-      "slug": "phat-hien-tuong-phat-1900-nam-o-ai-cap-co-dai",
-      "status": "published",
-      "ordering": 1,
-      "special": true,
-      "publish_date": "2023-05-04T02:51:57.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/7e9618ee-3940-4b6b-9f71-286d7213f6e7.jpg",
-      "category": 4
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 3,
-    "fields": {
-      "name": "Tòa nhà chọc trời trông như sụp đổ một phần",
-      "slug": "toa-nha-choc-troi-trong-nhu-sup-do-mot-phan",
-      "status": "published",
-      "ordering": 2,
-      "special": false,
-      "publish_date": "2023-05-04T03:09:36.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/8820309b-dcc9-4c34-b0af-ecbb5a27d09a.jpg",
-      "category": 4
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 4,
-    "fields": {
-      "name": "Bão bụi rộng 4.000 km trên sao Hỏa",
-      "slug": "bao-bui-rong-4000-km-tren-sao-hoa",
-      "status": "published",
-      "ordering": 3,
-      "special": false,
-      "publish_date": "2023-05-04T03:11:14.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/5ab79810-a0b7-4f93-bec7-2c9d828b3e4f.jpg",
-      "category": 4
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 5,
-    "fields": {
-      "name": "Cầu đường sắt cao nhất thế giới",
-      "slug": "cau-duong-sat-cao-nhat-the-gioi",
-      "status": "published",
-      "ordering": 4,
-      "special": false,
-      "publish_date": "2023-05-04T03:11:57.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/315e5ae3-e26b-4c87-81b9-a0cc96276be9.jpg",
-      "category": 4
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 6,
-    "fields": {
-      "name": "Sắp diễn ra nguyệt thực đầu tiên trong năm",
-      "slug": "sap-dien-ra-nguyet-thuc-dau-tien-trong-nam",
-      "status": "published",
-      "ordering": 5,
-      "special": false,
-      "publish_date": "2023-05-04T03:12:39.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/cfb9054e-7e1b-44a8-baff-66026fd67147.jpg",
-      "category": 4
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 7,
-    "fields": {
-      "name": "Man City đòi lại đỉnh bảng từ Arsenal",
-      "slug": "man-city-doi-lai-dinh-bang-tu-arsenal",
-      "status": "published",
-      "ordering": 1,
-      "special": true,
-      "publish_date": "2023-05-04T03:13:42.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/78cda6ae-d442-44a7-b161-71bebb550766.jpg",
-      "category": 2
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 8,
-    "fields": {
-      "name": "Việt Nam giành HC vàng đầu tiên ở SEA Games 32",
-      "slug": "viet-nam-gianh-hc-vang-dau-tien-o-sea-games-32",
-      "status": "published",
-      "ordering": 2,
-      "special": false,
-      "publish_date": "2023-05-04T03:14:12.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/f1081ee7-5ff7-4adc-ba29-72944d6a972b.jpg",
-      "category": 2
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 9,
-    "fields": {
-      "name": "Việt Nam - Singapore: Cơ hội chiếm ngôi đầu bảng",
-      "slug": "viet-nam-singapore-co-hoi-chiem-ngoi-dau-bang",
-      "status": "published",
-      "ordering": 3,
-      "special": false,
-      "publish_date": "2023-05-04T03:14:51.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/924deb65-c000-40b1-80f7-f0020f9cbb06.jpg",
-      "category": 2
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 10,
-    "fields": {
-      "name": "HLV Troussier: 'Quan trọng là Việt Nam chiến thắng'",
-      "slug": "hlv-troussier-quan-trong-la-viet-nam-chien-thang",
-      "status": "published",
-      "ordering": 4,
-      "special": false,
-      "publish_date": "2023-05-04T03:16:04.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/1bbe4ea8-8c5a-422f-9d68-8b9d479d46c2.jpg",
-      "category": 2
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 11,
-    "fields": {
-      "name": "HLV Klopp: 'Tôi không nói dối về trọng tài'",
-      "slug": "hlv-klopp-toi-khong-noi-doi-ve-trong-tai",
-      "status": "published",
-      "ordering": 5,
-      "special": false,
-      "publish_date": "2023-05-15T06:08:35.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/e0acfabf-5cfa-4981-9930-bc0b904a881f.png",
-      "category": 2
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 12,
-    "fields": {
-      "name": "Cuộc sống luôn bận rộn của ông trùm hàng không giá rẻ châu Á",
-      "slug": "cuoc-song-luon-ban-ron-cua-ong-trum-hang-khong-gia-re-chau-a",
-      "status": "published",
-      "ordering": 1,
-      "special": false,
-      "publish_date": "2023-05-04T03:18:06.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/2ebab953-7f4c-48d6-8960-f60ff841e668.jpg",
-      "category": 3
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 13,
-    "fields": {
-      "name": "Chính phủ đề nghị Quốc hội xem xét giảm thuế VAT vào tháng 5",
-      "slug": "chinh-phu-de-nghi-quoc-hoi-xem-xet-giam-thue-vat-vao-thang-5",
-      "status": "published",
-      "ordering": 2,
-      "special": false,
-      "publish_date": "2023-05-04T03:18:42.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/4ac69525-7ed4-47e5-9349-84ac8ab529c9.jpg",
-      "category": 3
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 14,
-    "fields": {
-      "name": "Sức mạnh và giới hạn của USD",
-      "slug": "suc-manh-va-gioi-han-cua-usd",
-      "status": "published",
-      "ordering": 3,
-      "special": false,
-      "publish_date": "2023-05-04T03:20:02.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/48bcbe25-0b31-40f6-9f50-4fbabfc9938c.jpg",
-      "category": 3
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 15,
-    "fields": {
-      "name": "Fed tăng lãi suất lần thứ 10 liên tiếp",
-      "slug": "fed-tang-lai-suat-lan-thu-10-lien-tiep",
-      "status": "published",
-      "ordering": 4,
-      "special": false,
-      "publish_date": "2023-05-07T03:20:42.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/ce547a16-6aee-44cf-963e-43ccb70031c0.jpg",
-      "category": 3
-    }
-  },
-  {
-    "model": "news.article",
-    "pk": 16,
-    "fields": {
-      "name": "Vài triệu đồng một con cua tuyết sống",
-      "slug": "vai-trieu-dong-mot-con-cua-tuyet-song",
-      "status": "published",
-      "ordering": 5,
-      "special": true,
-      "publish_date": "2023-05-03T03:21:41.000000Z",
-      "content": "<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>\r\n<p>Bức tượng Phật 1.900 năm tuổi được ph&aacute;t hiện th&agrave;nh phố cảng Ai Cập cổ đại Berenike b&ecirc;n bờ Biển Đỏ, nhiều khả năng thuộc về một người di cư đến từ Nam &Aacute;, Live Science h&ocirc;m 2/5 đưa tin. Bức tượng Phật m&ocirc; tả Đức Phật Th&iacute;ch Ca M&acirc;u Ni sống ở Nam &Aacute; c&aacute;ch đ&acirc;y 2.550 năm. Ng&agrave;i vốn xuất th&acirc;n l&agrave; th&aacute;i tử, nhưng sau đ&oacute; đ&atilde; từ bỏ cuộc sống vinh hoa ph&uacute; qu&yacute; để tu đạo.</p>\r\n<p>Bức tượng mới t&igrave;m thấy c&oacute; ni&ecirc;n đại v&agrave;o năm 90 - 140, theo Steven Sidebotham, gi&aacute;o sư lịch sử ở Đại học Delaware, đồng gi&aacute;m đốc dự &aacute;n Berenike. Mẫu vật cao 71 cm h&igrave;nh Đức Phật đang đứng v&agrave; cầm vạt &aacute;o ở tay tr&aacute;i, đại diện của Bộ Du lịch v&agrave; Cổ vật Ai Cập cho biết. Sau lưng Đức Phật c&oacute; một vầng h&agrave;o quang. Bức tượng ra đời v&agrave;o thời đế quốc La M&atilde; kiểm so&aacute;t Ai Cập. Ai Cập v&agrave; Ấn Độ c&oacute; nhiều hoạt động th&ocirc;ng thương trong thời kỳ đ&oacute;. T&agrave;u thuyền đến từ Ai Cập thường chở ng&agrave; voi, ớt, vải v&oacute;c c&ugrave;ng nhiều sản phẩm kh&aacute;c tới Ai Cập. C&oacute; thể bức tượng Phật được chế t&aacute;c bởi người d&acirc;n đến từ Nam &Aacute; sống ở Berenike.</p>\r\n<p>Ngo&agrave;i bức tượng, c&aacute;c nh&agrave; khảo cổ c&ograve;n t&igrave;m thấy chữ khắc bằng tiếng Phạn ở Berenike. D&ugrave; chữ khắc bị ph&aacute; hủy, n&oacute; được tạo ra trong thời kỳ thống trị của ho&agrave;ng đế La M&atilde; Marcus Julius Philippus, trị v&igrave; từ năm 244 đến 249. Sidebotham v&agrave; cộng sự đang chuẩn bị để c&ocirc;ng bố ph&aacute;t hiện tr&ecirc;n tạp ch&iacute;.</p>\r\n<p>Theo Richard Salomon, chữ khắc bằng tiếng Phạn chỉ ra c&oacute; một cộng đồng thương nh&acirc;n Ai Cập định cư ở Ai Cập cổ đại thay v&igrave; đi ngang qua để bu&ocirc;n b&aacute;n. C&aacute;c ghi ch&eacute;p lịch sử cũng cho thấy c&oacute; người Ấn Độ sống ở Alexandria.</p>",
-      "image": "news/images/article/993657fd-1c3b-4491-877f-8c6225655f12.jpg",
-      "category": 3
-    }
-  },
-  {
     "model": "shop.category",
     "pk": 1,
     "fields": {
-      "name": "Cây Văn Phòng",
+      "name": "Cây văn phòng",
       "slug": "cay-van-phong",
       "is_homepage": true,
       "status": "published",
@@ -320,7 +107,7 @@
     "model": "shop.category",
     "pk": 2,
     "fields": {
-      "name": "Cây Sân Vườn",
+      "name": "Cây sân vườn",
       "slug": "cay-san-vuon",
       "is_homepage": true,
       "status": "published",
@@ -331,7 +118,7 @@
     "model": "shop.category",
     "pk": 3,
     "fields": {
-      "name": "Chậu Treo - Dây Leo",
+      "name": "Chậu treo & dây leo",
       "slug": "chau-treo-day-leo",
       "is_homepage": true,
       "status": "published",
@@ -342,7 +129,7 @@
     "model": "shop.category",
     "pk": 5,
     "fields": {
-      "name": "Sen Đá, Xương Rồng",
+      "name": "Sen đá & xương rồng",
       "slug": "sen-da-xuong-rong",
       "is_homepage": true,
       "status": "published",
@@ -353,7 +140,7 @@
     "model": "shop.category",
     "pk": 6,
     "fields": {
-      "name": "Cây Cảnh Để Bàn",
+      "name": "Cây cảnh để bàn",
       "slug": "cay-canh-de-ban",
       "is_homepage": true,
       "status": "published",
@@ -364,7 +151,7 @@
     "model": "shop.category",
     "pk": 7,
     "fields": {
-      "name": "Cây Ăn Quả",
+      "name": "Cây ăn quả",
       "slug": "cay-an-qua",
       "is_homepage": true,
       "status": "published",
@@ -1669,6 +1456,381 @@
       "price_real": "100000",
       "planting_methods": [
         1
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 17,
+    "fields": {
+      "name": "Cách chọn sen đá trong đợt giảm giá",
+      "slug": "cach-chon-sen-da-trong-dot-giam-gia",
+      "status": "published",
+      "ordering": 1,
+      "special": false,
+      "publish_date": "2026-01-01T02:00:00Z",
+      "content": "<p>Sen đá có nhiều dáng lá và kích thước. Trước khi chọn theo màu, hãy đo phần bệ cửa sổ có nắng và tính cả khoảng trống giữa các chậu.</p> <h2>So sánh những chậu vừa chỗ</h2> <p>Rubi có đầu lá nổi bật, còn Bánh Bao Viền Hồng hợp với một cụm chậu tròn. Chọn một chậu làm điểm nhấn rồi thêm dần nếu bệ cửa còn thoáng.</p> <h2>Kiểm tra ưu đãi</h2> <p>Xem nhãn giảm giá và giá bán ngay trên thẻ cây bên dưới. Trước khi đặt, kiểm tra lại số lượng và tổng tiền trong giỏ vì giá có thể thay đổi.</p>",
+      "image": "news/images/guides/cay-sen-da-rubi.jpg",
+      "category": 10,
+      "products": [
+        46,
+        47,
+        48,
+        50
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 18,
+    "fields": {
+      "name": "Chọn cây mừng khai trương theo lời chúc",
+      "slug": "chon-cay-mung-khai-truong-theo-loi-chuc",
+      "status": "published",
+      "ordering": 2,
+      "special": false,
+      "publish_date": "2026-01-02T02:00:00Z",
+      "content": "<p>Một chậu cây có thể gửi gắm lời chúc riêng. Hãy bắt đầu từ vị trí người nhận sẽ đặt cây, chẳng hạn quầy thu ngân hay bàn tiếp khách.</p> <h2>Gửi lời chúc qua tên cây</h2> <p>Phát Lộc Thuyền gợi hình ảnh thuận buồm xuôi gió. Vạn Lộc và Thịnh Vượng thường được chọn để chúc một khởi đầu sung túc. Đây là ý nghĩa tượng trưng của món quà.</p> <h2>Thêm một tấm thiệp</h2> <p>Ghi một lời chúc cụ thể và vài dòng về vị trí đặt cây. Một chiếc đĩa lót vừa đáy chậu sẽ giúp người nhận bày cây ngay trên quầy.</p>",
+      "image": "news/images/guides/cay-phat-loc-thuyen.jpg",
+      "category": 8,
+      "products": [
+        26,
+        37,
+        22
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 19,
+    "fields": {
+      "name": "Trước khi trồng cây ăn quả trên ban công",
+      "slug": "truoc-khi-trong-cay-an-qua-tren-ban-cong",
+      "status": "published",
+      "ordering": 3,
+      "special": false,
+      "publish_date": "2026-01-03T02:00:00Z",
+      "content": "<p>Một ban công sáng chưa chắc có nhiều nắng trực tiếp. Hãy quan sát bóng nắng trên sàn vào buổi sáng, giữa trưa và cuối chiều trước khi mua cây.</p> <h2>Đo phần ban công dùng được</h2> <p>Chừa lối mở cửa và chỗ đi lại để tưới cây. Hỏi cửa hàng về kích thước tán trưởng thành, nhu cầu nắng và khả năng trồng chậu của từng giống.</p> <h2>Chuẩn bị chỗ thoát nước</h2> <p>Dùng chậu có lỗ thoát và chọn vị trí thuận tiện để thu nước thừa. Ban công nhiều gió cần chỗ kê vững, tránh sát mép lan can.</p>",
+      "image": "news/images/guides/cay-chanh-ngon-tay.jpg",
+      "category": 6,
+      "products": [
+        78,
+        76,
+        79
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 20,
+    "fields": {
+      "name": "Tạo một góc xanh với chậu treo bên cửa sổ",
+      "slug": "tao-mot-goc-xanh-voi-chau-treo-ben-cua-so",
+      "status": "published",
+      "ordering": 4,
+      "special": false,
+      "publish_date": "2026-01-04T02:00:00Z",
+      "content": "<p>Trước khi treo chậu, thử dùng một sợi dây để đánh dấu độ cao mong muốn. Đóng mở cửa sổ xem dây có vướng tay nắm hay rèm không.</p> <h2>Chọn dáng lá</h2> <p>Dây Thường Xuân rủ nhẹ theo thành chậu. Cỏ Lan Chi tỏa sang hai bên, phù hợp với góc có nhiều khoảng trống. Nếu thích hoa, hãy xem thêm Cẩm Cù và Triệu Chuông.</p> <h2>Để chậu trong tầm với</h2> <p>Chọn vị trí bạn có thể nhấc chậu xuống khi tưới. Đợi nước thoát hết rồi mới treo lại để giữ sàn và bệ cửa khô ráo.</p>",
+      "image": "news/images/guides/cay-thuong-xuan.jpg",
+      "category": 9,
+      "products": [
+        68,
+        67,
+        72,
+        32
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 21,
+    "fields": {
+      "name": "Chăm dây Trầu Bà Vàng khi cành vươn dài",
+      "slug": "cham-day-trau-ba-vang-khi-canh-vuon-dai",
+      "status": "published",
+      "ordering": 5,
+      "special": false,
+      "publish_date": "2026-01-05T02:00:00Z",
+      "content": "<p>Nhìn dọc theo dây trầu bà để tìm các đốt lá. Nếu khoảng cách giữa các lá mới ngày càng dài và lá nhỏ đi, hãy xem lại ánh sáng ở vị trí đặt chậu.</p> <h2>Đưa cây gần ánh sáng hơn</h2> <p>Dịch cây từng chút về phía cửa sổ có rèm. Quan sát lá mới trong những tuần tiếp theo và tránh chuyển đột ngột từ góc tối ra nắng gắt.</p> <h2>Giữ dáng gọn</h2> <p>Dùng kéo sạch cắt ngay phía trên một đốt lá trên thân chính. Có thể dẫn các dây dài còn lại dọc theo giá đỡ thay vì để chúng chạm sàn.</p>",
+      "image": "news/images/guides/cay-trau-ba-vang.jpg",
+      "category": 7,
+      "products": [
+        33,
+        32,
+        68
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 22,
+    "fields": {
+      "name": "Gợi ý quà tặng nhỏ cho ngày hội văn phòng",
+      "slug": "goi-y-qua-tang-nho-cho-ngay-hoi-van-phong",
+      "status": "published",
+      "ordering": 6,
+      "special": false,
+      "publish_date": "2026-01-06T02:00:00Z",
+      "content": "<p>Với một bàn quà tặng nhiều người cùng chọn, hãy chia cây theo điều kiện đặt chậu. Một tấm thẻ ghi nơi đặt phù hợp hữu ích hơn việc chỉ ghi tên cây. Bạn có thể chọn Sen Sỏi Trắng cho người thích lá tròn hoặc xương rồng cho người thích dáng cây lạ.</p> <h2>Xếp theo từng nhóm</h2> <p>Đặt sen đá và xương rồng ở nhóm dành cho người có bệ cửa nhiều sáng. Ghi tên từng giống và nhắc người nhận kiểm tra đất trước khi tưới.</p> <h2>Dự trù số lượng</h2> <p>Xem giá hiện tại dưới bài và thử thay đổi số lượng trong giỏ hàng. Nếu cần nhiều chậu cùng kiểu cho sự kiện, hãy liên hệ trước để xác nhận tình trạng hàng.</p>",
+      "image": "news/images/guides/cay-xuong-rong-asterias.jpg",
+      "category": 10,
+      "products": [
+        39,
+        42,
+        49,
+        38,
+        43
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 23,
+    "fields": {
+      "name": "Phối màu lá theo sở thích và biểu tượng ngũ hành",
+      "slug": "phoi-mau-la-theo-so-thich-va-bieu-tuong-ngu-hanh",
+      "status": "published",
+      "ordering": 7,
+      "special": false,
+      "publish_date": "2026-01-07T02:00:00Z",
+      "content": "<p>Bạn có thể dùng màu lá như một cách kể câu chuyện cho góc làm việc. Trong cách phối màu ngũ hành, xanh lá thường gợi Mộc, còn trắng gợi Kim.</p> <h2>Chọn một màu chủ đạo</h2> <p>Đuôi Công Xanh mang nhiều sắc xanh trên cùng một lá. Ngọc Ngân và Bạch Mã Hoàng Tử có những mảng sáng nổi bật khi đặt cạnh chậu màu trầm.</p> <h2>Thử trước khi mua</h2> <p>Đặt một tờ giấy cùng màu với chiếc chậu dự định chọn lên bàn. Quan sát dưới ánh sáng ban ngày rồi cân nhắc màu lá để tổng thể dễ nhìn.</p>",
+      "image": "news/images/guides/cay-duoi-cong-hong.jpg",
+      "category": 8,
+      "products": [
+        35,
+        36,
+        52,
+        61
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 24,
+    "fields": {
+      "name": "Đo góc phòng trước khi chọn một chậu cây lớn",
+      "slug": "do-goc-phong-truoc-khi-chon-mot-chau-cay-lon",
+      "status": "published",
+      "ordering": 8,
+      "special": false,
+      "publish_date": "2026-01-08T02:00:00Z",
+      "content": "<p>Cây lớn thường chiếm chỗ ở tầm lá nhiều hơn ở đáy chậu. Hãy đo cả chiều rộng ngang vai và khoảng trống trên sàn, nhất là cạnh ghế sofa. Với Đại Phú Gia, hãy tính thêm phần lá xòe ra ở tầm ghế.</p> <h2>Thử bằng vật có sẵn</h2> <p>Dùng một chiếc giỏ để đánh dấu đáy chậu. Kéo ghế, mở cửa và đi ngang qua vị trí đó để kiểm tra lối đi.</p> <h2>So dáng tán</h2> <p>Bàng Singapore và Trầu Bà Lá Xẻ hợp với góc rộng. Nếu khoảng trống hẹp, hãy xem dáng thân đứng như Phát Tài Núi và hỏi kích thước cây thực tế trước khi đặt.</p>",
+      "image": "news/images/guides/cay-bang-singapore.jpg",
+      "category": 6,
+      "products": [
+        60,
+        59,
+        64,
+        65,
+        66
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 25,
+    "fields": {
+      "name": "Bố trí một dải hoa nhỏ dọc lối vào",
+      "slug": "bo-tri-mot-dai-hoa-nho-doc-loi-vao",
+      "status": "published",
+      "ordering": 9,
+      "special": false,
+      "publish_date": "2026-01-09T02:00:00Z",
+      "content": "<p>Một dải hoa dễ chăm bắt đầu từ việc xem bên nào của lối đi nhận nắng lâu hơn. Xếp thử các chậu trước khi quyết định trồng cố định.</p> <h2>Lặp lại màu hoa</h2> <p>Chọn một tông chính, chẳng hạn sắc tím của Cẩm Tú Mai. Dùng một cụm Cúc Mặt Trời ở điểm rẽ để tạo điểm nhấn thay vì xếp xen kẽ quá nhiều màu.</p> <h2>Chừa chỗ cho tán</h2> <p>Giữ lá cách mép đường và dành khoảng trống để đưa vòi tưới tới gốc. Sau một thời gian, dịch các chậu ra xa nhau nếu tán bắt đầu chen kín.</p>",
+      "image": "news/images/guides/cay-cam-tu-mai.jpg",
+      "category": 9,
+      "products": [
+        56,
+        51,
+        53,
+        57
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 26,
+    "fields": {
+      "name": "Khi nào nên thay chậu cho sen đá?",
+      "slug": "khi-nao-nen-thay-chau-cho-sen-da",
+      "status": "published",
+      "ordering": 10,
+      "special": false,
+      "publish_date": "2026-01-10T02:00:00Z",
+      "content": "<p>Rễ nhô qua lỗ thoát, cây nghiêng hẳn về một phía hoặc nước đọng lâu trên mặt đất là những dấu hiệu bạn nên kiểm tra lại chậu. Với sen đá dạng hoa hồng xoắn, chừa khoảng trống quanh tán để dễ kiểm tra gốc.</p> <h2>Xem bộ rễ trước</h2> <p>Khi giá thể khô, đỡ phần gốc và nhẹ nhàng nhấc cả bầu ra. Nếu rễ đã quấn thành vòng dày quanh bầu, chọn chậu rộng hơn một chút và có lỗ thoát.</p> <h2>Giữ phần lá khô thoáng</h2> <p>Dùng giá thể tơi, đặt gốc ngang mặt chậu và tránh vùi các lá dưới cùng. Nếu rễ bị xây xát, để vết thương se lại trước khi tưới.</p>",
+      "image": "news/images/guides/cay-sen-thai.jpg",
+      "category": 7,
+      "products": [
+        40,
+        41,
+        44,
+        46,
+        45
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 27,
+    "fields": {
+      "name": "Ý nghĩa của cây Hạnh Phúc và Vạn Lộc khi tặng tân gia",
+      "slug": "y-nghia-cua-cay-hanh-phuc-va-van-loc-khi-tang-tan-gia",
+      "status": "published",
+      "ordering": 11,
+      "special": true,
+      "publish_date": "2026-01-11T02:00:00Z",
+      "content": "<p>Một món quà tân gia nên vừa với nơi ở mới. Hạnh Phúc thường được tặng cùng lời chúc sum vầy, còn Vạn Lộc gợi mong ước đủ đầy.</p> <h2>Chọn theo không gian</h2> <p>Nếu gia chủ có góc phòng rộng và sáng, hãy xem một chậu Hạnh Phúc. Với căn hộ nhỏ, Vạn Lộc hoặc Trường Sinh có thể đặt trên kệ gần cửa sổ.</p> <h2>Viết lời nhắn riêng</h2> <p>Kể lại một kỷ niệm với gia chủ hoặc nhắc tới góc nhà mà bạn hình dung khi chọn cây. Ý nghĩa của món quà nằm ở lời chúc của người tặng.</p>",
+      "image": "news/images/guides/cay-hanh-phuc.jpg",
+      "category": 8,
+      "products": [
+        31,
+        22,
+        23
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 28,
+    "fields": {
+      "name": "Cách giữ lá Vạn Lộc tươi màu bên cửa sổ",
+      "slug": "cach-giu-la-van-loc-tuoi-mau-ben-cua-so",
+      "status": "published",
+      "ordering": 12,
+      "special": true,
+      "publish_date": "2026-01-12T02:00:00Z",
+      "content": "<p>Vạn Lộc nổi bật nhờ mảng lá hồng xen xanh. Một vị trí có ánh sáng dịu qua rèm giúp bạn dễ quan sát màu lá và độ ẩm của đất mỗi ngày.</p> <h2>Kiểm tra trước khi tưới</h2> <p>Chạm vào lớp đất mặt. Nếu đất còn ẩm và chậu vẫn nặng, hãy đợi rồi kiểm tra lại. Khi tưới, rót chậm quanh gốc và đổ nước thừa khỏi đĩa lót.</p> <h2>Quan sát lá mới</h2> <p>Nếu lá bạc màu ở phía sát kính, thử kéo rèm vào buổi trưa. Lau bụi bằng khăn mềm ẩm, đỡ mặt dưới của lá để không làm gãy cuống.</p>",
+      "image": "news/images/guides/cay-van-loc.jpg",
+      "category": 7,
+      "products": [
+        22,
+        27,
+        52
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 29,
+    "fields": {
+      "name": "Bốn loại cây dễ bắt đầu cho người mới trồng",
+      "slug": "bon-loai-cay-de-bat-dau-cho-nguoi-moi-trong",
+      "status": "published",
+      "ordering": 13,
+      "special": true,
+      "publish_date": "2026-01-13T02:00:00Z",
+      "content": "<p>Bạn hay đi công tác, thích chăm cây mỗi sáng hay chỉ còn một góc nhỏ cạnh cửa sổ? Chọn cây theo nếp sinh hoạt giúp việc chăm cây nhẹ nhàng hơn.</p> <h2>Chọn theo thói quen</h2> <p>Nếu thường vắng nhà, hãy tìm hiểu Lưỡi Hổ và Trường Sinh. Với người thích quan sát dây lá phát triển, Trầu Bà Vàng và Cỏ Lan Chi là hai lựa chọn đáng thử.</p> <h2>Bắt đầu với một chậu</h2> <p>Đặt cây ở nơi đủ sáng và dễ nhìn thấy. Trong vài tuần đầu, ghi lại lúc đất khô và lúc tưới để hiểu nhịp của cây trước khi mua thêm.</p>",
+      "image": "news/images/guides/cay-truong-sinh.jpg",
+      "category": 6,
+      "products": [
+        23,
+        28,
+        33,
+        32
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 30,
+    "fields": {
+      "name": "Chọn cây văn phòng theo ánh sáng và diện tích",
+      "slug": "chon-cay-van-phong-theo-anh-sang-va-dien-tich",
+      "status": "published",
+      "ordering": 14,
+      "special": true,
+      "publish_date": "2026-01-14T02:00:00Z",
+      "content": "<p>Hãy ngồi ở vị trí làm việc và nhìn về phía cửa sổ. Một góc sáng vừa đủ để đọc sách vào ban ngày thường dễ bố trí cây hơn khoảng trống sâu trong phòng.</p> <h2>Cạnh bàn làm việc</h2> <p>Dáng lá sáng của Bạch Mã Hoàng Tử giúp góc bàn nổi bật. Đặt chậu ngoài tầm mở của ngăn kéo, tránh luồng gió thổi trực tiếp từ máy lạnh.</p> <h2>Góc phòng họp</h2> <p>Thử dáng đứng của Thiết Mộc Lan hoặc tán rộng của Đại Đế Vương. Đo bề ngang tán và chừa lối đi phía sau ghế trước khi đặt cây.</p>",
+      "image": "news/images/guides/cay-bach-ma-hoang-tu.jpg",
+      "category": 9,
+      "products": [
+        61,
+        58,
+        62,
+        63
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 31,
+    "fields": {
+      "name": "Tưới cây Lưỡi Hổ thế nào để tránh úng rễ?",
+      "slug": "tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re",
+      "status": "published",
+      "ordering": 15,
+      "special": true,
+      "publish_date": "2026-01-15T02:00:00Z",
+      "content": "<p>Lưỡi Hổ giữ nước trong lá dày. Chậu cạnh cửa sổ và chậu ở góc mát có thể khô cách nhau nhiều ngày, vì vậy hãy kiểm tra đất thay vì tưới theo lịch cố định.</p> <h2>Kiểm tra bên dưới lớp đất mặt</h2> <p>Dùng que gỗ sạch cắm nhẹ xuống sát thành chậu rồi rút ra. Nếu đất ẩm còn bám trên que hoặc chậu vẫn nặng, khoan tưới và kiểm tra lại sau vài ngày.</p> <h2>Tưới chậm và để ráo</h2> <p>Khi bầu đất đã khô, rót nước đều quanh gốc tới khi nước chảy ra lỗ thoát. Đợi chậu ráo rồi đổ hết nước trong đĩa lót. Tránh để nước nằm lâu giữa các bẹ lá.</p>",
+      "image": "news/images/guides/cay-luoi-ho.jpg",
+      "category": 7,
+      "products": [
+        28
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 32,
+    "fields": {
+      "name": "Chọn dây leo cho tường và giàn hoa",
+      "slug": "chon-day-leo-cho-tuong-va-gian-hoa",
+      "status": "published",
+      "ordering": 16,
+      "special": false,
+      "publish_date": "2025-12-27T02:00:00Z",
+      "content": "<p>Dây leo tường và dây leo giàn tạo ra hai kiểu bóng mát khác nhau. Hãy chọn vị trí muốn phủ xanh trước khi chọn giống cây.</p> <h2>Giữ tường thoáng</h2> <p>Nếu thích nền lá nhỏ của Tắc Kè Thái, hãy xem kỹ bề mặt tường trước khi trồng. Với tường dễ bong sơn, dùng một khung rời cách tường để tiện kiểm tra và cắt tỉa.</p> <h2>Chừa chỗ cho chùm hoa</h2> <p>Hồng Thiên Hương và Lan Tỏi có thể tạo điểm nhấn ở cổng. Nếu chọn Móng Cọp Vàng cho giàn rộng, hãy tính khoảng trống để những chùm hoa rủ xuống mà không vướng đường đi.</p>",
+      "image": "news/images/guides/cay-tac-ke-thai.jpg",
+      "category": 9,
+      "products": [
+        70,
+        69,
+        71,
+        74
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 33,
+    "fields": {
+      "name": "Chia tầng cây cho khoảng sân trước nhà",
+      "slug": "chia-tang-cay-cho-khoang-san-truoc-nha",
+      "status": "published",
+      "ordering": 17,
+      "special": false,
+      "publish_date": "2025-12-28T02:00:00Z",
+      "content": "<p>Thử đứng ngoài cổng nhìn vào sân. Đánh dấu lối đi, khu vực có thể trồng cây lâu năm và khoảng trống mà bạn thường kê ghế.</p> <h2>Đặt cây lớn trước</h2> <p>Đào Tiên cần khoảng sân đủ rộng cho tán lớn dần. Với sân hẹp hơn, thử dùng một chậu Si Bonsai làm điểm nhìn, thay vì trồng cây lớn sát cửa.</p> <h2>Thêm cây viền</h2> <p>Tạo cụm lá dài với Lá Dứa, rồi đặt Diệu Kỷ Đỏ hoặc Hoa Bách Nhật ở mép ngoài có ánh sáng phù hợp. Để hở một đoạn giữa các cụm để dễ tiếp cận khi tưới.</p>",
+      "image": "news/images/guides/cay-hoa-bach-nhat.jpg",
+      "category": 6,
+      "products": [
+        75,
+        25,
+        54,
+        55,
+        77
+      ]
+    }
+  },
+  {
+    "model": "news.article",
+    "pk": 34,
+    "fields": {
+      "name": "Chọn cây để bàn tặng người bạn mới đi làm",
+      "slug": "chon-cay-de-ban-tang-nguoi-ban-moi-di-lam",
+      "status": "published",
+      "ordering": 18,
+      "special": false,
+      "publish_date": "2025-12-29T02:00:00Z",
+      "content": "<p>Trước ngày nhận việc, một chậu cây nhỏ kèm lời chúc viết tay là món quà dễ mang theo. Nếu có thể, hãy hỏi người nhận xem bàn mới có gần cửa sổ không.</p> <h2>Chọn theo lời chúc</h2> <p>Trạng Nguyên gợi lời chúc thành công, còn Lan Quân Tử gợi sự bền chí. Một chậu Huy Hoàng cũng là cách gửi lời chúc cho khởi đầu mới. Những ý nghĩa này mang tính tượng trưng.</p> <h2>Chọn theo sở thích</h2> <p>Với người thích sắc lá lạ, hãy xem Bướm Đêm. Nếu người nhận thích ngắm rễ cây trong bình trong suốt, thử hỏi cửa hàng về Nha Đam trồng thủy sinh. Nhớ kiểm tra diện tích bàn và ánh sáng thực tế trước khi đặt.</p>",
+      "image": "news/images/guides/cay-buom-dem.jpg",
+      "category": 8,
+      "products": [
+        73,
+        24,
+        29,
+        30,
+        34
       ]
     }
   }

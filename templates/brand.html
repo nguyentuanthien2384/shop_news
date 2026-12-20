@@ -1,4 +1,5 @@
 {% load static %}
-<a class="brand" href="{% url 'shop:index' %}" aria-label="ZendVN, trang chủ">
-    <img src="{% static 'ui/leaf.svg' %}" width="38" height="38" alt="">ZendVN
+<a class="brand" href="{% url 'shop:index' %}" aria-label="{{ store.name }}, trang chủ">
+    <img src="{% if store.logo %}{{ store.logo.url }}{% else %}{% static 'ui/leaf.svg' %}{% endif %}" width="38" height="38" alt="">
+    <span>{{ store.name }}</span>
 </a>

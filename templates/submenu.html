@@ -1,0 +1,10 @@
+{% load ui %}
+<details class="pop" name="categories" @click.outside="$el.open = false">
+    <summary aria-label="{{ label }}">{% icon "chevron-down" 16 %}</summary>
+    <div class="popup">
+        <a href="{% url all_url %}">{{ all_label }} {% icon "arrow-right" 16 %}</a>
+        {% for category in categories %}
+            <a href="{{ category.get_absolute_url }}" {% if category == item_category or category == item_product.category or category == item_article.category %}aria-current="true"{% endif %}>{{ category.name }}</a>
+        {% endfor %}
+    </div>
+</details>

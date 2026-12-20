@@ -49,13 +49,8 @@ def items_article_sidebar_recent(request):
     skip_slug = get_skip_slug_article(request.path)
 
     items_article_sidebar_recent = (
-        Article.objects.filter(
-            category__status=APP_VALUE_STATUS_ACTIVE,
-            status=APP_VALUE_STATUS_ACTIVE,
-            publish_date__lte=timezone.now(),
-        )
-        .exclude(slug=skip_slug)
-        .order_by("-publish_date")[:SETTING_ARTICLE_TOTAL_ITEMS_RECENT]
+        Article.published()
+        .exclude(slug=skip_slug)[:SETTING_ARTICLE_TOTAL_ITEMS_RECENT]
     )
 
     return {"items_article_sidebar_recent": items_article_sidebar_recent}
@@ -65,11 +60,7 @@ def items_article_footer_random(request):
     skip_slug = get_skip_slug_article(request.path)
 
     items_article_footer_random = (
-        Article.objects.filter(
-            category__status=APP_VALUE_STATUS_ACTIVE,
-            status=APP_VALUE_STATUS_ACTIVE,
-            publish_date__lte=timezone.now(),
-        )
+        Article.published()
         .exclude(slug=skip_slug)
         .order_by("?")[:SETTING_ARTICLE_TOTAL_ITEMS_RANDOM]
     )
@@ -81,11 +72,7 @@ def items_article_header_trending(request):
     skip_slug = get_skip_slug_article(request.path)
 
     items_article_header_trending = (
-        Article.objects.filter(
-            category__status=APP_VALUE_STATUS_ACTIVE,
-            status=APP_VALUE_STATUS_ACTIVE,
-            publish_date__lte=timezone.now(),
-        )
+        Article.published()
         .exclude(slug=skip_slug)
         .order_by("?")[:1]
     )

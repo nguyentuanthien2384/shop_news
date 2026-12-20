@@ -6,7 +6,6 @@ from django.db.models import Avg, Prefetch
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
@@ -31,6 +30,13 @@ from shop.define import (
 from shop.forms import ReviewForm, is_customer
 from shop.helpers import chunked, numeric
 from shop.models import Category, Favorite, PlantingMethod, Product
+
+
+def about(request):
+    return render(request, APP_PATH_PAGES + "about.html", {
+        "title_page": "Giới thiệu",
+        "description": "Tìm hiểu cách cửa hàng tư vấn chọn cây, giao cây và hỗ trợ bạn chăm cây tại nhà.",
+    })
 
 
 def products():
@@ -134,11 +140,10 @@ def index(request):
         request,
         APP_PATH_PAGES + "index.html",
         {
-            "title_page": "Trang chủ",
+            "title_page": "Trang chủ · Cây cảnh cho nhà và văn phòng",
+            "description": "Chọn cây cảnh cho góc làm việc, ban công và sân vườn. Khám phá cây mới về và cẩm nang chăm sóc cây tại nhà.",
             "favorite_ids": favorite_ids(request),
-            "latest_articles": Article.objects.select_related("category").filter(
-                status="published", category__status="published", publish_date__lte=timezone.now()
-            ).order_by("-publish_date")[:3],
+            "latest_articles": Article.published().select_related("category")[:3],
             "items_product_latest": items_product_latest,
             "items_product_hot": items_product_hot,
             "items_product_random": items_product_random,
@@ -188,6 +193,7 @@ def product(request, product_slug, product_id):
             "title_page": item_product.name,
             "favorite_ids": favorite_ids(request),
             "item_product": item_product,
+            "guides": Article.published().filter(products=item_product).select_related("category")[:3],
             "items_product_related": items_product_related,
             "review_form": review_form,
             "reviews": review_page,
@@ -262,7 +268,8 @@ def category(request, category_slug="shop"):
         request,
         APP_PATH_PAGES + template,
         {
-            "title_page": item_category.name if item_category else "Cửa Hàng",
+            "title_page": item_category.name if item_category else "Cửa hàng cây cảnh",
+            "description": "Tìm cây theo danh mục, phương pháp trồng và khoảng giá phù hợp với bạn.",
             "favorite_ids": favorite_ids(request),
             "item_category": item_category,
             "items_product": items_product,

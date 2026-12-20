@@ -8,8 +8,9 @@ from .order_item import OrderItem
 from .planting_method import PlantingMethod
 from .product import Product
 from .review import Review
+from .site_settings import SiteSettings
 
 __all__ = [
     "Category", "Product", "PlantingMethod", "Contact", "Order", "OrderItem",
-    "CustomerProfile", "Favorite", "Review", "Coupon",
+    "CustomerProfile", "Favorite", "Review", "Coupon", "SiteSettings",
 ]

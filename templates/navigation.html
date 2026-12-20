@@ -1,0 +1,15 @@
+<a href="{% url 'shop:index' %}" {% if shop and current == 'index' %}aria-current="page"{% endif %}>Trang chủ</a>
+<div class="nav-group">
+    <a href="{% url 'shop:shop' %}" {% if shop and current == 'shop' or shop and current == 'category' or current == 'product' %}aria-current="page"{% endif %}>Cửa hàng</a>
+    {% if not footer %}
+        {% include "submenu.html" with label="Danh mục cây" categories=items_category_menu all_url="shop:shop" all_label="Tất cả sản phẩm" %}
+    {% endif %}
+</div>
+<div class="nav-group">
+    <a href="{% url 'index' %}" {% if current and not shop %}aria-current="page"{% endif %}>Cẩm nang</a>
+    {% if not footer %}
+        {% include "submenu.html" with label="Chuyên mục cẩm nang" categories=items_category_sidebar_menu all_url="search" all_label="Tất cả bài viết" %}
+    {% endif %}
+</div>
+<a href="{% url 'shop:about' %}" {% if current == 'about' %}aria-current="page"{% endif %}>Giới thiệu</a>
+<a href="{% url 'shop:contact' %}" {% if current == 'contact' %}aria-current="page"{% endif %}>Liên hệ</a>

@@ -1,8 +1,7 @@
 {% extends "layout-sidebar.html" %}
 {% load ui %}
-{% block title %}Tin tức · ZendVN{% endblock %}
 {% block lead %}
-    <h1 class="sr-only">Tin tức nổi bật</h1>
+    <h1 class="sr-only">Cẩm nang cây cảnh</h1>
     {% include 'pages/index/trending.html' %}
     {% with story=items_article_header_trending.0 %}
         {% if story %}

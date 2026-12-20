@@ -38,7 +38,12 @@ class CheckoutForm(CustomerDetailsForm):
 
 
 class ContactForm(CustomerDetailsForm):
-    message = forms.CharField(label="Lời nhắn", max_length=2000, widget=forms.Textarea(attrs={"rows": 5}))
+    message = forms.CharField(
+        label="Lời nhắn", max_length=2000,
+        widget=forms.Textarea(attrs={
+            "rows": 5, "placeholder": "Bạn muốn chọn cây cho không gian nào, cần hướng dẫn chăm cây hay hỗ trợ đơn hàng?",
+        }),
+    )
 
     class Meta:
         model = Contact

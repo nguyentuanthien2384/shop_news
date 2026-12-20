@@ -18,6 +18,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 
 class ArticleAdmin(admin.ModelAdmin):
+    filter_horizontal = ("products",)
     formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
     list_display = ("name", "category", "status", "ordering", "special")
     list_filter = ["status", "special", "category"]

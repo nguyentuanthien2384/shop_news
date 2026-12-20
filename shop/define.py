@@ -54,5 +54,5 @@ NOTIFY_CONTACT_SUCCESS = "Cảm ơn bạn đã liên hệ với chúng tôi!"
 NOTIFY_ORDER_CHECK_NOT_EXIST = "Không tìm thấy đơn hàng, vui lòng kiểm tra lại mã đơn!"
 NOTIFY_ORDER_CHECK_NOT_NULL = "Vui lòng nhập mã đơn!"
 
-NOTIFY_EMAIL_SUBJECT_CONTACT = "ZendVN - Thông báo liên hệ thành công"
-NOTIFY_EMAIL_SUBJECT_ORDER = "ZendVN - Thông báo đặt hàng thành công"
+NOTIFY_EMAIL_SUBJECT_CONTACT = "Xác nhận liên hệ"
+NOTIFY_EMAIL_SUBJECT_ORDER = "Xác nhận đặt hàng"

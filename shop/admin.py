@@ -8,7 +8,19 @@ from mysite.forms import AdminImageField
 
 from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
-from .models import Category, Contact, Coupon, Order, OrderItem, PlantingMethod, Product, Review
+from .models import Category, Contact, Coupon, Order, OrderItem, PlantingMethod, Product, Review, SiteSettings
+
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
+    list_display = ("name", "phone", "email")
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 class CategoryAdmin(admin.ModelAdmin):

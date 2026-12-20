@@ -1,1 +1,1 @@
-ShopNews - Đặt lại mật khẩu
+{{ store.name }} - Đặt lại mật khẩu

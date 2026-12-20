@@ -1,9 +1,11 @@
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 from tinymce.models import HTMLField
 
 from news.custom_field import CustomBooleanField
 from news.define import (
+    APP_VALUE_STATUS_ACTIVE,
     APP_VALUE_STATUS_CHOICES,
     APP_VALUE_STATUS_DEFAULT,
     TABLE_ARTICLE_SHOW,
@@ -25,6 +27,16 @@ class Article(models.Model):
     content = HTMLField()
     image = models.ImageField(upload_to=get_file_path)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    products = models.ManyToManyField(
+        "shop.Product", related_name="articles", blank=True, verbose_name="Cây liên quan"
+    )
+
+    @classmethod
+    def published(cls):
+        return cls.objects.filter(
+            status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE,
+            publish_date__lte=timezone.now(),
+        ).order_by("-publish_date", "-pk")
 
     class Meta:
         indexes = [

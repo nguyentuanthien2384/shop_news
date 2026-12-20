@@ -4,7 +4,7 @@
         <div class="wrap flex items-center justify-center md:justify-between">
             <span class="inline-flex items-center gap-2">{% icon "truck" 17 %} Miễn phí giao hàng cho đơn từ 300.000đ</span>
             <div class="hidden items-center gap-6 md:flex">
-                <a href="tel:0383308983">{% icon "phone" 14 %} 0383 308 983</a>
+                <a href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 14 %} {{ store.phone }}</a>
                 <a href="{% url 'shop:check_order' %}">{% icon "package" 16 %} Tra cứu đơn hàng</a>
             </div>
         </div>
@@ -13,31 +13,14 @@
         <details class="mobile-menu pop" @click.outside="$el.open = false">
             <summary class="round" aria-label="Menu">{% icon "menu" 23 %}</summary>
             <nav class="popup" aria-label="Menu điện thoại">
-                <a href="{% url 'shop:index' %}">Trang chủ</a>
-                <a href="{% url 'shop:shop' %}">Cửa hàng</a>
-                <a href="{% url 'index' %}">Tin tức</a>
-                <a href="{% url 'about' %}">Giới thiệu</a>
-                <a href="{% url 'shop:contact' %}">Liên hệ</a>
+                {% include "navigation.html" %}
                 <a href="{% url 'shop:check_order' %}">Tra cứu đơn hàng</a>
-                <a href="tel:0383308983">{% icon "phone" 16 %} 0383 308 983</a>
+                <a href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 16 %} {{ store.phone }}</a>
             </nav>
         </details>
         {% include "brand.html" %}
         <nav class="desktop-nav" aria-label="Điều hướng chính">
-            <a href="{% url 'shop:index' %}" {% if shop and current == 'index' %}aria-current="page"{% endif %}>Trang chủ</a>
-            <div class="nav-group">
-                <a href="{% url 'shop:shop' %}" {% if shop and current == 'shop' or shop and current == 'category' or current == 'product' %}aria-current="page"{% endif %}>Cửa hàng</a>
-                <details class="pop" @click.outside="$el.open = false">
-                    <summary aria-label="Danh mục cây">{% icon "chevron-down" 15 %}</summary>
-                    <div class="popup">
-                        {% for category in items_category_menu %}<a href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}
-                        <a href="{% url 'shop:shop' %}">Tất cả sản phẩm {% icon "arrow-right" 16 %}</a>
-                    </div>
-                </details>
-            </div>
-            <a href="{% url 'index' %}" {% if not shop and current != 'about' %}aria-current="page"{% endif %}>Tin tức</a>
-            <a href="{% url 'about' %}" {% if current == 'about' %}aria-current="page"{% endif %}>Giới thiệu</a>
-            <a href="{% url 'shop:contact' %}" {% if current == 'contact' %}aria-current="page"{% endif %}>Liên hệ</a>
+            {% include "navigation.html" %}
         </nav>
         {% include "search.html" %}
         <div class="actions">

@@ -19,6 +19,7 @@
 **/*.log
 
 # New uploads under media/ must stay outside the image.
+!media/news/images/guides/*.jpg
 !media/news/images/article/1bbe4ea8-8c5a-422f-9d68-8b9d479d46c2.jpg
 !media/news/images/article/2ebab953-7f4c-48d6-8960-f60ff841e668.jpg
 !media/news/images/article/315e5ae3-e26b-4c87-81b9-a0cc96276be9.jpg

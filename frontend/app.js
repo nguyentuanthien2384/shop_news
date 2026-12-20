@@ -85,6 +85,14 @@ function notify(message) {
 document.addEventListener('htmx:afterSwap', e => {
     // HTMX provides the swapped element even on history restores, which omit detail.target.
     const node = e.detail.elt;
+    // HTMX cập nhật tiêu đề khi chuyển trang nhưng giữ nguyên phần head.
+    if (node === document.body || node.id === 'catalog') {
+        const main = document.getElementById('main');
+        document.querySelector('meta[name="description"]').content = main.dataset.description;
+        const page = main.querySelector('.pagination [aria-current]')?.textContent.trim();
+        document.querySelector('link[rel="canonical"]').href = location.origin + location.pathname
+            + (page && page !== '1' ? '?page=' + page : '');
+    }
     if (node.id === 'notice') {
         const message = node.textContent.trim();
         node.textContent = '';

@@ -19,9 +19,10 @@ from shop.define import (
     NOTIFY_ORDER_SUCCESS,
 )
 from shop.forms import CheckoutForm, ContactForm, is_customer
-from shop.helpers import generate_order_code
+from shop.helpers import generate_order_code, numeric
 from shop.models import CustomerProfile, Order, OrderItem, Product
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
+from shop.views.catalog import products
 
 
 class InsufficientStock(Exception):
@@ -127,7 +128,13 @@ def success(request):
 
 
 def contact(request):
-    form = ContactForm(request.POST if request.method == "POST" else None)
+    initial = {}
+    product_id = numeric(request.GET.get("product", ""), 18)
+    if request.method == "GET" and product_id:
+        plant = products().filter(pk=product_id).first()
+        if plant:
+            initial["message"] = f"Mình cần tư vấn về {plant.name}. "
+    form = ContactForm(request.POST if request.method == "POST" else None, initial=initial)
     if form.is_valid():
         item = form.save(commit=False)
         item.contacted = False
@@ -135,7 +142,10 @@ def contact(request):
         if not send_mail(NOTIFY_EMAIL_SUBJECT_CONTACT, mail_content_contact(item), item.email):
             messages.warning(request, "Tin nhắn đã được lưu. Chưa gửi được email xác nhận.")
         return redirect(reverse("shop:success") + "?t=contact")
-    return render(request, APP_PATH_PAGES + "contact.html", {"title_page": "Liên Hệ", "form": form})
+    return render(request, APP_PATH_PAGES + "contact.html", {
+        "title_page": "Liên hệ", "form": form,
+        "description": "Gửi câu hỏi về cách chọn cây, chăm sóc cây và đơn hàng. Xem địa chỉ, hotline và đường đến cửa hàng.",
+    })
 
 
 @never_cache

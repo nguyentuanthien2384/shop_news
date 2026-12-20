@@ -5,7 +5,7 @@
         padding: 22px 0; position: relative; z-index: 5; white-space: nowrap;
     }
     .news-title { @apply gap-2 text-forest font-serif font-semibold; letter-spacing: -.035em; font-size: 26px; }
-    .news-links { padding: 0; gap: 26px; flex: 1; scrollbar-width: none; }
+    .news-links { padding: 0; gap: clamp(14px,1.6vw,26px); flex: 1; scrollbar-width: thin; }
     .news-bar summary { color: var(--color-forest); }
     .headlines {
         display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 20px;
@@ -63,10 +63,14 @@
     .news-aside .text-danger { color: #b74833; }
     .news-aside .text-success { color: var(--color-leaf); }
     .article h1 { margin: 16px 0; }
+    .article-cover { width: 100%; max-height: 480px; object-fit: contain; border-radius: 16px; background: #f5f7f3; }
+    .guide-plants .product-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,225px),1fr)); }
     .article .byline { margin-bottom: 26px; }
-    @media (max-width: 990px) {
+    @media (max-width: 1200px) {
         .news-bar { flex-wrap: wrap; gap: 14px; justify-content: space-between; padding: 15px 0; }
         .news-links { order: 3; flex: auto; width: 100%; gap: 22px; }
+    }
+    @media (max-width: 990px) {
         .headlines { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
         .news-layout { grid-template-columns: minmax(0,1fr); }
         .headline { padding: 17px; }
@@ -75,6 +79,7 @@
         .side-stories time { display: none; }
     }
     @media (max-width: 680px) {
+        .guide-plants .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
         .news-bar { font-size: 13px; }
         .news-title { font-size: 23px; }
         .headlines, .headlines.single { grid-template-columns: minmax(0,1fr); height: auto; gap: 14px; margin-top: 18px; }

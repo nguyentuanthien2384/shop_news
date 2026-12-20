@@ -20,7 +20,7 @@ from news.models import Article, Feed
 from news.models import Category as Topic
 
 from .helpers import format_currency_vietnam
-from .models import Category, Contact, Order, OrderItem, PlantingMethod, Product
+from .models import Category, Contact, Order, OrderItem, PlantingMethod, Product, SiteSettings
 
 
 @override_settings(
@@ -44,8 +44,9 @@ class ShopTests(TestCase):
         self.assertEqual(Product.planting_methods.through.objects.count(), 65)
         self.assertEqual(PlantingMethod.objects.count(), 2)
         self.assertEqual(
-            (Article.objects.count(), Topic.objects.count(), Feed.objects.count()), (15, 4, 3)
+            (Article.objects.count(), Topic.objects.count(), Feed.objects.count()), (18, 5, 3)
         )
+        self.assertFalse(Product.objects.filter(articles__isnull=True).exists())
         self.assertFalse(get_user_model().objects.exists())
         for obj in [*Product.objects.all(), *Article.objects.all()]:
             with self.subTest(pk=obj.pk), Image.open(obj.image.path) as img:
@@ -81,13 +82,13 @@ class ShopTests(TestCase):
                     self.assertEqual(self.client.get(url).status_code, 200)
         for url in [
             "/",
-            "/shop.html",
+            "/cua-hang.html",
             "/gio-hang.html",
             "/lien-he.html",
             "/kiem-tra-don-hang.html",
-            "/news/",
-            "/news/about.html",
-            "/news/search.html",
+            "/cam-nang/",
+            "/gioi-thieu.html",
+            "/cam-nang/tim-kiem.html",
             "/admin/login/",
         ]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
@@ -96,9 +97,58 @@ class ShopTests(TestCase):
             self.client.get("/"), Article.objects.latest("publish_date").get_absolute_url()
         )
 
+    def test_old_links_preserve_search_and_pagination(self):
+        for old, new in [
+            ("/shop.html?page=2&order=price", "/cua-hang.html?page=2&order=price"),
+            ("/news/", "/cam-nang/"),
+            ("/news/about.html", "/gioi-thieu.html"),
+            ("/news/search.html?keyword=sen", "/cam-nang/tim-kiem.html?keyword=sen"),
+            ("/news/cham-soc-cay.html", "/cam-nang/cham-soc-cay.html"),
+        ]:
+            self.assertRedirects(self.client.get(old), new, status_code=301)
+
+    def test_store_settings_and_metadata_on_all_five_pages(self):
+        store = SiteSettings.current()
+        store.name = "Vườn Nhỏ"
+        store.phone = "0901 234 567"
+        store.address = "Số 5 đường Hoa"
+        store.email = "garden@example.invalid"
+        store.hours = "Thứ hai đến thứ sáu"
+        store.save()
+        for path in ["/", "/cua-hang.html", "/cam-nang/", "/gioi-thieu.html", "/lien-he.html"]:
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertContains(page, "Vườn Nhỏ</title>")
+                self.assertContains(page, 'href="tel:0901234567"')
+                self.assertContains(page, store.address)
+                self.assertContains(page, store.email)
+                self.assertContains(page, store.hours)
+                self.assertNotContains(page, "ZendVN")
+                self.assertNotContains(page, 'name="description" content="None')
+                self.assertContains(page, f'rel="canonical" href="http://testserver{path}"')
+        self.client.post("/lien-he.html", {**self.customer, "message": "Hỏi về cây"})
+        self.assertIn(store.name, mail.outbox[0].subject)
+
+    def test_consultation_defaults_only_for_valid_product(self):
+        url = reverse("shop:contact")
+        form = self.client.get(url, {"product": "28"}).context["form"]
+        self.assertIn("Cây Lưỡi Hổ", form["message"].value())
+        self.assertFalse(self.client.get(url, {"product": "x"}).context["form"]["message"].value())
+        response = self.client.post(url + "?product=28", {"message": "Xin tư vấn"})
+        self.assertEqual(response.context["form"]["message"].value(), "Xin tư vấn")
+
+    def test_store_admin_edits_one_configuration(self):
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        store = SiteSettings.current()
+        store.save()
+        self.assertEqual(self.client.get(reverse("admin:shop_sitesettings_add")).status_code, 403)
+        url = reverse("admin:shop_sitesettings_change", args=[store.pk])
+        self.assertContains(self.client.get(url), 'name="logo"')
+        self.assertContains(self.client.get(reverse("admin:news_article_add")), 'name="products"')
+
     def test_catalog_filters(self):
         response = self.client.get(
-            "/shop.html", {"minPrice": 70000, "maxPrice": 300000, "order": "price", "planting": "1"}
+            "/cua-hang.html", {"minPrice": 70000, "maxPrice": 300000, "order": "price", "planting": "1"}
         )
         products = response.context["items_product"]
         prices = [product.price_real for product in products]
@@ -106,10 +156,10 @@ class ShopTests(TestCase):
         self.assertEqual(prices, sorted(prices))
         self.assertTrue(all(70000 <= price <= 300000 for price in prices))
         self.assertTrue(all(item.planting_methods.filter(pk=1).exists() for item in products))
-        self.assertEqual(self.client.get("/shop.html?page=2").context["items_product"].number, 2)
-        self.assertContains(self.client.get("/shop.html?keyword=Vạn"), "highlight")
+        self.assertEqual(self.client.get("/cua-hang.html?page=2").context["items_product"].number, 2)
+        self.assertContains(self.client.get("/cua-hang.html?keyword=Vạn"), "highlight")
         self.assertEqual(
-            self.client.get("/shop.html?minPrice=x&maxPrice=-1&planting=x").status_code, 200
+            self.client.get("/cua-hang.html?minPrice=x&maxPrice=-1&planting=x").status_code, 200
         )
         self.assertEqual(format_currency_vietnam(3456000), "3.456.000đ")
 

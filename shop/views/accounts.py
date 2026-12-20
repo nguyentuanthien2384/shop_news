@@ -22,7 +22,7 @@ from shop.forms import (
     CustomerRegistrationForm,
     is_customer,
 )
-from shop.models import CustomerProfile
+from shop.models import CustomerProfile, SiteSettings
 
 
 @never_cache
@@ -85,6 +85,10 @@ class CustomerPasswordResetView(PasswordResetView):
     subject_template_name = "shop/pages/account/reset_subject.txt"
     success_url = reverse_lazy("shop:password_reset_done")
     extra_context = {"title_page": "Quên mật khẩu", "submit_label": "Gửi liên kết"}
+
+    def form_valid(self, form):
+        self.extra_email_context = {"store": SiteSettings.current()}
+        return super().form_valid(form)
 
 
 class CustomerPasswordResetDoneView(PasswordResetDoneView):

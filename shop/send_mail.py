@@ -7,6 +7,7 @@ from django.core.mail import EmailMessage
 from django.utils.html import escape
 
 from .helpers import format_currency_vietnam
+from .models import SiteSettings
 
 template_contact = Template("""
     <p>Chào bạn.</p>
@@ -82,7 +83,7 @@ def mail_content_contact(contact):
 
 def send_mail(subject, content, email):
     bcc = [settings.ADMIN_EMAIL_RECEIVE] if settings.ADMIN_EMAIL_RECEIVE else []
-    message = EmailMessage(subject, content, to=[email], bcc=bcc)
+    message = EmailMessage(f"{SiteSettings.current().name} - {subject}", content, to=[email], bcc=bcc)
     message.content_subtype = "html"
     try:
         return bool(message.send())

@@ -2,10 +2,6 @@
 {% load ui %}
 {% block content %}
 {% with item=item_product %}
-<nav class="crumbs">
-    <a href="{% url 'shop:shop' %}">Cửa hàng</a>{% icon "chevron-right" 14 %}
-    <a href="{{ item.category.get_absolute_url }}">{{ item.category.name }}</a>
-</nav>
 <section class="product-detail">
     <div class="plant-photo">
         <img src="{{ item.image.url }}" alt="{{ item.name }}">
@@ -39,7 +35,7 @@
         <ul class="perks">
             <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
             <li>{% icon "truck" %} Giao trong vòng 3 ngày từ ngày đặt</li>
-            <li>{% icon "headphones" %} Hỗ trợ bởi nhân viên có kinh nghiệm</li>
+            <li>{% icon "headphones" %} <a class="text-link" href="{% url 'shop:contact' %}?product={{ item.pk }}">Tư vấn về {{ item.name }} {% icon "arrow-right" 16 %}</a></li>
         </ul>
     </div>
 </section>
@@ -47,6 +43,7 @@
     <h2>Thông tin sản phẩm</h2>
     <div class="prose" x-ignore>{{ item.content|safe }}</div>
 </section>
+{% include 'shop/pages/index/blog.html' with latest_articles=guides heading="Cẩm nang liên quan" %}
 {% include "shop/pages/share/reviews.html" %}
 {% endwith %}
 {% if items_product_related %}

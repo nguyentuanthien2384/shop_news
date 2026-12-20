@@ -50,7 +50,7 @@ def main():
     run("manage.py", "init_demo")
     if not args.setup:
         base = f"http://127.0.0.1:{args.port}/"
-        print(f"Cửa hàng  {base}\nTin tức   {base}news/\nQuản trị  {base}admin/", flush=True)
+        print(f"Cửa hàng  {base}\nCẩm nang  {base}cam-nang/\nQuản trị  {base}admin/", flush=True)
         run("manage.py", "runserver", f"127.0.0.1:{args.port}", "--noreload")
 
 

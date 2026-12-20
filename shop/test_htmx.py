@@ -110,7 +110,7 @@ class CatalogFragmentTests(TestCase):
         self.assertEqual(list(full.context["items_product"]), list(response.context["items_product"]))
 
     def test_navigation_uses_the_same_base_for_both_themes(self):
-        for url in ["/", "/shop.html", "/news/", "/news/search.html"]:
+        for url in ["/", "/cua-hang.html", "/cam-nang/", "/cam-nang/tim-kiem.html"]:
             with self.subTest(url=url):
                 page = self.client.get(url)
                 self.assertTemplateUsed(page, "base.html")
