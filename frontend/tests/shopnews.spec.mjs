@@ -1,0 +1,160 @@
+import { test, expect } from '@playwright/test';
+
+const errors = new WeakMap();
+test.beforeEach(async ({ page }) => {
+    errors.set(page, []);
+    page.on('pageerror', error => errors.get(page).push(error.message));
+    page.on('response', response => {
+        if (response.url().startsWith('http://127.0.0.1:') && response.status() >= 400)
+            errors.get(page).push(response.status() + ' ' + response.url());
+    });
+    await page.route('https://**/*', route => route.abort());
+});
+test.afterEach(async ({ page }) => expect(errors.get(page)).toEqual([]));
+
+async function fits(page) {
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+}
+
+test('featured categories, product search and catalog filters', async ({ page, isMobile }) => {
+    await page.goto('/');
+    await fits(page);
+    const tabs = page.locator('.featured-tabs a');
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.product-grid:visible')).toHaveCount(1);
+    const slides = page.locator('.pick-list').first();
+    await slides.locator('[data-next]').click();
+    await expect(slides.locator('.swiper-slide').nth(1)).toHaveClass(/swiper-slide-active/);
+    await page.getByLabel('Tìm sản phẩm').fill('Vạn');
+    await expect(page.locator('#product-suggestions')).toContainText('Cây Vạn Lộc');
+    await page.getByLabel('Tìm sản phẩm').press('Enter');
+    await expect(page.locator('#catalog')).toContainText('Cây Vạn Lộc');
+    await page.getByLabel('Tìm sản phẩm').fill('');
+    await expect(page.locator('.catalog-tools')).toContainText('58 sản phẩm');
+    await expect(page.locator('.filter-open')).toBeVisible({ visible: isMobile });
+    if (isMobile) await page.locator('.filter-open').click();
+    await page.getByLabel('Giá đến').fill('300000');
+    await page.getByRole('button', {name: 'Áp dụng'}).click();
+    await expect(page).toHaveURL(/maxPrice=300000/);
+    await page.locator('#sort-product').selectOption('price');
+    await expect(page).toHaveURL(/order=price/);
+    await page.locator('.pagination').getByText('2', {exact:true}).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page).toHaveURL(/maxPrice=300000/);
+    await fits(page);
+});
+
+test('cart drawer, full cart, checkout and order tracking', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.plant:visible .add').first().click();
+    const drawer = page.locator('#cart-drawer');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('.total')).toContainText('190.000đ');
+    await drawer.getByLabel('Tăng').click();
+    await expect(drawer.locator('.total')).toContainText('380.000đ');
+    await expect(page.locator('.bag span')).toHaveText('2');
+    await drawer.getByLabel('Đóng giỏ hàng').click();
+    await page.locator('.bag').click();
+    await drawer.getByText('Xem trang giỏ hàng').click();
+    await expect(page).toHaveURL(/gio-hang.html/);
+    await page.getByLabel('Giảm').click();
+    await expect(page.locator('.total')).toContainText('190.000đ');
+    await page.getByText('Tiến hành đặt hàng').click();
+    await page.getByLabel('Họ và tên').fill('Nguyễn An');
+    await page.getByLabel('Email', {exact:true}).fill('an@example.invalid');
+    await page.getByLabel('Số điện thoại').fill('0912345678');
+    await page.getByLabel('Địa chỉ giao hàng').fill('Thủ Đức');
+    await fits(page);
+    await page.getByRole('button', {name:'Đặt hàng'}).click();
+    await expect(page.locator('#order-code')).toBeVisible();
+    await page.getByText('Kiểm tra đơn hàng', {exact:true}).click();
+    await page.getByRole('button', {name:'Tra cứu'}).click();
+    await expect(page.locator('.track')).toContainText('Chờ Xác Nhận');
+    await expect(page.locator('main')).toContainText('Thủ Đức');
+});
+
+test('account, favorites and logout', async ({ page }) => {
+    const name = 'buyer' + Date.now();
+    const password = 'Test-' + Date.now() + '-garden';
+    await page.goto('/dang-ky.html');
+    await page.locator('[name=username]').fill(name);
+    await page.locator('[name=email]').fill(name + '@example.invalid');
+    await page.locator('[name=password1]').fill(password);
+    await page.locator('[name=password2]').fill(password);
+    await page.locator('.account button').click();
+    await expect(page.locator('[name=password]')).toBeVisible();
+    await page.locator('[name=username]').fill(name);
+    await page.locator('[name=password]').fill(password);
+    await page.locator('.account button').click();
+    await page.locator('.plant:visible .favorite-button').first().click();
+    await expect(page.locator('.favorite-button[aria-pressed=true]')).toHaveCount(1);
+    await page.getByLabel('Sản phẩm yêu thích', {exact:true}).click();
+    await expect(page.locator('.plant')).toHaveCount(1);
+    await page.locator('.plant .favorite-button').click();
+    await expect(page.locator('main')).toContainText('Bạn chưa có sản phẩm yêu thích nào.');
+    await page.locator('.chips').getByText('Hồ sơ cá nhân').click();
+    await page.getByLabel('Họ và tên').fill('Nguyễn An');
+    await page.getByRole('button', {name:'Lưu thay đổi'}).click();
+    await expect(page.locator('.message')).toContainText('Đã cập nhật hồ sơ');
+    await page.locator('.actions summary').click();
+    await page.getByRole('button', {name:'Đăng xuất'}).click();
+    await expect(page.locator('.garden-hero')).toBeVisible();
+});
+
+test('shop to news, search, article, RSS and cart continuity', async ({ page, isMobile }) => {
+    await page.goto('/cay-van-loc-a22.html');
+    await page.getByLabel('Tăng').click();
+    await page.getByRole('button', {name:'Thêm vào giỏ hàng', exact:true}).click();
+    await expect(page.locator('#cart-drawer .total')).toContainText('380.000đ');
+    await page.keyboard.press('Escape');
+    if (isMobile) await page.locator('.mobile-menu summary').click();
+    await page.locator('.site-header').getByRole('link', {name:'Tin tức'}).click();
+    await expect(page.locator('#news-page')).toBeVisible();
+    await expect(page.locator('.bag span')).toHaveText('2');
+    await fits(page);
+    const search = page.getByLabel('Tìm bài viết');
+    await search.fill('Phật');
+    await search.press('Enter');
+    await page.locator('.story .highlight').first().click();
+    await expect(page.locator('.article')).toBeVisible();
+    await fits(page);
+    await page.locator('.news-bar summary').click();
+    await page.locator('.news-bar a[href*="vnexpress"]').click();
+    await expect(page.locator('main')).toContainText('Dữ liệu mẫu');
+    await page.locator('.bag').click();
+    await page.getByLabel('Xóa', {exact:true}).click();
+    await expect(page.locator('#cart-drawer')).toContainText('Giỏ hàng đang trống');
+});
+
+test('category, article pagination and contact validation', async ({ page }) => {
+    await page.goto('/news/');
+    await page.locator('.news-links').getByText('Thể Thao').click();
+    await expect(page.locator('.news-layout h1')).toContainText('Thể Thao');
+    await page.locator('.news-links').getByText('Tất cả bài viết').click();
+    await page.locator('.pagination').getByText('2', { exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await page.locator('.site-footer').getByText('Liên hệ').click();
+    await page.locator('input[name=name]').fill('Nguyễn An');
+    await page.locator('input[name=email]').fill('an@example.invalid');
+    await page.locator('input[name=phone]').fill('123');
+    await page.locator('textarea[name=message]').fill('Xin chào');
+    await page.getByRole('button', { name: 'Gửi lời nhắn' }).click();
+    await expect(page.locator('.error-message')).toContainText('Số điện thoại', { ignoreCase: true });
+    await page.locator('input[name=phone]').fill('0912345678');
+    await page.getByRole('button', { name: 'Gửi lời nhắn' }).click();
+    await expect(page.locator('main h1')).toContainText('Cảm ơn bạn đã liên hệ');
+});
+
+test.describe('Django fallback', () => {
+    test.use({ javaScriptEnabled: false });
+    test('ordinary forms still add and remove products', async ({ page }) => {
+        await page.goto('/cay-van-loc-a22.html');
+        await page.locator('.buy-form input[type=number]').fill('2');
+        await page.locator('.buy-form button[type=submit]').click();
+        await expect(page.locator('.total')).toContainText('380.000đ');
+        await page.getByLabel('Xóa', {exact:true}).click();
+        await expect(page.locator('#cart-content')).toContainText('Giỏ hàng đang trống');
+    });
+});
