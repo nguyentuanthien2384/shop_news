@@ -1,10 +1,10 @@
-# Hiên Lá
+# Nopiko
 
 A Vietnamese plant store and care guide built with Django 5.2, Tailwind CSS 4, HTMX and Alpine.js. Customers can search the catalog, save plants, place an order and follow its progress. Staff use Django Admin to manage orders and contacts. Editors link plant guides to products in the same project.
 
 [Tiếng Việt](README.vi.md) · [Database diagrams](docs/database.md) · [Deployment guide](docs/deployment.md) · [Test workflow](.github/workflows/tests.yml)
 
-![Hiên Lá storefront with four featured houseplants and prices in Vietnamese đồng](docs/screenshots/storefront.jpg)
+![Nopiko storefront with four featured houseplants and prices in Vietnamese đồng](docs/screenshots/storefront.jpg)
 
 ## Try it with Docker
 
@@ -44,9 +44,9 @@ python3.12 start.py
 
 Open [the store on port 8000](http://127.0.0.1:8000/). To create a local administrator, run `TAO-ADMIN.bat` on Windows or `python3.12 start.py --admin` on macOS or Linux.
 
-Use **Thông tin cửa hàng** in Django Admin to update the store name, logo, phone, public email, address and opening hours. The store, guides and admin share the same name, logo and tab icon. Leave the logo blank to use the [Hiên Lá mark](static/ui/hien-la.svg). When the public email is blank, the footer links to the contact form.
+Use **Thông tin cửa hàng** in Django Admin to update the store name, logo, phone, public email, address and opening hours. The store, guides and admin share the same name, logo and tab icon. Leave the logo blank to use the [Nopiko mark](static/ui/nopiko.svg). When the public email is blank, the footer links to the contact form.
 
-The demo uses `028 0000 6868` and `chao@hienla.example` as placeholders. The map uses the store address. Contact confirmations, order confirmations and password resets include the public store details in their signatures. Configure the SMTP sender and administrative copies separately.
+The demo uses `028 0000 6868` and `chao@nopiko.example` as placeholders. The map uses the store address. Contact confirmations, order confirmations and password resets include the public store details in their signatures. Configure the SMTP sender and administrative copies separately.
 
 Select **Cây liên quan** on each article to link it to plants in both directions. For an existing demo with the four original news categories, run `python manage.py init_demo --guides` after migrating. This backs up the database and archives the old categories. See the [Vietnamese guide](README.vi.md#quản-lý-cửa-hàng-và-cẩm-nang) for Docker volumes.
 

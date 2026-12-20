@@ -1,4 +1,4 @@
-# Hiên Lá database
+# Nopiko database
 
 [Project overview](../README.md) · [Vietnamese guide](../README.vi.md)
 

@@ -1,4 +1,4 @@
-# Deploy Hiên Lá on one HTTPS server
+# Deploy Nopiko on one HTTPS server
 
 [Project overview](../README.md) · [Local Docker demo](../compose.yaml) · [Production services](../compose.production.yaml)
 

@@ -1,4 +1,4 @@
-# Hiên Lá • Cửa hàng cây cảnh và cẩm nang chăm cây
+# Nopiko • Cửa hàng cây cảnh và cẩm nang chăm cây
 
 Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị cho hai ứng dụng `shop` và `news`. Bản này phù hợp để học, chạy thử và phát triển tiếp trên máy cá nhân. Sản phẩm lấy từ bộ nguồn khóa học năm 2023, kèm bài viết mẫu về cây cảnh.
 
@@ -64,8 +64,8 @@ Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối đ�
 
 [Menu máy tính](docs/screenshots/navigation.jpg) và [menu điện thoại](docs/screenshots/navigation-mobile.jpg) dùng chung `templates/navigation.html` với chân trang. Trong Cẩm nang, ô tìm kiếm tra tiêu đề bài viết. Ở bốn mục còn lại, ô này tìm sản phẩm.
 
-- Vào [Thông tin cửa hàng](http://127.0.0.1:8000/admin/shop/sitesettings/) trong Django Admin để sửa tên, logo, hotline, email, địa chỉ và giờ mở cửa. Cửa hàng, cẩm nang và trang quản trị dùng chung tên và logo. Để trống trường logo để dùng [biểu tượng Hiên Lá](static/ui/hien-la.svg) trên trang và trên tab trình duyệt.
-- Thông tin mẫu của Hiên Lá gồm địa chỉ Đường Thảo Điền, phường An Khánh, TP. Hồ Chí Minh, số `028 0000 6868`, email `chao@hienla.example` và giờ mở cửa 08:00–18:00 hằng ngày. Số điện thoại và email chỉ dùng để minh họa. Hãy thay bằng thông tin thật trước khi công khai website.
+- Vào [Thông tin cửa hàng](http://127.0.0.1:8000/admin/shop/sitesettings/) trong Django Admin để sửa tên, logo, hotline, email, địa chỉ và giờ mở cửa. Cửa hàng, cẩm nang và trang quản trị dùng chung tên và logo. Để trống trường logo để dùng [biểu tượng Nopiko](static/ui/nopiko.svg) trên trang và trên tab trình duyệt.
+- Thông tin mẫu của Nopiko gồm địa chỉ Đường Thảo Điền, phường An Khánh, TP. Hồ Chí Minh, số `028 0000 6868`, email `chao@nopiko.example` và giờ mở cửa 08:00–18:00 hằng ngày. Số điện thoại và email chỉ dùng để minh họa. Hãy thay bằng thông tin thật trước khi công khai website.
 - Bản đồ và liên kết chỉ đường dùng địa chỉ cửa hàng. Thư xác nhận liên hệ, đặt hàng và đặt lại mật khẩu lấy chữ ký từ cùng mục **Thông tin cửa hàng**. Nếu để trống email, chân trang hiện **Gửi lời nhắn**. Nếu để trống giờ mở cửa, trang Liên hệ đề nghị gọi trước. Cấu hình gửi thư và địa chỉ nhận bản sao `ADMIN_EMAIL_RECEIVE` được quản lý riêng.
 - Vào [bài viết](http://127.0.0.1:8000/admin/news/article/) và chọn **Cây liên quan**. Mỗi bài có thể gắn với nhiều sản phẩm. Chi tiết cây hiển thị tối đa 3 bài mới nhất đã đến ngày đăng. Bài viết, sản phẩm và danh mục tương ứng phải ở trạng thái **Published**.
 - Khi cập nhật bản mẫu cũ còn 4 chuyên mục tin tổng hợp, chạy `python manage.py migrate` rồi `python manage.py init_demo --guides` một lần trong môi trường dự án. Lệnh kiểm tra dữ liệu, sao lưu, chuyển chuyên mục cũ sang nháp, nạp 5 chuyên mục cùng 18 bài và chuẩn hóa tên danh mục cây. Giá, tồn kho, đơn hàng và tài khoản được giữ nguyên. Bản cài mới tự nạp cẩm nang qua `init_demo`. Nếu dùng Docker với volume ảnh cũ, cần chép thêm thư mục `media/news/images/guides` vào `/app/media/news/images/` của container trước khi chuyển mẫu.
