@@ -301,24 +301,26 @@ test('storefront, guides and admin share the store brand', async ({ page }) => {
     await page.goto('/cam-nang/');
     const icon = await page.locator('link[rel=icon]').getAttribute('href');
     const brand = page.locator('.brand');
-    await expect(brand).toHaveText(['Hiên Lá', 'Hiên Lá']);
+    await expect(brand).toHaveText(['Nopiko', 'Nopiko']);
+    await expect(brand.first()).toHaveAccessibleName('Nopiko, trang chủ');
     for (const logo of await brand.locator('img').all()) {
         await expect(logo).toHaveAttribute('src', icon);
         expect(await logo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     }
     await page.locator('header .brand').click();
     await expect(page).toHaveURL('/');
-    await expect(page).toHaveTitle(/Hiên Lá$/);
-    await expect(page.locator('footer a[href^="mailto:"]')).toHaveText('chao@hienla.example');
+    await expect(page).toHaveTitle(/Nopiko$/);
+    await expect(page.locator('footer a[href^="mailto:"]')).toHaveText('chao@nopiko.example');
     await page.locator('footer').getByRole('link', { name: 'Liên hệ' }).click();
     const info = page.locator('.contact-info');
     await expect(info.locator('a[href="tel:02800006868"]')).toHaveText('028 0000 6868');
-    await expect(info.locator('a[href="mailto:chao@hienla.example"]')).toBeVisible();
+    await expect(info.locator('a[href="mailto:chao@nopiko.example"]')).toBeVisible();
     await expect(info).toContainText('08:00–18:00 hằng ngày');
     await expect(page.locator('#loi-nhan')).toBeVisible();
     await fits(page);
     await page.goto('/admin/login/');
-    await expect(brand).toHaveText('Hiên Lá');
+    await expect(brand).toHaveText('Nopiko');
+    await expect(brand).toHaveAccessibleName('Nopiko, trang quản trị');
     await expect(brand).toHaveAttribute('href', '/admin/');
     await expect(brand.locator('img')).toHaveAttribute('src', icon);
     await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', icon);
@@ -335,7 +337,7 @@ test('about page links to the shop, guides and contact form', async ({ page, isM
     await main.getByRole('link', {name: 'Nhờ tư vấn chọn cây'}).click();
     await expect(page.locator('#loi-nhan')).toBeInViewport();
     const directions = page.getByRole('link', {name: 'Xem đường đi'});
-    const map = page.getByTitle('Bản đồ Hiên Lá');
+    const map = page.getByTitle('Bản đồ Nopiko');
     const address = await page.locator('.contact-details dd').first().innerText();
     expect(new URL(await directions.getAttribute('href')).searchParams.get('query')).toBe(address);
     expect(new URL(await map.getAttribute('src')).searchParams.get('q')).toBe(address);

@@ -119,7 +119,7 @@ class PasswordResetTests(TestCase):
         self.assertEqual(message.to, [self.user.email])
         self.assertFalse(message.bcc)
         self.assertNotIn(self.password, message.body)
-        self.assertIn("028 0000 6868 · chao@hienla.example", message.body)
+        self.assertIn("028 0000 6868 · chao@nopiko.example", message.body)
         link = next(line for line in message.body.splitlines() if line.startswith("http"))
         return urlsplit(link).path
 

@@ -110,16 +110,16 @@ class ShopTests(TestCase):
 
     def test_default_brand_and_contact_link(self):
         store = SiteSettings.current()
-        self.assertEqual(store.name, "Hiên Lá")
-        self.assertEqual(store.logo_url, "/static/ui/hien-la.svg")
+        self.assertEqual(store.name, "Nopiko")
+        self.assertEqual(store.logo_url, "/static/ui/nopiko.svg")
         self.assertEqual(store.phone, "028 0000 6868")
-        self.assertEqual(store.email, "chao@hienla.example")
+        self.assertEqual(store.email, "chao@nopiko.example")
         self.assertEqual(store.address, "Đường Thảo Điền, phường An Khánh, TP. Hồ Chí Minh")
         self.assertEqual(store.hours, "08:00–18:00 hằng ngày")
         for path in ["/", "/cam-nang/", "/lien-he/", "/admin/login/"]:
             with self.subTest(path=path):
                 page = self.client.get(path)
-                self.assertContains(page, "Hiên Lá</title>")
+                self.assertContains(page, "Nopiko</title>")
                 self.assertContains(page, f'rel="icon" href="{store.logo_url}"')
                 self.assertContains(page, f'<img src="{store.logo_url}"')
                 self.assertNotContains(page, "zendvn.com")
@@ -235,7 +235,7 @@ class ShopTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn(order.code, mail.outbox[0].body)
         self.assertIn("380.000đ", mail.outbox[0].body)
-        self.assertIn('href="mailto:chao@hienla.example"', mail.outbox[0].body)
+        self.assertIn('href="mailto:chao@nopiko.example"', mail.outbox[0].body)
         self.assertIn('href="tel:02800006868"', mail.outbox[0].body)
         lookup = self.client.post("/kiem-tra-don-hang/", {"code": order.code.lower()})
         self.assertContains(lookup, "Chờ Xác Nhận")
