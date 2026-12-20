@@ -17,6 +17,17 @@ async function fits(page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 }
 
+async function backWithoutJump(page) {
+    const before = await page.evaluate(() => scrollY);
+    const [leavingY] = await Promise.all([
+        page.evaluate(() => new Promise(resolve => {
+            document.addEventListener('htmx:historyCacheMissLoad', () => resolve(scrollY), {once: true});
+        })),
+        page.goBack(),
+    ]);
+    expect(leavingY).toBe(before);
+}
+
 // Swiper reorders the same elements to keep the next and previous groups adjacent.
 function group(list, index) {
     return list.locator(`[data-swiper-slide-index="${index}"]`);
@@ -176,6 +187,41 @@ test('returning from a product keeps each slider on the same group', async ({ pa
     }
 });
 
+test('featured products open at the top and Back restores the category without jumping', async ({ page }) => {
+    await page.goto('/');
+    await fits(page);
+    const tabs = page.locator('.featured-tabs');
+    const category = tabs.getByText('Cây ăn quả');
+    await category.click();
+    const product = page.locator('.product-grid img[alt="Cây Siro - Kim Quýt"]');
+    await expect(product).toBeVisible();
+    await product.evaluate(img => img.scrollIntoView({block: 'center'}));
+    const position = () => tabs.evaluate(el => [scrollY, el.scrollLeft]);
+    const before = await position();
+    expect(before[0]).toBeGreaterThan(0);
+
+    const [firstFrame] = await Promise.all([
+        page.evaluate(() => new Promise(resolve => {
+            document.addEventListener('htmx:afterSwap', () => requestAnimationFrame(() => resolve(scrollY)), {once: true});
+        })),
+        product.click(),
+    ]);
+    await expect(page.locator('.detail-copy')).toBeVisible();
+    expect(firstFrame).toBe(0);
+
+    // Hold the response for one frame to check the detail page while Back is pending.
+    let leavingY;
+    await page.route('/', async route => {
+        leavingY = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(scrollY))));
+        await route.continue();
+    }, {times: 1});
+    await page.goBack();
+    await expect(category).toHaveAttribute('aria-current', 'true');
+    expect(leavingY).toBe(0);
+    await expect.poll(position).toEqual(before);
+    await expect(product).toBeInViewport();
+});
+
 test('featured categories, product search and catalog filters', async ({ page, isMobile }) => {
     await page.goto('/');
     await fits(page);
@@ -200,6 +246,57 @@ test('featured categories, product search and catalog filters', async ({ page, i
     await expect(page).toHaveURL(/page=2/);
     await expect(page).toHaveURL(/maxPrice=300000/);
     await fits(page);
+});
+
+test('Back from a product keeps the filtered catalog and scroll position', async ({ page, isMobile }) => {
+    await page.goto('/cua-hang/?keyword=Cây&minPrice=70000&maxPrice=300000&planting=1');
+    await page.locator('#sort-product').selectOption('price');
+    await expect(page).toHaveURL(/order=price/);
+    await page.locator('.pagination').getByText('2', {exact: true}).click();
+    await expect(page.locator('#catalog:not(.htmx-settling) .pagination [aria-current]')).toHaveText('2');
+    await fits(page);
+    const links = page.locator('#catalog .plant h3 a');
+    const products = await links.allTextContents();
+    const url = page.url();
+    await links.last().evaluate(link => link.scrollIntoView({block: 'center'}));
+    const y = await page.evaluate(() => scrollY);
+    expect(y).toBeGreaterThan(0);
+    await links.last().click();
+    await expect(page.locator('.detail-copy h1')).toHaveText(products.at(-1));
+    await page.goBack();
+
+    await expect(page).toHaveURL(url);
+    await expect(links).toHaveText(products);
+    await expect(page.locator('.pagination [aria-current]')).toHaveText('2');
+    await expect(page.getByLabel('Tìm sản phẩm')).toHaveValue('Cây');
+    await expect(page.locator('#sort-product')).toHaveValue('price');
+    await expect(page.locator('.filters')).toBeVisible({visible: !isMobile});
+    await expect(links.last()).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    if (isMobile) await page.locator('.filter-open').click();
+    await expect(page.getByLabel('Giá từ')).toHaveValue('70000');
+    await expect(page.getByLabel('Giá đến')).toHaveValue('300000');
+    await expect(page.locator('.filters [aria-current=true]')).toHaveText('Đất Nền');
+});
+
+test('Back from a related product restores the original product and scroll position', async ({ page }) => {
+    await page.goto('/san-pham/cay-van-loc/');
+    await fits(page);
+    const related = page.locator('.product-grid .plant').filter({ hasText: 'Cây Nha Đam' });
+    const heading = page.locator('.detail-copy h1');
+    for (const link of [related.locator('h3 a'), related.locator('.plant-photo > a:first-child')]) {
+        await link.evaluate(el => el.scrollIntoView({ block: 'start' }));
+        const y = await page.evaluate(() => scrollY);
+        expect(y).toBeGreaterThan(0);
+        await link.click();
+        await expect(heading).toHaveText('Cây Nha Đam');
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await page.evaluate(() => scrollTo(0, 200));
+        await backWithoutJump(page);
+        await expect(heading).toHaveText('Cây Vạn Lộc');
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+        await expect(link).toBeInViewport();
+    }
 });
 
 test('stock limits on the product page and in the cart drawer', async ({ page }) => {
@@ -259,7 +356,7 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     await expect(page.locator('.total')).toContainText('171.000đ');
 });
 
-test('account, favorites, product reviews and logout', async ({ page }) => {
+async function registerCustomer(page) {
     const name = 'buyer' + Date.now();
     const password = 'Test-' + Date.now() + '-garden';
     await page.goto('/dang-ky/');
@@ -272,6 +369,53 @@ test('account, favorites, product reviews and logout', async ({ page }) => {
     await page.locator('[name=username]').fill(name);
     await page.locator('[name=password]').fill(password);
     await page.locator('.account button').click();
+    await expect(page.locator('.garden-hero')).toBeVisible();
+    return name;
+}
+
+test('Back from a favorite keeps the page, product and scroll position', async ({ page }) => {
+    await registerCustomer(page);
+    for (const number of [1, 2]) {
+        await page.goto('/cua-hang/?page=' + number);
+        for (const heart of await page.locator('#catalog .favorite-button').all()) {
+            await heart.click();
+            await expect(heart).toHaveAttribute('aria-pressed', 'true');
+        }
+    }
+    await page.getByLabel('Sản phẩm yêu thích', {exact: true}).click();
+    await page.locator('.pagination').getByText('2', {exact: true}).click();
+    await expect(page.locator('body:not(.htmx-settling) .pagination [aria-current]')).toHaveText('2');
+    await fits(page);
+    const tabs = page.getByRole('navigation', {name: 'Tài khoản'});
+    await tabs.evaluate(nav => nav.scrollLeft = nav.scrollWidth);
+    const product = page.locator('.plant h3 a').last();
+    const title = await product.innerText();
+    await product.evaluate(link => link.scrollIntoView({block: 'center'}));
+    const position = () => tabs.evaluate(nav => [scrollY, nav.scrollLeft]);
+    const before = await position();
+    expect(before[0]).toBeGreaterThan(0);
+    await product.click();
+    await expect(page.locator('.detail-copy h1')).toHaveText(title);
+    await page.evaluate(() => scrollTo(0, 160));
+    await backWithoutJump(page);
+    await expect(page).toHaveURL('/san-pham-yeu-thich/?page=2');
+    await expect(product).toHaveText(title);
+    await expect.poll(position).toEqual(before);
+    await expect(product).toBeInViewport();
+
+    // A second visit should reflect changes made on the product page.
+    await page.goForward();
+    const heart = page.locator('.product-detail .favorite-button');
+    await heart.click();
+    await expect(heart).toHaveAttribute('aria-pressed', 'false');
+    await page.goBack();
+    await expect(page.locator('.pagination [aria-current]')).toHaveText('2');
+    await expect(page.locator('.plant')).toHaveCount(8);
+    await expect(page.locator('.plant h3')).not.toContainText([title]);
+});
+
+test('account, favorites, product reviews and logout', async ({ page }) => {
+    const name = await registerCustomer(page);
     await page.locator('.plant:visible .favorite-button').first().click();
     await expect(page.locator('.favorite-button[aria-pressed=true]')).toHaveCount(1);
     await page.getByLabel('Sản phẩm yêu thích', {exact:true}).click();
@@ -404,16 +548,185 @@ test('store, plant guide, related products and cart continuity', async ({ page, 
     await expect(page).toHaveURL('/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/');
     await fits(page);
     await expect(page.locator('#news-page')).not.toContainText('Tin tổng hợp');
-    await page.locator('.guide-plants h3').getByText('Cây Lưỡi Hổ').click();
+    const plant = page.locator('.guide-plants .plant').filter({hasText: 'Cây Lưỡi Hổ'});
+    await plant.evaluate(el => el.scrollIntoView({block: 'center'}));
+    const position = () => plant.evaluate(el => [scrollY, el.getBoundingClientRect().top]);
+    const before = await position();
+    expect(before[0]).toBeGreaterThan(0);
+    await plant.locator('h3 a').click();
     await expect(page.locator('.detail-copy h1')).toHaveText('Cây Lưỡi Hổ');
     await expect(page).toHaveURL('/san-pham/cay-luoi-ho/');
     await expect(page.locator('.plant-guides')).toContainText('Tưới cây Lưỡi Hổ');
+    await page.evaluate(() => scrollTo(0, 200));
+    await backWithoutJump(page);
+    await expect.poll(position).toEqual(before);
+    await expect(plant).toBeInViewport();
+    await plant.locator('.plant-photo > a:first-child').click();
+    await expect(page.locator('.detail-copy h1')).toHaveText('Cây Lưỡi Hổ');
     await page.getByRole('link', {name:'Tư vấn về Cây Lưỡi Hổ'}).click();
     await expect(page).toHaveURL('/lien-he/?cay=cay-luoi-ho');
     await expect(page.getByLabel('Lời nhắn', {exact:true})).toHaveValue(/Cây Lưỡi Hổ/);
     await page.locator('.bag').click();
     await page.getByLabel('Xóa', {exact:true}).click();
     await expect(page.locator('#cart-drawer')).toContainText('Giỏ hàng đang trống');
+});
+
+test('related articles stay in place while the cover loads and after Back', async ({ page }) => {
+    const path = '/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/';
+    let releaseCover;
+    const pending = new Promise(resolve => { releaseCover = resolve; });
+    await page.route('**/guides/cay-luoi-ho.jpg', async route => {
+        await pending;
+        await route.continue();
+    });
+    await page.goto(path, {waitUntil: 'domcontentloaded'});
+    await fits(page);
+    const cover = page.locator('.article-cover');
+    const reservedHeight = await cover.evaluate(img => img.offsetHeight);
+    releaseCover();
+    await cover.evaluate(img => img.decode());
+    expect(await cover.evaluate(img => img.offsetHeight)).toBe(reservedHeight);
+
+    await checkRelatedStoryBack(page, page.locator('.story-grid .story').last());
+});
+
+test('Back from a related guide restores the product and the selected story', async ({ page }) => {
+    await page.goto('/san-pham/cay-van-loc/');
+    await fits(page);
+    await checkRelatedStoryBack(page, page.locator('.plant-guides .story').last());
+});
+
+test('Back from a homepage guide keeps the article in place below the selected products', async ({ page }) => {
+    await page.goto('/');
+    await fits(page);
+    const category = page.locator('.featured-tabs').getByText('Cây ăn quả');
+    await category.click();
+    const list = page.locator('[data-slider="recommendations"]');
+    await list.locator('[data-next]').click();
+    await expectGroup(list, 1);
+    const picks = list.locator('.swiper-slide-active .pick');
+    const products = await picks.allTextContents();
+    await checkRelatedStoryBack(page, page.locator('.plant-guides .story').last());
+    await expect(category).toHaveAttribute('aria-current', 'true');
+    await expect(picks).toHaveText(products);
+});
+
+async function checkRelatedStoryBack(page, story) {
+    const path = page.url();
+    const heading = page.locator('main h1');
+    const original = await heading.innerText();
+    const title = await story.locator('h3').innerText();
+    for (const link of [story.locator('.story-photo'), story.locator('h3 a')]) {
+        await link.evaluate(el => el.scrollIntoView({block: 'center'}));
+        const position = () => link.evaluate(el => [scrollY, el.getBoundingClientRect().top]);
+        const before = await position();
+        expect(before[0]).toBeGreaterThan(0);
+        await link.click();
+        await expect(page.locator('.article h1')).toHaveText(title);
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await page.evaluate(() => scrollTo(0, 200));
+        await backWithoutJump(page);
+        await expect(page).toHaveURL(path);
+        await expect(heading).toHaveText(original, {useInnerText: true});
+        await expect.poll(position).toEqual(before);
+    }
+}
+
+test('Back to the guide restores the ticker, story, headline and topic bar', async ({ page }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    const headline = page.locator('.lead-story .swiper-slide').nth(1);
+    await page.locator('.lead-story [data-next]').click();
+    await expect(headline).toHaveClass(/swiper-slide-active/);
+    const ticker = await page.locator('.ticker').getAttribute('href');
+    const topics = page.locator('.news-links');
+    await topics.evaluate(nav => nav.scrollLeft = nav.scrollWidth);
+    for (const story of [page.locator('.ticker span'), page.locator('.topic .story h3 a').last()]) {
+        await story.evaluate(link => link.scrollIntoView({block: 'center'}));
+        const position = () => story.evaluate(el => [
+            scrollY, el.getBoundingClientRect().top, document.querySelector('.news-links').scrollLeft,
+        ]);
+        const before = await position();
+        expect(before[0]).toBeGreaterThan(0);
+        const title = await story.innerText();
+        await story.click();
+        await expect(page.locator('.article h1')).toHaveText(title);
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await page.evaluate(() => scrollTo(0, 200));
+        await backWithoutJump(page);
+        await expect(headline).toHaveClass(/swiper-slide-active/);
+        await expect(page.locator('.ticker')).toHaveAttribute('href', ticker);
+        await expect(story).toHaveText(title);
+        await expect.poll(position).toEqual(before);
+        await expect(story).toBeInViewport();
+    }
+});
+
+test('Back restores the headline opened while the slider is moving', async ({ page, isMobile }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    const slider = page.locator('.lead-story');
+    const active = slider.locator('.swiper-slide-active .headline');
+    await slider.evaluate(el => el.scrollIntoView({block: 'start'}));
+    await slider.locator('[data-next]').click();
+    await expect(slider.locator('.swiper-slide').nth(1)).toHaveClass(/swiper-slide-active/);
+    const href = await active.getAttribute('href');
+    const position = () => slider.evaluate(el => [scrollY, el.getBoundingClientRect().top]);
+    const before = await position();
+    for (const moving of [false, true]) {
+        if (moving) {
+            // Open the still visible headline in the same frame as the next button.
+            await slider.evaluate(el => {
+                const link = el.querySelector('.swiper-slide-active .headline');
+                el.querySelector('[data-next]').click();
+                link.click();
+            });
+        } else if (isMobile) await active.tap();
+        else await active.click();
+        await expect(page).toHaveURL(href);
+        await expect(page.locator('.article h1')).toBeVisible();
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await page.evaluate(() => scrollTo(0, 480));
+        await backWithoutJump(page);
+        await expect(active).toHaveAttribute('href', href);
+        await expect.poll(position).toEqual(before);
+        await expect(active).toBeInViewport({ratio: 0.99});
+    }
+});
+
+test('Back restores the recent articles in order at the same scroll position', async ({ page }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    const recent = page.locator('.news-aside .pick');
+    const articles = await recent.allTextContents();
+    for (const link of [recent.first().locator('img'), recent.last().locator('div')]) {
+        await link.evaluate(el => el.scrollIntoView({block: 'center'}));
+        const position = () => link.evaluate(el => [scrollY, el.getBoundingClientRect().top]);
+        const before = await position();
+        expect(before[0]).toBeGreaterThan(0);
+        await link.click();
+        await expect(page.locator('.article h1')).toBeVisible();
+        await page.evaluate(() => scrollTo(0, 200));
+        await backWithoutJump(page);
+        await expect(page).toHaveURL('/cam-nang/');
+        await expect(recent).toHaveText(articles);
+        await expect.poll(position).toEqual(before);
+    }
+});
+
+test('Back from a category article keeps the story and topic bar in place', async ({ page }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    const topics = page.locator('.news-links');
+    for (const name of ['Khuyến mãi & sự kiện', 'Chăm sóc cây']) {
+        await topics.getByText(name, {exact: true}).click();
+        await expect(page.locator('.news-layout h1')).toHaveText(name);
+        await topics.evaluate(nav => nav.scrollLeft = nav.scrollWidth);
+        const left = await topics.evaluate(nav => nav.scrollLeft);
+        await checkRelatedStoryBack(page, page.locator('.news-layout .story').last());
+        await expect(topics.locator('[aria-current]')).toHaveText(name);
+        expect(await topics.evaluate(nav => nav.scrollLeft)).toBe(left);
+    }
 });
 
 test('category, article pagination and contact validation', async ({ page }) => {
@@ -424,6 +737,12 @@ test('category, article pagination and contact validation', async ({ page }) => 
     await page.locator('.news-links').getByText('Tất cả bài viết').click();
     await page.locator('.pagination').getByText('2', { exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
+    await expect(page.locator('body')).not.toHaveClass(/htmx-settling/);
+    const story = page.locator('.story-list .story').last();
+    await checkRelatedStoryBack(page, story);
+    await expect(page.locator('.news-links [aria-current]')).toHaveText('Tất cả bài viết');
+    await expect(page.locator('.pagination [aria-current]')).toHaveText('2');
+    await expect(story.locator('.story-photo')).toBeInViewport();
     await page.locator('.site-footer').getByText('Liên hệ').click();
     await page.locator('input[name=name]').fill('Nguyễn An');
     await page.locator('input[name=email]').fill('an@example.invalid');
