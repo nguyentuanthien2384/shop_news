@@ -8,4 +8,7 @@ Liên kết này chỉ dùng được một lần và có hiệu lực trong 1 g
 Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua thư này.
 
 {{ store.name }}
+{{ store.address }}
+{% if store.hours %}Mở cửa {{ store.hours }}
+{% endif %}{{ store.phone }}{% if store.email %} · {{ store.email }}{% endif %}
 {% endautoescape %}
