@@ -1,6 +1,6 @@
 # ShopNews
 
-A Vietnamese plant store and news site built with Django 5.2, Django templates and HTMX. Customers can search the catalog, save plants, place an order and follow its progress. Staff use Django Admin to manage orders and contacts. Editors publish news in the same project.
+A Vietnamese plant store and news site built with Django 5.2, Tailwind CSS 4, HTMX and Alpine.js. Customers can search the catalog, save plants, place an order and follow its progress. Staff use Django Admin to manage orders and contacts. Editors publish news in the same project.
 
 [Tiếng Việt](README.vi.md) · [Database diagrams](docs/database.md) · [Deployment guide](docs/deployment.md) · [Test workflow](.github/workflows/tests.yml)
 
@@ -70,13 +70,27 @@ Checkout records orders without collecting online payments. Guest orders remain 
 
 ![News homepage with featured articles, category navigation and a sports section](docs/screenshots/news.jpg)
 
+### Frontend development
+
+[Store on mobile](docs/screenshots/shop-mobile.jpg) · [News on mobile](docs/screenshots/news-mobile.jpg)
+
+Python and Docker use the checked-in assets. To change styles, JavaScript or Tailwind classes, run `npm ci` with Node.js 22 or later and edit [frontend](frontend) and the Django templates. Run `npm run build` and include the updated `static/site.css`, `static/site.js` and `static/ui/` files. These include local fonts, a Lucide sprite, Alpine.js and Swiper.
+
+After Python setup, run `npx playwright install chromium` and `npm test` to exercise desktop and mobile layouts. The suite runs Django on port 8029 with a separate temporary SQLite database, sample data and console email. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium executable.
+
 ### Configuration
 
 Local defaults use SQLite, console email and bundled sample content. For native development, copy [`.env.example`](.env.example) to `.env` and restart the server after changing values. Keep keys, local databases and customer information out of Git.
 
 - Set `DJANGO_DEBUG_TOOLBAR=1` for local SQL inspection with the Python launcher. With the included data, prefetching reduced the product admin page from **64 queries to 7**. See the [query tests](shop/test_queries.py).
-- Set `LIVE_RSS=1` or `LIVE_PRICES=1` to request live data. Maps, remote fonts and external articles may also use the network.
-- For MySQL or MariaDB, install [the optional driver](requirements-mysql.txt) and configure a separate database. See the [Vietnamese setup guide](README.vi.md).
+- Set `LIVE_RSS=1` or `LIVE_PRICES=1` to request live data. Maps and external articles may also use the network.
+- For MySQL or MariaDB, install [the optional driver](requirements-mysql.txt) and put `mysqldump` or `mariadb-dump`, respectively, on PATH. See the [Vietnamese setup guide](README.vi.md).
+
+### Database backups
+
+The project's Django commands take a snapshot before applying or reversing migrations and before loading fixtures, including the first seed through `init_demo`. A failed backup stops the operation. Ordinary startup with no pending migrations and no data to seed skips the backup. Run `python manage.py backup_db` for a manual snapshot.
+
+SQLite backups are verified and saved in `backups/` next to the database. Docker uses `/data/backups/` in the data volume. MySQL and MariaDB produce SQL dumps under `DJANGO_DATA_DIR/backups/`. Keep private copies off the machine and back up uploaded media separately. No automatic cleanup removes older snapshots.
 
 ### Tests and continuous integration
 

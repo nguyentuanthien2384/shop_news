@@ -6,6 +6,8 @@ Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị ch
 
 [English](README.md) · [Sơ đồ cơ sở dữ liệu](docs/database.md) · [Hướng dẫn triển khai](docs/deployment.md)
 
+[Cửa hàng trên máy tính](docs/screenshots/storefront.jpg) · [Cửa hàng trên điện thoại](docs/screenshots/shop-mobile.jpg) · [Tin tức trên máy tính](docs/screenshots/news.jpg) · [Tin tức trên điện thoại](docs/screenshots/news-mobile.jpg)
+
 ## Chạy nhanh bằng Docker
 
 Mở Docker Desktop rồi chạy lệnh sau trong thư mục chứa `compose.yaml`.
@@ -56,6 +58,14 @@ python3.12 start.py
 
 Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối để tự cài và chạy trang công khai. Lệnh `--setup` dừng sau khi cài đặt và nạp mẫu. Lệnh `--admin` tạo tài khoản mới.
 
+## Phát triển giao diện
+
+Shop và News dùng chung Django Templates, Tailwind CSS 4, Alpine.js, HTMX, Swiper và biểu tượng Lucide. Các tệp CSS, JavaScript, biểu tượng và phông chữ đã có sẵn trong `static/`. Chạy bằng Python hoặc Docker như hướng dẫn ở trên mà không cần cài Node.js.
+
+Khi sửa giao diện, dùng Node.js 22 trở lên và chạy `npm ci` ở thư mục gốc lần đầu. Chỉnh mã trong `frontend/` và các thư mục template. Chạy `npm run build` sau khi sửa JavaScript, CSS hoặc thêm lớp Tailwind vào HTML. Lưu kèm thay đổi ở `static/site.css`, `static/site.js` và `static/ui/`. [Banner trang chủ](docs/banner.md) được lưu riêng ở dạng WebP.
+
+Để kiểm thử trình duyệt, chuẩn bị môi trường Python như hướng dẫn ở trên rồi chạy `npx playwright install chromium` và `npm test`. Bộ kiểm thử tự mở máy chủ ở cổng 8029 và kiểm tra đường dẫn SQLite tạm trước khi nạp dữ liệu mẫu. Email chỉ in ra console và các nguồn tin trực tuyến được tắt. Có thể đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` trỏ tới tệp thực thi Chromium có sẵn.
+
 ## Cách chuyển trang và cập nhật giỏ hàng
 
 Django vẫn xử lý URL, đọc dữ liệu và trả về HTML. Tệp `templates/base.html` dùng `hx-boost` để HTMX thay nội dung trang khi bạn mở liên kết nội bộ hoặc gửi biểu mẫu. Trình duyệt giữ nguyên tài liệu, cập nhật địa chỉ và tiêu đề. Trang quản trị Django và các liên kết ra ngoài vẫn mở theo cách thông thường.
@@ -64,7 +74,8 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 
 | Muốn tìm hiểu | Tệp nên đọc |
 | --- | --- |
-| Chuyển trang, đổi giao diện cửa hàng và tin tức | `templates/base.html`, `static/site.js` |
+| Bố cục, điều hướng, giỏ hàng trượt và bộ lọc trên điện thoại | `templates/base.html`, `templates/header.html`, `frontend/app.js` |
+| Màu sắc, phông chữ, bố cục dùng chung và từng chuyên trang | `frontend/app.css`, `frontend/common.css`, `frontend/shop.css`, `frontend/news.css` |
 | Tìm sản phẩm, lọc giá và phân trang | `shop/views/catalog.py`, `shop/templates/shop/pages/category/` |
 | Tính giá và cập nhật giỏ hàng | `shop/cart.py`, `shop/views/cart.py`, `shop/templates/shop/pages/cart/` |
 | Đặt hàng, lịch sử mua hàng, tra cứu và liên hệ | `shop/models/order.py`, `shop/views/orders.py` |
@@ -77,7 +88,7 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 
 ## Tài khoản khách hàng
 
-Khách có thể đặt hàng mà không cần đăng nhập. Trên máy tính, các liên kết tài khoản nằm ở góc trên bên phải của cửa hàng. Trên điện thoại, mở menu ☰.
+Khách có thể đặt hàng mà không cần đăng nhập. Trên cả điện thoại và máy tính, bấm biểu tượng hình người cạnh trái tim ở góc trên bên phải để mở menu tài khoản.
 
 1. Mở [Đăng ký](http://127.0.0.1:8000/dang-ky.html), nhập tên đăng nhập, email và mật khẩu hai lần. Mỗi email chỉ dùng để đăng ký một tài khoản khách hàng.
 2. Sau khi đăng ký, dùng **tên đăng nhập** và mật khẩu ở [Đăng nhập](http://127.0.0.1:8000/dang-nhap.html). Giỏ hàng được giữ lại khi đăng nhập. Nếu vào từ giỏ hàng hoặc trang thanh toán, bạn sẽ quay lại trang đó.
@@ -102,7 +113,7 @@ Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Sc
 ## Kiểm tra nhanh chức năng
 
 - Mở [Cây Vạn Lộc](http://127.0.0.1:8000/cay-van-loc-a22.html), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
-- Mở giỏ hàng bằng biểu tượng túi ở đầu trang. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền và số lượng ở đầu trang cùng thay đổi.
+- Bấm biểu tượng túi ở đầu trang để mở giỏ hàng trượt. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền trong giỏ và số lượng ở đầu trang cùng thay đổi. Chọn **Xem trang giỏ hàng** để mở trang đầy đủ.
 - Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
 - Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
 - Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
@@ -127,6 +138,7 @@ Dự án dùng tài khoản, nhóm và quyền có sẵn của Django. Trình kh
 | `mysite/` | Cấu hình chung và tuyến URL |
 | `shop/`, `news/` | Mã Python, giao diện, quản trị, migration và kiểm thử |
 | `fixtures/demo.json` | 88 bản ghi và 65 liên kết sản phẩm với phương pháp trồng |
+| `backups/` | Bản sao cơ sở dữ liệu trên máy, nằm ngoài môi trường Python |
 | `media/` | Ảnh sản phẩm, bài viết và ảnh dự phòng |
 | `static/` | CSS, JavaScript, phông chữ và ảnh giao diện |
 | `news/rss_sample.json` | 50 tiêu đề và liên kết VnExpress lưu tháng 5/2023 |
@@ -137,6 +149,25 @@ Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu và ảnh tải lên
 
 **Không nhập tệp SQL cũ vào bản này.** Lịch sử migration Shop trong bản SQL khác với mã nguồn. Dữ liệu ứng dụng đã chuyển sang `fixtures/demo.json`. Dùng cơ sở dữ liệu mới cho lần cài đầu.
 
+### Sao lưu cơ sở dữ liệu
+
+Các lệnh Django của dự án tự tạo bản sao trước khi thay đổi dữ liệu. Cơ chế này áp dụng khi chạy trực tiếp, qua `CHAY-WINDOWS.bat`, `start.py` hoặc Docker.
+
+| Thao tác | Bản sao |
+| --- | --- |
+| `migrate` có migration cần áp dụng, chỉ định ứng dụng hoặc quay về phiên bản cũ | `before-migrate-…` |
+| `loaddata` với một hoặc nhiều tệp | Một bản `before-loaddata-…` trước khi nạp tệp đầu tiên |
+| `init_demo` | Dùng cùng bước sao lưu của `loaddata`. Nếu đã có dữ liệu, lệnh bỏ qua cả nạp mẫu và sao lưu. |
+| `python manage.py backup_db` | Bản `manual-…` theo yêu cầu |
+
+Trên Windows có thể tạo bản sao thủ công từ thư mục dự án bằng `.venv\Scripts\python.exe manage.py backup_db`. Lệnh in đường dẫn sau khi lưu thành công. Tên tệp chứa ngày giờ Việt Nam và một chuỗi riêng để phân biệt các lần chạy gần nhau. Khi sao lưu thất bại, Django dừng trước khi thực hiện thao tác. Nếu thấy tệp `.partial` sau khi máy tắt đột ngột, hãy dùng bản đã hoàn tất trước đó.
+
+SQLite lưu tệp `.sqlite3` trong thư mục `backups/` cạnh cơ sở dữ liệu, mặc định cùng cấp với `manage.py`. Docker lưu vào `/data/backups/` trong volume dữ liệu. Mỗi bản SQLite được kiểm tra bằng `PRAGMA integrity_check`. Lần khởi tạo chưa có cơ sở dữ liệu, SQLite trong bộ nhớ, `migrate --plan`, `migrate --check` và `migrate` thông thường khi không có migration mới đều không tạo bản sao.
+
+**Nếu nạp nhầm dữ liệu**, hãy tạm dừng ghi, sao lưu trạng thái hiện tại rồi chọn bản `before-loaddata-…` ngay trước sự cố. Kiểm tra trên bản sao riêng trước khi phục hồi. Ưu tiên lấy lại những bản ghi cần thiết để tránh làm mất đơn hàng phát sinh sau đó. Chạy lại `loaddata demo` sẽ nạp lại dữ liệu mẫu.
+
+Git và Docker build bỏ qua thư mục sao lưu. Các bản sao chứa dữ liệu riêng tư, được giữ lại cho tới khi bạn dọn dẹp và không bao gồm `media/` hay `.env`. Hãy giữ thêm một bản ở nơi an toàn ngoài máy, đặc biệt trước khi xóa thư mục dự án hoặc volume Docker.
+
 ### Tùy chọn MySQL hoặc MariaDB
 
 Mặc định cứ dùng SQLite. Muốn dùng MariaDB, hãy tạo một cơ sở dữ liệu trống dùng `utf8mb4`, ví dụ `shop_news`, và một tài khoản có quyền tạo và sửa bảng trong cơ sở dữ liệu đó. Bản kiểm thử dùng MariaDB 11.8.9.
@@ -144,7 +175,8 @@ Mặc định cứ dùng SQLite. Muốn dùng MariaDB, hãy tạo một cơ sở
 1. Chạy `python start.py --setup` một lần ở cấu hình SQLite để tạo môi trường, hoặc tự tạo `.venv` bằng `python -m venv .venv`.
 2. Trên Windows chạy `.venv\Scripts\python.exe -m pip install -r requirements-mysql.txt`. Trên macOS/Linux chạy `.venv/bin/python -m pip install -r requirements-mysql.txt`. Nếu pip phải biên dịch mysqlclient, máy cần bộ công cụ biên dịch, pkg-config và thư viện phát triển MySQL/MariaDB.
 3. Sao chép `.env.example` thành `.env`. Đặt `DB_ENGINE=mysql`, điền `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` và `DB_PORT`.
-4. Chạy lại trình khởi động để tạo bảng và nạp mẫu trên cơ sở dữ liệu mới. Tạo quản trị viên riêng ở cơ sở dữ liệu đó. Việc đổi cấu hình không chuyển các thay đổi từ SQLite sang MariaDB.
+4. Thêm `mysqldump` cho MySQL hoặc `mariadb-dump` cho MariaDB vào `PATH`. Tài khoản kết nối cần có quyền xuất dữ liệu. Bản sao được lưu dưới dạng `.sql` trong `backups/` thuộc `DJANGO_DATA_DIR`, mặc định là thư mục dự án.
+5. Chạy lại trình khởi động để tạo bảng và nạp mẫu trên cơ sở dữ liệu mới. Tạo quản trị viên riêng ở cơ sở dữ liệu đó. Việc đổi cấu hình không chuyển các thay đổi từ SQLite sang MariaDB.
 
 ### Thư xác nhận và nguồn tin
 
@@ -152,7 +184,7 @@ Nếu muốn thay đổi cấu hình, sao chép `.env.example` thành `.env` và
 
 - `MAIL_MODE=console` chỉ in nội dung thư ra cửa sổ máy chủ. Chỉ dùng dữ liệu giả khi thử. Muốn gửi thật, đặt `MAIL_MODE=smtp` và điền các trường `EMAIL_*`, `DEFAULT_FROM_EMAIL`. Trường `ADMIN_EMAIL_RECEIVE` là địa chỉ nhận bản sao ẩn của thư đặt hàng và liên hệ, có thể bỏ trống. Thư đặt lại mật khẩu chỉ gửi cho khách hàng.
 - `LIVE_RSS=0` dùng tệp mẫu cho VnExpress. Hai nguồn còn lại sẽ báo chưa có tin trực tuyến. Đặt `LIVE_RSS=1` để thử tải RSS. Đặt `LIVE_PRICES=1` nếu cần hai bảng giá từ dịch vụ ngoài ở `news/define.py`. Khi nguồn không trả về dữ liệu hợp lệ, bảng giá được ẩn.
-- Bản đồ Google, phông chữ trực tuyến và liên kết tới báo gốc phụ thuộc mạng. Trang chính vẫn dùng được khi chặn các dịch vụ này.
+- Bản đồ Google và liên kết tới báo gốc phụ thuộc mạng. Phông chữ Be Vietnam Pro và Lora được phục vụ từ máy chủ Django khi chạy cục bộ.
 
 ## Phát triển và kiểm thử
 
