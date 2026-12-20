@@ -25,6 +25,27 @@ class NewsTests(TestCase):
             str(highlight("<a> & b", "b")), '&lt;a&gt; &amp; <span class="highlight">b</span>'
         )
 
+    def test_back_keeps_the_featured_article_only_while_published(self):
+        article = Article.published().first()
+        headers = {"HX-History-Restore-Request": "true", "X-Featured-Article": str(article.pk)}
+        page = self.client.get("/cam-nang/", headers=headers)
+        self.assertContains(page, f'data-article-id="{article.pk}"')
+        self.assertIn("X-Featured-Article", page.headers["Vary"])
+
+        Article.objects.filter(pk=article.pk).update(status="draft")
+        for saved in [str(article.pk), "invalid"]:
+            headers["X-Featured-Article"] = saved
+            page = self.client.get("/cam-nang/", headers=headers)
+            self.assertContains(page, 'class="ticker"')
+            self.assertNotContains(page, article.get_absolute_url())
+
+    def test_article_still_opens_if_the_cover_file_is_missing(self):
+        article = Article.published().first()
+        Article.objects.filter(pk=article.pk).update(image="news/images/missing-cover.jpg")
+        page = self.client.get(article.get_absolute_url())
+        self.assertContains(page, article.name)
+        self.assertNotContains(page, 'class="article-cover"')
+
     def test_unpublished_and_future_articles(self):
         article = Article.objects.first()
         for changes in [

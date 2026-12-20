@@ -3,6 +3,7 @@ import re
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.vary import vary_on_headers
 
 from mysite.redirects import moved
 from shop.views.catalog import favorite_ids, products
@@ -18,6 +19,7 @@ from .feeds import get_entries
 from .models import Article, Category, Feed
 
 
+@vary_on_headers("HX-History-Restore-Request", "X-Featured-Article")
 def index(request):
     items_article_special = Article.published().filter(special=True)[
         :SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL
@@ -77,6 +79,13 @@ def article(request, category_slug, article_slug):
     # Bài đã chuyển chuyên mục vẫn mở được từ liên kết đã chia sẻ.
     if category_slug != item_article.category.slug:
         return moved(request, item_article.get_absolute_url())
+    # Giữ chỗ cho ảnh bìa trước khi trình duyệt khôi phục vị trí cuộn.
+    try:
+        cover_width = item_article.image.width
+        cover_height = item_article.image.height
+    except (OSError, ValueError):
+        cover_width = cover_height = None
+
     items_article_related = Article.published().filter(category=item_article.category).exclude(
         pk=item_article.pk
     )[:SETTING_ARTICLE_TOTAL_ITEMS_RELATED]
@@ -87,6 +96,8 @@ def article(request, category_slug, article_slug):
         {
             "title_page": item_article.name,
             "item_article": item_article,
+            "cover_width": cover_width,
+            "cover_height": cover_height,
             "plants": products().filter(articles=item_article).order_by("ordering", "pk"),
             "favorite_ids": favorite_ids(request),
             "items_article_related": items_article_related,

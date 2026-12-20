@@ -4,6 +4,8 @@ from django.core.cache import cache
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from shop.helpers import numeric
+
 from .define import (
     APP_VALUE_STATUS_ACTIVE,
     SETTING_API_LINK_PRICE_COIN,
@@ -69,15 +71,15 @@ def items_article_footer_random(request):
 
 
 def items_article_header_trending(request):
-    skip_slug = get_skip_slug_article(request)
-
-    items_article_header_trending = (
-        Article.published()
-        .exclude(slug=skip_slug)
-        .order_by("?")[:1]
-    )
-
-    return {"items_article_header_trending": items_article_header_trending}
+    articles = Article.published().exclude(slug=get_skip_slug_article(request))
+    # A different title can wrap onto another line and shift the stories below it.
+    if request.headers.get("HX-History-Restore-Request") == "true":
+        saved = numeric(request.headers.get("X-Featured-Article", ""), 18)
+        if saved:
+            article = articles.filter(pk=saved).first()
+            if article:
+                return {"items_article_header_trending": [article]}
+    return {"items_article_header_trending": articles.order_by("?")[:1]}
 
 
 def prices(request, key, url, limit):
