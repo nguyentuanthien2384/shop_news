@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from shop.cart import MAX_QUANTITY, cart_lines
 from shop.define import APP_PATH_PAGES
@@ -17,8 +18,11 @@ def cart_context(request):
     }
 
 
+@vary_on_headers("HX-Target")
 def cart(request):
     context = cart_context(request)
+    if request.headers.get("HX-Target") == "cart-content":
+        return render(request, APP_PATH_PAGES + "cart/items.html", context)
     context["title_page"] = "Giỏ Hàng"
     return render(request, APP_PATH_PAGES + "cart.html", context)
 
@@ -31,7 +35,10 @@ def cart_response(request, notice, *, update_items=False, error=False):
 
     context = cart_context(request) if update_items else {}
     context.update(notice=notice, update_items=update_items)
-    return render(request, APP_PATH_PAGES + "cart/update.html", context)
+    response = render(request, APP_PATH_PAGES + "cart/update.html", context)
+    if not error and not update_items:
+        response["HX-Trigger-After-Swap"] = "cartAdded"
+    return response
 
 
 @require_POST

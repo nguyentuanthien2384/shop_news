@@ -9,10 +9,7 @@ def items_category_menu(request):
 
 
 def item_cart_info(request):
-    if (
-        not request.session.get("cart")
-        or getattr(request.resolver_match, "namespace", "") != "shop"
-    ):
+    if not request.session.get("cart"):
         return {"item_cart_info": {"total_cart": 0, "quantity_cart": 0}}
     lines = cart_lines(request)
     return {

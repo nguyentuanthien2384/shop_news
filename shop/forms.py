@@ -14,19 +14,29 @@ class CustomerDetailsForm(forms.ModelForm):
 
 
 class CheckoutForm(CustomerDetailsForm):
-    address = forms.CharField(max_length=500, widget=forms.Textarea)
+    address = forms.CharField(label="Địa chỉ giao hàng", max_length=500, widget=forms.Textarea(
+        attrs={"rows": 3, "autocomplete": "street-address"}
+    ))
 
     class Meta:
         model = Order
         fields = ("name", "email", "phone", "address")
+        labels = {"name": "Họ và tên", "phone": "Số điện thoại"}
+        widgets = {
+            "name": forms.TextInput(attrs={"autocomplete": "name"}),
+            "phone": forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+        }
 
 
 class ContactForm(CustomerDetailsForm):
-    message = forms.CharField(max_length=2000, widget=forms.Textarea)
+    message = forms.CharField(label="Lời nhắn", max_length=2000, widget=forms.Textarea(attrs={"rows": 5}))
 
     class Meta:
         model = Contact
         fields = ("name", "email", "phone", "message")
+        labels = {"name": "Họ và tên", "phone": "Số điện thoại"}
+        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
 
 
 def is_customer(user):
