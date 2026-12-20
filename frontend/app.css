@@ -1,0 +1,46 @@
+@import "tailwindcss" source(none);
+@import "swiper/css";
+@import "swiper/css/a11y";
+@import "./common.css";
+@import "./shop.css";
+@import "./news.css";
+@source "../templates";
+@source "../shop/templates";
+@source "../news/templates";
+
+@theme {
+    --font-sans: be-vietnam-pro, system-ui, sans-serif;
+    --font-serif: lora, Georgia, serif;
+    --color-forest: #174832;
+    --color-leaf: #31714e;
+    --color-mint: #edf5ef;
+    --color-line: #dfe7df;
+    --color-ink: #202e26;
+    --color-muted: #617068;
+}
+
+@layer base {
+    html { scroll-padding-top: 24px; }
+    body { @apply bg-white text-ink antialiased; font-size: 15px; line-height: 1.6; }
+    body:has(dialog:modal) { overflow: hidden; }
+    main { min-height: 48vh; overflow-wrap: anywhere; }
+    button, summary, select { cursor: pointer; }
+    button:disabled, fieldset:disabled { opacity: .55; cursor: wait; }
+    button, a, summary { transition: color .2s, background .2s, box-shadow .2s; }
+    a:hover { color: var(--color-leaf); }
+    :focus-visible { outline: 3px solid #70a688; outline-offset: 3px; }
+    h1, h2 { @apply font-serif text-forest font-semibold; line-height: 1.24; letter-spacing: -.035em; }
+    h1 { font-size: clamp(1.9rem, 3.1vw, 2.7rem); }
+    h2 { font-size: clamp(1.5rem, 2.55vw, 2.1rem); }
+    h3 { font-weight: 600; line-height: 1.45; }
+    b, strong { font-weight: 600; }
+    input, textarea, select {
+        @apply rounded-xl border border-line bg-white px-4 py-3;
+        min-width: 0;
+        max-width: 100%;
+        color: var(--color-ink);
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--color-leaf); outline: 3px solid #31714e18; }
+    input::placeholder, textarea::placeholder { color: #697770; }
+    [x-cloak] { display: none !important; }
+}
