@@ -1,15 +1,40 @@
-<div class="sidebar">
-    <div class="sidebar__item">
-        {% include 'shop/pages/category/sidebar-category.html' %}
+{% load ui %}
+{% load query_to_string %}
+<dialog open class="filters" x-ref="panel" aria-label="Bộ lọc sản phẩm" @click.self="if (mobile.matches) $el.close()">
+    <div class="filter-body">
+        <div role="status" class="drawer-status"></div>
+        <div class="flex justify-between items-center">
+            <h2>Bộ lọc</h2>
+            <a class="text-link" href="{{ request.path }}">Đặt lại</a>
+            <button class="round close-filter" @click="$refs.panel.close()" aria-label="Đóng bộ lọc">{% icon "x" %}</button>
+        </div>
+        <div class="filter-group">
+            <h3>Danh mục</h3>
+            <a href="{% url 'shop:shop' %}" {% if not item_category %}aria-current="page"{% endif %}>Tất cả sản phẩm</a>
+            {% for item in items_category %}
+                <a href="{{ item.get_absolute_url }}" {% if item.pk == item_category.pk %}aria-current="page"{% endif %}>{{ item.name }}</a>
+            {% endfor %}
+        </div>
+        <div class="filter-group">
+            <h3>Khoảng giá (đ)</h3>
+            <form action="{{ request.path }}" method="get" hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
+                <div class="flex gap-2">
+                    <input type="number" min="0" name="minPrice" placeholder="Từ" aria-label="Giá từ" value="{{ params.minPrice }}">
+                    <input type="number" min="0" name="maxPrice" placeholder="Đến" aria-label="Giá đến" value="{{ params.maxPrice }}">
+                </div>
+                {% if params.keyword %}<input type="hidden" name="keyword" value="{{ params.keyword }}">{% endif %}
+                <input type="hidden" name="order" value="{{ params.order }}">
+                {% if params.planting %}<input type="hidden" name="planting" value="{{ params.planting }}">{% endif %}
+                <button class="btn secondary w-full mt-3">Áp dụng</button>
+            </form>
+        </div>
+        <div class="filter-group" hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
+            <h3>Phương pháp trồng</h3>
+            <a href="{% querystring planting=None page=None %}" {% if not params.planting %}aria-current="true"{% endif %}>Tất cả</a>
+            {% for item in items_planting_methods %}
+                <a href="?{% query_to_string params 'planting' item.id %}" {% if params.planting == item.id|stringformat:'s' %}aria-current="true"{% endif %}>{{ item.name }}</a>
+            {% endfor %}
+        </div>
+        {% include "shop/pages/share/product-slider.html" with items=items_product_latest title="Cây mới về" %}
     </div>
-    <div class="sidebar__item">
-        {% include 'shop/pages/category/sidebar-price-filter.html' %}
-    </div>
-    <div class="sidebar__item">
-        {% include 'shop/pages/category/sidebar-planting-method.html' %}        
-
-    </div>
-    <div class="sidebar__item">
-        {% include 'shop/pages/category/sidebar-product-latest.html' %}
-    </div>
-</div>
+</dialog>

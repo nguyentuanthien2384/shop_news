@@ -1,23 +1,27 @@
-<div class="container">
-    <div class="row">
-        <div class="col-lg-3 col-md-5">
-            {% include 'shop/pages/category/sidebar.html' %}
+{% load ui %}
+<div class="page-heading">
+    <p class="eyebrow">{% icon "sprout" %} Cửa hàng cây cảnh</p>
+    <h1>{% if params.keyword %}Kết quả cho “{{ params.keyword }}”{% else %}{{ item_category.name|default:"Tất cả sản phẩm" }}{% endif %}</h1>
+</div>
+<div class="catalog-layout" x-data="filters">
+    {% include 'shop/pages/category/sidebar.html' %}
+    <div class="min-w-0">
+        <div class="catalog-tools">
+            <button type="button" class="filter-open" @click="$refs.panel.showModal()">{% icon "sliders-horizontal" 17 %} Bộ lọc</button>
+            <p class="muted"><strong>{{ product_count }}</strong> sản phẩm</p>
+            {% include 'shop/pages/category/order-and-count.html' %}
         </div>
-        <div class="col-lg-9 col-md-7">
-            <div class="filter__item">
-                <div class="row justify-content-between">
-                    {% include 'shop/pages/category/order-and-count.html' %}
-                </div>
+        {% if items_product %}
+            <div class="product-grid">
+                {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword %}
             </div>
-            <div class="row">
-
-                {% if items_product %}
-                    {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword %}
-                {% else %}<p class="col-12">Không có sản phẩm phù hợp.</p>{% endif %}
-
+            {% include 'pagination.html' with page=items_product catalog=True %}
+        {% else %}
+            <div class="empty">
+                {% icon "search" 36 %}
+                <h2>Không có sản phẩm phù hợp.</h2>
+                <a class="btn" href="{% url 'shop:shop' %}">Xem tất cả sản phẩm</a>
             </div>
-
-            {% include 'shop/pages/category/pagination.html' %}
-        </div>
+        {% endif %}
     </div>
 </div>

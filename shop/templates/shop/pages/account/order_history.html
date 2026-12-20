@@ -1,46 +1,34 @@
 {% extends "shop/layout.html" %}
 {% load format_currency_vietnam %}
-
 {% block content %}
-<section class="container py-5">
-    {% include 'shop/elements/account-nav.html' %}
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            {% for order in orders %}
-                <article class="card mb-4">
-                    <header class="card-header d-flex flex-wrap justify-content-between align-items-center">
-                        <strong class="mr-3">Đơn hàng {{ order.code }}</strong>
-                        <span>{{ order.created|date:"d/m/Y H:i" }}</span>
-                        <strong class="text-success">{{ order.status_label }}</strong>
-                    </header>
-                    <div class="card-body">
-                        {% for line in order.orderitem_set.all %}
-                            <div class="d-flex justify-content-between mb-2">
-                                <div class="mr-3">
-                                    {{ line.product.name }}
-                                    <small class="d-block text-muted">{{ line.quantity }} × {{ line.price|format_currency_vietnam }}</small>
-                                </div>
-                                <span>{{ line.total|format_currency_vietnam }}</span>
-                            </div>
-                        {% endfor %}
-                        <div class="border-top pt-2 text-right">
-                            Tổng tiền <strong>{{ order.total|format_currency_vietnam }}</strong>
-                        </div>
-                        <details class="mt-2 text-break">
-                            <summary>Thông tin người nhận</summary>
-                            <p class="mt-2 mb-0">{{ order.name }} · {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
-                        </details>
-                    </div>
-                </article>
-            {% empty %}
-                <p class="text-center">Bạn chưa có đơn hàng nào trong tài khoản này.</p>
+<div class="page-heading text-center"><h1>{{ title_page }}</h1></div>
+{% include 'shop/elements/account-nav.html' %}
+<section class="mx-auto max-w-3xl space-y-6">
+    {% for order in orders %}
+        <article class="panel">
+            <div class="flex flex-wrap justify-between gap-3 mb-5">
+                <strong>Đơn hàng {{ order.code }}</strong>
+                <span>{{ order.created|date:"d/m/Y H:i" }}</span>
+                <strong class="text-leaf">{{ order.status_label }}</strong>
+            </div>
+            {% for line in order.orderitem_set.all %}
+                <div class="flex justify-between gap-4 mb-3">
+                    <div>{{ line.product.name }}<small class="block muted">{{ line.quantity }} × {{ line.price|format_currency_vietnam }}</small></div>
+                    <span>{{ line.total|format_currency_vietnam }}</span>
+                </div>
             {% endfor %}
-            {% include 'shop/elements/account-pagination.html' with page=orders %}
-            <p class="text-center mt-4">
-                Đã mua hàng khi chưa đăng nhập?
-                <a href="{% url 'shop:check_order' %}">Tra cứu bằng mã đơn hàng</a>
-            </p>
-        </div>
-    </div>
+            <div class="total">Tổng tiền <strong>{{ order.total|format_currency_vietnam }}</strong></div>
+            <details>
+                <summary>Thông tin người nhận</summary>
+                <p class="mt-2">{{ order.name }} · {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
+            </details>
+        </article>
+    {% empty %}
+        <p class="text-center">Bạn chưa có đơn hàng nào trong tài khoản này.</p>
+    {% endfor %}
+    {% include "pagination.html" with page=orders %}
+    <p class="text-center">Đã mua hàng khi chưa đăng nhập?
+        <a class="text-link" href="{% url 'shop:check_order' %}">Tra cứu bằng mã đơn hàng</a>
+    </p>
 </section>
 {% endblock %}

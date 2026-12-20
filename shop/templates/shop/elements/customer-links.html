@@ -1,22 +1,17 @@
-<div class="header__top__right__auth customer-links">
-    {% if user.is_authenticated %}
-        {% if user.is_staff or user.is_superuser %}
-            <span class="customer-name">{{ user.username }}</span>
-        {% else %}
-            <a class="customer-name" href="{% url 'shop:profile' %}" title="Hồ sơ cá nhân">
-                <i class="fa fa-user" aria-hidden="true"></i> {{ user.username }}
-            </a>
-            <a href="{% url 'shop:order_history' %}" title="Lịch sử mua hàng">Đơn mua</a>
-            <a href="{% url 'shop:favorites' %}" title="Sản phẩm yêu thích"><i class="fa fa-heart" aria-hidden="true"></i>Yêu thích</a>
-        {% endif %}
-        <form method="post" action="{% url 'shop:logout' %}" hx-disabled-elt="find button">
-            {% csrf_token %}
-            <button type="submit">Đăng xuất</button>
-        </form>
+{% load ui %}
+{% if user.is_authenticated %}
+    {% if user.is_staff or user.is_superuser %}
+        <span class="px-3">{{ user.username }}</span>
     {% else %}
-        <a href="{% url 'shop:login' %}{% if request.resolver_match.url_name == 'cart' or request.resolver_match.url_name == 'checkout' %}?next={{ request.path|urlencode }}{% endif %}">
-            <i class="fa fa-user" aria-hidden="true"></i>Đăng nhập
-        </a>
-        <a href="{% url 'shop:register' %}">Đăng ký</a>
+        <a href="{% url 'shop:profile' %}">{% icon "user-round" 17 %} {{ user.username }}</a>
+        <a href="{% url 'shop:order_history' %}">{% icon "package" 17 %} Đơn mua</a>
+        <a href="{% url 'shop:favorites' %}">{% icon "heart" 17 %} Yêu thích</a>
     {% endif %}
-</div>
+    <form method="post" action="{% url 'shop:logout' %}" hx-disabled-elt="find button">
+        {% csrf_token %}
+        <button>{% icon "log-out" 17 %} Đăng xuất</button>
+    </form>
+{% else %}
+    <a href="{% url 'shop:login' %}{% if current == 'cart' or current == 'checkout' %}?next={{ request.path|urlencode }}{% endif %}">Đăng nhập</a>
+    <a href="{% url 'shop:register' %}">Đăng ký</a>
+{% endif %}

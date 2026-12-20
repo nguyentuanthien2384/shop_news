@@ -1,26 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
-
-{% block title %}{{ title_page }} - ZendVN Shop{% endblock %}
-
+{% block title %}{{ title_page }} · ZendVN Shop{% endblock %}
 {% block page %}
-<div id="shop-page" data-favicon="{% static 'shop/assets/img/favicon.png' %}">
-    {% include 'shop/elements/humberger.html' %}
-    <header class="header">
-        {% include 'shop/elements/header.html' %}
-    </header>
-    <section class="hero hero-normal">
-        {% include 'shop/elements/menu.html' %}
-    </section>
-    <section class="breadcrumb-section set-bg" style="background-image:url('{% static 'shop/assets/img/breadcrumb.jpg' %}')">
-        {% include 'shop/elements/breadcrumb.html' %}
-    </section>
-    {% for message in messages %}
-        <div class="container mt-3 alert {% if message.tags == 'success' %}alert-success{% else %}alert-warning{% endif %}" role="alert">{{ message }}</div>
-    {% endfor %}
-    {% block content %}{% endblock %}
-    <footer class="footer spad">
-        {% include 'shop/elements/footer.html' %}
-    </footer>
-</div>
+    <div id="shop-page">
+        {% block content %}{% endblock %}
+    </div>
 {% endblock %}

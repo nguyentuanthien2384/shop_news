@@ -1,16 +1,30 @@
-<div class="blog_right_sidebar">
-    {% include 'elements/sidebar-category.html' %}
-
-
-    {% include 'elements/sidebar-feed.html' %}
-
-
-    {% include 'elements/sidebar-recent-post.html' %}
-
-
+{% load ui %}
+<aside class="news-aside">
+    <section>
+        <h3>Chuyên mục</h3>
+        {% for topic in items_category_sidebar_menu %}
+            <a class="topic-link" href="{{ topic.get_absolute_url }}" {% if item_category == topic or item_article.category == topic %}aria-current="page"{% endif %}>
+                {{ topic.name }} <span>{{ topic.num_articles }}</span>
+            </a>
+        {% endfor %}
+    </section>
+    <section>
+        <h3>Bài viết gần đây</h3>
+        {% for item in items_article_sidebar_recent %}
+            <a class="pick" href="{{ item.get_absolute_url }}">
+                <img loading="lazy" src="{{ item.image.url }}" alt="">
+                <div>{{ item.name }}<small class="block mt-1 muted">{{ item.publish_date|date:"d/m/Y" }}</small></div>
+            </a>
+        {% endfor %}
+    </section>
+    {% if items_feed_sidebar_menu %}
+        <section>
+            <h3>Tin tổng hợp</h3>
+            {% for source in items_feed_sidebar_menu %}
+                <a class="topic-link" href="{{ source.get_absolute_url }}">{{ source.name }} {% icon "rss" 16 %}</a>
+            {% endfor %}
+        </section>
+    {% endif %}
     {% include 'elements/sidebar-price-coin.html' %}
-
-
     {% include 'elements/sidebar-price-gold.html' %}
-
-</div>
+</aside>

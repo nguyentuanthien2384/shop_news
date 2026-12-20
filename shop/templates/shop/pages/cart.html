@@ -1,9 +1,5 @@
 {% extends "shop/layout.html" %}
-
 {% block content %}
-<section class="shoping-cart spad">
-    <div class="container" id="cart-content">
-        {% include 'shop/pages/cart/items.html' %}
-    </div>
-</section>
+    <div class="page-heading"><h1>Giỏ hàng</h1></div>
+    <div id="cart-content">{% include "shop/pages/cart/items.html" %}</div>
 {% endblock %}

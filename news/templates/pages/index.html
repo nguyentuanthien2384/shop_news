@@ -1,24 +1,28 @@
-{% extends "layout-main.html" %}
-
-{% load static %}
-
-{% block main_content %}
-
-{% include 'pages/index/trending.html' %}
-
-<!-- Whats New Start -->
-<section class="whats-news-area pb-20 gray-bg">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8">
-                {% include 'pages/index/category-news.html' %}
-                
+{% extends "layout-sidebar.html" %}
+{% load ui %}
+{% block title %}Tin tức · ZendVN{% endblock %}
+{% block lead %}
+    <h1 class="sr-only">Tin tức nổi bật</h1>
+    {% include 'pages/index/trending.html' %}
+    {% with story=items_article_header_trending.0 %}
+        {% if story %}
+            <a class="ticker" href="{{ story.get_absolute_url }}">
+                <strong>{% icon "bookmark" 17 %} Đáng chú ý</strong>
+                <span>{{ story.name }}</span>{% icon "arrow-up-right" 17 %}
+            </a>
+        {% endif %}
+    {% endwith %}
+{% endblock %}
+{% block content %}
+    {% for topic in items_category %}
+        <section class="topic">
+            <div class="section-head">
+                <h2><a href="{{ topic.get_absolute_url }}">{{ topic.name }}</a></h2>
+                <a class="text-link" href="{{ topic.get_absolute_url }}">Xem thêm {% icon "arrow-right" 17 %}</a>
             </div>
-            <div class="col-lg-4">
-                {% include 'elements/sidebar.html' %}
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Whats New End -->
+            {% include "pages/share/stories.html" with stories=topic.article_filter layout=topic.layout %}
+        </section>
+    {% empty %}
+        <p class="muted">Chưa có chuyên mục nổi bật.</p>
+    {% endfor %}
 {% endblock %}

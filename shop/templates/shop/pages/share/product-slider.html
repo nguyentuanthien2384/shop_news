@@ -1,8 +1,22 @@
-{% load render_share_shop %}
-<div class="latest-product__slider owl-carousel">
-    {% for group in items %}
-        <div class="latest-prdouct__slider__item">
-            {% render_share_shop 'product-item.html' group %}
+{% if items %}
+    <div class="pick-list" data-slider>
+        <div class="section-head">
+            <h3>{{ title }}</h3>
+            {% if items|length > 1 %}{% include "slider-buttons.html" %}{% endif %}
         </div>
-    {% endfor %}
-</div>
+        <div class="swiper">
+            <div class="swiper-wrapper">
+                {% for group in items %}
+                    <div class="swiper-slide">
+                        {% for item in group %}
+                            <a class="pick" href="{{ item.get_absolute_url }}">
+                                <img loading="lazy" src="{{ item.image.url }}" alt="">
+                                <div>{{ item.name }}{% include 'shop/pages/share/price.html' %}</div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endif %}

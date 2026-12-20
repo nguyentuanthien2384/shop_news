@@ -1,0 +1,8 @@
+<a class="headline" href="{{ item.get_absolute_url }}">
+    <img src="{{ item.image.url }}" alt="">
+    <div>
+        <span>{{ item.category }}</span>
+        <h2>{{ item.name }}</h2>
+        <time datetime="{{ item.publish_date|date:'c' }}">{{ item.publish_date|date:"d/m/Y" }}</time>
+    </div>
+</a>

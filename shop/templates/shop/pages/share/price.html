@@ -1,0 +1,2 @@
+{% load format_currency_vietnam %}
+<p class="price">{{ item.price_real|format_currency_vietnam }}{% if item.price_sale %} <del>{{ item.price|format_currency_vietnam }}</del>{% endif %}</p>

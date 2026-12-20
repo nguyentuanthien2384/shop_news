@@ -1,4 +1,10 @@
-<!doctype html><html lang="vi"><meta charset="utf-8">
-<title>Không tìm thấy trang</title>
-<h1>Không tìm thấy trang</h1>
-<p><a href="{% url 'shop:index' %}">Cửa hàng</a> · <a href="{% url 'index' %}">Tin tức</a></p></html>
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Không tìm thấy trang · ZendVN{% endblock %}
+{% block page %}
+    <div class="empty">
+        {% icon "sprout" 48 %}
+        <h1>Không tìm thấy trang</h1>
+        <a class="btn" href="{% url 'shop:index' %}">Về trang chủ</a>
+    </div>
+{% endblock %}

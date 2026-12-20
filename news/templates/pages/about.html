@@ -1,9 +1,18 @@
-{% extends "layout-no-sidebar.html" %}
-{% block content %}
-<section class="py-5">
-    <h2>Giới thiệu</h2>
-    <p>Đây là website thực hành Django của khóa học ZendVN. Bạn có thể đọc bài viết theo chuyên mục, tìm tin và xem các nguồn tin tổng hợp.</p>
-    <p><a class="text-primary" href="{% url 'shop:shop' %}">Khám phá cửa hàng cây cảnh</a> hoặc
-    <a class="text-primary" href="{% url 'shop:contact' %}">gửi lời nhắn</a>.</p>
+{% extends "base.html" %}
+{% load ui %}
+{% load static %}
+{% block page %}
+<section class="about">
+    <img src="{% static 'ui/garden.webp' %}" alt="Những chậu cây trong nắng sớm">
+    <div>
+        <p class="eyebrow">{% icon "sprout" %} ZendVN</p>
+        <h1>Giới thiệu</h1>
+        <p>ShopNews là website thực hành Django của khóa học ZendVN. Tại đây, bạn có thể chọn cây cảnh, đặt hàng và theo dõi đơn mua của mình.</p>
+        <p>Chuyên trang <a href="{% url 'index' %}" class="text-link">Tin tức</a> có các bài viết theo chủ đề, công cụ tìm kiếm và nguồn tin tổng hợp.</p>
+        <div class="flex flex-wrap gap-5">
+            <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 17 %}</a>
+            <a class="text-link" href="{% url 'shop:contact' %}">Liên hệ</a>
+        </div>
+    </div>
 </section>
 {% endblock %}

@@ -1,39 +1,19 @@
 {% extends "shop/layout.html" %}
-
 {% block content %}
-<section class="container py-5">
-    {% block navigation %}{% endblock %}
-    <div class="row justify-content-center">
-        <div class="col-lg-5 col-md-8 checkout__form customer-account">
-            {% block introduction %}{% endblock %}
-            {% if form %}
-                <form method="post" action="{{ request.path }}" hx-disabled-elt="find button">
-                    {% csrf_token %}
-                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    {% if form.non_field_errors %}
-                        <div class="error-message" role="alert">{{ form.non_field_errors }}</div>
-                    {% endif %}
-                    {% for field in form %}
-                        <div class="checkout__input">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
-                                <div class="error-message" role="alert">{{ field.errors }}</div>
-                            {% endif %}
-                            {% if field.help_text %}
-                                <div class="small text-muted mt-1" id="{{ field.auto_id }}_helptext">
-                                    {{ field.help_text }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
-                    <button type="submit" class="site-btn w-100">{{ submit_label|default:title_page }}</button>
-                </form>
-            {% endif %}
-            <div class="d-flex flex-wrap justify-content-between mt-3">
-                {% block links %}{% endblock %}
-            </div>
-        </div>
+<div class="page-heading text-center"><h1>{{ title_page }}</h1></div>
+{% block navigation %}{% endblock %}
+<section class="panel account">
+    {% block introduction %}{% endblock %}
+    {% if form %}
+        <form method="post" action="{{ request.path }}" hx-disabled-elt="find button">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {% include 'shop/elements/fields.html' %}
+            <button type="submit" class="btn w-full">{{ submit_label|default:title_page }}</button>
+        </form>
+    {% endif %}
+    <div class="flex flex-wrap justify-between gap-3 text-sm">
+        {% block links %}{% endblock %}
     </div>
 </section>
 {% endblock %}

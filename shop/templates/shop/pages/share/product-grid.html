@@ -1,22 +1,28 @@
-{% load format_currency_vietnam %}
-{% load get_price_old %}
-{% load highlight_shop %}
+{% load ui %}
+{% load format_currency_vietnam highlight_shop %}
 {% for item in items %}
-    <div class="col-lg-4 col-md-6 col-sm-6">
-        <div class="product__item">
-            <div class="product__item__pic">
-                <img class="plant-cover" src="{{ item.image.url }}" alt="{{ item.name }}"
-                     {% if forloop.counter > 3 %}loading="lazy"{% endif %}>
-                {% include 'shop/pages/share/favorite-button.html' %}
-                <ul class="product__item__pic__hover">
-                    <li><a href="{{item.get_absolute_url}}"><i class="fa fa-shopping-cart"></i></a></li>
-                </ul>
-            </div>
-            <div class="product__item__text">
-                <h6><a href="{{item.get_absolute_url}}">{{item.name|highlight_shop:keyword}}</a></h6>
-                <h6 class="price_old">{% get_price_old item.price item.price_sale %}</h6>
-                <h5>{{item.price_real|format_currency_vietnam}}</h5>
-            </div>
+    <article class="plant">
+        <div class="plant-photo">
+            <a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+            </a>
+            {% if item.price_sale %}<span class="sale">Giảm giá</span>{% endif %}
+            {% include 'shop/pages/share/favorite-button.html' %}
         </div>
-    </div>
+        <div class="plant-info">
+            <div>
+                <h3><a href="{{ item.get_absolute_url }}">{% if keyword %}{{ item.name|highlight_shop:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
+                {% include 'shop/pages/share/price.html' %}
+            </div>
+            <form method="post" action="{% url 'shop:add_to_cart' %}" hx-post="{% url 'shop:add_to_cart' %}"
+                  hx-target="#notice" hx-disabled-elt="find button" hx-push-url="false">
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ item.pk }}">
+                <input type="hidden" name="quantity" value="1">
+                <button class="round add" aria-label="Thêm {{ item.name }} vào giỏ hàng" title="Thêm vào giỏ hàng">{% icon "shopping-bag" 19 %}</button>
+            </form>
+        </div>
+    </article>
+{% empty %}
+    <p class="col-span-full muted">Chưa có sản phẩm trong mục này.</p>
 {% endfor %}

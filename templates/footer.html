@@ -1,0 +1,40 @@
+{% load ui %}
+<footer class="site-footer">
+    <div class="wrap">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+            <div>
+                {% include "brand.html" %}
+                <p class="mt-4 max-w-xs">Số 01, Khối A1, Tòa nhà Đạt Gia, 43 Cây Keo, Tam Phú, Thủ Đức, TP. Hồ Chí Minh</p>
+                <a href="tel:0383308983">{% icon "phone" 16 %} 0383 308 983</a>
+                <a href="mailto:training@zendvn.com">{% icon "mail" 16 %} training@zendvn.com</a>
+            </div>
+            <div>
+                <h3>Khám phá</h3>
+                <a href="{% url 'shop:shop' %}">Cửa hàng</a>
+                <a href="{% url 'index' %}">Tin tức</a>
+                <a href="{% url 'about' %}">Giới thiệu</a>
+                <a href="{% url 'shop:contact' %}">Liên hệ</a>
+            </div>
+            <div>
+                <h3>Mua hàng</h3>
+                <a href="{% url 'shop:cart' %}">Giỏ hàng</a>
+                <a href="{% url 'shop:check_order' %}">Tra cứu đơn hàng</a>
+                <a href="{% url 'shop:order_history' %}">Lịch sử mua hàng</a>
+                <a href="{% url 'shop:favorites' %}">Sản phẩm yêu thích</a>
+            </div>
+            <div>
+                {% if shop %}
+                    <h3>Danh mục cây</h3>
+                    {% for item in items_category_menu %}<a href="{{ item.get_absolute_url }}">{{ item.name }}</a>{% endfor %}
+                {% else %}
+                    <h3>Đọc thêm</h3>
+                    {% for item in items_article_footer_random %}<a href="{{ item.get_absolute_url }}">{{ item.name }}</a>{% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="copyright">
+            <span>© {% now "Y" %} ZendVN · Giao diện gốc <a href="https://colorlib.com/" rel="noopener">Colorlib</a></span>
+            <a href="#top">Lên đầu trang {% icon "arrow-up" 16 %}</a>
+        </div>
+    </div>
+</footer>

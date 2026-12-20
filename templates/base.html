@@ -1,3 +1,4 @@
+{% load ui %}
 {% load static %}
 <!doctype html>
 <html lang="vi">
@@ -5,31 +6,41 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Cửa hàng cây cảnh và tin tức ZendVN">
-    {# Giữ nguyên các lớp và kiểu hiển thị mà slider và ô sắp xếp vừa thiết lập. #}
     <meta name="htmx-config" content='{"allowScriptTags":false,"attributesToSettle":[],"historyRestoreAsHxRequest":false}'>
-    <title>{% block title %}{{ title_page }}{% endblock %}</title>
-
-    {% if request.resolver_match.namespace == 'shop' %}
-        <link rel="icon" href="{% static 'shop/assets/img/favicon.png' %}">
-        {% include 'shop/elements/head.html' with media='all' %}
-        {% include 'elements/head.html' with media='not all' %}
-    {% else %}
-        <link rel="icon" href="{% static 'news/assets/img/logo/favicon.ico' %}">
-        {% include 'shop/elements/head.html' with media='not all' %}
-        {% include 'elements/head.html' with media='all' %}
-    {% endif %}
+    <title>{% block title %}{{ title_page }} · ZendVN{% endblock %}</title>
+    <link rel="icon" href="{% static 'ui/leaf.svg' %}">
+    <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'site.css' %}">
-
-    <script defer src="{% static 'shop/assets/js/jquery-3.3.1.min.js' %}"></script>
-    <script defer src="{% static 'shop/assets/js/jquery.slicknav.js' %}"></script>
-    {% include 'shop/elements/scripts.html' %}
-    {% include 'elements/scripts.html' %}
-    <script defer src="{% static 'site.js' %}"></script>
     <script defer src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}"></script>
+    <script defer src="{% static 'site.js' %}"></script>
 </head>
-<!-- Back/Forward lấy lại dữ liệu từ Django để giỏ hàng luôn đúng với phiên hiện tại. -->
-<body hx-boost="true" hx-history="false">
-    {% block page %}{% endblock %}
+<body hx-boost="true" hx-history="false" id="top">
+    <a class="skip" href="#main">Đến nội dung chính</a>
+    {% with current=request.resolver_match.url_name shop=request.resolver_match.namespace %}
+        {% include "header.html" %}
+        <main id="main" class="wrap">
+            {% for message in messages %}
+                <p role="alert" class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+            {% block page %}{% endblock %}
+        </main>
+        {% include "footer.html" %}
+        {% if current != 'cart' and current != 'checkout' %}
+            <dialog id="cart-drawer" aria-labelledby="cart-heading" x-data @click.self="$el.close()">
+                <div class="drawer-body">
+                    <div class="section-head">
+                        <h2 id="cart-heading">Giỏ hàng</h2>
+                        <button class="round" type="button" aria-label="Đóng giỏ hàng" @click="$el.closest('dialog').close()">{% icon "x" %}</button>
+                    </div>
+                    <div role="status" class="drawer-status"></div>
+                    <div id="cart-content" hx-get="{% url 'shop:cart' %}" hx-trigger="openCart" hx-swap="innerHTML show:none" hx-push-url="false" hx-disinherit="hx-push-url hx-swap">
+                        <p class="muted">Đang tải giỏ hàng…</p>
+                    </div>
+                    <a class="text-link mt-5" href="{% url 'shop:cart' %}">Xem trang giỏ hàng {% icon "arrow-right" 17 %}</a>
+                </div>
+            </dialog>
+        {% endif %}
+    {% endwith %}
     <div id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>

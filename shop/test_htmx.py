@@ -18,6 +18,7 @@ class CartFragmentTests(TestCase):
 
     def test_cart_summary_and_items(self):
         response = self.add(2)
+        self.assertEqual(response.headers["HX-Trigger-After-Swap"], "cartAdded")
         self.assertContains(response, "Đã thêm 2 × Cây Vạn Lộc")
         self.assertContains(response, 'hx-swap-oob="innerHTML:.cart-summary"')
         self.assertContains(response, "380.000đ")
@@ -33,10 +34,23 @@ class CartFragmentTests(TestCase):
         self.assertNotContains(response, "Tiến Hành Đặt Hàng")
         self.assertFalse(self.client.session["cart"])
 
+    def test_drawer_uses_cart_fragment_and_news_shows_same_count(self):
+        self.add(2)
+        fragment = self.client.get(reverse("shop:cart"), headers={"HX-Target": "cart-content"})
+        self.assertContains(fragment, "380.000đ")
+        self.assertNotContains(fragment, "<html")
+        self.assertIn("HX-Target", fragment.headers["Vary"])
+        for url in (reverse("shop:cart"), reverse("index")):
+            response = self.client.get(url)
+            self.assertContains(response, 'aria-label="Giỏ hàng, 2 sản phẩm"')
+            self.assertContains(response, 'id="cart-content"', count=1)
+            self.assertNotContains(response, "bootstrap.min.css")
+
     def test_limit_and_csrf(self):
         self.add(999)
         for response in [self.add(1), self.update("increase")]:
             self.assertContains(response, "tối đa 999")
+            self.assertNotIn("HX-Trigger-After-Swap", response.headers)
         self.assertEqual(self.client.session["cart"], {"22": 999})
         client = Client(enforce_csrf_checks=True, headers={"HX-Request": "true"})
         self.assertEqual(client.post(reverse("shop:add_to_cart")).status_code, 403)

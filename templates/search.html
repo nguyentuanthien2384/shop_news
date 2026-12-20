@@ -1,0 +1,25 @@
+{% load ui %}
+<div class="search-box">
+    {% if shop %}
+        <form action="{% url 'shop:shop' %}" method="get" role="search"
+              {% if params and not item_category %}
+                  hx-get="{% url 'shop:shop' %}" hx-target="#catalog" hx-swap="innerHTML show:none"
+                  hx-trigger="input delay:300ms, submit" hx-sync="this:replace"
+                  hx-include="#sort-form [name]:not([name=keyword])" hx-replace-url="true"
+              {% endif %}>
+            <button aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
+            <input type="search" name="keyword" value="{{ params.keyword }}" maxlength="100"
+                   autocomplete="off" aria-label="Tìm sản phẩm" placeholder="Tìm cây cảnh..."
+                   {% if not params or item_category %}
+                       hx-get="{% url 'shop:shop' %}" hx-target="#product-suggestions"
+                       hx-trigger="input changed delay:300ms" hx-sync="this:replace"
+                   {% endif %}>
+        </form>
+        <div id="product-suggestions" aria-live="polite"></div>
+    {% else %}
+        <form method="get" action="{% url 'search' %}" role="search">
+            <button aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
+            <input type="search" name="keyword" value="{{ keyword }}" maxlength="100" aria-label="Tìm bài viết" placeholder="Tìm bài viết...">
+        </form>
+    {% endif %}
+</div>

@@ -1,56 +1,23 @@
 {% extends "shop/layout.html" %}
-
+{% load ui %}
 {% load static %}
-
 {% block content %}
-<section class="featured spad">
-    <div class="container">
-        {% include 'shop/pages/index/product-feature.html' %}
+<section class="garden-hero">
+    <img src="{% static 'ui/garden.webp' %}" alt="" width="2172" height="724" fetchpriority="high">
+    <div class="hero-copy">
+        <p class="eyebrow">{% icon "sprout" 21 %} Cây cảnh ZendVN</p>
+        <h1>Mang sắc xanh<br><em>vào tổ ấm</em></h1>
+        <p>Từ góc làm việc đến ban công, tìm chậu cây phù hợp với không gian của bạn.</p>
+        <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 19 %}</a>
     </div>
 </section>
 
-<div class="banner">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-6">
-                <div class="banner__pic">
-                    <img loading="lazy" src="{% static 'shop/assets/img/banner/banner-1.jpg' %}" alt="">
-                </div>
-            </div>
-            <div class="col-lg-6 col-md-6 col-sm-6">
-                <div class="banner__pic">
-                    <img loading="lazy" src="{% static 'shop/assets/img/banner/banner-2.jpg' %}" alt="">
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+{% include 'shop/pages/index/product-feature.html' %}
 
-<section class="latest-product spad">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-6">
-                <div class="latest-product__text">
-                    {% include 'shop/pages/index/product-latest.html' %}
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="latest-product__text">
-                    {% include 'shop/pages/index/product-hot.html' %}
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="latest-product__text">
-                    {% include 'shop/pages/index/product-random.html' %}
-                </div>
-            </div>
-        </div>
-    </div>
+<section class="rankings">
+    {% include "shop/pages/share/product-slider.html" with items=items_product_latest title="Cây mới về" %}
+    {% include "shop/pages/share/product-slider.html" with items=items_product_hot title="Bán chạy" %}
+    {% include "shop/pages/share/product-slider.html" with items=items_product_random title="Gợi ý cho bạn" %}
 </section>
-
-<section class="from-blog spad">
-    <div class="container">
-        {% include 'shop/pages/index/blog.html' %}
-    </div>
-</section>
+{% include 'shop/pages/index/blog.html' %}
 {% endblock %}

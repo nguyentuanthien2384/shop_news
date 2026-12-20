@@ -1,65 +1,19 @@
-{% extends "layout-post.html" %}
-
-{% load static %}
-
+{% extends "layout-sidebar.html" %}
 {% block content %}
-
-<div class="single-post">
-    <div class="feature-img">
-        <img class="img-fluid"
-            src="{{item_article.image.url}}" alt=""
-            style="min-width: 100%;">
+<article class="article">
+    <a href="{{ item_article.category.get_absolute_url }}" class="eyebrow">{{ item_article.category }}</a>
+    <h1>{{ item_article.name }}</h1>
+    <div class="byline">
+        <a href="{% url 'about' %}">ZendVN</a>
+        <time datetime="{{ item_article.publish_date|date:'c' }}">{{ item_article.publish_date|date:"d/m/Y" }}</time>
     </div>
-    <div class="blog_details">
-        <h2>{{item_article.name}}</h2>
-        <ul class="blog-info-link mt-3 mb-4">
-            <li><i class="fa fa-user"></i> Admin</li>
-            <li><i class="fa fa-calendar"></i> {{item_article.publish_date|date:"d/m/Y"}}</li>
-        </ul>
-        {{item_article.content|safe}}
-    </div>
-</div>
-<div class="navigation-top">
-    <div class="d-sm-flex justify-content-between text-center">
-        <div class="col-sm-4 text-center my-2 my-sm-0">
-            <!-- <p class="comment-count"><span class="align-middle"><i class="fa fa-comment"></i></span> 06 Comments</p> -->
-        </div>
-        
-    </div>
-
-    <div class="related-posts">
-        <h3 class="related-posts-title">Bài Viết Liên Quan</h3>
-        <div class="d-flex flex-wrap">
-            {% for item in items_article_related %}
-                <div class="post-item col-6">
-                    <img loading="lazy" src="{{ item.image.url }}"
-                        alt="post" style="width: 30%;">
-                    <div class="post-body">
-                        <a href="{{ item.get_absolute_url }}">
-                            <h4>{{ item.name }}</h4>
-                        </a>
-                        <p></p>
-                    </div>
-                </div>
-            
-            {% endfor %}
-            
-
-        </div>
-    </div>
-
-</div>
-<div class="blog-author">
-    <div class="media align-items-center">
-        <img loading="lazy" src="{% static 'news/assets/img/article/author.png' %}" alt="">
-        <div class="media-body">
-            <a href="{% url 'about' %}" >
-                <h4>ZendVN</h4>
-            </a>
-            <p>Với các khóa học lập trình Online, Offline, Online 1 kèm 1, ZendVN đảm bảo cung
-                cấp đầy đủ kiến thức cho các bạn học viên để tự tin đi làm</p>
-        </div>
-    </div>
-</div>
-
+    <img src="{{ item_article.image.url }}" alt="" class="w-full rounded-2xl">
+    <div class="prose" x-ignore>{{ item_article.content|safe }}</div>
+</article>
+{% if items_article_related %}
+    <section class="section">
+        <h2 class="mb-6">Bài viết liên quan</h2>
+        {% include "pages/share/stories.html" with stories=items_article_related compact=True %}
+    </section>
+{% endif %}
 {% endblock %}

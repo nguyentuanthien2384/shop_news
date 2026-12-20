@@ -1,0 +1,7 @@
+<div class="{% if layout == 'list' %}story-list{% else %}story-grid{% endif %}">
+    {% for item in stories %}
+        {% include 'pages/share/story.html' %}
+    {% empty %}
+        <p class="muted col-span-full">Không có bài viết phù hợp.</p>
+    {% endfor %}
+</div>

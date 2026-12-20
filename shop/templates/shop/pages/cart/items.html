@@ -1,81 +1,43 @@
-{% load static format_currency_vietnam get_price_old %}
-
-{% if items_product_cart|length > 0 %}
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="shoping__cart__table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="shoping__product">Sản Phẩm</th>
-                            <th>Đơn Giá</th>
-                            <th>Số Lượng</th>
-                            <th>Thành Tiền</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in items_product_cart %}
-                            <tr>
-                                <td class="shoping__cart__item">
-                                    <img src="{{ item.product.image.url }}"
-                                        alt="{{ item.product.name }}" class="img_thumb_cart">
-                                    <h5>{{ item.product.name }}</h5>
-                                </td>
-                                <td class="shoping__cart__price">
-                                    <span class="price_old">{% get_price_old item.product.price item.product.price_sale %}</span>
-                                    <span>{{item.product.price_real|format_currency_vietnam}}</span>
-                                </td>
-                                <td class="shoping__cart__quantity">
-                                    <form action="{% url 'shop:update_cart' %}" method="post"
-                                      hx-post="{% url 'shop:update_cart' %}" hx-target="#notice"
-                                      hx-disabled-elt="#cart-content button" class="quantity">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="productId" value="{{item.product.id}}">
-                                        <div class="pro-qty">
-                                            <button name="action" value="decrease" aria-label="Giảm" class="dec qtybtn">−</button>
-                                            <input aria-label="Số lượng" type="text" readonly value="{{item.quantity}}">
-                                            <button name="action" value="increase" aria-label="Tăng" class="inc qtybtn">+</button>
-                                        </div>
-                                    </form>
-                                </td>
-                                <td class="shoping__cart__total">
-                                    {{ item.item_price|format_currency_vietnam }}
-                                </td>
-                                <td class="shoping__cart__item__close">
-                                    <form action="{% url 'shop:update_cart' %}" method="post"
-                                      hx-post="{% url 'shop:update_cart' %}" hx-target="#notice"
-                                      hx-disabled-elt="#cart-content button">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="productId" value="{{item.product.id}}">
-                                        <button name="action" value="delete" aria-label="Xóa" class="icon_close"></button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-
-                    </tbody>
-                </table>
-            </div>
+{% load ui %}
+{% load static format_currency_vietnam %}
+{% if items_product_cart %}
+    <div class="cart-layout">
+        <div class="cart-list">
+            {% for item in items_product_cart %}
+                <article class="cart-line">
+                    <a href="{{ item.product.get_absolute_url }}"><img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"></a>
+                    <div>
+                        <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+                        {% include 'shop/pages/share/price.html' with item=item.product %}
+                    </div>
+                    <strong>{{ item.item_price|format_currency_vietnam }}</strong>
+                    <form method="post" action="{% url 'shop:update_cart' %}"
+                          hx-post="{% url 'shop:update_cart' %}" hx-target="#notice" hx-swap="innerHTML show:none"
+                          hx-disabled-elt="find fieldset" hx-push-url="false" hx-sync="#cart-content:queue all">
+                        {% csrf_token %}
+                        <input type="hidden" name="productId" value="{{ item.product.pk }}">
+                        <fieldset>
+                            <div class="stepper">
+                                <button name="action" value="decrease" aria-label="Giảm">{% icon "minus" 16 %}</button>
+                                <span>{{ item.quantity }}</span>
+                                <button name="action" value="increase" aria-label="Tăng">{% icon "plus" 16 %}</button>
+                            </div>
+                            <button class="round remove" name="action" value="delete" aria-label="Xóa">{% icon "trash-2" 18 %}</button>
+                        </fieldset>
+                    </form>
+                </article>
+            {% endfor %}
         </div>
-    </div>
-    <div class="row justify-content-end">
-        <div class="col-lg-12">
-            <div class="shoping__cart__btns">
-                <a href="{% url 'shop:shop' %}" class="primary-btn cart-btn">Tiếp Tục Mua Hàng</a>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="shoping__checkout">
-                <ul>
-                    <li>Tổng Tiền <span>{{ total_price|format_currency_vietnam }}</span></li>
-                </ul>
-                <a href="{% url 'shop:checkout' %}" class="primary-btn">Tiến Hành Đặt Hàng</a>
-            </div>
-        </div>
+        <aside class="summary">
+            <div class="total">Tổng tiền <strong>{{ total_price|format_currency_vietnam }}</strong></div>
+            <a class="btn w-full" href="{% url 'shop:checkout' %}">Tiến hành đặt hàng {% icon "arrow-right" 18 %}</a>
+            <a class="text-link mt-4" href="{% url 'shop:shop' %}">Tiếp tục mua sắm</a>
+        </aside>
     </div>
 {% else %}
-    <div class="col-lg-12 row justify-content-center pt-5 pb-5">
-        <img src="{% static 'shop/assets/img/empty-cart.jpg' %}">
+    <div class="empty">
+        <img src="{% static 'shop/assets/img/empty-cart.jpg' %}" alt="" class="max-w-40">
+        <h2>Giỏ hàng đang trống</h2>
+        <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 17 %}</a>
     </div>
 {% endif %}

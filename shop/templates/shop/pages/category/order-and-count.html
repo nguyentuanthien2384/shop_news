@@ -1,19 +1,11 @@
-<div class="col-lg-4 col-md-5">
-    <form class="filter__sort" method="get" action="{{ request.path }}"
-          hx-target="#catalog" hx-swap="innerHTML show:none">
-        <span>Sắp Xếp</span>
-        {% for name, value in params.items %}
-            {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
-        {% endfor %}
-        <select id="sort-product" name="order" aria-label="Sắp xếp theo giá">
-            <option value="-price">GIÁ GIẢM DẦN</option>
-            <option value="price" {% if params.order == 'price' %}selected{% endif %}>GIÁ TĂNG DẦN</option>
-        </select>
-        <noscript><button type="submit">Sắp xếp</button></noscript>
-    </form>
-</div>
-<div class="col-lg-4 col-md-4">
-    <div class="filter__found text-right">
-        <h6><span>{{product_count}}</span> Sản Phẩm</h6>
-    </div>
-</div>
+<form id="sort-form" method="get" action="{{ request.path }}"
+      hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
+    {% for name, value in params.items %}
+        {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+    {% endfor %}
+    <select id="sort-product" name="order" aria-label="Sắp xếp theo giá">
+        <option value="-price">Giá cao đến thấp</option>
+        <option value="price" {% if params.order == 'price' %}selected{% endif %}>Giá thấp đến cao</option>
+    </select>
+    <noscript><button class="btn" type="submit">Sắp xếp</button></noscript>
+</form>

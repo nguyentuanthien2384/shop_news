@@ -1,89 +1,49 @@
 {% extends "shop/layout.html" %}
-
-{% load static %}
-{% load format_currency_vietnam %}
-{% load get_price_old %}
-
+{% load ui %}
 {% block content %}
-<!-- Product Details Section Begin -->
-<section class="product-details spad">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6 col-md-6">
-                <div class="product__details__pic">
-                    <div class="product__details__pic__item position-relative">
-                        {% include 'shop/pages/share/favorite-button.html' with item=item_product %}
-                        <img class="product__details__pic__item--large"
-                            src="{{item_product.image.url}}" alt="">
-                    </div>
-                </div>
+{% with item=item_product %}
+<nav class="crumbs">
+    <a href="{% url 'shop:shop' %}">Cửa hàng</a>{% icon "chevron-right" 14 %}
+    <a href="{{ item.category.get_absolute_url }}">{{ item.category.name }}</a>
+</nav>
+<section class="product-detail">
+    <div class="plant-photo">
+        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+        {% include 'shop/pages/share/favorite-button.html' %}
+    </div>
+    <div class="detail-copy">
+        <h1>{{ item.name }}</h1>
+        {% include 'shop/pages/share/price.html' %}
+        <p class="leading-relaxed">{{ item.summary }}</p>
+        <form method="post" action="{% url 'shop:add_to_cart' %}" class="buy-form" x-data
+              hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice" hx-disabled-elt="find button[type=submit]">
+            {% csrf_token %}
+            <div class="stepper">
+                <button type="button" aria-label="Giảm" @click="$refs.qty.stepDown()">{% icon "minus" 16 %}</button>
+                <input type="number" x-ref="qty" min="1" max="999" required value="1" aria-label="Số lượng" name="quantity">
+                <button type="button" aria-label="Tăng" @click="$refs.qty.stepUp()">{% icon "plus" 16 %}</button>
             </div>
-            <div class="col-lg-6 col-md-6">
-                <div class="product__details__text">
-                    <h3>{{item_product.name}}</h3>
-                    <div class="product__details__price d-flex align-items-center">
-                        <span>{{item_product.price_real|format_currency_vietnam}}</span>
-                        <span class="price_old">{% get_price_old item_product.price item_product.price_sale %}</span>
-                    </div>
-                    <p>{{item_product.summary}}</p>
-                    <form action="{% url 'shop:add_to_cart' %}" method="post"
-                          hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice"
-                          hx-disabled-elt="find button">
-                        {% csrf_token %}
-                        <div class="product__details__quantity">
-                            <div class="quantity">
-                                <div class="pro-qty">
-                                    <span class="dec qtybtn">-</span>
-                                    <input type="number" min="1" max="999" required value="1" name="quantity">
-                                    <span class="inc qtybtn">+</span>
-                                </div>
-                            </div>
-                        </div>
-                        <input type="hidden" value="{{item_product.id}}" name="id">
-                        <button type="submit" class="primary-btn">Thêm Vào Giỏ Hàng</button>
-                        
-                    </form>
-                    <ul>
-                        <li><b>Chất lượng</b> <span>Cam kết cây cảnh đạt tiêu chuẩn</span></li>
-                        <li><b>Giao Hàng</b> <span>Trong vòng 3 ngày từ ngày đặt</span></li>
-                        <li><b>Hỗ Trợ</b> <span> Từ nhân viên có kinh nghiệm</span></li>
-                        
-                    </ul>
-                </div>
-            </div>
-            <div class="col-lg-12">
-                <div class="product__details__tab" style="padding-top: 20px;">
-                    <div class="tab-content">
-                        <div class="tab-pane active" id="tabs-1" role="tabpanel">
-                            <div class="product__details__tab__desc">
-                                <h6 class="title_detail_product">Thông tin sản phẩm</h6>
-                                {{item_product.content|safe}}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <input type="hidden" value="{{ item.id }}" name="id">
+            <button type="submit" class="btn">{% icon "shopping-bag" %} Thêm vào giỏ hàng</button>
+        </form>
+        <ul class="perks">
+            <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
+            <li>{% icon "truck" %} Giao trong vòng 3 ngày từ ngày đặt</li>
+            <li>{% icon "headphones" %} Hỗ trợ bởi nhân viên có kinh nghiệm</li>
+        </ul>
     </div>
 </section>
-<!-- Product Details Section End -->
-
-<!-- Related Product Section Begin -->
-<section class="related-product">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="section-title related__product__title">
-                    <h2>Sản Phẩm Liên Quan</h2>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-
-            {% include 'shop/pages/share/product-grid.html' with items=items_product_related keyword='' %}
-
-        </div>
-    </div>
+<section class="section reading">
+    <h2>Thông tin sản phẩm</h2>
+    <div class="prose" x-ignore>{{ item.content|safe }}</div>
 </section>
-<!-- Related Product Section End -->
+{% endwith %}
+{% if items_product_related %}
+    <section class="section">
+        <h2>Sản phẩm liên quan</h2>
+        <div class="product-grid mt-6">
+            {% include 'shop/pages/share/product-grid.html' with items=items_product_related %}
+        </div>
+    </section>
+{% endif %}
 {% endblock %}
