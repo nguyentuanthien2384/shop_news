@@ -5,7 +5,7 @@
     {% include 'pages/index/trending.html' %}
     {% with story=items_article_header_trending.0 %}
         {% if story %}
-            <a class="ticker" href="{{ story.get_absolute_url }}">
+            <a class="ticker" data-article-id="{{ story.pk }}" href="{{ story.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
                 <strong>{% icon "bookmark" 17 %} Đáng chú ý</strong>
                 <span>{{ story.name }}</span>{% icon "arrow-up-right" 17 %}
             </a>

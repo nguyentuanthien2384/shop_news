@@ -1,5 +1,5 @@
 {% load ui %}
-<section class="section" x-data="{ group: 1 }">
+<section class="section" x-data="{ group: history.state?.pageView?.group || 1 }">
     <div class="section-head">
         <h2>Sản phẩm nổi bật</h2>
         <a class="text-link" href="{% url 'shop:shop' %}">Xem tất cả {% icon "arrow-right" 18 %}</a>

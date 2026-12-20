@@ -3,7 +3,7 @@
 {% for item in items %}
     <article class="plant">
         <div class="plant-photo">
-            <a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+            <a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms" tabindex="-1" aria-hidden="true">
                 <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
             </a>
             {% if item.stock == 0 %}<span class="sale">Hết hàng</span>
@@ -12,7 +12,7 @@
         </div>
         <div class="plant-info">
             <div>
-                <h3><a href="{{ item.get_absolute_url }}">{% if keyword %}{{ item.name|highlight_shop:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
+                <h3><a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">{% if keyword %}{{ item.name|highlight_shop:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
                 {% include 'shop/pages/share/price.html' %}
             </div>
             {% if item.stock != 0 %}

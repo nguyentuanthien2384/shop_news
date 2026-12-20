@@ -5,14 +5,14 @@ import { Navigation, A11y, Mousewheel } from 'swiper/modules';
 Alpine.data('filters', () => ({
     mobile: matchMedia('(max-width: 899px)'),
     init() {
+        const panel = this.$el.querySelector('.filters');
         this.sync = () => {
-            const panel = this.$refs.panel;
-            if (!panel) return;
-            if (panel.open) panel.close();
-            if (!this.mobile.matches) panel.show();
+            if (panel.matches(':modal')) panel.close();
+            // Set the layout before scroll restoration, without focusing the first filter.
+            panel.open = !this.mobile.matches;
         };
+        this.sync();
         this.mobile.addEventListener('change', this.sync);
-        this.$nextTick(this.sync);
     },
     destroy() {
         this.mobile.removeEventListener('change', this.sync);
@@ -21,35 +21,57 @@ Alpine.data('filters', () => ({
 Alpine.start();
 
 // Save each visit separately without caching the page or its prices.
-document.addEventListener('htmx:beforeHistoryUpdate', () => {
-    const lists = document.querySelectorAll('.pick-list[data-slider]');
-    if (!lists.length) return;
+const tabSelector = '.chips, .news-links';
+document.addEventListener('htmx:beforeHistoryUpdate', e => {
+    const lists = document.querySelectorAll('[data-slider]');
+    const tabs = document.querySelector(tabSelector);
+    const rememberScroll = lists.length || tabs || document.querySelector('.product-detail');
+    // Don't let Back scroll the outgoing page while HTMX fetches the previous one.
+    history.scrollRestoration = rememberScroll ? 'manual' : 'auto';
+    if (!rememberScroll) return;
     const positions = {};
     for (const list of lists) {
         positions[list.dataset.slider] = list.querySelector('.swiper').swiper?.realIndex ?? 0;
     }
+    // Swiper changes its active index before the outgoing headline leaves the screen.
+    const headline = e.detail.requestConfig?.elt?.closest('.lead-story .swiper-slide');
+    if (headline) positions.headlines = Array.from(headline.parentElement.children).indexOf(headline);
     // Loop mode moves slides in the DOM. Restore the original server order.
     const groups = Array.from(document.querySelectorAll('[data-slider="recommendations"] .swiper-slide'));
     const recommendations = groups.sort((a, b) => a.dataset.swiperSlideIndex - b.dataset.swiperSlideIndex)
         .flatMap(group => Array.from(group.querySelectorAll('.pick'), pick => pick.dataset.productId)).join(',');
-    const productSliders = { positions, recommendations, scroll: window.scrollY };
-    history.replaceState({ ...history.state, productSliders }, '');
+    const pageView = {
+        positions, recommendations, scroll: window.scrollY, tabsLeft: tabs?.scrollLeft,
+        ticker: document.querySelector('.ticker')?.dataset.articleId,
+    };
+    if (tabs?.classList.contains('featured-tabs')) pageView.group = Alpine.$data(tabs).group;
+    history.replaceState({ ...history.state, pageView }, '');
 });
 
 // HTMX replaces history.state before fetching the page on Back/Forward.
-let restoringSliders;
+let restoringView;
 window.addEventListener('popstate', e => {
-    restoringSliders = e.state?.productSliders;
+    restoringView = e.state?.pageView;
 }, { capture: true });
 document.addEventListener('htmx:historyCacheMiss', e => {
-    const saved = restoringSliders;
+    const saved = restoringView;
     if (!saved) return;
-    restoringSliders = null;
-    history.replaceState({ ...history.state, productSliders: saved }, '');
-    e.detail.swapSpec.scroll = saved.scroll;
+    restoringView = null;
+    history.replaceState({ ...history.state, pageView: saved }, '');
     if (saved.recommendations) {
         e.detail.xhr.setRequestHeader('X-Recommended-Products', saved.recommendations);
     }
+    if (saved.ticker) e.detail.xhr.setRequestHeader('X-Featured-Article', saved.ticker);
+});
+document.addEventListener('htmx:historyRestore', () => {
+    if (history.scrollRestoration !== 'manual') return;
+    const saved = history.state?.pageView;
+    // Alpine must show the selected group before we restore the scroll position.
+    requestAnimationFrame(() => {
+        const tabs = document.querySelector(tabSelector);
+        if (tabs) tabs.scrollLeft = saved?.tabsLeft ?? 0;
+        window.scrollTo(0, saved?.scroll ?? 0);
+    });
 });
 
 // Mouse drags use the same slide positions as Swiper's touch and arrow controls.
@@ -147,6 +169,8 @@ function initSliders(root, positions = {}) {
             modules: loopProducts ? [Navigation, A11y, Mousewheel] : [Navigation, A11y],
             initialSlide: Math.min(positions[section.dataset.slider] ?? 0, lastSlide),
             rewind: !products,
+            // Let WebKit deliver taps on headline links while Swiper handles swipes.
+            touchStartPreventDefault: products || !matchMedia('(pointer: coarse)').matches,
             speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
             ...(loopProducts && {
                 loop: true,
@@ -193,7 +217,7 @@ document.addEventListener('htmx:afterSwap', e => {
         node.textContent = '';
         notify(message);
     } else {
-        initSliders(node, history.state?.productSliders?.positions);
+        initSliders(node, history.state?.pageView?.positions);
     }
 });
 document.addEventListener('htmx:responseError', e => {
