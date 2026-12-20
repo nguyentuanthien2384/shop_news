@@ -82,28 +82,28 @@ class ShopTests(TestCase):
                     self.assertEqual(self.client.get(url).status_code, 200)
         for url in [
             "/",
-            "/cua-hang.html",
-            "/gio-hang.html",
-            "/lien-he.html",
-            "/kiem-tra-don-hang.html",
+            "/cua-hang/",
+            "/gio-hang/",
+            "/lien-he/",
+            "/kiem-tra-don-hang/",
             "/cam-nang/",
-            "/gioi-thieu.html",
-            "/cam-nang/tim-kiem.html",
+            "/gioi-thieu/",
+            "/cam-nang/tim-kiem/",
             "/admin/login/",
         ]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
-        self.assertRedirects(self.client.get("/news/contact.html"), "/lien-he.html")
+        self.assertRedirects(self.client.get("/news/contact.html"), "/lien-he/", status_code=301)
         self.assertContains(
             self.client.get("/"), Article.objects.latest("publish_date").get_absolute_url()
         )
 
     def test_old_links_preserve_search_and_pagination(self):
         for old, new in [
-            ("/shop.html?page=2&order=price", "/cua-hang.html?page=2&order=price"),
+            ("/shop.html?page=2&order=price", "/cua-hang/?page=2&order=price"),
             ("/news/", "/cam-nang/"),
-            ("/news/about.html", "/gioi-thieu.html"),
-            ("/news/search.html?keyword=sen", "/cam-nang/tim-kiem.html?keyword=sen"),
-            ("/news/cham-soc-cay.html", "/cam-nang/cham-soc-cay.html"),
+            ("/news/about.html", "/gioi-thieu/"),
+            ("/news/search.html?keyword=sen", "/cam-nang/tim-kiem/?keyword=sen"),
+            ("/news/cham-soc-cay.html", "/cam-nang/cham-soc-cay/"),
         ]:
             self.assertRedirects(self.client.get(old), new, status_code=301)
 
@@ -115,7 +115,7 @@ class ShopTests(TestCase):
         store.email = "garden@example.invalid"
         store.hours = "Thứ hai đến thứ sáu"
         store.save()
-        for path in ["/", "/cua-hang.html", "/cam-nang/", "/gioi-thieu.html", "/lien-he.html"]:
+        for path in ["/", "/cua-hang/", "/cam-nang/", "/gioi-thieu/", "/lien-he/"]:
             with self.subTest(path=path):
                 page = self.client.get(path)
                 self.assertContains(page, "Vườn Nhỏ</title>")
@@ -126,7 +126,7 @@ class ShopTests(TestCase):
                 self.assertNotContains(page, "ZendVN")
                 self.assertNotContains(page, 'name="description" content="None')
                 self.assertContains(page, f'rel="canonical" href="http://testserver{path}"')
-        self.client.post("/lien-he.html", {**self.customer, "message": "Hỏi về cây"})
+        self.client.post("/lien-he/", {**self.customer, "message": "Hỏi về cây"})
         self.assertIn(store.name, mail.outbox[0].subject)
 
     def test_consultation_defaults_only_for_valid_product(self):
@@ -148,7 +148,7 @@ class ShopTests(TestCase):
 
     def test_catalog_filters(self):
         response = self.client.get(
-            "/cua-hang.html", {"minPrice": 70000, "maxPrice": 300000, "order": "price", "planting": "1"}
+            "/cua-hang/", {"minPrice": 70000, "maxPrice": 300000, "order": "price", "planting": "1"}
         )
         products = response.context["items_product"]
         prices = [product.price_real for product in products]
@@ -156,19 +156,19 @@ class ShopTests(TestCase):
         self.assertEqual(prices, sorted(prices))
         self.assertTrue(all(70000 <= price <= 300000 for price in prices))
         self.assertTrue(all(item.planting_methods.filter(pk=1).exists() for item in products))
-        self.assertEqual(self.client.get("/cua-hang.html?page=2").context["items_product"].number, 2)
-        self.assertContains(self.client.get("/cua-hang.html?keyword=Vạn"), "highlight")
+        self.assertEqual(self.client.get("/cua-hang/?page=2").context["items_product"].number, 2)
+        self.assertContains(self.client.get("/cua-hang/?keyword=Vạn"), "highlight")
         self.assertEqual(
-            self.client.get("/cua-hang.html?minPrice=x&maxPrice=-1&planting=x").status_code, 200
+            self.client.get("/cua-hang/?minPrice=x&maxPrice=-1&planting=x").status_code, 200
         )
         self.assertEqual(format_currency_vietnam(3456000), "3.456.000đ")
 
     def test_cart(self):
-        self.assertRedirects(self.client.get("/thanh-toan.html"), "/gio-hang.html")
+        self.assertRedirects(self.client.get("/thanh-toan/"), "/gio-hang/")
         self.add()
-        self.assertContains(self.client.get("/gio-hang.html"), "380.000đ")
+        self.assertContains(self.client.get("/gio-hang/"), "380.000đ")
         for action, number in [("increase", 3), ("decrease", 2), ("delete", 0)]:
-            self.client.post("/cap-nhat-gio-hang.html", {"productId": "22", "action": action})
+            self.client.post("/cap-nhat-gio-hang/", {"productId": "22", "action": action})
             self.assertEqual(self.client.session["cart"].get("22", 0), number)
 
     def test_invalid_or_removed_items(self):
@@ -177,12 +177,12 @@ class ShopTests(TestCase):
             self.assertFalse(self.client.session.get("cart"))
         self.add()
         Product.objects.filter(pk=22).update(status="draft")
-        self.assertRedirects(self.client.get("/thanh-toan.html"), "/gio-hang.html")
+        self.assertRedirects(self.client.get("/thanh-toan/"), "/gio-hang/")
         self.assertFalse(self.client.session.get("cart"))
         self.assertEqual(self.add().status_code, 404)
-        self.assertEqual(self.client.get("/cap-nhat-gio-hang.html").status_code, 405)
+        self.assertEqual(self.client.get("/cap-nhat-gio-hang/").status_code, 405)
         self.assertEqual(
-            Client(enforce_csrf_checks=True).post("/them-vao-gio-hang.html").status_code, 403
+            Client(enforce_csrf_checks=True).post("/them-vao-gio-hang/").status_code, 403
         )
 
     def test_checkout_order_mail_lookup(self):
@@ -195,14 +195,14 @@ class ShopTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn(order.code, mail.outbox[0].body)
         self.assertIn("380.000đ", mail.outbox[0].body)
-        lookup = self.client.post("/kiem-tra-don-hang.html", {"code": order.code.lower()})
+        lookup = self.client.post("/kiem-tra-don-hang/", {"code": order.code.lower()})
         self.assertContains(lookup, "Chờ Xác Nhận")
         self.assertContains(lookup, "Hà Nội")
-        other = Client().post("/kiem-tra-don-hang.html", {"code": order.code})
+        other = Client().post("/kiem-tra-don-hang/", {"code": order.code})
         self.assertContains(other, "Chờ Xác Nhận")
         self.assertNotContains(other, "Hà Nội")
         self.assertContains(
-            self.client.post("/kiem-tra-don-hang.html", {"code": "0"}), "Không tìm thấy"
+            self.client.post("/kiem-tra-don-hang/", {"code": "0"}), "Không tìm thấy"
         )
 
     def test_order_rollback(self):
@@ -211,13 +211,13 @@ class ShopTests(TestCase):
             patch.object(OrderItem.objects, "bulk_create", side_effect=IntegrityError),
             self.assertRaises(IntegrityError),
         ):
-            self.client.post("/thanh-toan.html", {**self.customer, "address": "Hà Nội"})
+            self.client.post("/thanh-toan/", {**self.customer, "address": "Hà Nội"})
         self.assertFalse(Order.objects.exists())
         self.assertTrue(self.client.session.get("cart"))
 
     def test_invalid_checkout(self):
         self.add()
-        response = self.client.post("/thanh-toan.html", {"name": "Thử", "email": "abc"})
+        response = self.client.post("/thanh-toan/", {"name": "Thử", "email": "abc"})
         self.assertTrue(response.context["form"].errors)
         self.assertFalse(Order.objects.exists())
         self.assertTrue(self.client.session.get("cart"))
@@ -231,7 +231,7 @@ class ShopTests(TestCase):
 
     def test_contact(self):
         response = self.client.post(
-            "/lien-he.html", {**self.customer, "message": "Xin chào <An>"}, follow=True
+            "/lien-he/", {**self.customer, "message": "Xin chào <An>"}, follow=True
         )
         self.assertContains(response, "Cảm ơn bạn đã liên hệ")
         self.assertFalse(Contact.objects.get().contacted)

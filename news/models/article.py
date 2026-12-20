@@ -3,6 +3,7 @@ from django.urls import reverse
 from django.utils import timezone
 from tinymce.models import HTMLField
 
+from mysite.slugs import SlugModel
 from news.custom_field import CustomBooleanField
 from news.define import (
     APP_VALUE_STATUS_ACTIVE,
@@ -15,9 +16,7 @@ from news.helpers import get_file_path
 from .category import Category
 
 
-class Article(models.Model):
-    name = models.CharField(unique=True, max_length=100)
-    slug = models.SlugField(unique=True, max_length=100)
+class Article(SlugModel):
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )
@@ -33,7 +32,7 @@ class Article(models.Model):
 
     @classmethod
     def published(cls):
-        return cls.objects.filter(
+        return cls.objects.select_related("category").filter(
             status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE,
             publish_date__lte=timezone.now(),
         ).order_by("-publish_date", "-pk")
@@ -44,8 +43,5 @@ class Article(models.Model):
         ]
         verbose_name_plural = TABLE_ARTICLE_SHOW
 
-    def __str__(self):
-        return self.name
-
     def get_absolute_url(self):
-        return reverse("article", kwargs={"article_slug": self.slug, "article_id": self.id})
+        return reverse("article", kwargs={"category_slug": self.category.slug, "article_slug": self.slug})

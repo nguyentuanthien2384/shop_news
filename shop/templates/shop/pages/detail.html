@@ -35,7 +35,7 @@
         <ul class="perks">
             <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
             <li>{% icon "truck" %} Giao trong vòng 3 ngày từ ngày đặt</li>
-            <li>{% icon "headphones" %} <a class="text-link" href="{% url 'shop:contact' %}?product={{ item.pk }}">Tư vấn về {{ item.name }} {% icon "arrow-right" 16 %}</a></li>
+            <li>{% icon "headphones" %} <a class="text-link" href="{% url 'shop:contact' %}?cay={{ item.slug }}">Tư vấn về {{ item.name }} {% icon "arrow-right" 16 %}</a></li>
         </ul>
     </div>
 </section>

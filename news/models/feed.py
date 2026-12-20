@@ -3,6 +3,7 @@ from django.core.validators import URLValidator
 from django.db import models
 from django.urls import reverse
 
+from mysite.slugs import SlugModel
 from news.define import (
     APP_VALUE_STATUS_CHOICES,
     APP_VALUE_STATUS_DEFAULT,
@@ -10,9 +11,7 @@ from news.define import (
 )
 
 
-class Feed(models.Model):
-    name = models.CharField(unique=True, max_length=100)
-    slug = models.SlugField(unique=True, max_length=100)
+class Feed(SlugModel):
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )
@@ -28,9 +27,6 @@ class Feed(models.Model):
             URLValidator(schemes=["http", "https"])(self.link)
         except ValidationError as error:
             raise ValidationError({"link": "Hãy nhập địa chỉ RSS bắt đầu bằng http hoặc https."}) from error
-
-    def __str__(self):
-        return self.name
 
     def get_absolute_url(self):
         return reverse("feed", kwargs={"feed_slug": self.slug})

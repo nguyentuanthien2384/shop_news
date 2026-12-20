@@ -1,5 +1,6 @@
 from django.urls import path, re_path
-from django.views.generic import RedirectView
+
+from mysite.redirects import old_page
 
 from .views import accounts, cart, catalog, orders
 
@@ -7,44 +8,47 @@ app_name = "shop"
 
 urlpatterns = [
     path("", catalog.index, name="index"),
-    path("ho-so-ca-nhan.html", accounts.profile, name="profile"),
-    path("lich-su-mua-hang.html", orders.order_history, name="order_history"),
-    path("san-pham-yeu-thich.html", catalog.favorites, name="favorites"),
-    path("cap-nhat-yeu-thich.html", catalog.update_favorite, name="update_favorite"),
-    path("dang-ky.html", accounts.register, name="register"),
-    path("dang-nhap.html", accounts.CustomerLoginView.as_view(), name="login"),
-    path("dang-xuat.html", accounts.CustomerLogoutView.as_view(), name="logout"),
-    path("quen-mat-khau.html", accounts.CustomerPasswordResetView.as_view(), name="password_reset"),
-    path(
-        "kiem-tra-email.html",
-        accounts.CustomerPasswordResetDoneView.as_view(),
-        name="password_reset_done",
-    ),
+    path("san-pham/<slug:product_slug>/", catalog.product, name="product"),
+    path("cua-hang/<slug:category_slug>/", catalog.category, name="category"),
     path(
         "dat-lai-mat-khau/<uidb64>/<token>/",
         accounts.CustomerPasswordResetConfirmView.as_view(),
         name="password_reset_confirm",
     ),
-    path(
-        "da-doi-mat-khau.html",
-        accounts.CustomerPasswordResetCompleteView.as_view(),
-        name="password_reset_complete",
-    ),
+]
+
+# Khai báo mỗi trang một lần cho cả đường dẫn chính và chuyển hướng từ .html.
+pages = [
+    ("cua-hang", catalog.category, "shop"),
+    ("gioi-thieu", catalog.about, "about"),
+    ("lien-he", orders.contact, "contact"),
+    ("ho-so-ca-nhan", accounts.profile, "profile"),
+    ("lich-su-mua-hang", orders.order_history, "order_history"),
+    ("san-pham-yeu-thich", catalog.favorites, "favorites"),
+    ("cap-nhat-yeu-thich", catalog.update_favorite, "update_favorite"),
+    ("dang-ky", accounts.register, "register"),
+    ("dang-nhap", accounts.CustomerLoginView.as_view(), "login"),
+    ("dang-xuat", accounts.CustomerLogoutView.as_view(), "logout"),
+    ("quen-mat-khau", accounts.CustomerPasswordResetView.as_view(), "password_reset"),
+    ("kiem-tra-email", accounts.CustomerPasswordResetDoneView.as_view(), "password_reset_done"),
+    ("da-doi-mat-khau", accounts.CustomerPasswordResetCompleteView.as_view(), "password_reset_complete"),
+    ("them-vao-gio-hang", cart.add_to_cart, "add_to_cart"),
+    ("cap-nhat-gio-hang", cart.update_cart, "update_cart"),
+    ("ma-giam-gia", cart.update_coupon, "update_coupon"),
+    ("gio-hang", cart.cart, "cart"),
+    ("thanh-toan", orders.checkout, "checkout"),
+    ("thong-bao", orders.success, "success"),
+    ("kiem-tra-don-hang", orders.check_order, "check_order"),
+]
+for slug, view, name in pages:
+    urlpatterns.append(path(f"{slug}/", view, name=name))
+    urlpatterns.append(path(f"{slug}.html", old_page, {"target": f"shop:{name}"}))
+
+urlpatterns += [
+    path("shop.html", old_page, {"target": "shop:shop"}),
     re_path(
         r"^(?P<product_slug>[\w-]+)-a(?P<product_id>[0-9]{1,18})\.html$",
-        catalog.product,
-        name="product",
+        catalog.old_product,
     ),
-    path("them-vao-gio-hang.html", cart.add_to_cart, name="add_to_cart"),
-    path("cap-nhat-gio-hang.html", cart.update_cart, name="update_cart"),
-    path("ma-giam-gia.html", cart.update_coupon, name="update_coupon"),
-    path("gio-hang.html", cart.cart, name="cart"),
-    path("thanh-toan.html", orders.checkout, name="checkout"),
-    path("thong-bao.html", orders.success, name="success"),
-    path("cua-hang.html", catalog.category, name="shop"),
-    path("shop.html", RedirectView.as_view(pattern_name="shop:shop", permanent=True, query_string=True)),
-    path("gioi-thieu.html", catalog.about, name="about"),
-    path("lien-he.html", orders.contact, name="contact"),
-    path("kiem-tra-don-hang.html", orders.check_order, name="check_order"),
-    path("<slug:category_slug>.html", catalog.category, name="category"),
+    path("<slug:category_slug>.html", catalog.old_category),
 ]

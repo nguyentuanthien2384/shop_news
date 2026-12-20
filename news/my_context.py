@@ -46,7 +46,7 @@ def items_feed_sidebar_menu(request):
 
 
 def items_article_sidebar_recent(request):
-    skip_slug = get_skip_slug_article(request.path)
+    skip_slug = get_skip_slug_article(request)
 
     items_article_sidebar_recent = (
         Article.published()
@@ -57,7 +57,7 @@ def items_article_sidebar_recent(request):
 
 
 def items_article_footer_random(request):
-    skip_slug = get_skip_slug_article(request.path)
+    skip_slug = get_skip_slug_article(request)
 
     items_article_footer_random = (
         Article.published()
@@ -69,7 +69,7 @@ def items_article_footer_random(request):
 
 
 def items_article_header_trending(request):
-    skip_slug = get_skip_slug_article(request.path)
+    skip_slug = get_skip_slug_article(request)
 
     items_article_header_trending = (
         Article.published()

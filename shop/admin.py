@@ -4,6 +4,7 @@ from django.db.models import F
 from django.http.request import HttpRequest
 from django.utils.html import format_html
 
+from mysite.admin import SlugAdmin
 from mysite.forms import AdminImageField
 
 from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
@@ -23,7 +24,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         return False
 
 
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(SlugAdmin):
     list_display = ("name", "status", "is_homepage", "ordering")
     list_filter = ["is_homepage", "status"]
     search_fields = ["name"]
@@ -33,7 +34,7 @@ class CategoryAdmin(admin.ModelAdmin):
         css = ADMIN_SRC_CSS
 
 
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(SlugAdmin):
     formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
     list_display = (
         "display_image",

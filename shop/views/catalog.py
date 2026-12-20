@@ -10,6 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
 
+from mysite.redirects import moved
 from news.models import Article
 
 from shop.decorators import customer_required
@@ -143,7 +144,7 @@ def index(request):
             "title_page": "Trang chủ · Cây cảnh cho nhà và văn phòng",
             "description": "Chọn cây cảnh cho góc làm việc, ban công và sân vườn. Khám phá cây mới về và cẩm nang chăm sóc cây tại nhà.",
             "favorite_ids": favorite_ids(request),
-            "latest_articles": Article.published().select_related("category")[:3],
+            "latest_articles": Article.published()[:3],
             "items_product_latest": items_product_latest,
             "items_product_hot": items_product_hot,
             "items_product_random": items_product_random,
@@ -152,12 +153,20 @@ def index(request):
     )
 
 
+def old_product(request, product_slug, product_id):
+    item = get_object_or_404(products(), pk=product_id, slug=product_slug)
+    return moved(request, item.get_absolute_url())
+
+
+def old_category(request, category_slug):
+    item = get_object_or_404(Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE)
+    return moved(request, item.get_absolute_url())
+
+
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
-def product(request, product_slug, product_id):
-    item_product = get_object_or_404(
-        products().select_related("category"), id=product_id, slug=product_slug
-    )
+def product(request, product_slug):
+    item_product = get_object_or_404(products().select_related("category"), slug=product_slug)
     review_form = None
     if is_customer(request.user):
         own_review = item_product.reviews.filter(customer=request.user).first()
@@ -183,7 +192,7 @@ def product(request, product_slug, product_id):
         products()
         .filter(category_id=item_product.category_id)
         .order_by("-id")
-        .exclude(id=product_id)[:SETTING_PRODUCT_TOTAL_ITEMS_RELATED]
+        .exclude(pk=item_product.pk)[:SETTING_PRODUCT_TOTAL_ITEMS_RELATED]
     )
 
     return render(
@@ -193,7 +202,7 @@ def product(request, product_slug, product_id):
             "title_page": item_product.name,
             "favorite_ids": favorite_ids(request),
             "item_product": item_product,
-            "guides": Article.published().filter(products=item_product).select_related("category")[:3],
+            "guides": Article.published().filter(products=item_product)[:3],
             "items_product_related": items_product_related,
             "review_form": review_form,
             "reviews": review_page,
@@ -203,10 +212,10 @@ def product(request, product_slug, product_id):
 
 
 @vary_on_headers("HX-Target")
-def category(request, category_slug="shop"):
+def category(request, category_slug=None):
     item_category = None
 
-    if category_slug != "shop":
+    if category_slug:
         item_category = get_object_or_404(
             Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE
         )

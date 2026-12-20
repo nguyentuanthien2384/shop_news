@@ -87,7 +87,7 @@ class CatalogFragmentTests(TestCase):
         url = reverse("shop:shop")
         headers = {"HX-Request": "true", "HX-Target": "product-suggestions"}
         response = self.client.get(url, {"keyword": "Vạn"}, headers=headers)
-        self.assertContains(response, "/cay-van-loc-a22.html")
+        self.assertContains(response, "/san-pham/cay-van-loc/")
         self.assertContains(response, 'class="highlight"')
         self.assertNotContains(response, "<html")
         self.assertIn("HX-Target", response.headers["Vary"])
@@ -110,7 +110,7 @@ class CatalogFragmentTests(TestCase):
         self.assertEqual(list(full.context["items_product"]), list(response.context["items_product"]))
 
     def test_navigation_uses_the_same_base_for_both_themes(self):
-        for url in ["/", "/cua-hang.html", "/cam-nang/", "/cam-nang/tim-kiem.html"]:
+        for url in ["/", "/cua-hang/", "/cam-nang/", "/cam-nang/tim-kiem/"]:
             with self.subTest(url=url):
                 page = self.client.get(url)
                 self.assertTemplateUsed(page, "base.html")

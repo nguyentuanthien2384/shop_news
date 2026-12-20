@@ -17,9 +17,9 @@ class NewsTests(TestCase):
     fixtures = ["demo.json"]
 
     def test_search_and_pagination(self):
-        self.assertContains(self.client.get("/cam-nang/tim-kiem.html", {"keyword": "Lưỡi Hổ"}), "highlight")
+        self.assertContains(self.client.get("/cam-nang/tim-kiem/", {"keyword": "Lưỡi Hổ"}), "highlight")
         self.assertEqual(
-            self.client.get("/cam-nang/tim-kiem.html?page=2").context["items_article"].number, 2
+            self.client.get("/cam-nang/tim-kiem/?page=2").context["items_article"].number, 2
         )
         self.assertEqual(
             str(highlight("<a> & b", "b")), '&lt;a&gt; &amp; <span class="highlight">b</span>'
@@ -43,7 +43,7 @@ class NewsTests(TestCase):
         plant.category.status = "draft"
         plant.category.save()
         self.assertNotContains(self.client.get(guide.get_absolute_url()), plant.get_absolute_url())
-        self.assertNotContains(self.client.get("/lien-he.html?product=28"), plant.name)
+        self.assertNotContains(self.client.get("/lien-he/?product=28"), plant.name)
         plant.category.status = "published"
         plant.category.save()
         guide.publish_date = timezone.now() + timedelta(days=1)
@@ -65,8 +65,8 @@ class NewsTests(TestCase):
         for url in [
             "/",
             "/cam-nang/",
-            "/news/tin-tuc-tong-hop-vnexpress.html",
-            "/news/tin-tuc-tong-hop-thanh-nien.html",
+            "/news/nguon/vnexpress/",
+            "/news/nguon/thanh-nien/",
         ]:
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
@@ -78,7 +78,7 @@ class NewsTests(TestCase):
     @patch("requests.get", side_effect=requests.Timeout)
     def test_timeout_fallback(self, get):
         cache.clear()
-        response = self.client.get("/news/tin-tuc-tong-hop-vnexpress.html")
+        response = self.client.get("/news/nguon/vnexpress/")
         self.assertContains(response, "Dữ liệu mẫu")
         self.assertTrue(get.called)
         cache.clear()

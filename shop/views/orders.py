@@ -129,9 +129,11 @@ def success(request):
 
 def contact(request):
     initial = {}
+    plant_slug = request.GET.get("cay", "")
     product_id = numeric(request.GET.get("product", ""), 18)
-    if request.method == "GET" and product_id:
-        plant = products().filter(pk=product_id).first()
+    if request.method == "GET" and (plant_slug or product_id):
+        lookup = {"slug": plant_slug} if plant_slug else {"pk": product_id}
+        plant = products().filter(**lookup).first()
         if plant:
             initial["message"] = f"Mình cần tư vấn về {plant.name}. "
     form = ContactForm(request.POST if request.method == "POST" else None, initial=initial)

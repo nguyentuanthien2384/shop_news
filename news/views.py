@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
 
+from mysite.redirects import moved
 from shop.views.catalog import favorite_ids, products
 
 from .define import (
@@ -18,7 +19,7 @@ from .models import Article, Category, Feed
 
 
 def index(request):
-    items_article_special = Article.published().select_related("category").filter(special=True)[
+    items_article_special = Article.published().filter(special=True)[
         :SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL
     ]
 
@@ -61,10 +62,21 @@ def category(request, category_slug):
     )
 
 
-def article(request, article_slug, article_id):
-    item_article = get_object_or_404(
-        Article.published().select_related("category"), id=article_id, slug=article_slug
-    )
+def old_category(request, category_slug):
+    item = get_object_or_404(Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE)
+    return moved(request, item.get_absolute_url())
+
+
+def old_article(request, article_slug, article_id):
+    item = get_object_or_404(Article.published(), pk=article_id, slug=article_slug)
+    return moved(request, item.get_absolute_url())
+
+
+def article(request, category_slug, article_slug):
+    item_article = get_object_or_404(Article.published(), slug=article_slug)
+    # Bài đã chuyển chuyên mục vẫn mở được từ liên kết đã chia sẻ.
+    if category_slug != item_article.category.slug:
+        return moved(request, item_article.get_absolute_url())
     items_article_related = Article.published().filter(category=item_article.category).exclude(
         pk=item_article.pk
     )[:SETTING_ARTICLE_TOTAL_ITEMS_RELATED]
