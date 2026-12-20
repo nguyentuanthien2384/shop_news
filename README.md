@@ -1,6 +1,6 @@
 # ShopNews
 
-A Vietnamese plant store and news site built with Django 5.2, Tailwind CSS 4, HTMX and Alpine.js. Customers can search the catalog, save plants, place an order and follow its progress. Staff use Django Admin to manage orders and contacts. Editors publish news in the same project.
+A Vietnamese plant store and care guide built with Django 5.2, Tailwind CSS 4, HTMX and Alpine.js. Customers can search the catalog, save plants, place an order and follow its progress. Staff use Django Admin to manage orders and contacts. Editors link plant guides to products in the same project.
 
 [Tiếng Việt](README.vi.md) · [Database diagrams](docs/database.md) · [Deployment guide](docs/deployment.md) · [Test workflow](.github/workflows/tests.yml)
 
@@ -14,7 +14,7 @@ From the repository root, start Docker Desktop or Docker Engine with Compose and
 docker compose up -d --build
 ```
 
-Open the [store](http://127.0.0.1:8001/), [catalog](http://127.0.0.1:8001/shop.html) or [news](http://127.0.0.1:8001/news/). The first start applies migrations and loads 58 products and 15 articles. Allow a few seconds for Django to start after the build.
+Open the [store](http://127.0.0.1:8001/), [catalog](http://127.0.0.1:8001/cua-hang.html) or [plant guides](http://127.0.0.1:8001/cam-nang/). The first start applies migrations and loads 58 products and 18 plant guides. Allow a few seconds for Django to start after the build.
 
 | Task | Command |
 | --- | --- |
@@ -44,6 +44,8 @@ python3.12 start.py
 
 Open [the store on port 8000](http://127.0.0.1:8000/). To create a local administrator, run `TAO-ADMIN.bat` on Windows or `python3.12 start.py --admin` on macOS or Linux.
 
+Use **Thông tin cửa hàng** in Django Admin to update the store name, logo, phone, public email, address and opening hours. Select **Cây liên quan** on each article to link it to plants in both directions. For an existing demo with the four original news categories, run `python manage.py init_demo --guides` after migrating. This backs up the database and archives the old categories. See the [Vietnamese guide](README.vi.md#quản-lý-cửa-hàng-và-cẩm-nang) for Docker volumes.
+
 ## Walk through an order
 
 1. Search for **Vạn Lộc**. The homepage shows suggestions as you type. On the catalog page, typing filters the product grid.
@@ -72,13 +74,13 @@ Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed 
 | Checkout | The [session cart](shop/cart.py) stores product IDs, quantities and an optional coupon code. [Order views](shop/views/orders.py) deduct stock and save the order and items together. |
 | Accounts | [Django authentication](shop/views/accounts.py) supports sign-up, sign-in, password reset and delivery profiles. |
 | Staff | [The staff group](shop/management/commands/setup_shop_staff.py) can view products, process orders and respond to contacts. Assign it to a staff user in Django Admin. |
-| News | [News views](news/views.py) handle dated articles, categories, search and optional RSS feeds. |
+| Plant guides | [Guide views](news/views.py) handle publication dates, topics, search and related plants. |
 
-![News homepage with featured articles, category navigation and a sports section](docs/screenshots/news.jpg)
+![Plant guides with featured articles and topic navigation](docs/screenshots/news.jpg)
 
 ### Frontend development
 
-[Store on mobile](docs/screenshots/shop-mobile.jpg) · [News on mobile](docs/screenshots/news-mobile.jpg)
+[Store on mobile](docs/screenshots/shop-mobile.jpg) · [Guides on mobile](docs/screenshots/news-mobile.jpg)
 
 Python and Docker use the checked-in assets. To change styles, JavaScript or Tailwind classes, run `npm ci` with Node.js 22 or later and edit [frontend](frontend) and the Django templates. Run `npm run build` and include the updated `static/site.css`, `static/site.js` and `static/ui/` files. These include local fonts, a Lucide sprite, Alpine.js and Swiper.
 
@@ -89,7 +91,7 @@ After Python setup, run `npx playwright install chromium` and `npm test` to exer
 Local defaults use SQLite, console email and bundled sample content. For native development, copy [`.env.example`](.env.example) to `.env` and restart the server after changing values. Keep keys, local databases and customer information out of Git.
 
 - Set `DJANGO_DEBUG_TOOLBAR=1` for local SQL inspection with the Python launcher. With the included data, prefetching reduced the product admin page from **64 queries to 7**. See the [query tests](shop/test_queries.py).
-- Set `LIVE_RSS=1` or `LIVE_PRICES=1` to request live data. Maps and external articles may also use the network.
+- The public guide uses local articles. Only the legacy RSS pages use `LIVE_RSS`. The contact page embeds a map from Google Maps.
 - For MySQL or MariaDB, install [the optional driver](requirements-mysql.txt) and put `mysqldump` or `mariadb-dump`, respectively, on PATH. See the [Vietnamese setup guide](README.vi.md).
 
 ### Database backups

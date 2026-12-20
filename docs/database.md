@@ -126,11 +126,27 @@ erDiagram
 - Each customer and product pair is unique in both `shop_favorite` and `shop_review`. Only visible ratings contribute to the product average.
 - This diagram shows the user fields used by the shop. Django also manages passwords, sessions, groups, permissions and admin logs.
 
-## News and contact forms
+## Plant guides, store settings and contact forms
 
 ```mermaid
 erDiagram
     news_category ||--o{ news_article : groups
+    news_article ||--o{ news_article_products : features
+    shop_product ||--o{ news_article_products : appears_in
+    news_article_products {
+        int id PK
+        int article_id FK
+        int product_id FK
+    }
+    shop_sitesettings {
+        int id PK
+        string name
+        string logo
+        string phone
+        string email
+        string address
+        string hours
+    }
     news_category {
         int id PK
         string name UK

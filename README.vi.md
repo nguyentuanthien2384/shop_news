@@ -1,12 +1,12 @@
-# ShopNews • Cửa hàng cây cảnh và Tin tức
+# ShopNews • Cửa hàng cây cảnh và Cẩm nang
 
-Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị cho hai ứng dụng `shop` và `news`. Bản này phù hợp để học, chạy thử và phát triển tiếp trên máy cá nhân. Dữ liệu lấy từ bộ nguồn khóa học năm 2023.
+Một dự án Django dùng chung cơ sở dữ liệu và trang quản trị cho hai ứng dụng `shop` và `news`. Bản này phù hợp để học, chạy thử và phát triển tiếp trên máy cá nhân. Sản phẩm lấy từ bộ nguồn khóa học năm 2023, kèm bài viết mẫu về cây cảnh.
 
 **Khuyến nghị Python 3.12** (tối thiểu 3.11.5). Sau khi clone kho mã hoặc giải nén ZIP, mở thư mục chứa `manage.py`. Lần đầu cần Internet để cài các gói vào `.venv`. Cấu hình mặc định dùng SQLite, không cần XAMPP, nhập SQL hoặc cấu hình Gmail.
 
 [English](README.md) · [Sơ đồ cơ sở dữ liệu](docs/database.md) · [Hướng dẫn triển khai](docs/deployment.md)
 
-[Cửa hàng trên máy tính](docs/screenshots/storefront.jpg) · [Cửa hàng trên điện thoại](docs/screenshots/shop-mobile.jpg) · [Tin tức trên máy tính](docs/screenshots/news.jpg) · [Tin tức trên điện thoại](docs/screenshots/news-mobile.jpg)
+[Cửa hàng trên máy tính](docs/screenshots/storefront.jpg) · [Cửa hàng trên điện thoại](docs/screenshots/shop-mobile.jpg) · [Cẩm nang trên máy tính](docs/screenshots/news.jpg) · [Cẩm nang trên điện thoại](docs/screenshots/news-mobile.jpg)
 
 ## Chạy nhanh bằng Docker
 
@@ -16,7 +16,7 @@ Mở Docker Desktop rồi chạy lệnh sau trong thư mục chứa `compose.yam
 docker compose up -d --build
 ```
 
-Mở [cửa hàng](http://127.0.0.1:8001/) hoặc [tin tức](http://127.0.0.1:8001/news/). Lần đầu, Docker tạo cơ sở dữ liệu riêng, áp dụng migration và nạp 58 sản phẩm cùng 15 bài viết mẫu. Tài khoản, giỏ hàng và ảnh tải lên của bản Docker được tách riêng với bản chạy Python ở cổng 8000. Các liên kết hướng dẫn bên dưới dùng cổng 8000. Nếu thử trên Docker, thay bằng 8001.
+Mở [cửa hàng](http://127.0.0.1:8001/) hoặc [cẩm nang](http://127.0.0.1:8001/cam-nang/). Lần đầu, Docker tạo cơ sở dữ liệu riêng, áp dụng migration và nạp 58 sản phẩm cùng 18 bài cẩm nang mẫu. Tài khoản, giỏ hàng và ảnh tải lên của bản Docker được tách riêng với bản chạy Python ở cổng 8000. Các liên kết hướng dẫn bên dưới dùng cổng 8000. Nếu thử trên Docker, thay bằng 8001.
 
 | Thao tác | Lệnh |
 | --- | --- |
@@ -31,7 +31,7 @@ Nếu đang học và muốn thấy thay đổi ngay khi sửa mã, dùng cách 
 ## Chạy trên Windows
 
 1. Nhấp đúp `CHAY-WINDOWS.bat`. Chờ đến khi cửa sổ lệnh hiện địa chỉ máy chủ. Giữ cửa sổ này mở.
-2. Mở [cửa hàng](http://127.0.0.1:8000/), [tin tức](http://127.0.0.1:8000/news/) hoặc [danh sách sản phẩm](http://127.0.0.1:8000/shop.html).
+2. Mở [cửa hàng](http://127.0.0.1:8000/), [cẩm nang](http://127.0.0.1:8000/cam-nang/) hoặc [danh sách sản phẩm](http://127.0.0.1:8000/cua-hang.html).
 3. Để quản trị, nhấp đúp `TAO-ADMIN.bat` một lần. Tự đặt tên đăng nhập và mật khẩu. Khi nhập mật khẩu, cửa sổ không hiện ký tự. Đăng nhập tại [trang quản trị](http://127.0.0.1:8000/admin/).
 4. Nhấn Ctrl+C trong cửa sổ máy chủ để dừng. Lần sau chạy lại `CHAY-WINDOWS.bat`.
 
@@ -58,9 +58,19 @@ python3.12 start.py
 
 Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối để tự cài và chạy trang công khai. Lệnh `--setup` dừng sau khi cài đặt và nạp mẫu. Lệnh `--admin` tạo tài khoản mới.
 
+## Quản lý cửa hàng và cẩm nang
+
+[Trang chủ](http://127.0.0.1:8000/) · [Cửa hàng](http://127.0.0.1:8000/cua-hang.html) · [Cẩm nang](http://127.0.0.1:8000/cam-nang/) · [Giới thiệu](http://127.0.0.1:8000/gioi-thieu.html) · [Liên hệ](http://127.0.0.1:8000/lien-he.html)
+
+[Menu máy tính](docs/screenshots/navigation.jpg) và [menu điện thoại](docs/screenshots/navigation-mobile.jpg) dùng chung `templates/navigation.html` với chân trang. Trong Cẩm nang, ô tìm kiếm tra tiêu đề bài viết. Ở bốn mục còn lại, ô này tìm sản phẩm.
+
+- Vào [Thông tin cửa hàng](http://127.0.0.1:8000/admin/shop/sitesettings/) trong Django Admin để sửa tên, logo, hotline, email, địa chỉ và giờ mở cửa. Bản đồ dùng địa chỉ này. Để trống logo để dùng biểu tượng lá. Nếu chưa nhập giờ, trang Liên hệ đề nghị gọi trước. Email công khai và địa chỉ nhận bản sao thư `ADMIN_EMAIL_RECEIVE` là hai thiết lập riêng.
+- Vào [bài viết](http://127.0.0.1:8000/admin/news/article/) và chọn **Cây liên quan**. Mỗi bài có thể gắn với nhiều sản phẩm. Chi tiết cây hiển thị tối đa 3 bài mới nhất đã đến ngày đăng. Bài viết, sản phẩm và danh mục tương ứng phải ở trạng thái **Published**.
+- Khi cập nhật bản mẫu cũ còn 4 chuyên mục tin tổng hợp, chạy `python manage.py migrate` rồi `python manage.py init_demo --guides` một lần trong môi trường dự án. Lệnh kiểm tra dữ liệu, sao lưu, chuyển chuyên mục cũ sang nháp, nạp 5 chuyên mục cùng 18 bài và chuẩn hóa tên danh mục cây. Giá, tồn kho, đơn hàng và tài khoản được giữ nguyên. Bản cài mới tự nạp cẩm nang qua `init_demo`. Nếu dùng Docker với volume ảnh cũ, cần chép thêm thư mục `media/news/images/guides` vào `/app/media/news/images/` của container trước khi chuyển mẫu.
+
 ## Phát triển giao diện
 
-Shop và News dùng chung Django Templates, Tailwind CSS 4, Alpine.js, HTMX, Swiper và biểu tượng Lucide. Các tệp CSS, JavaScript, biểu tượng và phông chữ đã có sẵn trong `static/`. Chạy bằng Python hoặc Docker như hướng dẫn ở trên mà không cần cài Node.js.
+Cửa hàng và Cẩm nang dùng chung Django Templates, Tailwind CSS 4, Alpine.js, HTMX, Swiper và biểu tượng Lucide. Các tệp CSS, JavaScript, biểu tượng và phông chữ đã có sẵn trong `static/`. Chạy bằng Python hoặc Docker như hướng dẫn ở trên mà không cần cài Node.js.
 
 Khi sửa giao diện, dùng Node.js 22 trở lên và chạy `npm ci` ở thư mục gốc lần đầu. Chỉnh mã trong `frontend/` và các thư mục template. Chạy `npm run build` sau khi sửa JavaScript, CSS hoặc thêm lớp Tailwind vào HTML. Lưu kèm thay đổi ở `static/site.css`, `static/site.js` và `static/ui/`. [Banner trang chủ](docs/banner.md) được lưu riêng ở dạng WebP.
 
@@ -85,9 +95,9 @@ HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các 
 | Đăng ký, đăng nhập và quên mật khẩu | `shop/views/accounts.py`, `shop/forms.py`, `shop/templates/shop/pages/account/` |
 | Hồ sơ và thông tin giao hàng | `shop/models/customer_profile.py`, `shop/forms.py`, `shop/views/accounts.py` |
 | Thêm và bỏ yêu thích | `shop/models/favorite.py`, `shop/views/catalog.py`, `shop/templates/shop/pages/share/favorite-button.html` |
-| Xem bài viết, chuyên mục và nguồn tin | `news/views.py` |
+| Xem bài viết, chuyên mục và cây liên quan | `news/views.py` |
 
-Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/shop.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
+Để xem cách HTMX hoạt động, mở công cụ dành cho nhà phát triển của trình duyệt (F12), chọn **Network** rồi mở [danh sách sản phẩm](http://127.0.0.1:8000/cua-hang.html). Gõ “Vạn Lộc” và dừng khoảng 300 ms. Trong mục **Fetch/XHR**, chọn yêu cầu tìm kiếm và xem **Response**. Django chỉ trả về phần danh sách và bộ lọc. Khi bạn mở trực tiếp cùng URL trong tab mới, Django trả về cả trang.
 
 ## Tài khoản khách hàng
 
@@ -138,7 +148,7 @@ Chạy riêng kiểm thử ba chức năng trên Windows bằng `.venv\Scripts\p
 - Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang.html). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
 - Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
 - Vào [Liên hệ](http://127.0.0.1:8000/lien-he.html) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
-- Vào [Tìm bài viết](http://127.0.0.1:8000/news/search.html), tìm từ “Phật”. Từ menu Tin tức có thể quay lại Cửa hàng.
+- Vào [Tìm bài viết](http://127.0.0.1:8000/cam-nang/tim-kiem.html), tìm “Lưỡi Hổ”. Mở bài hướng dẫn tưới, chọn cây ở cuối bài rồi nhấn **Tư vấn về Cây Lưỡi Hổ** để điền sẵn lời nhắn.
 
 ## Phân quyền trong cửa hàng
 
@@ -166,7 +176,7 @@ Dự án dùng tài khoản, nhóm và quyền có sẵn của Django. Trình kh
 
 Lần chạy đầu tạo `.venv/`, `.local-key` và `db.sqlite3`. Lệnh `init_demo` chỉ nạp mẫu nếu các bảng ứng dụng còn trống. Tài khoản quản trị do bạn tự tạo trên từng máy. Khi cần làm lại từ đầu, clone hoặc giải nén sang một thư mục mới.
 
-Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu và ảnh tải lên mới. Kho mã đã chứa 74 ảnh mẫu trong `media/`. Nếu sửa hoặc xóa ảnh mẫu qua quản trị, Git vẫn ghi nhận thay đổi ở các tệp này. Hãy sao lưu cả cơ sở dữ liệu và `media/` trước khi thay đổi.
+Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu và ảnh tải lên mới. Kho mã đã chứa 92 ảnh mẫu trong `media/`. Nếu sửa hoặc xóa ảnh mẫu qua quản trị, Git vẫn ghi nhận thay đổi ở các tệp này. Hãy sao lưu cả cơ sở dữ liệu và `media/` trước khi thay đổi.
 
 **Không nhập tệp SQL cũ vào bản này.** Lịch sử migration Shop trong bản SQL khác với mã nguồn. Dữ liệu ứng dụng đã chuyển sang `fixtures/demo.json`. Dùng cơ sở dữ liệu mới cho lần cài đầu.
 
@@ -204,7 +214,8 @@ Mặc định cứ dùng SQLite. Muốn dùng MariaDB, hãy tạo một cơ sở
 Nếu muốn thay đổi cấu hình, sao chép `.env.example` thành `.env` và khởi động lại máy chủ sau khi sửa.
 
 - `MAIL_MODE=console` chỉ in nội dung thư ra cửa sổ máy chủ. Chỉ dùng dữ liệu giả khi thử. Muốn gửi thật, đặt `MAIL_MODE=smtp` và điền các trường `EMAIL_*`, `DEFAULT_FROM_EMAIL`. Trường `ADMIN_EMAIL_RECEIVE` là địa chỉ nhận bản sao ẩn của thư đặt hàng và liên hệ, có thể bỏ trống. Thư đặt lại mật khẩu chỉ gửi cho khách hàng.
-- `LIVE_RSS=0` dùng tệp mẫu cho VnExpress. Hai nguồn còn lại sẽ báo chưa có tin trực tuyến. Đặt `LIVE_RSS=1` để thử tải RSS. Đặt `LIVE_PRICES=1` nếu cần hai bảng giá từ dịch vụ ngoài ở `news/define.py`. Khi nguồn không trả về dữ liệu hợp lệ, bảng giá được ẩn.
+- Cẩm nang sử dụng bài viết trong Django. Các trang RSS cũ vẫn mở được bằng đường dẫn trực tiếp, với dữ liệu mẫu VnExpress khi `LIVE_RSS=0`. Cẩm nang không gọi dịch vụ giá vàng hoặc tiền điện tử.
+
 - Bản đồ Google và liên kết tới báo gốc phụ thuộc mạng. Phông chữ Be Vietnam Pro và Lora được phục vụ từ máy chủ Django khi chạy cục bộ.
 
 ## Phát triển và kiểm thử
@@ -226,15 +237,7 @@ Lệnh cuối bật tự tải lại khi sửa mã. Khi kiểm thử với MySQL
 
 Trình khởi động cài `requirements-dev.txt`, bao gồm [Django Debug Toolbar](https://django-debug-toolbar.readthedocs.io/en/stable/installation.html). Để xem số truy vấn, đặt `DJANGO_DEBUG=1` và `DJANGO_DEBUG_TOOLBAR=1` trong `.env`, khởi động lại rồi mở trực tiếp trang cần đo tại `127.0.0.1`. Chọn mục **SQL**. Khi dùng xong, đặt lại `DJANGO_DEBUG_TOOLBAR=0` rồi khởi động lại. Thanh công cụ chỉ dành cho máy cá nhân.
 
-Với dữ liệu mẫu SQLite, các lần mở trực tiếp trang cho kết quả dưới đây. Mỗi lần đo dùng cùng dữ liệu và tắt thanh công cụ.
-
-| Trang | Số truy vấn trước | Số truy vấn sau |
-| --- | ---: | ---: |
-| Trang chủ cửa hàng | 12 | 7 |
-| Trang chủ tin tức | 10 | 8 |
-| Chi tiết Cây Vạn Lộc | 4 | 3 |
-| Giỏ hàng hoặc thanh toán với một sản phẩm | 4 | 3 |
-| Quản trị danh sách 58 sản phẩm | 64 | 7 |
+Với SQLite mẫu, khách chưa đăng nhập và giỏ trống, số truy vấn khi mở trực tiếp Trang chủ là 9, Cửa hàng là 8, Cẩm nang là 8, Giới thiệu và Liên hệ mỗi trang là 3.
 
 Trong `shop/admin.py`, `select_related("category")` lấy danh mục cùng sản phẩm. `prefetch_related("planting_methods")` lấy các phương pháp trồng cho cả danh sách trong một truy vấn. Xem `shop/test_queries.py` để biết cách đếm và kiểm tra truy vấn.
 
