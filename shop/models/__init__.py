@@ -6,8 +6,9 @@ from .order import Order
 from .order_item import OrderItem
 from .planting_method import PlantingMethod
 from .product import Product
+from .review import Review
 
 __all__ = [
     "Category", "Product", "PlantingMethod", "Contact", "Order", "OrderItem",
-    "CustomerProfile", "Favorite",
+    "CustomerProfile", "Favorite", "Review",
 ]

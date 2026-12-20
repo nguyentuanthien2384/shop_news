@@ -102,6 +102,10 @@ Sau khi đăng nhập, bạn có thể thử lần lượt ba mục ở đầu t
 - Chọn **Đơn mua** để xem [Lịch sử mua hàng](http://127.0.0.1:8000/lich-su-mua-hang.html). Mỗi đơn hiển thị mã, ngày đặt, trạng thái, số lượng, đơn giá lúc đặt và tổng tiền. Mở **Thông tin người nhận** để xem địa chỉ. Django chỉ gắn đơn mới với tài khoản đang đăng nhập lúc đặt hàng. Đơn cũ và đơn đặt khi chưa đăng nhập vẫn [tra cứu bằng mã](http://127.0.0.1:8000/kiem-tra-don-hang.html), kể cả khi email nhận hàng trùng với email tài khoản.
 - Bấm **trái tim** trên ảnh sản phẩm để thêm hoặc bỏ yêu thích. Khi đang lọc sản phẩm, HTMX chỉ cập nhật nút vừa bấm. Mở [Yêu thích](http://127.0.0.1:8000/san-pham-yeu-thich.html) để xem các sản phẩm đã lưu còn hiển thị trong cửa hàng. Sản phẩm vừa lưu xuất hiện đầu tiên. Nếu được yêu cầu đăng nhập, hãy bấm lại trái tim sau khi quay về.
 
+### Đánh giá sản phẩm
+
+Mở trang chi tiết sản phẩm sau khi đăng nhập. Trong **Đánh giá sản phẩm**, chọn từ 1 đến 5 sao, thêm nhận xét nếu muốn rồi bấm **Gửi đánh giá**. Mỗi khách hàng có một đánh giá cho mỗi sản phẩm và có thể cập nhật ngay tại đây. Mọi người đều xem được tên đăng nhập, số sao và nhận xét công khai. Quản trị viên có thể bỏ chọn **Is visible** trong **Reviews** để ẩn đánh giá và loại điểm đó khỏi điểm trung bình.
+
 ### Thử đặt lại mật khẩu
 
 1. Mở [Quên mật khẩu](http://127.0.0.1:8000/quen-mat-khau.html) và nhập email đã đăng ký.

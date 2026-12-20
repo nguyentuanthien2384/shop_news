@@ -13,6 +13,11 @@
     </div>
     <div class="detail-copy">
         <h1>{{ item.name }}</h1>
+        {% if average_rating %}
+            <a class="text-link mt-2" href="#reviews" hx-boost="false">
+                ★ {{ average_rating|floatformat:1 }}/5 · {{ reviews.paginator.count }} đánh giá
+            </a>
+        {% endif %}
         {% include 'shop/pages/share/price.html' %}
         <p class="leading-relaxed">{{ item.summary }}</p>
         <form method="post" action="{% url 'shop:add_to_cart' %}" class="buy-form" x-data
@@ -37,6 +42,7 @@
     <h2>Thông tin sản phẩm</h2>
     <div class="prose" x-ignore>{{ item.content|safe }}</div>
 </section>
+{% include "shop/pages/share/reviews.html" %}
 {% endwith %}
 {% if items_product_related %}
     <section class="section">

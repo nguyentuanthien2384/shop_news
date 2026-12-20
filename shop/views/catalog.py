@@ -1,13 +1,14 @@
 import re
 
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Prefetch
+from django.db.models import Avg, Prefetch
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
 
 from news.models import Article
@@ -27,7 +28,7 @@ from shop.define import (
     SETTING_PRODUCT_TOTAL_ITEMS_RELATED,
     SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX,
 )
-from shop.forms import is_customer
+from shop.forms import ReviewForm, is_customer
 from shop.helpers import chunked, numeric
 from shop.models import Category, Favorite, PlantingMethod, Product
 
@@ -132,8 +133,32 @@ def index(request):
     )
 
 
+@never_cache
+@require_http_methods(["GET", "HEAD", "POST"])
 def product(request, product_slug, product_id):
-    item_product = get_object_or_404(products(), id=product_id, slug=product_slug)
+    item_product = get_object_or_404(
+        products().select_related("category"), id=product_id, slug=product_slug
+    )
+    review_form = None
+    if is_customer(request.user):
+        own_review = item_product.reviews.filter(customer=request.user).first()
+        review_form = ReviewForm(
+            request.POST if request.method == "POST" else None, instance=own_review
+        )
+        if review_form.is_valid():
+            item_product.reviews.update_or_create(
+                customer=request.user, defaults=review_form.cleaned_data
+            )
+            return redirect(item_product.get_absolute_url() + "#reviews")
+    elif request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect(reverse("shop:login", query={"next": item_product.get_absolute_url()}))
+        raise PermissionDenied
+
+    reviews = item_product.reviews.filter(is_visible=True)
+    review_page = Paginator(
+        reviews.select_related("customer").order_by("-updated", "-pk"), 5
+    ).get_page(request.GET.get("page"))
 
     items_product_related = (
         products()
@@ -150,6 +175,9 @@ def product(request, product_slug, product_id):
             "favorite_ids": favorite_ids(request),
             "item_product": item_product,
             "items_product_related": items_product_related,
+            "review_form": review_form,
+            "reviews": review_page,
+            "average_rating": reviews.aggregate(average=Avg("rating"))["average"],
         },
     )
 

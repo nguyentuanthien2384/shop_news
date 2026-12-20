@@ -53,6 +53,8 @@ Open [the store on port 8000](http://127.0.0.1:8000/). To create a local adminis
 
 Checkout records orders without collecting online payments. Guest orders remain accessible by code. A matching email address never links a guest order to an account.
 
+Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Reviews** to exclude it from the public list and average.
+
 | Product details | Session cart |
 | --- | --- |
 | ![Cây Vạn Lộc with a sale price and quantity selector](docs/screenshots/product.jpg) | ![Cart with two plants and a total of 380,000 VND](docs/screenshots/cart.jpg) |

@@ -1,0 +1,30 @@
+<section id="reviews" class="section reading space-y-6">
+    <h2>Đánh giá sản phẩm</h2>
+    {% if review_form %}
+        <form method="post" action="{{ item.get_absolute_url }}#reviews" class="panel"
+              hx-swap="innerHTML show:#reviews:top" hx-disabled-elt="find button">
+            {% csrf_token %}
+            <h3>Đánh giá của bạn</h3>
+            {% if not review_form.instance.is_visible %}
+                <p class="muted">Quản trị viên đã ẩn đánh giá này.</p>
+            {% endif %}
+            {% include "shop/elements/fields.html" with form=review_form %}
+            <button class="btn">{% if review_form.instance.pk %}Cập nhật đánh giá{% else %}Gửi đánh giá{% endif %}</button>
+        </form>
+    {% elif not user.is_authenticated %}
+        <p><a class="text-link" href="{% url 'shop:login' %}?next={{ item.get_absolute_url|urlencode:'' }}">Đăng nhập để đánh giá sản phẩm</a></p>
+    {% endif %}
+    {% for review in reviews %}
+        <article>
+            <div class="flex flex-wrap items-center gap-3">
+                <strong>{{ review.customer.username }}</strong>
+                <span class="text-leaf" role="img" aria-label="{{ review.get_rating_display }}">{% for star in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                <small class="muted">{{ review.updated|date:"d/m/Y" }}</small>
+            </div>
+            {% if review.comment %}<p class="mt-2">{{ review.comment|linebreaksbr }}</p>{% endif %}
+        </article>
+    {% empty %}
+        <p class="muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+    {% endfor %}
+    {% include "pagination.html" with page=reviews %}
+</section>

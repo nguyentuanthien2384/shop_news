@@ -75,7 +75,7 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     await expect(page.locator('main')).toContainText('Thủ Đức');
 });
 
-test('account, favorites and logout', async ({ page }) => {
+test('account, favorites, product reviews and logout', async ({ page }) => {
     const name = 'buyer' + Date.now();
     const password = 'Test-' + Date.now() + '-garden';
     await page.goto('/dang-ky.html');
@@ -98,6 +98,16 @@ test('account, favorites and logout', async ({ page }) => {
     await page.getByLabel('Họ và tên').fill('Nguyễn An');
     await page.getByRole('button', {name:'Lưu thay đổi'}).click();
     await expect(page.locator('.message')).toContainText('Đã cập nhật hồ sơ');
+    await page.goto('/cay-van-loc-a22.html');
+    await page.getByLabel('Số sao').selectOption('5');
+    await page.getByLabel('Nhận xét').fill('Cây rất đẹp');
+    await page.getByRole('button', {name: 'Gửi đánh giá'}).click();
+    const review = page.locator('#reviews article').filter({hasText: name});
+    await expect(review).toContainText('Cây rất đẹp');
+    await page.getByLabel('Số sao').selectOption('4');
+    await page.getByRole('button', {name: 'Cập nhật đánh giá'}).click();
+    await expect(review.getByRole('img')).toHaveAccessibleName('4 sao');
+    await fits(page);
     await page.locator('.actions summary').click();
     await page.getByRole('button', {name:'Đăng xuất'}).click();
     await expect(page.locator('.garden-hero')).toBeVisible();

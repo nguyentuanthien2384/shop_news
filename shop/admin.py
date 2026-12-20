@@ -8,7 +8,7 @@ from mysite.forms import AdminImageField
 
 from .define import ADMIN_HEADER_NAME, ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
-from .models import Category, Contact, Order, OrderItem, PlantingMethod, Product
+from .models import Category, Contact, Order, OrderItem, PlantingMethod, Product, Review
 
 
 class CategoryAdmin(admin.ModelAdmin):
@@ -61,6 +61,18 @@ class ProductAdmin(admin.ModelAdmin):
     @admin.display(description="Image")
     def display_image(self, obj):
         return format_html('<img src="{}" width="50" height="50" />', obj.image.url)
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("product", "customer", "rating", "updated", "is_visible")
+    list_filter = ("is_visible", "rating")
+    search_fields = ("product__name", "customer__username", "comment")
+    readonly_fields = ("product", "customer", "rating", "comment", "updated")
+    ordering = ("-updated",)
+
+    def has_add_permission(self, request):
+        return False
 
 
 class PlantingMethodAdmin(admin.ModelAdmin):

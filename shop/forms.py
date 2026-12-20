@@ -1,7 +1,15 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 
-from .models import Contact, CustomerProfile, Order
+from .models import Contact, CustomerProfile, Order, Review
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ("rating", "comment")
+        labels = {"rating": "Số sao", "comment": "Nhận xét (không bắt buộc)"}
+        widgets = {"comment": forms.Textarea(attrs={"rows": 3})}
 
 
 class CustomerDetailsForm(forms.ModelForm):
