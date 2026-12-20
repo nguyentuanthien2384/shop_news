@@ -41,15 +41,19 @@ class ContactForm(CustomerDetailsForm):
     message = forms.CharField(
         label="Lời nhắn", max_length=2000,
         widget=forms.Textarea(attrs={
-            "rows": 5, "placeholder": "Bạn muốn chọn cây cho không gian nào, cần hướng dẫn chăm cây hay hỗ trợ đơn hàng?",
+            "rows": 4, "placeholder": "Bạn định đặt cây ở đâu, chỗ đó có nắng lúc nào? Nếu cần hỗ trợ đơn hàng, hãy ghi thêm mã đơn nhé.",
         }),
     )
 
     class Meta:
         model = Contact
-        fields = ("name", "email", "phone", "message")
+        fields = ("name", "phone", "email", "message")
         labels = {"name": "Họ và tên", "phone": "Số điện thoại"}
-        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+        widgets = {
+            "name": forms.TextInput(attrs={"autocomplete": "name", "placeholder": "Tên của bạn"}),
+            "phone": forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "placeholder": "Số liên lạc"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "ban@example.com"}),
+        }
 
 
 def is_customer(user):

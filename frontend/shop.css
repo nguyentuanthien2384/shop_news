@@ -65,16 +65,12 @@
     .filters .pick img { width: 56px; height: 56px; }
     .crumbs { @apply flex items-center flex-wrap gap-2 text-muted text-sm; margin: 24px 0; }
     .crumbs span { @apply text-forest; }
-    .crumbs + #shop-page :is(.about, .page-heading) { margin-top: 0; }
+    .crumbs + #shop-page .page-heading { margin-top: 0; }
     .crumbs + #news-page .news-bar { padding-top: 0; }
-    .garden-help, .store-promises { @apply rounded-3xl bg-mint; padding: clamp(24px,4vw,48px); }
-    .garden-help { @apply flex flex-wrap items-center justify-between gap-6; }
+    .garden-help { @apply rounded-3xl bg-mint flex flex-wrap items-center justify-between gap-6; padding: clamp(24px,4vw,48px); }
     .garden-help h2 { margin: 12px 0; }
     .garden-help p { max-width: 610px; }
-    .store-promises { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px; }
-    .store-promises h2 { margin: 10px 0; font-size: 24px; }
-    .store-promises .icon { color: var(--color-leaf); }
-    .product-detail, .two-col, .about { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(30px,5vw,80px); }
+    .product-detail, .two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(30px,5vw,80px); }
     .product-detail .plant-photo { aspect-ratio: 1; border-radius: 24px; }
     .detail-copy { align-self: center; }
     .detail-copy .price { font-size: 26px; margin: 12px 0 22px; }
@@ -88,9 +84,6 @@
     .perks { @apply border-t border-line pt-5 grid gap-4 text-sm text-forest; }
     .perks li { display: flex; align-items: center; gap: 12px; }
     .reading { padding-top: 36px; border-top: 1px solid var(--color-line); }
-    .about { margin-top: 48px; align-items: center; }
-    .about > img { width: 100%; aspect-ratio: 1.15; object-fit: cover; object-position: 89% center; border-radius: 24px; }
-    .about > div { display: grid; gap: 22px; line-height: 1.9; }
 
     /* Cart and order forms */
     dialog::backdrop { background: #0a231b66; backdrop-filter: blur(3px); }
@@ -126,7 +119,7 @@
     .checkout-item { @apply flex gap-3 text-sm items-center text-left mb-4; }
     .checkout-item strong { margin-left: auto; }
     .account { margin-inline: auto; width: min(100%, 530px); }
-    .account a, .contact-info a { color: var(--color-leaf); font-weight: 500; }
+    .account a { color: var(--color-leaf); font-weight: 500; }
     .account > * + * { margin-top: 20px; }
     .account .field:first-of-type { margin-top: 0; }
     .field { margin-block: 20px; }
@@ -138,8 +131,6 @@
     .track { @apply grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm; padding-top: 20px; }
     .track li { @apply flex flex-col gap-3 items-center text-center text-muted bg-gray-50 rounded-2xl p-3; }
     .track .done { @apply bg-mint text-forest font-semibold; }
-    .contact-info > div { @apply flex items-start gap-4 my-6; line-height: 1.9; }
-    .contact-info .icon { color: var(--color-leaf); margin-top: 4px; }
 
     @media(hover: hover) {
         .plant:hover .plant-photo img, .story:hover .story-photo img { transform: scale(1.045); }
@@ -169,15 +160,11 @@
         .rankings { grid-template-columns: repeat(2,minmax(0,1fr)); }
         .detail-copy h1 { font-size: 32px; }
         .two-col { grid-template-columns: minmax(0,1fr); }
-        .store-promises { grid-template-columns: minmax(0,1fr); }
-        .contact-info { order: 2; }
-        .about { gap: 24px; }
-        .about > img { height: 100%; }
     }
     @media(max-width: 680px) {
         .crumbs { font-size: 12px; margin: 18px 0; gap: 5px; }
         .crumbs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .garden-help p, .store-promises p { font-size: 14px; }
+        .garden-help p { font-size: 14px; }
         .garden-hero { flex-direction: column-reverse; margin-top: 16px; border-radius: 18px; background: #f8efde; }
         .garden-hero img { position: relative; width: 100%; height: auto; aspect-ratio: 1.75; object-position: right center; }
         .garden-hero::before { top: auto; bottom: 0; height: auto; aspect-ratio: 1.75; background: linear-gradient(#f8efde, transparent 32%); }
@@ -195,9 +182,7 @@
         .plant-info .add { width: 34px; height: 34px; }
         .plant-info .icon, .favorite-button .icon { width: 17px; height: 17px; }
         .featured-tabs { margin-bottom: 13px; }
-        .product-detail, .rankings, .about { grid-template-columns: minmax(0,1fr); }
-        .about { margin-top: 24px; }
-        .about > img { aspect-ratio: 1.7; }
+        .product-detail, .rankings { grid-template-columns: minmax(0,1fr); }
         .rankings { margin-top: 36px; padding-top: 26px; gap: 16px; }
         .catalog-tools { flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
         .catalog-tools p { order: 3; width: 100%; font-size: 13px; }

@@ -36,7 +36,7 @@ from shop.models import Category, Favorite, PlantingMethod, Product
 def about(request):
     return render(request, APP_PATH_PAGES + "about.html", {
         "title_page": "Giới thiệu",
-        "description": "Tìm hiểu cách cửa hàng tư vấn chọn cây, giao cây và hỗ trợ bạn chăm cây tại nhà.",
+        "description": "Ghé tiệm cây nhỏ và khám phá cách chúng mình chọn cây theo ánh sáng, chuẩn bị chậu trước khi giao và cùng bạn chăm cây tại nhà.",
     })
 
 

@@ -1,8 +1,10 @@
 @import "tailwindcss" source(none);
 @import "swiper/css";
 @import "swiper/css/a11y";
+@import "../static/ui/brand.css" layer(components);
 @import "./common.css";
 @import "./shop.css";
+@import "./store.css";
 @import "./news.css";
 @source "../templates";
 @source "../shop/templates";

@@ -11,7 +11,7 @@
             <a class="text-link" href="{% url 'shop:order_history' %}">Xem lịch sử mua hàng</a>
         {% endif %}
     {% else %}
-        <p>Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất.</p>
+        <p>{{ store.name }} đã nhận được lời nhắn. Chúng mình sẽ liên hệ lại qua số điện thoại hoặc email bạn đã để lại.</p>
         <a class="btn" href="{% url 'shop:index' %}">Về trang chủ</a>
     {% endif %}
 </div>

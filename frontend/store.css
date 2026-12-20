@@ -1,0 +1,183 @@
+@layer components {
+    /* Giới thiệu và Liên hệ */
+    .studio-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-radius: 24px;
+        background: #faf3e5;
+    }
+    .studio-copy { padding: clamp(36px, 4.5vw, 68px); }
+    .studio-copy h1 {
+        margin: 16px 0 20px;
+        font-size: clamp(38px, 4.2vw, 60px);
+        line-height: 1.13;
+        letter-spacing: -.045em;
+    }
+    .studio-copy em { color: #387151; font-weight: 500; }
+    .studio-copy p:not(.eyebrow) {
+        max-width: 455px;
+        line-height: 1.8;
+        font-size: clamp(15px, 1.18vw, 17px);
+        color: #394b40;
+        text-wrap: pretty;
+    }
+    .about-hero { display: grid; grid-template-columns: 48% 52%; }
+    .about-hero .studio-copy { align-self: center; padding-right: 8%; }
+    .about-hero .btn { margin-top: 28px; }
+    .about-hero > img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+        object-position: 58% center;
+        border-top-left-radius: 34% 46%;
+    }
+    .about-care, .about-invite { margin-top: clamp(48px, 5vw, 76px); }
+    .about-care {
+        display: grid;
+        grid-template-columns: 46% 1fr;
+        align-items: center;
+        gap: clamp(32px, 5vw, 80px);
+    }
+    .about-care > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 24px;
+    }
+    .about-care h2 { margin: 12px 0 24px; text-wrap: balance; }
+    .care-list li { display: flex; align-items: flex-start; gap: 17px; }
+    .care-list li + li { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--color-line); }
+    .care-list li > .icon, .contact-details .icon {
+        @apply bg-mint text-leaf rounded-full;
+        width: 44px;
+        height: 44px;
+        padding: 11px;
+    }
+    .care-list h3 { font-size: 17px; color: var(--color-forest); }
+    .care-list p { margin-top: 5px; line-height: 1.75; color: #46594d; text-wrap: pretty; }
+    .care-list a { margin-top: 8px; }
+    .about-invite {
+        @apply bg-forest flex flex-wrap justify-between items-center gap-6 rounded-3xl;
+        padding: clamp(30px, 4vw, 56px);
+        color: #e4efdf;
+    }
+    .about-invite h2 { margin-bottom: 8px; color: #fff8e8; }
+    .about-invite .btn { background: #fff8e8; color: var(--color-forest); }
+    .about-invite .btn:hover { background: #dceccf; }
+
+    .contact-hero > img, .contact-hero::before {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 78%;
+        z-index: -2;
+    }
+    .contact-hero::before {
+        content: '';
+        background: linear-gradient(90deg, #faf3e5eb 0, #faf3e5ed 35%, #faf3e5cd 44%, transparent 60%);
+        z-index: -1;
+    }
+    .contact-hero .studio-copy { width: 50%; padding-block: clamp(38px, 4vw, 56px); }
+    .contact-hero h1 { margin: 12px 0 14px; }
+    .contact-layout {
+        margin-top: clamp(36px, 3.8vw, 56px);
+        display: grid;
+        grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+        grid-template-rows: auto 1fr;
+        gap: 22px clamp(36px, 5vw, 76px);
+    }
+    .contact-info .section-head { flex-wrap: wrap; row-gap: 6px; }
+    .contact-details {
+        display: grid;
+        grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+        gap: 22px 24px;
+        margin-top: 26px;
+    }
+    .contact-details > div { position: relative; padding-left: 58px; min-width: 0; }
+    .contact-details > div:nth-child(-n+2) { grid-column: 1 / -1; }
+    .contact-details .icon { position: absolute; top: 2px; left: 0; }
+    .contact-details dt { font-size: 13px; color: #56685b; }
+    .contact-details dd { font-weight: 500; color: var(--color-forest); margin-top: 3px; }
+    .contact-details a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .contact-map { width: 100%; height: 100%; min-height: 230px; border-radius: 20px; background: #f1f5ef; }
+    .contact-form {
+        grid-row: 1 / 3;
+        grid-column: 2;
+        background: #f3f7f1;
+        border-radius: 24px;
+        padding: clamp(24px, 3.1vw, 44px);
+    }
+    .contact-form > p { font-size: 14px; color: #526256; margin-top: 9px; }
+    .contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 24px 0; }
+    .contact-fields .field { margin: 0; }
+    .contact-fields .field:first-of-type, .contact-fields .field:last-child, .contact-fields > .error-message { grid-column: 1 / -1; }
+    .contact-fields :is(input, textarea) { font-size: 14px; border-color: #d5e0d4; }
+    .contact-fields [aria-invalid] { border-color: #a93825; }
+    .contact-fields textarea { resize: vertical; min-height: 120px; }
+    .contact-form .order-help { text-align: center; margin-top: 18px; }
+    .contact-form .text-link { margin-left: 3px; }
+
+    @media (max-width: 1050px) {
+        .about-care { grid-template-columns: 42% 1fr; }
+        .about-hero .studio-copy { padding: 36px 28px 36px 34px; }
+        .contact-hero .studio-copy { width: 51%; padding: 34px; }
+        .contact-layout { column-gap: 30px; }
+        .contact-fields { gap: 14px; }
+    }
+    @media (min-width: 851px) and (max-width: 1120px) {
+        .contact-details { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    }
+    @media (max-width: 850px) {
+        .about-care { grid-template-columns: 35% 1fr; gap: 24px; }
+        .about-care > img { object-position: center; }
+        .care-list li { gap: 12px; }
+        .contact-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 28px; }
+        .contact-details { grid-template-columns: 1fr 1fr; }
+        .contact-details > div:nth-child(-n+2) { grid-column: auto; }
+        .contact-form { grid-area: auto; }
+        .message-first .contact-form { order: -1; }
+        .contact-map { height: 290px; }
+    }
+    @media (max-width: 760px) {
+        .studio-hero, .about-care > img, .about-invite, .contact-form, .contact-map { border-radius: 18px; }
+        .studio-copy { text-align: center; }
+        .studio-copy h1 { font-size: clamp(32px, 8.6vw, 42px); margin: 11px 0 13px; }
+        .studio-copy .eyebrow { font-size: 10px; justify-content: center; }
+        .studio-copy p:not(.eyebrow), .about-invite p, .care-list p { font-size: 14px; line-height: 1.7; }
+        .studio-copy p:not(.eyebrow) { margin-inline: auto; }
+        .about-hero, .about-care { display: flex; flex-direction: column; }
+        .about-hero .studio-copy { padding: 26px 21px 24px; }
+        .about-hero .btn { margin-top: 18px; font-size: 13px; min-height: 44px; }
+        .about-hero > img { height: auto; aspect-ratio: 1.65; border-top-left-radius: 24% 38%; }
+        .about-care, .about-invite { margin-top: 36px; }
+        .about-care > img { order: 1; height: auto; aspect-ratio: 1.5; object-position: center 70%; }
+        .about-care h2 { margin: 10px 0 20px; }
+        .care-list h3 { font-size: 16px; }
+        .care-list li > .icon, .contact-details .icon { width: 40px; height: 40px; padding: 10px; }
+        .about-invite { display: block; padding: 26px 20px; text-align: center; }
+        .about-invite .btn { margin-top: 20px; }
+        .contact-hero { display: flex; flex-direction: column-reverse; }
+        .contact-hero .studio-copy { width: 100%; padding: 22px 20px 0; }
+        .contact-hero > img, .contact-hero::before { height: auto; aspect-ratio: 2.4; }
+        .contact-hero > img { position: relative; object-position: right 70%; }
+        .contact-hero::before { top: auto; background: linear-gradient(#faf3e5, transparent 38%); }
+        .contact-layout { margin-top: 28px; }
+        .contact-details { gap: 18px; margin-top: 18px; }
+        .contact-details > div { padding-left: 51px; }
+        .contact-details dd { font-size: 14px; }
+        .contact-fields :is(input, textarea) { font-size: 16px; }
+        .contact-fields ::placeholder { font-size: 14px; }
+        .contact-info .section-head { margin-bottom: 16px; }
+    }
+    @media (max-width: 580px) {
+        .contact-details, .contact-fields { grid-template-columns: minmax(0, 1fr); }
+        .contact-fields { margin: 18px 0; }
+        .contact-form { padding: 22px 18px; }
+        .contact-form .order-help { font-size: 13px; }
+        .contact-map { height: 230px; }
+    }
+}

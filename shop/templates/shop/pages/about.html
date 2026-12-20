@@ -1,34 +1,54 @@
 {% extends "shop/layout.html" %}
 {% load ui static %}
 {% block content %}
-<section class="about">
-    <img src="{% static 'ui/garden.webp' %}" alt="Góc cây xanh bên cửa sổ">
+<section class="about-hero studio-hero">
+    <div class="studio-copy">
+        <p class="eyebrow">{% icon "sprout" 20 %} Câu chuyện {{ store.name }}</p>
+        <h1>Từ góc hiên nhỏ<br><em>đến nhà bạn</em></h1>
+        <p>Chúng mình thích cảm giác sáng ra mở cửa, thấy chậu trầu bà vừa nhú một chiếc lá non. {{ store.name }} là tiệm cây dành cho những ai cũng mong chờ khoảnh khắc ấy.</p>
+        <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 18 %}</a>
+    </div>
+    <img src="{% static 'ui/hien-la-veranda.webp' %}" alt="Những chậu cây đón nắng bên khung cửa vòm xanh" width="1536" height="1024" fetchpriority="high">
+</section>
+
+<section class="about-care">
+    <img src="{% static 'ui/hien-la-care.webp' %}" alt="Đôi tay người làm vườn nâng chậu trầu bà lá lỗ" width="1402" height="1122" loading="lazy">
     <div>
-        <p class="eyebrow">{% icon "sprout" 18 %} Cửa hàng cây cảnh</p>
-        <h1>Giới thiệu {{ store.name }}</h1>
-        <p>Một chậu cây đẹp ở cửa hàng liệu có hợp với bàn làm việc của bạn? Ở {{ store.name }}, chúng mình bắt đầu bằng việc tìm hiểu nơi bạn muốn đặt cây, từ bệ cửa đón nắng sớm đến ban công nhiều gió.</p>
-        <p>Chúng mình muốn bạn có thể tự chăm cây sau khi mang về. Vì thế, bên cạnh mỗi nhóm cây là những bài <a class="text-link" href="{% url 'index' %}">hướng dẫn chăm sóc</a> để bạn tra lại khi cần tưới nước, thay chậu hay tìm vị trí mới.</p>
-        <div class="flex flex-wrap items-center gap-5">
-            <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 17 %}</a>
-            <a class="text-link" href="{% url 'shop:contact' %}">Liên hệ tư vấn</a>
-        </div>
+        <p class="eyebrow">{% icon "leaf" 18 %} Từ vườn đến nhà</p>
+        <h2>Chọn cây hợp với góc nhà bạn</h2>
+        <ul class="care-list">
+            <li>
+                {% icon "sun" 23 %}
+                <div>
+                    <h3>Bắt đầu từ ánh sáng</h3>
+                    <p>Góc bàn cách cửa sổ bao xa? Ban công có nắng chiều không? Từ những chi tiết đó và thời gian bạn có thể dành cho cây, chúng mình gợi ý vài loại phù hợp.</p>
+                </div>
+            </li>
+            <li>
+                {% icon "package-check" 23 %}
+                <div>
+                    <h3>Gửi cây đến tận tay</h3>
+                    <p>Chúng mình kiểm tra lá, đất và chậu trước khi gói cây. Thời gian giao dự kiến trong vòng 3 ngày kể từ lúc đặt. Đơn từ 300.000đ được miễn phí giao hàng.</p>
+                    <a class="text-link" href="{% url 'shop:check_order' %}">Tra cứu đơn hàng {% icon "arrow-right" 16 %}</a>
+                </div>
+            </li>
+            <li>
+                {% icon "book-open" 23 %}
+                <div>
+                    <h3>Cùng bạn chăm cây</h3>
+                    <p>Khi nào nên tưới, bao giờ cần thay chậu? Chúng mình ghi lại những cách chăm từng loại cây để bạn tra cứu ngay khi cần.</p>
+                    <a class="text-link" href="{% url 'index' %}">Đọc cẩm nang chăm cây {% icon "arrow-right" 16 %}</a>
+                </div>
+            </li>
+        </ul>
     </div>
 </section>
-<section class="section store-promises">
+
+<section class="about-invite">
     <div>
-        {% icon "leaf" 26 %}
-        <h2>Chọn cây</h2>
-        <p>Chúng mình tư vấn theo ánh sáng và thời gian bạn có thể dành cho cây, đồng thời kiểm tra tình trạng cây trước khi giao.</p>
+        <h2>Chưa biết chọn cây nào?</h2>
+        <p>Kể cho {{ store.name }} nghe về góc nhà bạn muốn trồng cây nhé.</p>
     </div>
-    <div>
-        {% icon "truck" 26 %}
-        <h2>Giao cây</h2>
-        <p>Dự kiến giao trong 3 ngày từ khi đặt hàng. Đơn từ 300.000đ được miễn phí giao hàng. Bạn có thể <a class="text-link" href="{% url 'shop:check_order' %}">tra cứu đơn hàng</a> bằng mã đơn.</p>
-    </div>
-    <div>
-        {% icon "headphones" 26 %}
-        <h2>Chăm cây</h2>
-        <p>Nếu cây có dấu hiệu bất thường, hãy cho chúng mình biết tên cây, vị trí đặt và lần tưới gần nhất để cùng tìm cách chăm phù hợp.</p>
-    </div>
+    <a class="btn" href="{% url 'shop:contact' %}#loi-nhan">Nhờ tư vấn chọn cây {% icon "arrow-right" 18 %}</a>
 </section>
 {% endblock %}

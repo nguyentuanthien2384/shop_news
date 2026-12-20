@@ -144,10 +144,18 @@ def contact(request):
         if not send_mail(NOTIFY_EMAIL_SUBJECT_CONTACT, mail_content_contact(item), item.email):
             messages.warning(request, "Tin nhắn đã được lưu. Chưa gửi được email xác nhận.")
         return redirect(reverse("shop:success") + "?t=contact")
-    return render(request, APP_PATH_PAGES + "contact.html", {
+    if form.errors:
+        for name, field in form.fields.items():
+            if name in form.errors:
+                field.widget.attrs["autofocus"] = True
+                break
+    response = render(request, APP_PATH_PAGES + "contact.html", {
         "title_page": "Liên hệ", "form": form,
-        "description": "Gửi câu hỏi về cách chọn cây, chăm sóc cây và đơn hàng. Xem địa chỉ, hotline và đường đến cửa hàng.",
+        "description": "Xem địa chỉ, giờ mở cửa và đường đến tiệm. Gọi điện hoặc gửi lời nhắn để được tư vấn chọn cây, chăm cây và hỗ trợ đơn hàng.",
     })
+    if form.errors:
+        response["HX-Reswap"] = "innerHTML show:#loi-nhan:top"
+    return response
 
 
 @never_cache
