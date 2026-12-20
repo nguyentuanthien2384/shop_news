@@ -3,6 +3,7 @@ from io import StringIO
 from pathlib import Path
 from secrets import token_urlsafe
 from unittest.mock import patch
+from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import admin
@@ -107,9 +108,40 @@ class ShopTests(TestCase):
         ]:
             self.assertRedirects(self.client.get(old), new, status_code=301)
 
+    def test_default_brand_and_contact_link(self):
+        store = SiteSettings.current()
+        self.assertEqual(store.name, "Hiên Lá")
+        self.assertEqual(store.logo_url, "/static/ui/hien-la.svg")
+        self.assertEqual(store.phone, "028 0000 6868")
+        self.assertEqual(store.email, "chao@hienla.example")
+        self.assertEqual(store.address, "Đường Thảo Điền, phường An Khánh, TP. Hồ Chí Minh")
+        self.assertEqual(store.hours, "08:00–18:00 hằng ngày")
+        for path in ["/", "/cam-nang/", "/lien-he/", "/admin/login/"]:
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertContains(page, "Hiên Lá</title>")
+                self.assertContains(page, f'rel="icon" href="{store.logo_url}"')
+                self.assertContains(page, f'<img src="{store.logo_url}"')
+                self.assertNotContains(page, "zendvn.com")
+                if path != "/admin/login/":
+                    self.assertContains(page, 'href="tel:02800006868"')
+                    self.assertContains(page, f'href="mailto:{store.email}"')
+                    self.assertContains(page, store.address)
+                    self.assertContains(page, store.hours)
+                if path == "/lien-he/":
+                    self.assertContains(page, quote(store.address, safe=""), count=2)
+
+    def test_optional_contact_details_can_be_cleared(self):
+        SiteSettings.objects.update(email="", hours="")
+        page = self.client.get("/lien-he/")
+        self.assertNotContains(page, "mailto:")
+        self.assertContains(page, 'href="/lien-he/#loi-nhan"')
+        self.assertContains(page, "Vui lòng gọi trước khi đến cửa hàng.")
+
     def test_store_settings_and_metadata_on_all_five_pages(self):
         store = SiteSettings.current()
         store.name = "Vườn Nhỏ"
+        store.logo = "shop/images/logo/garden.png"
         store.phone = "0901 234 567"
         store.address = "Số 5 đường Hoa"
         store.email = "garden@example.invalid"
@@ -119,15 +151,23 @@ class ShopTests(TestCase):
             with self.subTest(path=path):
                 page = self.client.get(path)
                 self.assertContains(page, "Vườn Nhỏ</title>")
+                self.assertContains(page, f'rel="icon" href="{store.logo.url}"')
+                self.assertContains(page, f'<img src="{store.logo.url}"', count=2)
                 self.assertContains(page, 'href="tel:0901234567"')
                 self.assertContains(page, store.address)
-                self.assertContains(page, store.email)
+                self.assertContains(page, f'href="mailto:{store.email}"')
                 self.assertContains(page, store.hours)
                 self.assertNotContains(page, "ZendVN")
                 self.assertNotContains(page, 'name="description" content="None')
                 self.assertContains(page, f'rel="canonical" href="http://testserver{path}"')
+        login = self.client.get(reverse("admin:login"))
+        self.assertContains(login, "Quản trị Vườn Nhỏ</title>")
+        self.assertContains(login, f'<img src="{store.logo.url}"')
+        self.assertContains(login, 'href="/admin/" aria-label="Vườn Nhỏ, trang quản trị"')
         self.client.post("/lien-he/", {**self.customer, "message": "Hỏi về cây"})
         self.assertIn(store.name, mail.outbox[0].subject)
+        for detail in [store.name, store.address, store.phone, store.email, store.hours]:
+            self.assertIn(detail, mail.outbox[0].body)
 
     def test_consultation_defaults_only_for_valid_product(self):
         url = reverse("shop:contact")
@@ -195,6 +235,8 @@ class ShopTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn(order.code, mail.outbox[0].body)
         self.assertIn("380.000đ", mail.outbox[0].body)
+        self.assertIn('href="mailto:chao@hienla.example"', mail.outbox[0].body)
+        self.assertIn('href="tel:02800006868"', mail.outbox[0].body)
         lookup = self.client.post("/kiem-tra-don-hang/", {"code": order.code.lower()})
         self.assertContains(lookup, "Chờ Xác Nhận")
         self.assertContains(lookup, "Hà Nội")
