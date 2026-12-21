@@ -1,6 +1,11 @@
 {% extends "layout-sidebar.html" %}
 {% block content %}
-    <h1 class="mb-7">{{ item_category.name }}</h1>
+    <div class="mb-7">
+        <h1>{{ item_category.name }}</h1>
+        {% if item_category.description %}
+            <p class="muted mt-3 max-w-3xl leading-relaxed">{{ item_category.description }}</p>
+        {% endif %}
+    </div>
     {% include 'pages/share/stories.html' with stories=items_article layout=item_category.layout %}
     {% include "pagination.html" with page=items_article %}
 {% endblock %}

@@ -9,6 +9,6 @@
             <time datetime="{{ item.publish_date|date:'c' }}">{{ item.publish_date|date:"d/m/Y" }}</time>
         </div>
         <h3><a href="{{ item.get_absolute_url }}">{% if keyword %}{{ item.name|highlight:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
-        {% if not compact %}<p>{{ item.content|excerpt|truncatechars:200 }}</p>{% endif %}
+        {% if not compact %}<p>{{ item.content|excerpt }}</p>{% endif %}
     </div>
 </article>

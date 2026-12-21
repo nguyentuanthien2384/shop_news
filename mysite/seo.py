@@ -26,6 +26,10 @@ def excerpt(content):
     return Truncator(" ".join(text.split())).chars(160)
 
 
+def article_intro(content):
+    return excerpt(content.partition("</p>")[0])
+
+
 def breadcrumbs(view, title, detail):
     if view not in (
         "shop:shop", "shop:category", "shop:product", "shop:about",
@@ -144,7 +148,9 @@ def page_seo(context):
             summary = f"{product.name} · {summary}"
         description = excerpt(summary)
     if not description and article:
-        description = excerpt(article.content.partition("</p>")[0])
+        description = article_intro(article.content)
+    if not description and context.get("item_category"):
+        description = context["item_category"].description.strip()
     description = description or context.get("description") or heading
     if number > 1:
         description = f"Trang {number} · {description}"

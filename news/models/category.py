@@ -15,6 +15,7 @@ from news.define import (
 class Category(SEOModel):
     reserved_slugs = ("tim-kiem",)
 
+    description = models.CharField("Giới thiệu chuyên mục", max_length=255, blank=True)
     is_homepage = CustomBooleanField()
     layout = models.CharField(
         max_length=10, choices=APP_VALUE_LAYOUT_CHOICES, default=APP_VALUE_LAYOUT_DEFAULT

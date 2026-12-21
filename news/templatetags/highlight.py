@@ -1,10 +1,12 @@
 import re
-from html import unescape
 
 from django import template
-from django.utils.html import format_html, format_html_join, strip_tags
+from django.utils.html import format_html, format_html_join
+
+from mysite.seo import article_intro
 
 register = template.Library()
+register.filter("excerpt", article_intro)
 
 
 @register.filter
@@ -20,8 +22,3 @@ def highlight(value, keyword):
             for i, part in enumerate(parts)
         ),
     )
-
-
-@register.filter
-def excerpt(value):
-    return unescape(strip_tags(value))

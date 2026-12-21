@@ -6,6 +6,9 @@
 <div class="page-heading">
     <p class="eyebrow">{% icon "sprout" %} Cửa hàng cây cảnh</p>
     <h1>{% if params.keyword %}Kết quả cho “{{ params.keyword }}”{% else %}{{ item_category.name|default:"Tất cả sản phẩm" }}{% endif %}</h1>
+    {% if item_category.description and not params.keyword %}
+        <p class="muted mt-3 max-w-3xl leading-relaxed">{{ item_category.description }}</p>
+    {% endif %}
 </div>
 <div class="catalog-layout" x-data="filters">
     {% include 'shop/pages/category/sidebar.html' %}

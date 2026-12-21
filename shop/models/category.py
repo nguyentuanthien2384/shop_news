@@ -11,6 +11,7 @@ from shop.define import (
 
 
 class Category(SEOModel):
+    description = models.CharField("Giới thiệu danh mục", max_length=255, blank=True)
     is_homepage = CustomBooleanField()
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
