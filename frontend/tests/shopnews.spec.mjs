@@ -421,7 +421,9 @@ test('Back from a favorite keeps the page, product and scroll position', async (
         }
     }
     await page.getByLabel('Sản phẩm yêu thích', {exact: true}).click();
-    await page.locator('.pagination').getByText('2', {exact: true}).click();
+    // The outgoing catalog already shows 2 as its current page during the HTMX request.
+    await expect(page).toHaveURL('/san-pham-yeu-thich/');
+    await page.locator('.pagination').getByRole('link', {name: '2', exact: true}).click();
     await expect(page.locator('body:not(.htmx-settling) .pagination [aria-current]')).toHaveText('2');
     await expect(page).toHaveURL('/san-pham-yeu-thich/?page=2');
     await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
@@ -561,6 +563,10 @@ test('primary navigation, both submenus and metadata stay in sync', async ({ pag
         await fits(page);
         await item.click();
         await expect(page.locator('main h1')).toHaveText(label);
+        const intro = page.locator('main h1 + p');
+        await expect(intro).toBeVisible();
+        await expect(page.locator('head meta[name=description]')).toHaveAttribute('content', await intro.innerText());
+        await fits(page);
         await expect(menu.locator('a[aria-current=true]')).toHaveText(label);
     }
     if (isMobile) {
@@ -588,6 +594,8 @@ test('store, plant guide, related products and cart continuity', async ({ page, 
     await expect(page.locator('.article')).toBeVisible();
     await expect(page).toHaveURL('/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/');
     await expectPageMetadata(page, 'BlogPosting');
+    await expect(page.locator('.article .prose h2')).toHaveCount(4);
+    await expect(page.locator('.guide-plants .plant')).toHaveCount(1);
     await fits(page);
     await expect(page.locator('#news-page')).not.toContainText('Tin tổng hợp');
     const plant = page.locator('.guide-plants .plant').filter({hasText: 'Cây Lưỡi Hổ'});
@@ -599,6 +607,8 @@ test('store, plant guide, related products and cart continuity', async ({ page, 
     await expect(page.locator('.detail-copy h1')).toHaveText('Cây Lưỡi Hổ');
     await expect(page).toHaveURL('/san-pham/cay-luoi-ho/');
     await expectPageMetadata(page, 'Product');
+    await expect(page.locator('.detail-copy')).toContainText('vân xanh và viền vàng');
+    await expect(page.locator('.reading .prose h3').first()).toBeVisible();
     await expect(page.locator('.plant-guides')).toContainText('Tưới cây Lưỡi Hổ');
     await page.evaluate(() => scrollTo(0, 200));
     await backWithoutJump(page);
