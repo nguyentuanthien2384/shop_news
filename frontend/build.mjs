@@ -28,7 +28,7 @@ for (const [family, name, weights, styles] of [
 }
 writeFileSync(`${out}/fonts.css`, fonts.join('\n') + '\n');
 
-const names = `leaf sprout sun send truck package-check phone mail map-pin arrow-right arrow-left arrow-up
+const names = `leaf sprout sun send truck package-check phone mail map-pin arrow-right arrow-left arrow-up zoom-in
     chevron-down chevron-right chevron-left search user-round heart shopping-bag menu x plus minus trash-2
     sliders-horizontal circle-check check check-check house clock-3 headphones rss arrow-up-right
     book-open newspaper calendar-days package shopping-cart shield-check flower-2 log-out bookmark`.split(/\s+/);

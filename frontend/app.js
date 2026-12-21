@@ -18,7 +18,102 @@ Alpine.data('filters', () => ({
         this.mobile.removeEventListener('change', this.sync);
     },
 }));
+Alpine.data('productDetail', () => ({
+    quantity: 1,
+    showBar: false,
+    init() {
+        if (!this.$refs.mainBuy) return;
+        this.observer = new IntersectionObserver(([entry]) => {
+            this.showBar = entry.intersectionRatio < 0.85;
+        }, { threshold: 0.85 });
+        this.observer.observe(this.$refs.mainBuy);
+    },
+    destroy() {
+        this.observer?.disconnect();
+    },
+    zoom() {
+        const dialog = document.querySelector('#product-photo');
+        if (!dialog.querySelector('img')) {
+            const photo = this.$root.querySelector('.plant-photo img');
+            const large = new Image();
+            large.alt = photo.alt;
+            large.src = photo.src;
+            dialog.append(large);
+        }
+        dialog.showModal();
+    },
+}));
 Alpine.start();
+
+function revealActiveTab() {
+    const current = document.querySelector('.chips [aria-current], .news-links [aria-current]');
+    if (!current) return;
+    const row = current.parentElement;
+    const bounds = row.getBoundingClientRect();
+    const tab = current.getBoundingClientRect();
+    // Only move the horizontal list, never the whole page.
+    if (tab.left < bounds.left || tab.right > bounds.right) {
+        row.scrollLeft += tab.left - bounds.left - (row.clientWidth - tab.width) / 2;
+    }
+}
+
+function initArticle() {
+    const index = document.querySelector('.article-index');
+    if (!index || !index.hidden) return;
+    const headings = [...document.querySelectorAll('.article .prose h2')].filter(h => h.textContent.trim());
+    if (headings.length < 3) return;
+    const list = index.querySelector('ol');
+    headings.forEach((heading, i) => {
+        if (!heading.id) {
+            let id = 'muc-' + (i + 1);
+            while (document.getElementById(id)) id += '-bai-viet';
+            heading.id = id;
+        }
+        const link = document.createElement('a');
+        link.href = '#' + encodeURIComponent(heading.id);
+        link.textContent = heading.textContent.trim();
+        const li = document.createElement('li');
+        li.append(link);
+        list.append(li);
+    });
+    index.hidden = false;
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.querySelector('dialog:modal')) {
+        const menu = e.target.closest('.site-header details[open]') || document.querySelector('.site-header details[open]');
+        if (menu) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+        }
+    }
+    const box = e.target.closest('.search-box');
+    const results = box?.querySelector('#product-suggestions');
+    if (!results || results.hidden || !results.firstElementChild) return;
+    const input = box.querySelector('input');
+    const links = [...results.querySelectorAll('a')];
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        results.hidden = true;
+        input.focus();
+    } else if (links.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+        e.preventDefault();
+        const next = links.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1);
+        (links[next] || input).focus();
+    }
+});
+document.addEventListener('input', e => {
+    const results = e.target.closest('.search-box')?.querySelector('#product-suggestions');
+    if (results) results.hidden = !e.target.value.trim();
+});
+document.addEventListener('click', e => {
+    const clear = e.target.closest('.clear-search');
+    if (!clear) return;
+    const input = clear.form.elements.keyword;
+    input.value = '';
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+});
 
 // Save each visit separately without caching the page or its prices.
 const tabSelector = '.chips, .news-links';
@@ -191,16 +286,28 @@ function initSliders(root, positions = {}) {
     });
 }
 initSliders(document);
+initArticle();
+document.fonts.ready.then(revealActiveTab);
 document.addEventListener('htmx:beforeCleanupElement', e => {
     e.detail.elt.swiper?.destroy();
 });
 
 const timers = new WeakMap();
-function notify(message) {
+function notify(message, retry) {
     const output = document.querySelector('dialog:modal [role=status]') || document.querySelector('#notice');
     output.textContent = message;
+    if (retry) {
+        const button = document.createElement('button');
+        button.textContent = 'Thử lại';
+        button.type = 'button';
+        button.onclick = () => {
+            output.textContent = '';
+            retry();
+        };
+        output.append(button);
+    }
     clearTimeout(timers.get(output));
-    timers.set(output, setTimeout(() => { output.textContent = ''; }, 3000));
+    timers.set(output, setTimeout(() => { output.textContent = ''; }, retry ? 10000 : 3000));
 }
 document.addEventListener('htmx:afterSwap', e => {
     // HTMX provides the swapped element even on history restores, which omit detail.target.
@@ -224,18 +331,70 @@ document.addEventListener('htmx:afterSwap', e => {
             if (tab.dataset.category === slug) tab.setAttribute('aria-current', 'true');
             else tab.removeAttribute('aria-current');
         });
+        revealActiveTab();
     } else if (node.id === 'notice') {
         const message = node.textContent.trim();
         node.textContent = '';
         notify(message);
     } else if (node === document.body || node.id === 'catalog') {
         initSliders(node, history.state?.pageView?.positions);
+        if (node === document.body) {
+            initArticle();
+            revealActiveTab();
+        } else {
+            const search = document.querySelector('.search-box input');
+            if (document.activeElement !== search) search.value = node.querySelector('[data-keyword]').dataset.keyword;
+        }
     }
 });
-document.addEventListener('htmx:responseError', e => {
-    notify(e.detail.xhr.status === 404 ? 'Không tìm thấy nội dung này.' : 'Chưa xử lý được yêu cầu. Vui lòng thử lại.');
+document.addEventListener('htmx:afterSettle', e => {
+    if (e.detail.elt !== document.body) return;
+    const invalid = document.querySelector('main [aria-invalid=true], main .error-message[tabindex]');
+    if (invalid) {
+        invalid.focus({ preventScroll: true });
+        invalid.scrollIntoView({ block: 'center' });
+    }
 });
-document.addEventListener('htmx:sendError', () => notify('Không thể kết nối với máy chủ.'));
+const pending = new WeakMap();
+document.addEventListener('htmx:beforeRequest', ({detail: {target, xhr}}) => {
+    if (!target.id || target === document.body) return;
+    pending.set(target, xhr);
+    target.setAttribute('aria-busy', 'true');
+});
+document.addEventListener('htmx:afterRequest', ({detail: {target, xhr, successful, requestConfig}}) => {
+    if (pending.get(target) === xhr) {
+        pending.delete(target);
+        target.removeAttribute('aria-busy');
+    }
+    if (!successful || requestConfig.verb !== 'post') return;
+    const button = requestConfig.elt.querySelector('.favorite-button');
+    if (button && !requestConfig.elt.querySelector('[name=favorite_page]')) {
+        notify(button.getAttribute('aria-pressed') === 'true' ? 'Đã bỏ khỏi yêu thích.' : 'Đã lưu vào yêu thích.');
+    }
+});
+
+function requestFailed({detail: {xhr, requestConfig, target}}) {
+    if (!xhr.status && requestConfig.elt.matches('.checkout-form')) {
+        return notify('Mất kết nối khi đặt hàng. Hãy kiểm tra đơn hàng trước khi gửi lại.');
+    }
+    if (xhr.status === 404) return notify('Không tìm thấy nội dung này.');
+    // Never replay a purchase, quantity change or message after a network error.
+    let retry;
+    const source = requestConfig.elt;
+    if (requestConfig.verb === 'get') {
+        if (target.id === 'cart-content') retry = openCart;
+        else if (source.matches('a')) retry = () => source.click();
+        else if (source.matches('form')) retry = () => source.requestSubmit();
+        else if (source.matches('input')) retry = () => {
+            source.focus();
+            target.hidden = false;
+            window.htmx.trigger(source, 'retrySearch');
+        };
+    }
+    notify(xhr.status ? 'Chưa xử lý được yêu cầu. Vui lòng thử lại.' : 'Không thể kết nối với máy chủ.', retry);
+}
+document.addEventListener('htmx:responseError', requestFailed);
+document.addEventListener('htmx:sendError', requestFailed);
 
 // The canonical cart page and the drawer use the same fragment and quantity controls.
 function openCart() {

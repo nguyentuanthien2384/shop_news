@@ -8,7 +8,7 @@
         @apply bg-forest rounded-full text-white; padding: 13px 25px; font-size: 14px; min-height: 48px;
     }
     .btn:hover { background: #2d6849; color: white; box-shadow: 0 5px 14px #163d2721; }
-    .btn.secondary { @apply bg-mint text-forest; min-height: 42px; padding: 10px 18px; }
+    .btn.secondary { @apply bg-mint text-forest; min-height: 46px; padding: 10px 18px; }
     .btn.secondary:hover { background: #d4eadc; }
     .round { border-radius: 50%; width: 40px; height: 40px; }
     .round:hover, [open] > summary.round { @apply bg-mint text-leaf; }
@@ -30,8 +30,9 @@
     .chips > a:focus-visible, .news-links a:focus-visible { outline-offset: -3px; }
     .chips > a {
         @apply border border-line font-medium rounded-full;
-        display: block; flex: none; font-size: 14px; padding: 9px 19px; line-height: 1.5;
+        flex: none; font-size: 14px; padding: 9px 19px; line-height: 1.5;
     }
+    .chips > a, .news-links > a { display: inline-flex; align-items: center; min-height: 44px; }
     .chips > a:hover { @apply bg-mint; }
     .chips > a[aria-current] { @apply bg-forest border-forest text-white; }
     .pagination { @apply flex flex-wrap justify-center gap-2; margin: 38px 0 0; }
@@ -44,9 +45,11 @@
     .swiper-button-lock { display: none !important; }
     .swiper:not(.swiper-initialized) .swiper-wrapper { overflow: auto; scroll-snap-type: x mandatory; }
     .swiper-slide { scroll-snap-align: start; }
-    .reading { max-width: 840px; margin-inline: auto; }
+    .reading { max-width: 760px; margin-inline: auto; }
     .prose { margin-top: 24px; line-height: 1.9; font-size: 17px; }
     .prose :is(h2,h3,h4,h5) { margin-top: 1.6em; margin-bottom: .6em; font-size: 1.35em; font-weight: 600; }
+    .prose h2 { font-size: 1.55em; }
+    .prose li + li { margin-top: .4em; }
     .prose :is(p,figure,ul,ol,blockquote,div) { margin-block: 1em; }
     .prose a { color: var(--color-leaf); text-decoration: underline; }
     .prose img, .prose video { height: auto !important; margin: 20px auto; border-radius: 14px; }
@@ -62,8 +65,30 @@
         width: max-content; max-width: 92vw; z-index: 120; overflow-wrap: anywhere;
     }
 
+    #notice:not(:has(button)) { pointer-events: none; }
+    :is(#notice,.drawer-status) button { margin-left: 12px; text-decoration: underline; font-weight: 600; }
+    .back-top {
+        @apply bg-white border border-line text-forest shadow-md;
+        position: fixed; z-index: 9; bottom: max(20px, env(safe-area-inset-bottom)); right: max(16px, (100vw - 1410px)/2);
+    }
+    body:has(dialog:modal) .back-top { display: none; }
+    :is(#catalog, #featured-products)[aria-busy] .product-grid { opacity: .55; }
+    :is(.featured-tabs, .active-filters) a.htmx-request, .btn:disabled { cursor: wait; }
+    .search-box :is(form.htmx-request, form:has(input.htmx-request))::after {
+        content: ''; width: 16px; height: 16px; flex: none; border: 2px solid; border-right-color: transparent;
+        border-radius: 50%; animation: spin .8s linear infinite;
+    }
+    .htmx-request .btn:disabled { opacity: .68; }
+    .search-box .clear-search:focus-visible { outline-offset: -5px; border-radius: 50%; }
+    .search-box form::after { margin-right: 14px; color: var(--color-leaf); }
+    @keyframes spin { to { transform: rotate(1turn); } }
+
     /* Navigation */
     .site-header { border-bottom: 1px solid #edf0ec; position: relative; z-index: 30; background: white; }
+    @media(min-width: 990px) and (min-height: 700px) {
+        html { scroll-padding-top: 100px; }
+        .site-header { position: sticky; top: -36px; }
+    }
     .utility { @apply text-white bg-forest; font-size: 12px; }
     .utility .wrap { min-height: 36px; }
     .utility a { @apply inline-flex gap-2 items-center; }
@@ -93,15 +118,19 @@
     .popup a, .popup button, #product-suggestions a, #product-suggestions p {
         @apply flex items-center gap-2 rounded-lg px-3 py-2.5 font-medium w-full;
     }
-    .popup :is(a, button):hover, .popup a[aria-current], #product-suggestions a:hover { @apply bg-mint text-forest; }
+    .popup :is(a, button):hover, .popup a[aria-current], #product-suggestions a:is(:hover,:focus-visible) { @apply bg-mint text-forest; }
     .nav-group .popup { left: -85px; width: 254px; }
     .search-box { position: relative; width: min(22vw, 305px); min-width: 0; }
     .search-box form {
-        @apply flex items-center rounded-full; height: 43px; background: #f4f6f3; border: 1px solid #e8ede7;
+        @apply flex items-center rounded-full; height: 44px; background: #f4f6f3; border: 1px solid #e8ede7;
     }
     .search-box button { @apply text-muted grid place-items-center; width: 44px; height: 100%; flex: none; }
-    .search-box input { padding: 0 16px 0 0; border: 0; outline: 0; background: none; font-size: 14px; width: 100%; height: 100%; }
-    .search-box form:focus-within { border-color: var(--color-leaf); }
+    .search-box input { padding: 0; border: 0; outline: 0; background: none; font-size: 14px; width: 100%; height: 100%; }
+    .search-box input:placeholder-shown + .clear-search { display: none; }
+    @media (scripting: enabled) {
+        .search-box input::-webkit-search-cancel-button { display: none; }
+    }
+    .search-box form:focus-within { border-color: var(--color-leaf); box-shadow: 0 0 0 3px #31714e18; }
     .search-box:not(:focus-within) #product-suggestions { display: none; }
     #product-suggestions:not(:empty) { right: 0; width: max(340px, 100%); }
     #product-suggestions a { justify-content: space-between; }
@@ -111,6 +140,9 @@
         @apply absolute grid place-items-center bg-forest text-white rounded-full font-medium;
         min-width: 18px; height: 18px; font-size: 11px; top: 0; right: -1px; padding: 0 4px;
     }
+    #product-suggestions:has(a, p) { max-height: min(52dvh, 420px); overscroll-behavior: contain; }
+    .cart-summary .bag.htmx-added span { animation: count-in .25s ease-out; }
+    @keyframes count-in { from { transform: scale(1.35); } }
     .site-footer { margin-top: clamp(60px, 7vw, 112px); padding: 50px 0 24px; background: #f1f5ef; font-size: 14px; color: #475c50; }
     .site-footer h3 { color: var(--color-forest); font-size: 16px; margin-bottom: 18px; }
     .site-footer a:not(.brand) { display: flex; gap: 8px; align-items: center; margin-top: 10px; width: fit-content; }
@@ -128,6 +160,8 @@
         .masthead .brand { font-size: 28px; }
     }
     @media(max-width: 989px) {
+        .round, .arrows .round, .pagination > * { width: 44px; height: 44px; }
+        .popup :is(a, button) { min-height: 44px; }
         .mobile-menu { display: block; margin-left: -8px; }
         .masthead .brand { max-width: min(40vw, 260px); }
         .mobile-menu > .popup { width: min(320px, 92vw); left: 0; overscroll-behavior: contain; }
@@ -139,7 +173,6 @@
             position: static; width: auto; max-height: none; margin-left: 14px; padding: 0 0 0 6px;
             border: 0; border-left: 2px solid var(--color-line); border-radius: 0; box-shadow: none;
         }
-        .mobile-menu .popup a { min-height: 44px; }
         .mobile-menu .nav-group .popup a { font-size: 13px; color: var(--color-leaf); }
         .desktop-nav { display: none; }
         .masthead { min-height: 72px; }
@@ -147,20 +180,21 @@
         .actions { margin-left: 12px; }
     }
     @media(max-width: 680px) {
-        .masthead { flex-wrap: wrap; padding: 10px 0 13px; gap: 8px; }
-        .masthead .brand { font-size: clamp(23px, 7vw, 27px); max-width: calc(100% - 156px); }
+        .masthead { flex-wrap: wrap; padding: 5px 0 9px; gap: 5px; }
+        .masthead .brand { font-size: clamp(20px, 6.7vw, 27px); max-width: calc(100% - 178px); }
         .utility { font-size: 11px; }
         .utility .wrap { min-height: 32px; }
         .search-box { order: 4; width: 100%; max-width: none; flex: auto; }
-        .search-box form { height: 40px; }
         .search-box input, input, textarea, select { font-size: 16px; }
         .search-box input::placeholder { font-size: 14px; }
         .actions { margin-left: auto; }
-        .actions .popup { right: -74px; }
-        .actions .round { width: 36px; }
+        .actions .popup { right: -88px; }
+        .back-top { right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+        .section { margin-top: 32px; }
         .chips > a, .text-link { font-size: 13px; }
         .chips > a { padding: 9px 14px; }
         .chips { gap: 8px; }
+        .chips, .news-links { margin-right: -4.5vw; padding-right: 4.5vw; scroll-padding-inline: 12px; }
         .section-head { margin-bottom: 17px; }
         .prose { font-size: 16px; }
         .site-footer { padding-top: 32px; }

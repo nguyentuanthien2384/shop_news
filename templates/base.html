@@ -34,9 +34,9 @@
                 <div class="drawer-body">
                     <div class="section-head">
                         <h2 id="cart-heading">Giỏ hàng</h2>
+                        <div role="status" class="drawer-status"></div>
                         <button class="round" type="button" aria-label="Đóng giỏ hàng" @click="$el.closest('dialog').close()">{% icon "x" %}</button>
                     </div>
-                    <div role="status" class="drawer-status"></div>
                     <div id="cart-content" hx-get="{% url 'shop:cart' %}" hx-trigger="openCart" hx-swap="innerHTML show:none" hx-push-url="false" hx-disinherit="hx-push-url hx-swap">
                         <p class="muted">Đang tải giỏ hàng…</p>
                     </div>
@@ -45,6 +45,9 @@
             </dialog>
         {% endif %}
     {% endwith %}
+    <a class="round back-top" href="#top" aria-label="Về đầu trang" hx-boost="false"
+       x-data="{ visible: false, last: 0 }" x-cloak x-show="visible"
+       @scroll.window.throttle.150ms="visible = scrollY > innerHeight * 1.5 && (innerWidth >= 1200 || scrollY < last); last = scrollY">{% icon "arrow-up" 20 %}</a>
     <div id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>

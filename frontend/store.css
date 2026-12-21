@@ -10,7 +10,7 @@
     .studio-copy { padding: clamp(36px, 4.5vw, 68px); }
     .studio-copy h1 {
         margin: 16px 0 20px;
-        font-size: clamp(38px, 4.2vw, 60px);
+        font-size: clamp(36px, 3.5vw, 44px);
         line-height: 1.13;
         letter-spacing: -.045em;
     }
@@ -82,6 +82,9 @@
         z-index: -1;
     }
     .contact-hero .studio-copy { width: 50%; padding-block: clamp(38px, 4vw, 56px); }
+    .contact-actions, .consultation { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 18px; }
+    .consultation { @apply bg-mint text-forest font-medium rounded-2xl; padding: 12px; gap: 12px; flex-wrap: nowrap; }
+    .consultation span { flex: 1; }
     .contact-hero h1 { margin: 12px 0 14px; }
     .contact-layout {
         margin-top: clamp(36px, 3.8vw, 56px);
@@ -145,7 +148,7 @@
     @media (max-width: 760px) {
         .studio-hero, .about-care > img, .about-invite, .contact-form, .contact-map { border-radius: 18px; }
         .studio-copy { text-align: center; }
-        .studio-copy h1 { font-size: clamp(32px, 8.6vw, 42px); margin: 11px 0 13px; }
+        .studio-copy h1 { font-size: clamp(28px, 7.8vw, 32px); margin: 11px 0 13px; }
         .studio-copy .eyebrow { font-size: 10px; justify-content: center; }
         .studio-copy p:not(.eyebrow), .about-invite p, .care-list p { font-size: 14px; line-height: 1.7; }
         .studio-copy p:not(.eyebrow) { margin-inline: auto; }
@@ -160,6 +163,8 @@
         .care-list li > .icon, .contact-details .icon { width: 40px; height: 40px; padding: 10px; }
         .about-invite { display: block; padding: 26px 20px; text-align: center; }
         .about-invite .btn { margin-top: 20px; }
+        .contact-actions { justify-content: center; }
+        .contact-actions .btn { padding-inline: 16px; }
         .contact-hero { display: flex; flex-direction: column-reverse; }
         .contact-hero .studio-copy { width: 100%; padding: 22px 20px 0; }
         .contact-hero > img, .contact-hero::before { height: auto; aspect-ratio: 2.4; }
