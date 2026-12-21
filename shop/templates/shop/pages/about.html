@@ -8,11 +8,15 @@
         <p>Sáng nay, chậu trầu bà bên cửa sổ vừa nhú lá. Ở {{ store.name }}, chúng mình giúp bạn chọn cây hợp với góc nhà và chia sẻ cách chăm để bạn cũng có những buổi sáng như thế.</p>
         <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 18 %}</a>
     </div>
-    <img src="{% static 'ui/store-veranda.webp' %}" alt="Những chậu cây đón nắng bên khung cửa vòm xanh" width="1536" height="1024" fetchpriority="high">
+    <img src="{% static 'ui/store-veranda.webp' %}" alt="Những chậu cây đón nắng bên khung cửa vòm xanh" width="1536" height="1024" fetchpriority="high"
+         srcset="{% static 'ui/store-veranda-480.webp' %} 480w, {% static 'ui/store-veranda-800.webp' %} 800w, {% static 'ui/store-veranda-1120.webp' %} 1120w, {% static 'ui/store-veranda.webp' %} 1536w"
+         sizes="(max-width: 760px) 91vw, 720px">
 </section>
 
 <section class="about-care">
-    <img src="{% static 'ui/plant-care.webp' %}" alt="Đôi tay người làm vườn nâng chậu trầu bà lá lỗ" width="1402" height="1122" loading="lazy">
+    <img src="{% static 'ui/plant-care.webp' %}" alt="Đôi tay người làm vườn nâng chậu trầu bà lá lỗ" width="1402" height="1122" loading="lazy"
+         srcset="{% static 'ui/plant-care-480.webp' %} 480w, {% static 'ui/plant-care-800.webp' %} 800w, {% static 'ui/plant-care-1120.webp' %} 1120w, {% static 'ui/plant-care.webp' %} 1402w"
+         sizes="(max-width: 760px) 91vw, 600px">
     <div>
         <p class="eyebrow">{% icon "leaf" 18 %} Từ vườn đến nhà</p>
         <h2>Chọn cây hợp với góc nhà bạn</h2>

@@ -20,7 +20,7 @@
         </div>
         {% if items_product %}
             <div class="product-grid">
-                {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword %}
+                {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword catalog_lead=True %}
             </div>
             {% include 'pagination.html' with page=items_product catalog=True %}
         {% else %}

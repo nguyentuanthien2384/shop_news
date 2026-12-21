@@ -1,7 +1,7 @@
 {% load l10n %}
 {% localize off %}
 <img src="{{ src }}" alt="{{ alt }}" width="{{ info.width }}" height="{{ info.height }}"
-     {% if sizes %}srcset="{% for width, url in info.sources.items %}{{ url }} {{ width }}w{% if not forloop.last %}, {% endif %}{% endfor %}" sizes="{{ sizes }}"{% endif %}
+     {% if sizes %}srcset="{% for width, url in sources.items %}{{ url }} {{ width }}w{% if not forloop.last %}, {% endif %}{% endfor %}" sizes="{{ sizes }}"{% endif %}
      {% if css %}class="{{ css }}"{% endif %}
      {% if priority %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
 {% endlocalize %}

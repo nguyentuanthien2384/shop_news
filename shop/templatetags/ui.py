@@ -11,13 +11,7 @@ register.simple_tag(page_seo, takes_context=True)
 
 @register.inclusion_tag("shared/image.html", takes_context=True)
 def photo(context, item, size="card", css="", decorative=False, priority=False):
-    # Một cây có thể xuất hiện ở nhiều khu vực trên cùng một trang.
-    request = context["request"]
-    images = request.__dict__.setdefault("_page_images", {})
-    key = (item._meta.label_lower, item.pk, item.image.name)
-    if key not in images:
-        images[key] = photo_info(item)
-    info = images[key]
+    info = photo_info(item, context["request"])
     article = item._meta.model_name == "article"
     card = ARTICLE[1] if article else PRODUCT[1]
     sources = info["sources"]
@@ -27,11 +21,14 @@ def photo(context, item, size="card", css="", decorative=False, priority=False):
         src = next(iter(sources.values()))
     elif size == "card":
         src = sources.get(card, src)
+        # Giới hạn ảnh thẻ trên màn hình có mật độ điểm ảnh cao.
+        if card in sources:
+            sources = {width: url for width, url in sources.items() if width <= card}
         sizes = "(max-width: 640px) 92vw, 420px" if article else "(max-width: 700px) 45vw, 300px"
     else:
         sizes = "(max-width: 800px) 94vw, 800px" if article else "(max-width: 800px) 94vw, 580px"
     return {
-        "info": info, "src": src, "css": css, "priority": priority,
+        "info": info, "sources": sources, "src": src, "css": css, "priority": priority,
         "alt": "" if decorative else info["alt"],
         "sizes": sizes if len(sources) > 1 else "",
     }

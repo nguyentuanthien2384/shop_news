@@ -3,7 +3,9 @@
 {% load static %}
 {% block content %}
 <section class="garden-hero">
-    <img src="{% static 'ui/garden.webp' %}" alt="" width="2172" height="724" fetchpriority="high">
+    <img src="{% static 'ui/garden.webp' %}" alt="" width="2172" height="724" fetchpriority="high"
+         srcset="{% static 'ui/garden-720.webp' %} 720w, {% static 'ui/garden-1200.webp' %} 1200w, {% static 'ui/garden-1440.webp' %} 1440w, {% static 'ui/garden.webp' %} 2172w"
+         sizes="(max-width: 680px) 156vw, (max-width: 1250px) 1155px, 1350px">
     <div class="hero-copy">
         <p class="eyebrow">{% icon "sprout" 21 %} Cây cảnh {{ store.name }}</p>
         <h1>Mang sắc xanh<br><em>vào tổ ấm</em></h1>

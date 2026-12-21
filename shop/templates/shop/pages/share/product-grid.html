@@ -4,7 +4,11 @@
     <article class="plant">
         <div class="plant-photo">
             <a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms" tabindex="-1" aria-hidden="true">
-                {% photo item %}
+                {% if catalog_lead and forloop.first %}
+                    {% photo item priority=True %}
+                {% else %}
+                    {% photo item %}
+                {% endif %}
             </a>
             {% if item.is_illustration %}<span class="photo-note">Ảnh minh họa</span>{% endif %}
             {% if item.stock == 0 %}<span class="sale">Hết hàng</span>

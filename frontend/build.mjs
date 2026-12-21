@@ -20,7 +20,8 @@ for (const [family, name, weights, styles] of [
                 const file = `${name}-${subset}-${weight}-${style}.woff2`;
                 copyFileSync(`node_modules/${family}/files/${file}`, `${out}/${file}`);
                 const range = subset === 'latin' ? '' : 'unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;';
-                fonts.push(`@font-face{font-family:${name};font-weight:${weight === 'wght' ? '400 700' : weight};font-style:${style};font-display:swap;src:url(./${file}) format("woff2");${range}}`);
+                // Admin loads fonts.css directly. Tailwind also includes these rules in /static/site.css.
+                fonts.push(`@font-face{font-family:${name};font-weight:${weight === 'wght' ? '400 700' : weight};font-style:${style};font-display:swap;src:url(/static/ui/${file}) format("woff2");${range}}`);
             }
         }
     }
