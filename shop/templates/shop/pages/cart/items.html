@@ -5,7 +5,7 @@
         <div class="cart-list">
             {% for item in items_product_cart %}
                 <article class="cart-line">
-                    <a href="{{ item.product.get_absolute_url }}"><img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"></a>
+                    <a href="{{ item.product.get_absolute_url }}">{% photo item.product "small" %}</a>
                     <div>
                         <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
                         {% include 'shop/pages/share/price.html' with item=item.product %}

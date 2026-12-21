@@ -1,7 +1,7 @@
-{% load highlight %}
+{% load highlight ui %}
 <article class="story" hx-swap="innerHTML settle:0ms">
     <a href="{{ item.get_absolute_url }}" class="story-photo" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" src="{{ item.image.url }}" alt="">
+        {% photo item %}
     </a>
     <div>
         <div class="byline">

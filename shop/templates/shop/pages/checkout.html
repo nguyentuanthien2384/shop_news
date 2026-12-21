@@ -14,7 +14,7 @@
         <div class="section-head"><h2>Đơn hàng</h2><a href="{% url 'shop:cart' %}" class="text-link">Chỉnh sửa</a></div>
         {% for item in items_product_checkout %}
             <div class="checkout-item">
-                <img src="{{ item.product.image.url }}" alt="" class="size-14 rounded-xl object-cover">
+                {% photo item.product "small" css="size-14 rounded-xl object-cover" decorative=True %}
                 <div>{{ item.product.name }}<small class="block muted">Số lượng {{ item.quantity }}</small></div>
                 <strong>{{ item.item_price|format_currency_vietnam }}</strong>
             </div>

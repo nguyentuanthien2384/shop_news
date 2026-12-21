@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils.text import Truncator
 
+from .images import photo_info
 
 MAIN_PAGES = ("shop:index", "shop:shop", "index", "shop:about", "shop:contact")
 
@@ -155,12 +156,15 @@ def page_seo(context):
     if number > 1:
         description = f"Trang {number} · {description}"
 
-    if product and product.image:
-        image = product.image.url
-    elif article and context.get("cover_width"):
-        image = article.image.url
-    elif view in ("index", "category", "article"):
+    detail = product or article
+    if detail:
+        photo = photo_info(detail)
+        image = photo["url"]
+        seo["image_alt"] = photo["alt"]
+        seo["share_image"] = request.build_absolute_uri(photo["share"])
+    elif view in ("index", "category"):
         image = static("ui/plant-care.webp")
+        seo["image_alt"] = "Đôi tay nâng chậu trầu bà lá lỗ"
     else:
         cover = {"shop:about": "store-veranda", "shop:contact": "store-contact"}.get(view, "garden")
         image = static(f"ui/{cover}.webp")

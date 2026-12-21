@@ -1,8 +1,9 @@
-{% load format_currency_vietnam highlight_shop %}
+{% load format_currency_vietnam highlight_shop ui %}
 {% if keyword %}
     {% for item in items %}
         <a href="{{ item.get_absolute_url }}">
-            <span>{{ item.name|highlight_shop:keyword }}</span>
+            {% photo item "small" css="size-10 rounded-lg object-cover" decorative=True %}
+            <span class="flex-1">{{ item.name|highlight_shop:keyword }}</span>
             <strong>{{ item.price_real|format_currency_vietnam }}</strong>
         </a>
     {% empty %}

@@ -12,7 +12,7 @@
         <h3>Bài viết gần đây</h3>
         {% for item in items_article_sidebar_recent %}
             <a class="pick" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
-                <img loading="lazy" src="{{ item.image.url }}" alt="">
+                {% photo item "small" decorative=True %}
                 <div>{{ item.name }}<small class="block mt-1 muted">{{ item.publish_date|date:"d/m/Y" }}</small></div>
             </a>
         {% endfor %}

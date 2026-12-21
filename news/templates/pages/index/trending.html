@@ -5,7 +5,13 @@
             <div class="swiper-wrapper">
                 {% for item in items_article_special %}
                     {% if forloop.counter > 2 or items_article_special|length < 3 %}
-                        <div class="swiper-slide">{% include 'pages/share/headline.html' %}</div>
+                        <div class="swiper-slide">
+                            {% if forloop.first or forloop.counter == 3 %}
+                                {% include 'pages/share/headline.html' with lead=True %}
+                            {% else %}
+                                {% include 'pages/share/headline.html' %}
+                            {% endif %}
+                        </div>
                     {% endif %}
                 {% endfor %}
             </div>
@@ -16,7 +22,7 @@
     </div>
     {% if items_article_special|length >= 3 %}
         <div class="side-stories">
-            {% for item in items_article_special|slice:":2" %}{% include 'pages/share/headline.html' %}{% endfor %}
+            {% for item in items_article_special|slice:":2" %}{% include 'pages/share/headline.html' with size="card" %}{% endfor %}
         </div>
     {% endif %}
 </div>

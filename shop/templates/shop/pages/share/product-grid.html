@@ -4,8 +4,9 @@
     <article class="plant">
         <div class="plant-photo">
             <a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms" tabindex="-1" aria-hidden="true">
-                <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+                {% photo item %}
             </a>
+            {% if item.is_illustration %}<span class="photo-note">Ảnh minh họa</span>{% endif %}
             {% if item.stock == 0 %}<span class="sale">Hết hàng</span>
             {% elif item.price_sale %}<span class="sale">Giảm giá</span>{% endif %}
             {% include 'shop/pages/share/favorite-button.html' %}

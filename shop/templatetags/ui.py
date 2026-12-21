@@ -2,10 +2,39 @@ from django import template
 from django.templatetags.static import static
 from django.utils.html import format_html
 
+from mysite.images import ARTICLE, PRODUCT, photo_info
 from mysite.seo import page_seo
 
 register = template.Library()
 register.simple_tag(page_seo, takes_context=True)
+
+
+@register.inclusion_tag("shared/image.html", takes_context=True)
+def photo(context, item, size="card", css="", decorative=False, priority=False):
+    # Một cây có thể xuất hiện ở nhiều khu vực trên cùng một trang.
+    request = context["request"]
+    images = request.__dict__.setdefault("_page_images", {})
+    key = (item._meta.label_lower, item.pk, item.image.name)
+    if key not in images:
+        images[key] = photo_info(item)
+    info = images[key]
+    article = item._meta.model_name == "article"
+    card = ARTICLE[1] if article else PRODUCT[1]
+    sources = info["sources"]
+    src = info["url"]
+    sizes = ""
+    if size == "small":
+        src = next(iter(sources.values()))
+    elif size == "card":
+        src = sources.get(card, src)
+        sizes = "(max-width: 640px) 92vw, 420px" if article else "(max-width: 700px) 45vw, 300px"
+    else:
+        sizes = "(max-width: 800px) 94vw, 800px" if article else "(max-width: 800px) 94vw, 580px"
+    return {
+        "info": info, "src": src, "css": css, "priority": priority,
+        "alt": "" if decorative else info["alt"],
+        "sizes": sizes if len(sources) > 1 else "",
+    }
 
 
 @register.simple_tag(takes_context=True)

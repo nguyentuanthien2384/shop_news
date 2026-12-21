@@ -1,4 +1,5 @@
 {% extends "layout-sidebar.html" %}
+{% load ui %}
 {% block content %}
 <article class="article">
     <a href="{{ item_article.category.get_absolute_url }}" class="eyebrow">{{ item_article.category }}</a>
@@ -7,10 +8,7 @@
         <a href="{% url 'shop:about' %}">{{ store.name }}</a>
         <time datetime="{{ item_article.publish_date|date:'c' }}">{{ item_article.publish_date|date:"d/m/Y" }}</time>
     </div>
-    {% if cover_width and cover_height %}
-        <img src="{{ item_article.image.url }}" alt="{{ item_article.name }}" class="article-cover" fetchpriority="high"
-             width="{{ cover_width }}" height="{{ cover_height }}">
-    {% endif %}
+    {% photo item_article "detail" css="article-cover" priority=True %}
     <div class="prose" x-ignore>{{ item_article.content|safe }}</div>
 </article>
 {% if plants %}

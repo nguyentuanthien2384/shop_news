@@ -4,7 +4,8 @@
 {% with item=item_product %}
 <section class="product-detail">
     <div class="plant-photo">
-        <img src="{{ item.image.url }}" alt="{{ item.name }}" fetchpriority="high">
+        {% photo item "detail" priority=True %}
+        {% if item.is_illustration %}<span class="photo-note">Ảnh minh họa</span>{% endif %}
         {% include 'shop/pages/share/favorite-button.html' %}
     </div>
     <div class="detail-copy">

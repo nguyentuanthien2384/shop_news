@@ -1,5 +1,6 @@
+{% load ui %}
 <a class="headline" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
-    <img src="{{ item.image.url }}" alt="">
+    {% photo item size|default:"detail" decorative=True priority=lead %}
     <div>
         <span>{{ item.category }}</span>
         <h2>{{ item.name }}</h2>
