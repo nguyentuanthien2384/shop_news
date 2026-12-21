@@ -1,0 +1,4 @@
+<div class="product-grid" data-category="{{ featured_category.slug }}">
+    {% url 'shop:index' as home %}
+    {% include 'shop/pages/share/product-grid.html' with items=featured_items return_url=home %}
+</div>

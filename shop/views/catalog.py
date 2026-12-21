@@ -2,8 +2,8 @@ import re
 
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Avg, Prefetch
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.db.models import Avg
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -32,6 +32,7 @@ from shop.define import (
 from shop.forms import ReviewForm, is_customer
 from shop.helpers import chunked, numeric
 from shop.models import Category, Favorite, PlantingMethod, Product
+from shop.my_context import category_menu
 
 
 def about(request):
@@ -112,18 +113,23 @@ def recommended_products(request, cards):
     return cards.order_by("?")[:limit]
 
 
-@vary_on_headers("HX-History-Restore-Request", "X-Recommended-Products")
-def index(request):
-    featured = (
-        Product.objects.filter(status=APP_VALUE_STATUS_ACTIVE, special=True)
+def featured_products(category):
+    return (
+        Product.objects.filter(category=category, status=APP_VALUE_STATUS_ACTIVE, special=True)
         .defer("content", "summary")
         .order_by("ordering", "pk")[:SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX]
     )
-    items_category = (
-        Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE, is_homepage=True)
-        .order_by("ordering")
-        .prefetch_related(Prefetch("product_set", queryset=featured, to_attr="product_filter"))
+
+
+@vary_on_headers("HX-History-Restore-Request", "X-Recommended-Products", "X-Featured-Category")
+def index(request):
+    items_category = list(
+        Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE, is_homepage=True).order_by("ordering", "pk")
     )
+    selected = items_category[0] if items_category else None
+    if request.headers.get("HX-History-Restore-Request") == "true":
+        slug = request.headers.get("X-Featured-Category")
+        selected = next((item for item in items_category if item.slug == slug), selected)
 
     cards = products().defer("content", "summary")
     items_product_latest = cards.order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_INDEX]
@@ -150,6 +156,8 @@ def index(request):
             "items_product_hot": items_product_hot,
             "items_product_random": items_product_random,
             "items_category": items_category,
+            "featured_category": selected,
+            "featured_items": featured_products(selected) if selected else [],
         },
     )
 
@@ -213,7 +221,7 @@ def product(request, product_slug):
     )
 
 
-@vary_on_headers("HX-Target")
+@vary_on_headers("HX-Target", "HX-Request")
 def category(request, category_slug=None):
     item_category = None
 
@@ -221,6 +229,16 @@ def category(request, category_slug=None):
         item_category = get_object_or_404(
             Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE
         )
+
+    target = request.headers.get("HX-Target") if request.headers.get("HX-Request") == "true" else None
+    if target == "featured-products":
+        if not item_category or not item_category.is_homepage:
+            raise Http404
+        return render(request, APP_PATH_PAGES + "index/featured-grid.html", {
+            "featured_items": featured_products(item_category),
+            "featured_category": item_category,
+            "favorite_ids": favorite_ids(request),
+        })
 
     params = {
         "order": request.GET.get("order") if request.GET.get("order") == "price" else "-price",
@@ -230,7 +248,6 @@ def category(request, category_slug=None):
         "keyword": request.GET.get("keyword", "").strip()[:100],
     }
 
-    target = request.headers.get("HX-Target")
     items_product = products().defer("content", "summary").order_by(params["order"] + "_real", "pk")
 
     if item_category:
@@ -262,15 +279,13 @@ def category(request, category_slug=None):
 
     items_product = listing_page(request, paginator)
 
-    items_category = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering")[
-        :SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR
-    ]
-
     items_planting_methods = PlantingMethod.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by(
         "ordering"
     )[:SETTING_PLANTING_METHOD_TOTAL_ITEMS_SIDEBAR]
 
-    items_product_latest = products().order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR]
+    items_product_latest = (
+        products().defer("content", "summary").order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR]
+    )
 
     items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
@@ -288,7 +303,7 @@ def category(request, category_slug=None):
             "item_category": item_category,
             "items_product": items_product,
             "params": params,
-            "items_category": items_category,
+            "items_category": category_menu(request, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR),
             "items_planting_methods": items_planting_methods,
             "paginator": paginator,
             "items_product_latest": items_product_latest,

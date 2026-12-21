@@ -44,7 +44,7 @@ document.addEventListener('htmx:beforeHistoryUpdate', e => {
         positions, recommendations, scroll: window.scrollY, tabsLeft: tabs?.scrollLeft,
         ticker: document.querySelector('.ticker')?.dataset.articleId,
     };
-    if (tabs?.classList.contains('featured-tabs')) pageView.group = Alpine.$data(tabs).group;
+    pageView.category = document.querySelector('#featured-products .product-grid')?.dataset.category;
     history.replaceState({ ...history.state, pageView }, '');
 });
 
@@ -58,6 +58,7 @@ document.addEventListener('htmx:historyCacheMiss', e => {
     if (!saved) return;
     restoringView = null;
     history.replaceState({ ...history.state, pageView: saved }, '');
+    if (saved.category) e.detail.xhr.setRequestHeader('X-Featured-Category', saved.category);
     if (saved.recommendations) {
         e.detail.xhr.setRequestHeader('X-Recommended-Products', saved.recommendations);
     }
@@ -66,7 +67,7 @@ document.addEventListener('htmx:historyCacheMiss', e => {
 document.addEventListener('htmx:historyRestore', () => {
     if (history.scrollRestoration !== 'manual') return;
     const saved = history.state?.pageView;
-    // Alpine must show the selected group before we restore the scroll position.
+    // The restored response already contains the previously selected category.
     requestAnimationFrame(() => {
         const tabs = document.querySelector(tabSelector);
         if (tabs) tabs.scrollLeft = saved?.tabsLeft ?? 0;
@@ -217,11 +218,17 @@ document.addEventListener('htmx:afterSwap', e => {
             metadata.remove();
         }
     }
-    if (node.id === 'notice') {
+    if (node.id === 'featured-products') {
+        const slug = node.querySelector('.product-grid').dataset.category;
+        document.querySelectorAll('.featured-tabs a').forEach(tab => {
+            if (tab.dataset.category === slug) tab.setAttribute('aria-current', 'true');
+            else tab.removeAttribute('aria-current');
+        });
+    } else if (node.id === 'notice') {
         const message = node.textContent.trim();
         node.textContent = '';
         notify(message);
-    } else {
+    } else if (node === document.body || node.id === 'catalog') {
         initSliders(node, history.state?.pageView?.positions);
     }
 });

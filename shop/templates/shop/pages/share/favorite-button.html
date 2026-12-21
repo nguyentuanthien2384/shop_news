@@ -1,6 +1,6 @@
 {% load ui %}
 {% if not user.is_authenticated %}
-    <a class="favorite-button" href="{% url 'shop:login' %}?next={{ request.get_full_path|urlencode:'' }}"
+    <a class="favorite-button" href="{% url 'shop:login' %}?next={{ return_url|default:request.get_full_path|urlencode:'' }}"
        title="Đăng nhập để lưu sản phẩm" aria-label="Đăng nhập để lưu {{ item.name }}">
         {% icon "heart" 19 %}
     </a>
