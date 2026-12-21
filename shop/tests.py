@@ -6,7 +6,6 @@ from unittest.mock import patch
 from urllib.parse import quote
 
 from django.conf import settings
-from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.core import mail
@@ -307,7 +306,7 @@ class ShopTests(TestCase):
         self.submit()
         order = Order.objects.get()
         initial = Product.objects.get(pk=22).total_sold
-        for status, delta in [("finish", 2), ("finish", 2), ("delivery", 0), ("finish", 2)]:
+        for status, delta in [("confirm", 0), ("delivery", 0), ("finish", 2), ("finish", 2)]:
             order.status = status
-            admin.site._registry[Order].save_model(None, order, None, True)
+            order.save()
             self.assertEqual(Product.objects.get(pk=22).total_sold, initial + delta)

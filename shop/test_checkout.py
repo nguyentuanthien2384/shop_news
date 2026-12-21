@@ -7,7 +7,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from .cart import calculate_totals
-from .models import Coupon, Order, Product
+from .models import Coupon, Order, Product, StockMovement
 from .test_helpers import checkout_data
 
 
@@ -87,6 +87,8 @@ class CheckoutTests(TestCase):
             response = client.post(self.url, data, follow=True)
             self.assertContains(response, Order.objects.get().code)
         self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(StockMovement.objects.get().quantity, -1)
+        self.assertEqual(Order.objects.get().status_history.count(), 1)
         self.assertEqual(self.stock.get().stock, 2)
         self.client.post(reverse("shop:add_to_cart"), {"id": 22, "quantity": 1})
         self.assertNotEqual(checkout_data(self.client)["checkout_token"], data["checkout_token"])
@@ -101,12 +103,18 @@ class CheckoutTests(TestCase):
         order = Order.objects.get()
         self.assertEqual((order.subtotal, order.shipping_fee, order.total), (190000, 25000, 215000))
         self.assertEqual((order.note, order.payment_method), (data["note"], "cod"))
-        self.stock.update(price_real=450000)
+        line = order.orderitem_set.get()
+        self.assertEqual(line.product_name, line.product.name)
+        self.assertEqual(order.status_history.get().changed_by, buyer)
+        self.assertEqual(StockMovement.objects.get().created_by, buyer)
+        self.stock.update(price_real=450000, name="Tên sản phẩm mới")
         lookup = reverse("shop:check_order")
         with patch("shop.cart.SHIPPING_FEE", 50000):
             history = self.client.get(reverse("shop:order_history"))
             tracking = self.client.post(lookup, {"code": order.code})
         anonymous = Client().post(lookup, {"code": order.code})
+        self.assertContains(history, line.product_name)
+        self.assertNotContains(history, "Tên sản phẩm mới")
         for value in ("25.000đ", "215.000đ", "Thanh toán khi nhận hàng (COD)"):
             for page in (history, tracking, receipt):
                 self.assertContains(page, value)
@@ -125,13 +133,24 @@ class CheckoutTests(TestCase):
         order.save()
         Product.objects.filter(pk=24).update(stock=7)
         order.status = "cancel"
+        order.cancel_reason = "Khách đổi ý"
         order.save()
         order.save()
         self.assertEqual(self.stock.get().stock, 3)
         self.assertEqual(Product.objects.get(pk=24).stock, 7)
+        self.assertEqual(
+            list(StockMovement.objects.filter(order=order).order_by("pk").values_list(
+                "product_id", "movement_type", "quantity", "stock_before", "stock_after"
+            )),
+            [(22, "sale", -1, 3, 2), (22, "cancel", 1, 2, 3)],
+        )
+        self.assertIsNotNone(order.cancelled_at)
+        self.assertIsNone(order.completed_at)
+        self.assertEqual(order.status_history.count(), 3)
         page = self.client.post(reverse("shop:check_order"), {"code": order.code})
         self.assertContains(page, "Đã hủy")
         self.assertNotContains(page, 'class="track"')
+        self.assertNotContains(page, order.cancel_reason)
         order.status = "confirm"
         with self.assertRaises(ValidationError):
             order.save()
@@ -139,6 +158,8 @@ class CheckoutTests(TestCase):
     def test_no_cancellation_after_dispatch(self):
         self.client.post(self.url, checkout_data(self.client, **self.recipient))
         order = Order.objects.get()
+        order.status = "confirm"
+        order.save()
         for status in ("delivery", "finish"):
             order.status = status
             order.save()

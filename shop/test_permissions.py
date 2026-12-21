@@ -68,11 +68,17 @@ class StorePermissionsTests(TestCase):
         Product.objects.filter(pk=self.product.pk).update(stock=4)
         OrderItem.objects.filter(pk=self.line.pk).update(stock_deducted=True)
         data = {
-            "status": "cancel", "orderitem_set-TOTAL_FORMS": 1, "orderitem_set-INITIAL_FORMS": 1,
+            "status": "cancel", "cancel_reason": "Khách đổi ý",
+            "orderitem_set-TOTAL_FORMS": 1, "orderitem_set-INITIAL_FORMS": 1,
             "orderitem_set-0-id": self.line.pk, "orderitem_set-0-order": self.order.pk,
         }
+        self.assertContains(self.client.post(url, {**data, "cancel_reason": " "}), "lý do hủy đơn")
+        self.assertContains(self.client.post(url, {**data, "status": "finish", "cancel_reason": ""}), "đúng thứ tự")
         for _ in range(2):
             self.assertRedirects(self.client.post(url, data), reverse("admin:shop_order_changelist"))
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status_history.first().changed_by, self.staff)
+        self.assertEqual(self.order.status_history.count(), 2)
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 5)
         self.assertContains(self.client.post(url, {**data, "status": "order"}), "Đơn đã hủy không thể mở lại")
@@ -80,6 +86,18 @@ class StorePermissionsTests(TestCase):
         self.assertContains(self.client.post(url, data), "Chỉ có thể hủy đơn")
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 5)
+
+    def test_staff_can_see_stock_but_not_adjustments_or_revenue(self):
+        self.client.force_login(self.staff)
+        index = self.client.get(reverse("admin:index"))
+        self.assertContains(index, "Chờ xác nhận")
+        self.assertContains(index, "Sắp hết hàng")
+        self.assertNotContains(index, "Tiền hàng đã giao tháng này")
+        url = reverse("admin:shop_product_stock", args=[self.product.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {"movement_type": "adjust", "quantity": 0, "note": "Đếm"}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin:shop_stockmovement_changelist")).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("admin:shop_product_change", args=[22])), url)
 
     def test_staff_can_answer_contacts_and_view_products(self):
         self.client.force_login(self.staff)

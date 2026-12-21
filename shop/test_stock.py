@@ -1,13 +1,12 @@
 from unittest.mock import patch
 
-from django.contrib import admin
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .models import Order, OrderItem, Product
+from .models import Order, OrderItem, OrderStatusHistory, Product, StockMovement
 from .test_helpers import checkout_data
 from .views.orders import place_order
 
@@ -41,7 +40,7 @@ class StockTests(TestCase):
 
     def test_stock_limits_in_detail_and_both_cart_actions(self):
         page = self.client.get(self.product.get_absolute_url())
-        self.assertContains(page, "Còn 2 sản phẩm")
+        self.assertContains(page, "Sắp hết hàng · Còn 2 sản phẩm")
         self.assertContains(page, 'max="2"')
         self.assertContains(self.add(3), "tối đa 2")
         self.add(2)
@@ -80,8 +79,9 @@ class StockTests(TestCase):
         self.assertContains(self.update("decrease"), "Tiến hành thanh toán")
         self.client.post(reverse("shop:checkout"), checkout_data(self.client, **self.details))
         order = Order.objects.latest("pk")
-        order.status = "finish"
-        admin.site._registry[Order].save_model(None, order, None, True)
+        for status in ("confirm", "delivery", "finish"):
+            order.status = status
+            order.save()
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 0)
         self.assertEqual(Order.objects.count(), 2)
@@ -102,6 +102,8 @@ class StockTests(TestCase):
         self.assertEqual(self.product.stock, 2)
         self.assertEqual(self.client.session["cart"], {"22": 2, "24": 1})
         self.assertFalse(Order.objects.exists())
+        self.assertFalse(StockMovement.objects.exists())
+        self.assertFalse(OrderStatusHistory.objects.exists())
         self.assertFalse(mail.outbox)
 
     def test_order_write_failure_restores_stock(self):
@@ -114,3 +116,5 @@ class StockTests(TestCase):
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 2)
         self.assertFalse(Order.objects.exists())
+        self.assertFalse(StockMovement.objects.exists())
+        self.assertFalse(OrderStatusHistory.objects.exists())
