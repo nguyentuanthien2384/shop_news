@@ -54,14 +54,16 @@ Select **Cây liên quan** on each article to link it to plants in both directio
 
 1. Search for **Vạn Lộc**. The homepage shows suggestions as you type. On the catalog page, typing filters the product grid.
 2. Open **Cây Vạn Lộc**, select two plants and choose **Thêm vào giỏ hàng**. At the sample price, the cart shows **380.000đ**.
-3. Open the shopping bag and choose **Tiến hành đặt hàng**. Use fictional contact details and an email such as `demo@example.invalid` when testing locally. Save the order code for **Đơn hàng**.
+3. Open the shopping bag and choose **Tiến hành thanh toán**. Use fictional contact details and an email such as `demo@example.invalid` when testing locally. Save the order code for **Đơn hàng**.
 4. To try customer features, register at **Đăng ký** and sign in before placing an order. Select your username to save delivery details, **Đơn mua** to view orders or the heart on a product to save it.
 
 Checkout records orders without collecting online payments. Guest orders remain accessible by code. A matching email address never links a guest order to an account.
 
 Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Reviews** to exclude it from the public list and average.
 
-Set **Stock** on a product in Django Admin to track its available quantity. Leave it blank to keep existing products on sale without tracking, or enter zero to mark a product sold out. Checkout deducts stock when it saves the order. Setting an order to **Finish** updates the sold count separately.
+Set **Stock** on a product in Django Admin to track its available quantity. Leave it blank to keep existing products on sale without tracking, or enter zero to mark a product sold out. Checkout deducts stock when it saves the order. Setting an order to **Giao thành công** updates the sold count separately. Cancel a pending or confirmed order with **Đã hủy** to restore tracked stock once. Check stock manually when cancelling pre-migration orders that have no deduction record.
+
+Checkout uses cash on delivery. The standard fee is 25,000 VND for discounted merchandise totals below 300,000 VND. Delivery is free at or above that threshold. Adjust the fee, threshold and estimated delivery time in [shop/define.py](shop/define.py). Run `python manage.py migrate` on existing installations. Previously saved orders keep their original totals.
 
 Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed amount in VND, with an optional minimum order and expiry date. Guests and signed-in customers can apply one code in the cart or remove it before checkout. For example, a 10% code reduces 380,000đ to 342,000đ. Each order retains the code and discount amount even after the coupon changes.
 

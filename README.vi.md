@@ -138,7 +138,7 @@ Khi sửa giao diện, dùng Node.js 22 trở lên và chạy `npm ci` ở thư 
 
 - Cửa hàng mặc định xếp theo **Mới nhất** (sản phẩm được thêm gần đây trước). Khách có thể xếp theo giá thực bán, gỡ riêng từ khóa, khoảng giá hoặc phương pháp trồng. Khi gỡ một tiêu chí, danh sách về trang đầu và giữ các lựa chọn còn lại. Thẻ cây chỉ hiển thị điểm và số đánh giá công khai.
 - Trên điện thoại, khi cuộn khỏi nút mua chính, thanh mua nhanh dùng chung số lượng với biểu mẫu sản phẩm. Ảnh phóng to chỉ được mở khi bấm nút kính lúp. Giỏ hàng và thanh toán dùng cùng một phần tổng tiền. Danh sách cây trong bước thanh toán có thể thu gọn.
-- Mốc miễn phí giao hàng nằm trong `FREE_SHIPPING_FROM` tại `shop/define.py` và được so với tổng tiền sau giảm giá. Dự án chưa có bảng phí vận chuyển. Với đơn dưới mốc này, giao diện thông báo chưa gồm phí vận chuyển và số tiền lưu trong đơn vẫn là tiền sản phẩm sau giảm giá.
+- Giỏ hàng hiển thị số tiền còn thiếu để được miễn phí vận chuyển. Khi số lượng còn 1, dùng nút **Xóa** để bỏ cây khỏi giỏ. Trang thanh toán hiển thị tổng tiền đã bao gồm phí giao hàng trước khi khách đặt đơn.
 - Cẩm nang ước tính thời gian đọc theo 200 từ/phút. Dùng tiêu đề cấp 2 trong trình soạn thảo để bài có từ ba mục tự hiện mục lục. Liên kết tư vấn từ trang sản phẩm dùng `?cay=<slug>` để điền sẵn lời nhắn và hiển thị cây đang hỏi.
 
 ## Cách chuyển trang và cập nhật giỏ hàng
@@ -194,11 +194,31 @@ Mở trang chi tiết sản phẩm sau khi đăng nhập. Trong **Đánh giá s�
 
 Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_accounts shop.test_profile shop.test_order_history shop.test_favorites`.
 
+## Thanh toán và phí giao hàng
+
+Khách có thể đặt hàng trực tiếp hoặc đăng nhập để điền sẵn thông tin nhận hàng. Chọn **Tiến hành thanh toán**, kiểm tra số lượng, địa chỉ và ghi chú rồi bấm **Đặt hàng**. Cửa hàng giao tiêu chuẩn và thu tiền khi khách nhận cây (COD).
+
+Các giá trị dùng chung nằm trong [shop/define.py](shop/define.py).
+
+| Cấu hình | Giá trị mặc định | Áp dụng |
+|---|---:|---|
+| `SHIPPING_FEE` | 25.000đ | Giỏ có sản phẩm và tiền hàng sau giảm dưới mốc miễn phí |
+| `FREE_SHIPPING_FROM` | 300.000đ | Miễn phí từ đúng mốc này, tính sau khi áp mã |
+| `DELIVERY_DAYS` | 3 | Số ngày giao hàng dự kiến kể từ khi đặt |
+
+[shop/cart.py](shop/cart.py) tính tiền hàng theo giá bán hiện tại, trừ ưu đãi rồi cộng phí giao hàng. Ví dụ, một cây 190.000đ dùng mã giảm 10% còn 171.000đ. Cộng 25.000đ phí giao hàng, khách trả **196.000đ**. Nếu số tiền giảm thấp hơn phí phát sinh do mất ưu đãi giao hàng, hệ thống cảnh báo để khách có thể gỡ mã. Giỏ trống có tổng tiền bằng 0.
+
+Django kiểm tra lại giỏ khi nhận đơn. Nếu sản phẩm, số lượng, giá, ưu đãi hoặc phí thay đổi, khách cần kiểm tra lại. Mỗi lần xác nhận cùng một giỏ có mã duy nhất để tránh tạo đơn trùng. Đơn thành công giữ giá từng dòng, số tiền giảm, phí giao hàng và tổng thanh toán đã chốt. Chọn **Sao chép** để lưu mã đơn hoặc mở **Kiểm tra đơn hàng**. Khi dùng `MAIL_MODE=console`, thư xác nhận chỉ xuất hiện trong cửa sổ máy chủ.
+
+Với cơ sở dữ liệu có sẵn, chạy `python manage.py migrate` trước khi dùng phiên bản này. Migration `0020_order_shipping_and_checkout` giữ nguyên tiền của đơn cũ và để trống các khoản chưa ghi nhận. Kiểm tra phí và thời gian giao hàng phù hợp với cửa hàng trước khi mở bán.
+
 ## Quản lý tồn kho
 
 Trong [Product](http://127.0.0.1:8000/admin/shop/product/), mở một sản phẩm và nhập số lượng có thể bán vào **Stock**. Để trống nếu chưa theo dõi tồn kho, kể cả với sản phẩm cũ. Nhập `0` để hiện **Hết hàng** và ngừng nhận đơn cho sản phẩm đó.
 
-Giỏ hàng không giữ chỗ. Nếu có người mua trước, khách có thể giảm số lượng hoặc xóa món đã hết. Django trừ kho và lưu đơn trong cùng một giao dịch. Khi giao thành công, **Finish** chỉ cập nhật số đã bán. Nếu nhập thêm hàng hoặc nhận hàng trả lại, hãy cập nhật **Stock** trong quản trị.
+Giỏ hàng không giữ chỗ. Nếu có người mua trước, khách có thể giảm số lượng hoặc xóa món đã hết. Django trừ kho và lưu đơn trong cùng một giao dịch. Khi chuyển sang **Giao thành công**, hệ thống cập nhật số đã bán.
+
+Trong [quản lý đơn](http://127.0.0.1:8000/admin/shop/order/), chỉ đơn **Chờ xác nhận** hoặc **Đã xác nhận** có thể chuyển sang **Đã hủy**. Khi hủy, hệ thống hoàn kho một lần cho các dòng có ghi nhận trừ kho và sản phẩm vẫn theo dõi tồn. Đơn đã hủy không thể mở lại. Với đơn cũ trước migration 0020, hãy đối chiếu tồn kho khi hủy vì chưa có thông tin dòng nào đã trừ kho. Khi nhập thêm cây hoặc nhận hàng trả lại, cập nhật **Stock** trong quản trị.
 
 ## Mã giảm giá
 
@@ -206,14 +226,14 @@ Giỏ hàng không giữ chỗ. Nếu có người mua trước, khách có th�
 2. Thêm 2 Cây Vạn Lộc vào giỏ hàng. Nhập `xanh10` rồi bấm **Áp dụng**. Với giá mẫu, tạm tính là 380.000đ, giảm 38.000đ và còn 342.000đ. Khách chưa đăng nhập cũng dùng được mã. Để thay mã, bấm **Gỡ mã** rồi nhập mã khác.
 3. Kiểm tra tổng tiền ở trang thanh toán. Hệ thống tính giảm trên giá đang bán, làm tròn đến đồng và giới hạn mức giảm bằng giá trị giỏ hàng. Mỗi đơn dùng một mã. Nếu mã hết hiệu lực trước khi đặt hàng, hãy gỡ mã trong giỏ. Đơn đã đặt giữ nguyên mã và số tiền giảm ngay cả khi quản trị viên sửa hoặc xóa mã.
 
-Chạy riêng kiểm thử ba chức năng trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_reviews shop.test_stock shop.test_coupons`.
+Chạy kiểm thử trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_reviews shop.test_stock shop.test_coupons shop.test_checkout`.
 
 ## Kiểm tra nhanh chức năng
 
 - Mở [Cây Vạn Lộc](http://127.0.0.1:8000/san-pham/cay-van-loc/), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
 - Bấm biểu tượng túi ở đầu trang để mở giỏ hàng trượt. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền trong giỏ và số lượng ở đầu trang cùng thay đổi. Chọn **Xem trang giỏ hàng** để mở trang đầy đủ.
 - Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang/). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
-- Trong quản trị, mở mục Order và đổi trạng thái đơn. Khi chuyển sang Finish, hệ thống cộng số lượng đã bán. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
+- Trong quản trị, mở mục Order, tìm theo mã, tên hoặc số điện thoại và đổi trạng thái đơn. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
 - Vào [Liên hệ](http://127.0.0.1:8000/lien-he/) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
 - Vào [Tìm bài viết](http://127.0.0.1:8000/cam-nang/tim-kiem/), tìm “Lưỡi Hổ”. Mở bài hướng dẫn tưới, chọn cây ở cuối bài rồi nhấn **Tư vấn về Cây Lưỡi Hổ** để điền sẵn lời nhắn.
 
