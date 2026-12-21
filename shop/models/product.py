@@ -3,7 +3,7 @@ from django.db import models
 from django.urls import reverse
 from tinymce.models import HTMLField
 
-from mysite.slugs import SlugModel
+from mysite.slugs import SEOModel
 from shop.custom_field import CustomBooleanField
 from shop.define import (
     APP_VALUE_STATUS_CHOICES,
@@ -17,7 +17,7 @@ from .category import Category
 from .planting_method import PlantingMethod
 
 
-class Product(SlugModel):
+class Product(SEOModel):
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )

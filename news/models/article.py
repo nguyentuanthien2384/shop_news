@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils import timezone
 from tinymce.models import HTMLField
 
-from mysite.slugs import SlugModel
+from mysite.slugs import SEOModel
 from news.custom_field import CustomBooleanField
 from news.define import (
     APP_VALUE_STATUS_ACTIVE,
@@ -16,7 +16,7 @@ from news.helpers import get_file_path
 from .category import Category
 
 
-class Article(SlugModel):
+class Article(SEOModel):
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )

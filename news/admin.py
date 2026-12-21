@@ -1,14 +1,14 @@
 from django.contrib import admin
 from django.db import models
 
-from mysite.admin import SlugAdmin
+from mysite.admin import SEOAdmin, SlugAdmin
 from mysite.forms import AdminImageField
 
 from .define import ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .models import Article, Category, Feed
 
 
-class CategoryAdmin(SlugAdmin):
+class CategoryAdmin(SEOAdmin):
     list_display = ("name", "status", "is_homepage", "layout", "ordering")
     list_filter = ["is_homepage", "status", "layout"]
     search_fields = ["name"]
@@ -18,7 +18,7 @@ class CategoryAdmin(SlugAdmin):
         css = ADMIN_SRC_CSS
 
 
-class ArticleAdmin(SlugAdmin):
+class ArticleAdmin(SEOAdmin):
     filter_horizontal = ("products",)
     formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
     list_display = ("name", "category", "status", "ordering", "special")

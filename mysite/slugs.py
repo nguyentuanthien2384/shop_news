@@ -39,3 +39,17 @@ class SlugModel(models.Model):
         if self._state.adding:
             self.slug = self.new_slug(self.slug or self.name)
         super().save(*args, **kwargs)
+
+
+class SEOModel(SlugModel):
+    seo_title = models.CharField(
+        "Tiêu đề SEO", max_length=120, blank=True,
+        help_text="Để trống để dùng tên hiện tại. Hệ thống tự thêm tên cửa hàng.",
+    )
+    seo_description = models.CharField(
+        "Mô tả SEO", max_length=255, blank=True,
+        help_text="Viết một đoạn ngắn giới thiệu trang hoặc để trống để tạo từ nội dung.",
+    )
+
+    class Meta:
+        abstract = True

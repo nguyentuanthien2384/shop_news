@@ -1,7 +1,7 @@
 from django.db import models
 from django.urls import reverse
 
-from mysite.slugs import SlugModel
+from mysite.slugs import SEOModel
 from shop.custom_field import CustomBooleanField
 from shop.define import (
     APP_VALUE_STATUS_CHOICES,
@@ -10,7 +10,7 @@ from shop.define import (
 )
 
 
-class Category(SlugModel):
+class Category(SEOModel):
     is_homepage = CustomBooleanField()
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT

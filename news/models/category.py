@@ -1,7 +1,7 @@
 from django.db import models
 from django.urls import reverse
 
-from mysite.slugs import SlugModel
+from mysite.slugs import SEOModel
 from news.custom_field import CustomBooleanField
 from news.define import (
     APP_VALUE_LAYOUT_CHOICES,
@@ -12,7 +12,7 @@ from news.define import (
 )
 
 
-class Category(SlugModel):
+class Category(SEOModel):
     reserved_slugs = ("tim-kiem",)
 
     is_homepage = CustomBooleanField()

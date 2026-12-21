@@ -18,3 +18,13 @@ class SlugAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         return ("slug",) if obj else ()
+
+
+class SEOAdmin(SlugAdmin):
+    def get_fieldsets(self, request, obj=None):
+        seo_fields = ("seo_title", "seo_description")
+        fields = [name for name in self.get_fields(request, obj) if name not in seo_fields]
+        return [
+            (None, {"fields": fields}),
+            ("Thông tin SEO", {"fields": seo_fields, "classes": ("collapse",)}),
+        ]
