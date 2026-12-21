@@ -1,5 +1,6 @@
 """Chạy thử trên máy cá nhân."""
 
+import mimetypes
 import os
 import sys
 
@@ -8,6 +9,9 @@ from django.core.management.utils import get_random_secret_key
 from .settings_base import *
 
 DEBUG = True
+# Một số máy Windows chưa có kiểu MIME cho ảnh WebP khi dùng runserver.
+mimetypes.add_type("image/webp", ".webp")
+
 # Hai máy chủ cùng tên miền nhưng khác cổng vẫn dùng chung cookie của trình duyệt.
 SESSION_COOKIE_NAME = os.getenv("DJANGO_SESSION_COOKIE_NAME", "sessionid")
 CSRF_COOKIE_NAME = os.getenv("DJANGO_CSRF_COOKIE_NAME", "csrftoken")

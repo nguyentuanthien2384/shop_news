@@ -6,6 +6,7 @@ from django.utils.html import format_html
 
 from mysite.admin import SEOAdmin
 from mysite.forms import AdminImageField
+from mysite.images import photo_info
 
 from .define import ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
@@ -74,7 +75,8 @@ class ProductAdmin(SEOAdmin):
 
     @admin.display(description="Image")
     def display_image(self, obj):
-        return format_html('<img src="{}" width="50" height="50" />', obj.image.url)
+        info = photo_info(obj)
+        return format_html('<img src="{}" alt="{}" width="50" height="50">', next(iter(info["sources"].values())), info["alt"])
 
 
 @admin.register(Review)

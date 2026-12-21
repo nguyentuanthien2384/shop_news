@@ -3,7 +3,7 @@ from django.db import models
 from django.urls import reverse
 from tinymce.models import HTMLField
 
-from mysite.slugs import SEOModel
+from mysite.images import ImagePage
 from shop.custom_field import CustomBooleanField
 from shop.define import (
     APP_VALUE_STATUS_CHOICES,
@@ -11,13 +11,12 @@ from shop.define import (
     MAX_QUANTITY,
     TABLE_PRODUCT_SHOW,
 )
-from shop.helpers import get_file_path
 
 from .category import Category
 from .planting_method import PlantingMethod
 
 
-class Product(SEOModel):
+class Product(ImagePage):
     status = models.CharField(
         max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )
@@ -32,7 +31,6 @@ class Product(SEOModel):
     total_sold = models.IntegerField(default=0, editable=False)
     summary = models.TextField()
     content = HTMLField()
-    image = models.ImageField(upload_to=get_file_path)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     planting_methods = models.ManyToManyField(PlantingMethod)
 

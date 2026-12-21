@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from django import forms
+from PIL import Image
 
 
 class AdminImageField(forms.ImageField):
@@ -23,4 +24,12 @@ class AdminImageField(forms.ImageField):
             raise forms.ValidationError("Đuôi tệp phải khớp với ảnh JPEG, PNG, WebP hoặc GIF.")
         if upload.image.width * upload.image.height > self.max_pixels:
             raise forms.ValidationError("Ảnh không được vượt quá 20 triệu điểm ảnh.")
+        # JPEG có thể còn nguyên phần đầu nhưng thiếu dữ liệu khi tạo WebP.
+        try:
+            with Image.open(upload) as image:
+                image.load()
+        except (OSError, ValueError) as exc:
+            raise forms.ValidationError("Ảnh bị hỏng hoặc chưa tải lên đầy đủ.") from exc
+        finally:
+            upload.seek(0)
         return upload
