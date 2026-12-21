@@ -387,8 +387,11 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     expect(await drawer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
     await drawer.getByRole('button', {name: 'Gỡ mã XANH10'}).click();
     await expect(drawer.locator('.total')).toContainText('190.000đ');
-    await drawer.getByLabel('Tăng').click();
+    const increase = drawer.getByLabel('Tăng');
+    const before = await increase.boundingBox();
+    await increase.click();
     await expect(drawer.locator('.total')).toContainText('380.000đ');
+    expect((await increase.boundingBox()).y).toBe(before.y);
     await expect(page.locator('.bag span')).toHaveText('2');
     await drawer.getByLabel('Đóng giỏ hàng').click();
     await page.locator('.bag').click();
@@ -485,6 +488,7 @@ test('account, favorites, product reviews and logout', async ({ page }) => {
     const name = await registerCustomer(page);
     await page.locator('.plant:visible .favorite-button').first().click();
     await expect(page.locator('.favorite-button[aria-pressed=true]')).toHaveCount(1);
+    await expect(page.locator('#notice')).toContainText('Đã lưu vào yêu thích.');
     await page.getByLabel('Sản phẩm yêu thích', {exact:true}).click();
     await expect(page.locator('.plant')).toHaveCount(1);
     await page.locator('.plant .favorite-button').click();
@@ -642,6 +646,7 @@ test('store, plant guide, related products and cart continuity', async ({ page, 
     await expect(page.locator('.detail-copy h1')).toHaveText('Cây Lưỡi Hổ');
     await page.getByRole('link', {name:'Tư vấn về Cây Lưỡi Hổ'}).click();
     await expect(page).toHaveURL('/lien-he/?cay=cay-luoi-ho');
+    await expect(page.locator('.consultation')).toHaveAttribute('href', '/san-pham/cay-luoi-ho/');
     await expect(page.getByLabel('Lời nhắn', {exact:true})).toHaveValue(/Cây Lưỡi Hổ/);
     await page.locator('.bag').click();
     await page.getByLabel('Xóa', {exact:true}).click();
@@ -838,6 +843,103 @@ test('category, article pagination and contact validation', async ({ page }) => 
     await page.locator('input[name=phone]').fill('0912345678');
     await page.getByRole('button', { name: 'Gửi lời nhắn' }).click();
     await expect(page.locator('main h1')).toContainText('Cảm ơn bạn đã liên hệ');
+});
+
+test('search by keyboard and remove filters without losing the sort order', async ({ page }) => {
+    await page.goto('/');
+    const search = page.getByLabel('Tìm sản phẩm');
+    await search.fill('Vạn');
+    const first = page.locator('#product-suggestions a').first();
+    await expect(first).toBeVisible();
+    await search.press('ArrowDown');
+    await expect(first).toBeFocused();
+    await first.press('Escape');
+    await expect(search).toBeFocused();
+    await expect(first).toBeHidden();
+    await page.getByLabel('Xóa từ khóa').click();
+    await expect(search).toHaveValue('');
+    await page.goto('/cua-hang/?keyword=Cây&minPrice=70000&order=-price&page=2');
+    await expect(page.locator('#sort-product')).toHaveValue('-price');
+    await page.getByRole('link', {name: 'Bỏ lọc “Cây”'}).click();
+    await expect(page).toHaveURL('/cua-hang/?order=-price&minPrice=70000');
+    await expect(search).toHaveValue('');
+    await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
+    await page.getByRole('link', {name: 'Bỏ lọc Từ 70.000đ'}).click();
+    await expect(page).toHaveURL('/cua-hang/?order=-price');
+    await expect(page.locator('.active-filters')).toHaveCount(0);
+    await expectPageMetadata(page, 'BreadcrumbList');
+    await fits(page);
+});
+
+test('photo zoom, shared purchase quantity and checkout summary', async ({ page, isMobile }) => {
+    await page.goto('/san-pham/cay-van-loc/');
+    const photo = page.locator('#product-photo img');
+    await expect(photo).toHaveCount(0);
+    await page.locator('.zoom-photo').click();
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveJSProperty('src', await page.locator('.product-detail img').evaluate(img => img.src));
+    await photo.evaluate(img => img.decode());
+    await page.keyboard.press('Escape');
+    await expect(photo).toBeHidden();
+    await page.locator('.buy-form').getByLabel('Tăng').click();
+    await page.locator('#reviews').evaluate(el => el.scrollIntoView());
+    const quick = page.locator('#quick-add');
+    await expect(quick).toBeVisible({visible: isMobile});
+    if (isMobile) {
+        await expect(page.locator('.quick-buy')).toContainText('× 2');
+        await quick.click();
+    } else {
+        await page.locator('.buy-form button[type=submit]').click();
+    }
+    const drawer = page.locator('#cart-drawer');
+    await expect(drawer.locator('.total')).toContainText('380.000đ');
+    await expect(drawer.locator('.shipping-note')).toContainText('Đơn hàng được miễn phí giao hàng');
+    await expect(quick).toBeHidden();
+    await drawer.getByText('Tiến hành đặt hàng').click();
+    await expect(page.locator('.checkout-item')).toBeVisible({visible: !isMobile});
+    if (isMobile) await page.locator('.summary summary').click();
+    await expect(page.locator('.checkout-item')).toContainText('Số lượng 2');
+    await expect(page.locator('.total')).toContainText('380.000đ');
+    await fits(page);
+});
+
+test('an interrupted featured category can be retried from the notice', async ({ page }) => {
+    await page.goto('/');
+    const tab = page.locator('.featured-tabs a').nth(1);
+    const path = await tab.getAttribute('href');
+    await page.route(path, route => route.abort(), {times: 1});
+    await tab.click();
+    await page.locator('#notice').getByRole('button', {name: 'Thử lại'}).click({timeout: 5000});
+    await expect(tab).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#featured-products')).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page).toHaveURL('/');
+});
+
+test('article contents jump to the heading and preserve the article URL in SEO', async ({ page }) => {
+    const url = '/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/';
+    await page.goto(url);
+    await expect(page.locator('.article .byline')).toContainText('phút đọc');
+    await page.locator('.article-index summary').click();
+    const headings = page.locator('.article .prose h2');
+    const links = page.locator('.article-index a');
+    await expect(links).toHaveText(await headings.allTextContents());
+    await links.last().click();
+    await expect(headings.last()).toBeInViewport();
+    await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', new URL(url, page.url()).href);
+});
+
+test('shop layouts fit phone, tablet and desktop widths', async ({ page, isMobile }) => {
+    for (const path of ['/', '/cua-hang/', '/san-pham/cay-van-loc/']) {
+        await page.goto(path);
+        for (const width of isMobile ? [320, 360, 375, 390, 430] : [768, 1024, 1366, 1440, 1920]) {
+            await page.setViewportSize({width, height: 812});
+            await fits(page);
+            if (isMobile) {
+                const targets = page.locator('.actions .round, .plant .add, .favorite-button, .buy-form .stepper button');
+                expect(await targets.evaluateAll(elements => elements.every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44))).toBeTruthy();
+            }
+        }
+    }
 });
 
 test.describe('Django fallback', () => {

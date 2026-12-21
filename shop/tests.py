@@ -271,6 +271,19 @@ class ShopTests(TestCase):
         self.assertContains(response, Order.objects.get().code)
         self.assertContains(response, "Chưa gửi được email")
 
+    def test_consultation_survives_a_form_error_and_skips_unpublished_products(self):
+        plant = Product.objects.get(pk=22)
+        url = "/lien-he/?cay=" + plant.slug
+        response = self.client.get(url)
+        self.assertContains(response, plant.get_absolute_url())
+        self.assertContains(response, f"Mình cần tư vấn về {plant.name}")
+        response = self.client.post(url, {**self.customer, "phone": "123", "message": "Cây này ưa sáng không?"})
+        self.assertContains(response, plant.get_absolute_url())
+        self.assertContains(response, "Cây này ưa sáng không?")
+        self.assertFalse(Contact.objects.exists())
+        Product.objects.filter(pk=plant.pk).update(status="draft")
+        self.assertNotContains(self.client.get(url), 'class="consultation"')
+
     def test_contact(self):
         response = self.client.post(
             "/lien-he/", {**self.customer, "message": "Xin chào <An>"}, follow=True

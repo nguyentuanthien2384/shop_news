@@ -25,6 +25,17 @@ class CouponTests(TestCase):
     def apply(self, code="XANH10"):
         return self.client.post(self.url, {"code": code}, headers={"HX-Request": "true"})
 
+    def test_shipping_message_uses_discounted_total_without_adding_a_fee(self):
+        self.assertContains(self.client.get(reverse("shop:cart")), "Đơn hàng được miễn phí giao hàng.")
+        self.coupon.value = 25
+        self.coupon.save()
+        self.apply()
+        for page in ("shop:cart", "shop:checkout"):
+            response = self.client.get(reverse(page))
+            self.assertEqual(response.context["totals"]["total"], 285000)
+            self.assertContains(response, "15.000đ")
+            self.assertContains(response, "Tổng tiền chưa bao gồm phí giao hàng.")
+
     def test_apply_recalculate_remove_and_empty_cart(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertEqual(Client(enforce_csrf_checks=True).post(self.url).status_code, 403)

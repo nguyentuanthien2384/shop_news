@@ -31,6 +31,17 @@ class ReviewTests(TestCase):
         self.assertEqual(self.client.post(self.url, {"rating": 4}).status_code, 404)
         self.assertFalse(Review.objects.exists())
 
+    def test_catalog_cards_only_count_visible_reviews(self):
+        Review.objects.create(product=self.product, customer=self.customer, rating=4)
+        Review.objects.create(product=self.product, customer=self.other, rating=1, is_visible=False)
+        url = reverse("shop:shop", query={"keyword": self.product.name})
+        response = self.client.get(url)
+        card = next(item for item in response.context["items_product"] if item.pk == self.product.pk)
+        self.assertEqual((card.card_reviews, card.card_rating), (1, 4))
+        self.assertContains(response, "1 đánh giá")
+        Review.objects.update(is_visible=False)
+        self.assertNotContains(self.client.get(url), 'class="card-rating"')
+
     def test_create_edit_and_average_only_public_reviews(self):
         self.client.force_login(self.customer)
         data = {"rating": 3, "comment": "Cây xanh", "customer": self.other.pk, "product": 1}
