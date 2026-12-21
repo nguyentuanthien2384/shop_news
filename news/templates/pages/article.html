@@ -7,8 +7,13 @@
     <div class="byline">
         <a href="{% url 'shop:about' %}">{{ store.name }}</a>
         <time datetime="{{ item_article.publish_date|date:'c' }}">{{ item_article.publish_date|date:"d/m/Y" }}</time>
+        <span>{% icon "clock-3" 15 %} {{ reading_minutes }} phút đọc</span>
     </div>
     {% photo item_article "detail" css="article-cover" priority=True %}
+    <details class="article-index" hidden hx-boost="false">
+        <summary>Mục lục bài viết</summary>
+        <ol></ol>
+    </details>
     <div class="prose" x-ignore>{{ item_article.content|safe }}</div>
 </article>
 {% if plants %}

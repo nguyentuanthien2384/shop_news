@@ -3,11 +3,12 @@ import re
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
+from django.utils.html import strip_tags
 from django.views.decorators.vary import vary_on_headers
 
 from mysite.redirects import moved
 from mysite.seo import listing_page
-from shop.views.catalog import favorite_ids, products
+from shop.views.catalog import favorite_ids, product_cards
 
 from .define import (
     APP_PATH_PAGES,
@@ -91,7 +92,8 @@ def article(request, category_slug, article_slug):
         {
             "title_page": item_article.name,
             "item_article": item_article,
-            "plants": products().defer("content", "summary").filter(articles=item_article).order_by("ordering", "pk"),
+            "reading_minutes": max(1, (len(strip_tags(item_article.content).split()) + 199) // 200),
+            "plants": product_cards().filter(articles=item_article).order_by("ordering", "pk"),
             "favorite_ids": favorite_ids(request),
             "items_article_related": items_article_related,
         },
