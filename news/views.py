@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.vary import vary_on_headers
 
 from mysite.redirects import moved
+from mysite.seo import listing_page
 from shop.views.catalog import favorite_ids, products
 
 from .define import (
@@ -49,7 +50,7 @@ def category(request, category_slug):
     item_category = get_object_or_404(Category, slug=category_slug, status=APP_VALUE_STATUS_ACTIVE)
     items_article = Article.published().filter(category=item_category)
     paginator = Paginator(items_article, SETTING_ARTICLE_TOTAL_ITEMS_PER_PAGE)
-    items_article = paginator.get_page(request.GET.get("page"))
+    items_article = listing_page(request, paginator)
 
     return render(
         request,
@@ -125,7 +126,7 @@ def search(request):
 
     items_article = Article.published().filter(name__iregex=re.escape(keyword))
     paginator = Paginator(items_article, SETTING_ARTICLE_TOTAL_ITEMS_PER_PAGE)
-    items_article = paginator.get_page(request.GET.get("page"))
+    items_article = listing_page(request, paginator)
 
     return render(
         request,

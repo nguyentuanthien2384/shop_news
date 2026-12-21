@@ -2,15 +2,13 @@
 {% load static %}
 <!doctype html>
 <html lang="vi">
-{% firstof item_product.summary|default:""|striptags item_article.content|default:""|striptags description title_page as summary %}
-{% firstof items_article.number items_product.number as page_number %}
+{% page_seo as seo %}
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ summary|truncatechars:150 }} · {{ store.name }}">
-    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% if page_number and page_number != '1' %}?page={{ page_number }}{% endif %}">
+    <title>{{ seo.title }}</title>
+    {% include "seo/meta.html" %}
     <meta name="htmx-config" content='{"allowScriptTags":false,"attributesToSettle":[],"historyRestoreAsHxRequest":false}'>
-    <title>{% block title %}{{ title_page }}{% if page_number and page_number != '1' %} · Trang {{ page_number }}{% endif %} · {{ store.name }}{% endblock %}</title>
     <link rel="icon" href="{{ store.logo_url }}">
     <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'site.css' %}">
@@ -21,11 +19,12 @@
     <a class="skip" href="#main">Đến nội dung chính</a>
     {% with current=request.resolver_match.url_name shop=request.resolver_match.namespace %}
         {% include "header.html" %}
-        <main id="main" class="wrap" data-description="{{ summary|truncatechars:150 }} · {{ store.name }}">
+        <main id="main" class="wrap">
+            {% if seo.htmx %}{% include "seo/swap.html" %}{% endif %}
             {% for message in messages %}
                 <p role="alert" class="message {{ message.tags }}">{{ message }}</p>
             {% endfor %}
-            {% if current == "about" or current == "contact" or current == "shop" or current == "category" or current == "article" or current == "product" or current == "search" %}
+            {% if seo.breadcrumbs %}
                 {% include "breadcrumbs.html" %}
             {% endif %}
             {% block page %}{% endblock %}

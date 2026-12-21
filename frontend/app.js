@@ -204,13 +204,18 @@ function notify(message) {
 document.addEventListener('htmx:afterSwap', e => {
     // HTMX provides the swapped element even on history restores, which omit detail.target.
     const node = e.detail.elt;
-    // HTMX cập nhật tiêu đề khi chuyển trang nhưng giữ nguyên phần head.
+    // Dùng lại metadata của Django khi chuyển trang, quay lại hoặc lọc cửa hàng.
     if (node === document.body || node.id === 'catalog') {
-        const main = document.getElementById('main');
-        document.querySelector('meta[name="description"]').content = main.dataset.description;
-        const page = main.querySelector('.pagination [aria-current]')?.textContent.trim();
-        document.querySelector('link[rel="canonical"]').href = location.origin + location.pathname
-            + (page && page !== '1' ? '?page=' + page : '');
+        const metadata = node.querySelector('template#page-seo');
+        if (metadata) {
+            document.title = metadata.dataset.title;
+            document.head.querySelectorAll('[data-seo]').forEach(tag => tag.remove());
+            const tags = metadata.content.querySelectorAll(
+                'meta[data-seo], link[rel="canonical"][data-seo], script[type="application/ld+json"][data-seo]'
+            );
+            document.head.append(...tags);
+            metadata.remove();
+        }
     }
     if (node.id === 'notice') {
         const message = node.textContent.trim();

@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
 
 from mysite.redirects import moved
+from mysite.seo import listing_page
 from news.models import Article
 
 from shop.decorators import customer_required
@@ -141,7 +142,7 @@ def index(request):
         request,
         APP_PATH_PAGES + "index.html",
         {
-            "title_page": "Trang chủ · Cây cảnh cho nhà và văn phòng",
+            "title_page": "Cây cảnh cho nhà và văn phòng",
             "description": "Chọn cây cảnh cho góc làm việc, ban công và sân vườn. Khám phá cây mới về và cẩm nang chăm sóc cây tại nhà.",
             "favorite_ids": favorite_ids(request),
             "latest_articles": Article.published().defer("content")[:3],
@@ -259,7 +260,7 @@ def category(request, category_slug=None):
 
     paginator = Paginator(items_product, SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE)
 
-    items_product = paginator.get_page(request.GET.get("page"))
+    items_product = listing_page(request, paginator)
 
     items_category = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering")[
         :SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR
@@ -279,7 +280,10 @@ def category(request, category_slug=None):
         APP_PATH_PAGES + template,
         {
             "title_page": item_category.name if item_category else "Cửa hàng cây cảnh",
-            "description": "Tìm cây theo danh mục, phương pháp trồng và khoảng giá phù hợp với bạn.",
+            "description": (
+                f"Khám phá bộ sưu tập {item_category.name.lower()}. Xem ảnh, giá bán và chọn cây theo phương pháp trồng."
+                if item_category else "Tìm cây theo danh mục, phương pháp trồng và khoảng giá phù hợp với bạn."
+            ),
             "favorite_ids": favorite_ids(request),
             "item_category": item_category,
             "items_product": items_product,

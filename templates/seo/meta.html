@@ -1,0 +1,19 @@
+{% if seo.canonical %}
+    <meta name="description" content="{{ seo.description }}" data-seo>
+    <link rel="canonical" href="{{ seo.canonical }}" data-seo>
+    <meta property="og:locale" content="vi_VN" data-seo>
+    <meta property="og:site_name" content="{{ store.name }}" data-seo>
+    <meta property="og:type" content="{{ seo.kind }}" data-seo>
+    <meta property="og:title" content="{{ seo.title }}" data-seo>
+    <meta property="og:description" content="{{ seo.description }}" data-seo>
+    <meta property="og:url" content="{{ seo.canonical }}" data-seo>
+    <meta property="og:image" content="{{ seo.image }}" data-seo>
+    {% if item_article %}<meta property="article:published_time" content="{{ item_article.publish_date|date:'c' }}" data-seo>{% endif %}
+    <meta name="twitter:card" content="summary_large_image" data-seo>
+    <meta name="twitter:title" content="{{ seo.title }}" data-seo>
+    <meta name="twitter:description" content="{{ seo.description }}" data-seo>
+    <meta name="twitter:image" content="{{ seo.image }}" data-seo>
+    {% if seo.schema %}<script type="application/ld+json" data-seo>{{ seo.schema|safe }}</script>{% endif %}
+{% else %}
+    <meta name="robots" content="noindex, follow" data-seo>
+{% endif %}

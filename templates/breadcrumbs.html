@@ -1,15 +1,10 @@
 {% load ui %}
 <nav class="crumbs" aria-label="Đường dẫn">
-    <a href="{% url 'shop:index' %}">Trang chủ</a>{% icon "chevron-right" 14 %}
-    {% if not shop %}
-        <a href="{% url 'index' %}">Cẩm nang</a>{% icon "chevron-right" 14 %}
-    {% elif current == "product" or current == "category" %}
-        <a href="{% url 'shop:shop' %}">Cửa hàng</a>{% icon "chevron-right" 14 %}
-    {% endif %}
-    {% if item_product %}
-        <a href="{{ item_product.category.get_absolute_url }}">{{ item_product.category.name }}</a>{% icon "chevron-right" 14 %}
-    {% elif item_article %}
-        <a href="{{ item_article.category.get_absolute_url }}">{{ item_article.category.name }}</a>{% icon "chevron-right" 14 %}
-    {% endif %}
-    <span aria-current="page">{{ title_page }}</span>
+    {% for label, path in seo.breadcrumbs %}
+        {% if path %}
+            <a href="{{ path }}">{{ label }}</a>{% icon "chevron-right" 14 %}
+        {% else %}
+            <span aria-current="page">{{ label }}</span>
+        {% endif %}
+    {% endfor %}
 </nav>

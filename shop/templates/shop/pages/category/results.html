@@ -1,4 +1,8 @@
 {% load ui %}
+{% if not seo %}
+    {% page_seo as seo %}
+    {% include "seo/swap.html" %}
+{% endif %}
 <div class="page-heading">
     <p class="eyebrow">{% icon "sprout" %} Cửa hàng cây cảnh</p>
     <h1>{% if params.keyword %}Kết quả cho “{{ params.keyword }}”{% else %}{{ item_category.name|default:"Tất cả sản phẩm" }}{% endif %}</h1>

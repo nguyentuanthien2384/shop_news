@@ -8,7 +8,7 @@
         <time datetime="{{ item_article.publish_date|date:'c' }}">{{ item_article.publish_date|date:"d/m/Y" }}</time>
     </div>
     {% if cover_width and cover_height %}
-        <img src="{{ item_article.image.url }}" alt="" class="article-cover"
+        <img src="{{ item_article.image.url }}" alt="{{ item_article.name }}" class="article-cover" fetchpriority="high"
              width="{{ cover_width }}" height="{{ cover_height }}">
     {% endif %}
     <div class="prose" x-ignore>{{ item_article.content|safe }}</div>
