@@ -16,17 +16,17 @@ class Category(SEOModel):
     reserved_slugs = ("tim-kiem",)
 
     description = models.CharField("Giới thiệu chuyên mục", max_length=255, blank=True)
-    is_homepage = CustomBooleanField()
+    is_homepage = CustomBooleanField("Hiện ở trang chủ")
     layout = models.CharField(
-        max_length=10, choices=APP_VALUE_LAYOUT_CHOICES, default=APP_VALUE_LAYOUT_DEFAULT
+        "Bố cục", max_length=10, choices=APP_VALUE_LAYOUT_CHOICES, default=APP_VALUE_LAYOUT_DEFAULT
     )
     status = models.CharField(
-        max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
+        "Trạng thái", max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )
-    ordering = models.IntegerField(default=0)
+    ordering = models.IntegerField("Thứ tự", default=0)
 
     class Meta:
-        verbose_name_plural = TABLE_CATEGORY_SHOW
+        verbose_name = verbose_name_plural = TABLE_CATEGORY_SHOW
 
     def get_absolute_url(self):
         return reverse("category", kwargs={"category_slug": self.slug})

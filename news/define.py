@@ -6,13 +6,13 @@ APP_PATH_PAGES = "pages/"
 APP_VALUE_IMAGE_DEFAULT = "/media/news/images/feed/no-image.png"
 
 
-TABLE_CATEGORY_SHOW = "Category"
-TABLE_ARTICLE_SHOW = "Article"
-TABLE_FEED_SHOW = "Feed"
+TABLE_CATEGORY_SHOW = "Chuyên mục"
+TABLE_ARTICLE_SHOW = "Bài viết"
+TABLE_FEED_SHOW = "Nguồn tin"
 
-APP_VALUE_STATUS_CHOICES = (("draft", "Draft"), ("published", "Published"))
+APP_VALUE_STATUS_CHOICES = (("draft", "Bản nháp"), ("published", "Đã xuất bản"))
 
-APP_VALUE_LAYOUT_CHOICES = (("list", "List"), ("grid", "Grid"))
+APP_VALUE_LAYOUT_CHOICES = (("list", "Danh sách"), ("grid", "Lưới"))
 
 SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL = 5
 

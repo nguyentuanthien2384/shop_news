@@ -9,8 +9,8 @@ from django.utils.text import slugify
 class SlugModel(models.Model):
     """Tên và đường dẫn dùng chung cho sản phẩm, bài viết và danh mục."""
 
-    name = models.CharField(unique=True, max_length=100)
-    slug = models.SlugField(unique=True, max_length=100)
+    name = models.CharField("Tên", unique=True, max_length=100)
+    slug = models.SlugField("Đường dẫn", unique=True, max_length=100)
     reserved_slugs = ()
 
     class Meta:

@@ -4,7 +4,7 @@ from django.contrib import admin
 
 class SlugForm(forms.ModelForm):
     slug = forms.CharField(
-        required=False, max_length=100,
+        label="Đường dẫn", required=False, max_length=100,
         help_text="Để trống để tạo từ tên. Đường dẫn được giữ nguyên sau lần lưu đầu tiên.",
     )
 

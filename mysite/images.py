@@ -101,7 +101,7 @@ def remove_versions(sender, file, file_name, success, **kwargs):
 
 
 class ImagePage(SEOModel):
-    image = models.ImageField(upload_to=image_path, max_length=255)
+    image = models.ImageField("Hình ảnh", upload_to=image_path, max_length=255)
     image_alt = models.CharField(
         "Mô tả hình ảnh", max_length=150, blank=True,
         help_text="Mô tả ngắn nội dung ảnh. Để trống để dùng tên sản phẩm hoặc bài viết.",

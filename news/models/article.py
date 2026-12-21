@@ -17,13 +17,13 @@ from .category import Category
 
 class Article(ImagePage):
     status = models.CharField(
-        max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
+        "Trạng thái", max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )
-    ordering = models.IntegerField(default=0)
-    special = CustomBooleanField()
-    publish_date = models.DateTimeField()
-    content = HTMLField()
-    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    ordering = models.IntegerField("Thứ tự", default=0)
+    special = CustomBooleanField("Nổi bật")
+    publish_date = models.DateTimeField("Ngày xuất bản")
+    content = HTMLField("Nội dung")
+    category = models.ForeignKey(Category, verbose_name="Chuyên mục", on_delete=models.CASCADE)
     products = models.ManyToManyField(
         "shop.Product", related_name="articles", blank=True, verbose_name="Cây liên quan"
     )
@@ -39,7 +39,7 @@ class Article(ImagePage):
         indexes = [
             models.Index(fields=["status", "-publish_date"], name="news_article_date_idx"),
         ]
-        verbose_name_plural = TABLE_ARTICLE_SHOW
+        verbose_name = verbose_name_plural = TABLE_ARTICLE_SHOW
 
     def get_absolute_url(self):
         return reverse("article", kwargs={"category_slug": self.category.slug, "article_slug": self.slug})

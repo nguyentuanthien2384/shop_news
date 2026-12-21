@@ -13,13 +13,13 @@ from news.define import (
 
 class Feed(SlugModel):
     status = models.CharField(
-        max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
+        "Trạng thái", max_length=10, choices=APP_VALUE_STATUS_CHOICES, default=APP_VALUE_STATUS_DEFAULT
     )
-    ordering = models.IntegerField(default=0)
-    link = models.CharField(max_length=250)
+    ordering = models.IntegerField("Thứ tự", default=0)
+    link = models.CharField("Liên kết RSS", max_length=250)
 
     class Meta:
-        verbose_name_plural = TABLE_FEED_SHOW
+        verbose_name = verbose_name_plural = TABLE_FEED_SHOW
 
     def clean(self):
         super().clean()

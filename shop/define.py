@@ -7,15 +7,15 @@ APP_PATH_PAGES = "shop/pages/"
 
 APP_VALUE_IMAGE_DEFAULT = "/media/news/images/feed/no-image.png"
 
-TABLE_PLANTING_METHOD_SHOW = "Planting Method"
-TABLE_CATEGORY_SHOW = "Category"
-TABLE_PRODUCT_SHOW = "Product"
-TABLE_CONTACT_SHOW = "Contact"
-TABLE_ORDER_SHOW = "Order"
+TABLE_PLANTING_METHOD_SHOW = "Phương pháp trồng"
+TABLE_CATEGORY_SHOW = "Danh mục sản phẩm"
+TABLE_PRODUCT_SHOW = "Sản phẩm"
+TABLE_CONTACT_SHOW = "Liên hệ"
+TABLE_ORDER_SHOW = "Đơn hàng"
 
-APP_VALUE_STATUS_CHOICES = (("draft", "Draft"), ("published", "Published"))
+APP_VALUE_STATUS_CHOICES = (("draft", "Bản nháp"), ("published", "Đã xuất bản"))
 
-APP_VALUE_LAYOUT_CHOICES = (("list", "List"), ("grid", "Grid"))
+APP_VALUE_LAYOUT_CHOICES = (("list", "Danh sách"), ("grid", "Lưới"))
 
 APP_VALUE_STATUS_ORDER_CHOICES = (
     ("order", "Chờ xác nhận"),
@@ -36,6 +36,7 @@ SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE = 9
 SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR = 9
 SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE = 3
 SETTING_CATEGORY_TOTAL_ITEMS_MENU = 6
+LOW_STOCK_THRESHOLD = 5
 MAX_QUANTITY = 999
 SHIPPING_FEE = 25_000
 FREE_SHIPPING_FROM = 300_000

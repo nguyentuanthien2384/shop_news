@@ -4,11 +4,14 @@ from django.db import models
 
 class CustomerProfile(models.Model):
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="customer_profile"
+        settings.AUTH_USER_MODEL, verbose_name="Tài khoản", on_delete=models.CASCADE, related_name="customer_profile"
     )
-    name = models.CharField(max_length=100, blank=True)
-    phone = models.CharField(max_length=20, blank=True)
-    address = models.TextField(blank=True)
+    name = models.CharField("Họ tên", max_length=100, blank=True)
+    phone = models.CharField("Điện thoại", max_length=20, blank=True)
+    address = models.TextField("Địa chỉ", blank=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "Hồ sơ khách hàng"
 
     def __str__(self):
         return self.user.get_username()
