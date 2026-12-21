@@ -59,13 +59,15 @@ Select **Cây liên quan** on each article to link it to plants in both directio
 
 Checkout records orders without collecting online payments. Guest orders remain accessible by code. A matching email address never links a guest order to an account.
 
-Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Reviews** to exclude it from the public list and average.
+Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Đánh giá sản phẩm** to exclude it from the public list and average.
 
-Set **Stock** on a product in Django Admin to track its available quantity. Leave it blank to keep existing products on sale without tracking, or enter zero to mark a product sold out. Checkout deducts stock when it saves the order. Setting an order to **Giao thành công** updates the sold count separately. Cancel a pending or confirmed order with **Đã hủy** to restore tracked stock once. Check stock manually when cancelling pre-migration orders that have no deduction record.
+Use [Django Admin](http://127.0.0.1:8000/admin/) to open a filtered list from the dashboard. Under **Đơn hàng**, move each COD order through **Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công**. Only completion increases the sold count. Cancellation requires a reason and is available before dispatch. It restores previously deducted stock once. Check older orders without deduction records manually. Monthly merchandise totals use the completion date and exclude delivery fees.
+
+Under **Sản phẩm**, choose **Nhập hàng và kiểm kê**. Use **Kiểm kê** to record the actual available balance and **Nhập hàng** to add newly received units. Untracked products stay available until counted. Zero blocks checkout and 1–5 triggers a low-stock warning. Checkout deducts tracked stock in the order transaction. Stock history is read-only. See the [Vietnamese operations guide](README.vi.md#xử-lý-đơn-hàng-trong-django-admin) for staff permissions and handling older orders.
 
 Checkout uses cash on delivery. The standard fee is 25,000 VND for discounted merchandise totals below 300,000 VND. Delivery is free at or above that threshold. Adjust the fee, threshold and estimated delivery time in [shop/define.py](shop/define.py). Run `python manage.py migrate` on existing installations. Previously saved orders keep their original totals.
 
-Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed amount in VND, with an optional minimum order and expiry date. Guests and signed-in customers can apply one code in the cart or remove it before checkout. For example, a 10% code reduces 380,000đ to 342,000đ. Each order retains the code and discount amount even after the coupon changes.
+Create a code under **Mã giảm giá** in Django Admin. Choose a percentage or a fixed amount in VND, with an optional minimum order and expiry date. Guests and signed-in customers can apply one code in the cart or remove it before checkout. For example, a 10% code reduces 380,000đ to 342,000đ. Each order retains the code and discount amount even after the coupon changes.
 
 | Product details | Session cart |
 | --- | --- |

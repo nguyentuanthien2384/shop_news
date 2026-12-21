@@ -184,7 +184,7 @@ Sau khi đăng nhập, bạn có thể thử lần lượt ba mục ở đầu t
 
 ### Đánh giá sản phẩm
 
-Mở trang chi tiết sản phẩm sau khi đăng nhập. Trong **Đánh giá sản phẩm**, chọn từ 1 đến 5 sao, thêm nhận xét nếu muốn rồi bấm **Gửi đánh giá**. Mỗi khách hàng có một đánh giá cho mỗi sản phẩm và có thể cập nhật ngay tại đây. Mọi người đều xem được tên đăng nhập, số sao và nhận xét công khai. Quản trị viên có thể bỏ chọn **Is visible** trong **Reviews** để ẩn đánh giá và loại điểm đó khỏi điểm trung bình.
+Mở trang chi tiết sản phẩm sau khi đăng nhập. Trong **Đánh giá sản phẩm**, chọn từ 1 đến 5 sao, thêm nhận xét nếu muốn rồi bấm **Gửi đánh giá**. Mỗi khách hàng có một đánh giá cho mỗi sản phẩm và có thể cập nhật ngay tại đây. Mọi người đều xem được tên đăng nhập, số sao và nhận xét công khai. Quản trị viên có thể bỏ chọn **Hiển thị** trong **Đánh giá sản phẩm** để ẩn đánh giá và loại điểm đó khỏi điểm trung bình.
 
 ### Thử đặt lại mật khẩu
 
@@ -212,29 +212,49 @@ Django kiểm tra lại giỏ khi nhận đơn. Nếu sản phẩm, số lượn
 
 Với cơ sở dữ liệu có sẵn, chạy `python manage.py migrate` trước khi dùng phiên bản này. Migration `0020_order_shipping_and_checkout` giữ nguyên tiền của đơn cũ và để trống các khoản chưa ghi nhận. Kiểm tra phí và thời gian giao hàng phù hợp với cửa hàng trước khi mở bán.
 
+## Xử lý đơn hàng trong Django Admin
+
+Mở [Tổng quan cửa hàng](http://127.0.0.1:8000/admin/). Bấm một ô để xem danh sách tương ứng. Số đơn hôm nay tính theo ngày đặt. Số đơn giao xong và tiền hàng tháng này tính theo ngày giao thành công, theo giờ Việt Nam. Chỉ quản trị viên cấp cao thấy tiền hàng đã giao, bằng tổng thanh toán sau giảm giá trừ phí giao hàng. Đơn chưa có ngày giao thành công không được cộng vào số này.
+
+1. Trong [Đơn hàng](http://127.0.0.1:8000/admin/shop/order/), tìm mã, người nhận, điện thoại hoặc email. Mở đơn và đối chiếu sản phẩm, số lượng, ưu đãi, phí vận chuyển và số tiền cần thu.
+2. Chọn bước kế tiếp rồi lưu. Quy trình COD đi từ **Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công**. Chỉ bước cuối tăng số đã bán. Nhân viên có thể bổ sung ghi chú nội bộ. Lịch sử xử lý ghi thời điểm, người thực hiện và trạng thái trước và sau mỗi lần chuyển.
+3. Chỉ hủy ở hai bước đầu và phải nhập lý do. Kho được hoàn đúng một lần cho các dòng đã trừ kho và vẫn theo dõi tồn. Đơn đã hủy hoặc giao thành công không thể mở lại. Nếu giao thất bại, hãy ghi chú nội bộ, đối chiếu cây thực nhận trước khi kiểm kê. Dự án chưa có quy trình trả hàng riêng.
+4. Thông tin người nhận, từng dòng hàng và các khoản tiền chỉ cho xem. Ghi chú nội bộ và lý do hủy không xuất hiện trên trang khách hàng. Django Admin không cho xóa đơn.
+
+Sau khi chạy `python manage.py migrate`, các đơn mới giữ tên sản phẩm tại thời điểm đặt. Migration `shop.0021_store_operations` dùng tên hiện có cho dòng hàng cũ và không suy đoán lịch sử kho hay ngày hoàn tất. Với đơn trước migration 0020, kiểm tra tồn thực tế khi hủy vì chưa có dữ liệu về việc trừ kho.
+
 ## Quản lý tồn kho
 
-Trong [Product](http://127.0.0.1:8000/admin/shop/product/), mở một sản phẩm và nhập số lượng có thể bán vào **Stock**. Để trống nếu chưa theo dõi tồn kho, kể cả với sản phẩm cũ. Nhập `0` để hiện **Hết hàng** và ngừng nhận đơn cho sản phẩm đó.
+Vào [Sản phẩm](http://127.0.0.1:8000/admin/shop/product/), chọn cây rồi mở **Nhập hàng và kiểm kê**. Người có quyền sửa sản phẩm mới được cập nhật kho. Với sản phẩm mới, có thể điền tồn ban đầu ngay khi tạo.
 
-Giỏ hàng không giữ chỗ. Nếu có người mua trước, khách có thể giảm số lượng hoặc xóa món đã hết. Django trừ kho và lưu đơn trong cùng một giao dịch. Khi chuyển sang **Giao thành công**, hệ thống cập nhật số đã bán.
+| Trạng thái | Số lượng | Xử lý |
+| --- | --- | --- |
+| Chưa theo dõi | Trống | Vẫn cho đặt hàng. Kiểm kê số có thể bán trước khi bắt đầu theo dõi. |
+| Hết hàng | 0 | Vẫn hiển thị cây, ngừng nhận đơn mới cho cây này. |
+| Sắp hết hàng | 1 đến 5 | Hiện số còn lại và cảnh báo trên trang chi tiết. |
+| Còn hàng | Trên 5 | Có thể mua trong giới hạn của giỏ và số còn lại. |
 
-Trong [quản lý đơn](http://127.0.0.1:8000/admin/shop/order/), chỉ đơn **Chờ xác nhận** hoặc **Đã xác nhận** có thể chuyển sang **Đã hủy**. Khi hủy, hệ thống hoàn kho một lần cho các dòng có ghi nhận trừ kho và sản phẩm vẫn theo dõi tồn. Đơn đã hủy không thể mở lại. Với đơn cũ trước migration 0020, hãy đối chiếu tồn kho khi hủy vì chưa có thông tin dòng nào đã trừ kho. Khi nhập thêm cây hoặc nhận hàng trả lại, cập nhật **Stock** trong quản trị.
+Ngưỡng cảnh báo nằm ở `LOW_STOCK_THRESHOLD` trong [shop/define.py](shop/define.py). Giỏ hàng không giữ chỗ. Khi khách đặt thành công, Django lưu đơn, trừ kho đang theo dõi và ghi biến động trong cùng một giao dịch.
+
+- **Kiểm kê** nhận tổng số có thể bán sau khi đếm. Ví dụ, hệ thống báo 6 nhưng đếm được 4 thì nhập 4.
+- **Nhập hàng** cộng số mới nhận. Nếu còn 4 và nhập thêm 3 thì nhập 3, tồn sau là 7.
+- Ghi lý do mỗi lần cập nhật. Nếu có thay đổi trong lúc mở biểu mẫu, tải lại và kiểm tra lại số lượng. Mở [Biến động tồn kho](http://127.0.0.1:8000/admin/shop/stockmovement/) để đối chiếu theo sản phẩm hoặc mã đơn. Lịch sử chỉ cho xem.
 
 ## Mã giảm giá
 
-1. Trong [Coupons](http://127.0.0.1:8000/admin/shop/coupon/), tạo mã ví dụ `XANH10`. Chọn **Phần trăm (%)**, nhập `10` vào **Value** và bật **Is active**. Với **Số tiền (đ)**, nhập số đồng muốn giảm. **Minimum order** là giá trị đơn tối thiểu. Để **Expires on** trống nếu không giới hạn thời gian, hoặc chọn ngày cuối cùng được dùng mã.
+1. Trong [Mã giảm giá](http://127.0.0.1:8000/admin/shop/coupon/), tạo mã ví dụ `XANH10`. Chọn **Phần trăm (%)**, nhập `10` vào **Mức giảm** và bật **Đang áp dụng**. Với **Số tiền (đ)**, nhập số đồng muốn giảm. **Đơn tối thiểu** là giá trị đơn tối thiểu. Để **Hết hạn ngày** trống nếu không giới hạn thời gian, hoặc chọn ngày cuối cùng được dùng mã.
 2. Thêm 2 Cây Vạn Lộc vào giỏ hàng. Nhập `xanh10` rồi bấm **Áp dụng**. Với giá mẫu, tạm tính là 380.000đ, giảm 38.000đ và còn 342.000đ. Khách chưa đăng nhập cũng dùng được mã. Để thay mã, bấm **Gỡ mã** rồi nhập mã khác.
 3. Kiểm tra tổng tiền ở trang thanh toán. Hệ thống tính giảm trên giá đang bán, làm tròn đến đồng và giới hạn mức giảm bằng giá trị giỏ hàng. Mỗi đơn dùng một mã. Nếu mã hết hiệu lực trước khi đặt hàng, hãy gỡ mã trong giỏ. Đơn đã đặt giữ nguyên mã và số tiền giảm ngay cả khi quản trị viên sửa hoặc xóa mã.
 
-Chạy kiểm thử trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_reviews shop.test_stock shop.test_coupons shop.test_checkout`.
+Chạy kiểm thử trên Windows bằng `.venv\Scripts\python.exe manage.py test shop.test_reviews shop.test_stock shop.test_coupons shop.test_checkout shop.test_operations shop.test_permissions`.
 
 ## Kiểm tra nhanh chức năng
 
 - Mở [Cây Vạn Lộc](http://127.0.0.1:8000/san-pham/cay-van-loc/), chọn 2 cây và thêm vào giỏ. Với giá mẫu, tổng tiền là 380.000đ.
 - Bấm biểu tượng túi ở đầu trang để mở giỏ hàng trượt. Tăng số lượng lên 3 rồi giảm về 2. Tổng tiền trong giỏ và số lượng ở đầu trang cùng thay đổi. Chọn **Xem trang giỏ hàng** để mở trang đầy đủ.
 - Tới trang đặt hàng, dùng thông tin giả và email `demo@example.invalid`. Lưu mã đơn hiện sau khi gửi. Nhập mã ở [Kiểm tra đơn hàng](http://127.0.0.1:8000/kiem-tra-don-hang/). Chỉ phiên vừa đặt đơn hoặc tài khoản đã đặt đơn mới thấy thông tin người nhận. Những người khác có mã đơn chỉ thấy mã, ngày và trạng thái.
-- Trong quản trị, mở mục Order, tìm theo mã, tên hoặc số điện thoại và đổi trạng thái đơn. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
-- Vào [Liên hệ](http://127.0.0.1:8000/lien-he/) để gửi thử lời nhắn, sau đó kiểm tra mục Contact trong quản trị.
+- Trong quản trị, mở mục **Đơn hàng**, tìm theo mã, tên hoặc số điện thoại và đổi trạng thái đơn. Lưu lại cùng trạng thái sẽ giữ nguyên số lượng.
+- Vào [Liên hệ](http://127.0.0.1:8000/lien-he/) để gửi thử lời nhắn, sau đó kiểm tra mục **Liên hệ** trong quản trị.
 - Vào [Tìm bài viết](http://127.0.0.1:8000/cam-nang/tim-kiem/), tìm “Lưỡi Hổ”. Mở bài hướng dẫn tưới, chọn cây ở cuối bài rồi nhấn **Tư vấn về Cây Lưỡi Hổ** để điền sẵn lời nhắn.
 
 ## Phân quyền trong cửa hàng
@@ -244,7 +264,7 @@ Dự án dùng tài khoản, nhóm và quyền có sẵn của Django. Trình kh
 | Vai trò | Thao tác |
 | --- | --- |
 | Quản trị viên (superuser) | Quản lý dữ liệu, tài khoản và quyền trong Django Admin. |
-| Nhân viên cửa hàng | Xem sản phẩm và chi tiết đơn hàng, cập nhật trạng thái đơn và xử lý liên hệ. Nhóm này không cấp quyền sửa giá, xóa đơn hoặc quản lý tài khoản. |
+| Nhân viên cửa hàng | Xem sản phẩm và chi tiết đơn hàng, cập nhật trạng thái, ghi chú nội bộ và xử lý liên hệ. Nhóm này không cấp quyền sửa giá, điều chỉnh kho, xem nhật ký kho, xóa đơn hoặc quản lý tài khoản. |
 | Khách hàng | Đăng ký tại cửa hàng, quản lý hồ sơ và sản phẩm yêu thích, xem đơn mua của mình. |
 
 Để thử vai trò nhân viên, đăng nhập [Django Admin](http://127.0.0.1:8000/admin/) bằng tài khoản quản trị. Tạo người dùng riêng, bật **Staff status**, chọn nhóm **Nhân viên cửa hàng** và lưu. Giữ **Superuser status** tắt. Quyền cấp riêng và quyền từ các nhóm khác có thể mở rộng phạm vi trên.
