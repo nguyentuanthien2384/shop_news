@@ -39,6 +39,8 @@ erDiagram
         int id PK
         string name UK
         string slug UK
+        string seo_title "optional"
+        string seo_description "optional"
         boolean is_homepage
         string status
         int ordering
@@ -48,6 +50,8 @@ erDiagram
         int category_id FK
         string name UK
         string slug UK
+        string seo_title "optional"
+        string seo_description "optional"
         string status
         int ordering
         boolean special
@@ -151,6 +155,8 @@ erDiagram
         int id PK
         string name UK
         string slug UK
+        string seo_title "optional"
+        string seo_description "optional"
         boolean is_homepage
         string layout
         string status
@@ -161,6 +167,8 @@ erDiagram
         int category_id FK
         string name UK
         string slug UK
+        string seo_title "optional"
+        string seo_description "optional"
         string status
         int ordering
         boolean special

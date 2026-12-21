@@ -86,6 +86,15 @@ Trong Django Admin, để trống **Slug** để tạo từ tên hoặc nhập c
 
 Đường dẫn sản phẩm độc lập với danh mục. Khi chuyển chuyên mục của bài viết, liên kết trước đó dẫn đến địa chỉ mới. Các đường dẫn `.html` cũ của nội dung đang công khai chuyển hướng với mã 301 cho GET và 308 cho POST để giữ dữ liệu biểu mẫu. Tham số tìm kiếm, lọc và phân trang được giữ lại.
 
+### SEO và chia sẻ liên kết
+
+Trong Django Admin, mở một sản phẩm, danh mục cây, bài viết hoặc chuyên mục rồi mở **Thông tin SEO**. Hai ô đều có thể để trống. Hệ thống dùng tên hiện tại làm tiêu đề, thêm tên cửa hàng và lấy mô tả từ tóm tắt sản phẩm, đoạn đầu bài viết hoặc lời giới thiệu danh mục. Sửa SEO vẫn giữ nguyên tên hiển thị và slug.
+
+- Các trang công khai dùng chung địa chỉ chuẩn, tiêu đề và mô tả khi mở trực tiếp, chia sẻ liên kết hoặc chuyển trang bằng HTMX. Trang 2 trở đi giữ `?page=2` trong địa chỉ chuẩn. Sắp xếp, mã theo dõi và tham số tư vấn được bỏ khỏi địa chỉ này.
+- Kết quả tìm kiếm, bộ lọc giá và phương pháp trồng, giỏ hàng, thanh toán, tài khoản và đơn hàng có `noindex, follow`. [Sitemap](http://127.0.0.1:8000/sitemap.xml) gồm năm trang chính và các danh mục, sản phẩm, chuyên mục, bài viết công khai đã đến ngày đăng.
+- Dữ liệu có cấu trúc lấy thông tin cửa hàng, đường dẫn điều hướng, giá đang bán, tồn kho nếu có theo dõi và các đánh giá đang hiển thị. Xem mã nguồn trang để kiểm tra thẻ `application/ld+json`.
+- [robots.txt](http://127.0.0.1:8000/robots.txt) chặn thu thập dữ liệu khi bật `DEBUG`. Trên máy chủ chính thức, kiểm tra tên miền HTTPS, thông tin liên hệ, nội dung mẫu và ảnh trước khi gửi `/sitemap.xml` trong Google Search Console. Có thể dùng Rich Results Test để kiểm tra một trang sản phẩm và một bài viết.
+
 ## Phát triển giao diện
 
 Cửa hàng và Cẩm nang dùng chung Django Templates, Tailwind CSS 4, Alpine.js, HTMX, Swiper và biểu tượng Lucide. Các tệp CSS, JavaScript, biểu tượng và phông chữ đã có sẵn trong `static/`. Chạy bằng Python hoặc Docker như hướng dẫn ở trên mà không cần cài Node.js.

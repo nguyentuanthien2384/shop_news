@@ -75,6 +75,7 @@ Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed 
 | --- | --- |
 | Navigation | [HTMX in the base template](templates/base.html) updates pages and browser history. Standard Django links and forms also work with JavaScript disabled. |
 | URLs | [Slug generation](mysite/slugs.py) turns Vietnamese names into stable paths. Products use `/san-pham/<slug>/` and guides use `/cam-nang/<topic>/<slug>/`. Old HTML links redirect to the new paths. |
+| SEO | [Page metadata](mysite/seo.py) uses the same URLs for canonical links, sharing and structured data. Products, guides and both kinds of categories have optional SEO fields in Django Admin. The [sitemap](mysite/sitemaps.py) lists published content at `/sitemap.xml`. |
 | Catalog | [Catalog views](shop/views/catalog.py) handle suggestions, filters, pagination, related products and per-customer favorites. |
 | Checkout | The [session cart](shop/cart.py) stores product IDs, quantities and an optional coupon code. [Order views](shop/views/orders.py) deduct stock and save the order and items together. |
 | Accounts | [Django authentication](shop/views/accounts.py) supports sign-up, sign-in, password reset and delivery profiles. |
