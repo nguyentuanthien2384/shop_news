@@ -17,6 +17,27 @@ async function fits(page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 }
 
+async function expectPageMetadata(page, type) {
+    const url = new URL(page.url());
+    const number = url.searchParams.get('page');
+    url.search = number && number !== '1' ? '?page=' + number : '';
+    await expect(page.locator('head link[rel=canonical]')).toHaveAttribute('href', url.href);
+    await expect(page.locator('head meta[name=robots]')).toHaveCount(0);
+    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', url.href);
+    await expect(page.locator('head meta[property="og:title"]')).toHaveAttribute('content', await page.title());
+    const description = await page.locator('head meta[name=description]').getAttribute('content');
+    expect(description).toBeTruthy();
+    await expect(page.locator('head meta[name="twitter:description"]')).toHaveAttribute('content', description);
+    const schema = page.locator('head script[type="application/ld+json"]');
+    if (type) {
+        const graph = JSON.parse(await schema.textContent())['@graph'];
+        const node = graph.find(item => item['@type'] === type);
+        expect(type === 'BreadcrumbList' ? node.itemListElement.at(-1).item : node.url).toBe(url.href);
+    } else {
+        await expect(schema).toHaveCount(0);
+    }
+}
+
 async function backWithoutJump(page) {
     const before = await page.evaluate(() => scrollY);
     const [leavingY] = await Promise.all([
@@ -248,6 +269,23 @@ test('featured categories, product search and catalog filters', async ({ page, i
     await fits(page);
 });
 
+test('catalog metadata follows pagination, filters and Back', async ({ page }) => {
+    await page.goto('/cua-hang/');
+    await page.locator('.pagination').getByText('2', {exact:true}).click();
+    await expect(page).toHaveTitle(/Trang 2/);
+    await expectPageMetadata(page, 'BreadcrumbList');
+    // Live search replaces the current history entry, sorting pushes a new one.
+    await page.locator('#sort-product').selectOption('price');
+    await expect(page).toHaveURL(/order=price/);
+    await expectPageMetadata(page, 'BreadcrumbList');
+    await page.getByLabel('Tìm sản phẩm').fill('Vạn');
+    await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
+    await expect(page.locator('head link[rel=canonical], head [property^="og:"], head script[type="application/ld+json"]')).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveTitle(/Trang 2/);
+    await expectPageMetadata(page, 'BreadcrumbList');
+});
+
 test('Back from a product keeps the filtered catalog and scroll position', async ({ page, isMobile }) => {
     await page.goto('/cua-hang/?keyword=Cây&minPrice=70000&maxPrice=300000&planting=1');
     await page.locator('#sort-product').selectOption('price');
@@ -385,6 +423,8 @@ test('Back from a favorite keeps the page, product and scroll position', async (
     await page.getByLabel('Sản phẩm yêu thích', {exact: true}).click();
     await page.locator('.pagination').getByText('2', {exact: true}).click();
     await expect(page.locator('body:not(.htmx-settling) .pagination [aria-current]')).toHaveText('2');
+    await expect(page).toHaveURL('/san-pham-yeu-thich/?page=2');
+    await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
     await fits(page);
     const tabs = page.getByRole('navigation', {name: 'Tài khoản'});
     await tabs.evaluate(nav => nav.scrollLeft = nav.scrollWidth);
@@ -397,8 +437,10 @@ test('Back from a favorite keeps the page, product and scroll position', async (
     await product.click();
     await expect(page.locator('.detail-copy h1')).toHaveText(title);
     await page.evaluate(() => scrollTo(0, 160));
+    await expectPageMetadata(page, 'Product');
     await backWithoutJump(page);
     await expect(page).toHaveURL('/san-pham-yeu-thich/?page=2');
+    await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
     await expect(product).toHaveText(title);
     await expect.poll(position).toEqual(before);
     await expect(product).toBeInViewport();
@@ -507,8 +549,7 @@ test('primary navigation, both submenus and metadata stay in sync', async ({ pag
         await expect(page).toHaveURL(path);
         await expect(menu.locator('a[aria-current="page"]')).toHaveText(label);
         await expect(page.getByLabel(search, {exact:true})).toBeVisible();
-        await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', page.url());
-        await expect(page.locator('meta[name=description]')).toHaveAttribute('content', await page.locator('main').getAttribute('data-description'));
+        await expectPageMetadata(page, path === '/' ? 'Organization' : path === '/cam-nang/' ? null : 'BreadcrumbList');
         await fits(page);
     }
     for (const [name, label] of [['Danh mục cây', 'Cây văn phòng'], ['Chuyên mục cẩm nang', 'Chăm sóc cây']]) {
@@ -546,6 +587,7 @@ test('store, plant guide, related products and cart continuity', async ({ page, 
     await page.locator('.story .highlight').first().click();
     await expect(page.locator('.article')).toBeVisible();
     await expect(page).toHaveURL('/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/');
+    await expectPageMetadata(page, 'BlogPosting');
     await fits(page);
     await expect(page.locator('#news-page')).not.toContainText('Tin tổng hợp');
     const plant = page.locator('.guide-plants .plant').filter({hasText: 'Cây Lưỡi Hổ'});
@@ -556,9 +598,11 @@ test('store, plant guide, related products and cart continuity', async ({ page, 
     await plant.locator('h3 a').click();
     await expect(page.locator('.detail-copy h1')).toHaveText('Cây Lưỡi Hổ');
     await expect(page).toHaveURL('/san-pham/cay-luoi-ho/');
+    await expectPageMetadata(page, 'Product');
     await expect(page.locator('.plant-guides')).toContainText('Tưới cây Lưỡi Hổ');
     await page.evaluate(() => scrollTo(0, 200));
     await backWithoutJump(page);
+    await expectPageMetadata(page, 'BlogPosting');
     await expect.poll(position).toEqual(before);
     await expect(plant).toBeInViewport();
     await plant.locator('.plant-photo > a:first-child').click();
