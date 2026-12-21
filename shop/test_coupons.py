@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import Coupon, Order, Product
+from .test_helpers import checkout_data
 
 
 class CouponTests(TestCase):
@@ -25,16 +26,18 @@ class CouponTests(TestCase):
     def apply(self, code="XANH10"):
         return self.client.post(self.url, {"code": code}, headers={"HX-Request": "true"})
 
-    def test_shipping_message_uses_discounted_total_without_adding_a_fee(self):
+    def test_shipping_fee_uses_discounted_total(self):
         self.assertContains(self.client.get(reverse("shop:cart")), "Đơn hàng được miễn phí giao hàng.")
         self.coupon.value = 25
         self.coupon.save()
         self.apply()
         for page in ("shop:cart", "shop:checkout"):
             response = self.client.get(reverse(page))
-            self.assertEqual(response.context["totals"]["total"], 285000)
-            self.assertContains(response, "15.000đ")
-            self.assertContains(response, "Tổng tiền chưa bao gồm phí giao hàng.")
+            totals = response.context["totals"]
+            self.assertEqual((totals["after_discount"], totals["shipping_remaining"]), (285000, 15000))
+            self.assertEqual((totals["shipping_fee"], totals["total"]), (25000, 310000))
+            self.assertContains(response, "25.000đ")
+            self.assertContains(response, "310.000đ")
 
     def test_apply_recalculate_remove_and_empty_cart(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
@@ -45,9 +48,9 @@ class CouponTests(TestCase):
         self.assertContains(response, 'title="Giỏ hàng · 342.000đ"')
         self.assertEqual(self.client.session["coupon_code"], "XANH10")
         self.client.post(reverse("shop:update_cart"), {"productId": 22, "action": "decrease"})
-        self.assertContains(self.client.get(reverse("shop:checkout")), "171.000đ")
+        self.assertContains(self.client.get(reverse("shop:checkout")), "196.000đ")
         response = self.client.post(self.url, {"action": "remove"}, follow=True)
-        self.assertContains(response, "190.000đ")
+        self.assertContains(response, "215.000đ")
         self.assertNotIn("coupon_code", self.client.session)
         self.apply()
         self.client.post(reverse("shop:update_cart"), {"productId": 22, "action": "delete"})
@@ -80,7 +83,7 @@ class CouponTests(TestCase):
         self.assertContains(page, "Mã áp dụng cho đơn từ 380.000đ")
         self.assertFalse(Order.objects.exists())
         self.client.post(reverse("shop:update_cart"), {"productId": 22, "action": "increase"})
-        self.client.post(reverse("shop:checkout"), self.details)
+        self.client.post(reverse("shop:checkout"), checkout_data(self.client, **self.details))
         order = Order.objects.get()
         self.assertEqual(order.total, 360000)
         detail = manager.get(reverse("admin:shop_order_change", args=[order.pk]))
@@ -89,10 +92,9 @@ class CouponTests(TestCase):
 
     def test_changed_coupon_cannot_silently_raise_checkout_total(self):
         self.apply()
+        data = checkout_data(self.client, **self.details)
         Coupon.objects.update(value=5)
-        response = self.client.post(
-            reverse("shop:checkout"), {**self.details, "expected_total": "342000"}
-        )
+        response = self.client.post(reverse("shop:checkout"), data)
         self.assertContains(response, "Tổng tiền đã thay đổi")
         self.assertContains(response, "361.000đ")
         Coupon.objects.update(is_active=False)
@@ -105,9 +107,8 @@ class CouponTests(TestCase):
     def test_order_preserves_discount_and_private_details_after_coupon_deletion(self):
         self.client.force_login(get_user_model().objects.create_user("an"))
         self.apply()
-        self.client.post(reverse("shop:checkout"), {
-            **self.details, "discount": 380000, "total": 0, "coupon_code": "OTHER",
-        })
+        data = checkout_data(self.client, **self.details, discount=380000, total=0, coupon_code="OTHER")
+        self.client.post(reverse("shop:checkout"), data)
         order = Order.objects.get()
         self.assertEqual((order.coupon_code, order.discount, order.total), ("XANH10", 38000, 342000))
         self.assertEqual(order.orderitem_set.get().total, 380000)
@@ -125,10 +126,10 @@ class CouponTests(TestCase):
         Coupon.objects.create(code="FIX", discount_type=Coupon.FIXED, value=500000)
         self.apply()
         self.apply("FIX")
-        self.client.post(reverse("shop:checkout"), self.details)
+        self.client.post(reverse("shop:checkout"), checkout_data(self.client, **self.details))
         order = Order.objects.get()
         self.assertIsNone(order.customer)
-        self.assertEqual((order.coupon_code, order.discount, order.total), ("FIX", 380000, 0))
+        self.assertEqual((order.coupon_code, order.discount, order.total), ("FIX", 380000, 25000))
 
     def test_coupon_validation_and_rounding_to_whole_dong(self):
         for coupon in [
@@ -140,6 +141,6 @@ class CouponTests(TestCase):
                 coupon.full_clean()
         Product.objects.filter(pk=22).update(price_real=10003)
         self.apply()
-        self.client.post(reverse("shop:checkout"), self.details)
+        self.client.post(reverse("shop:checkout"), checkout_data(self.client, **self.details))
         order = Order.objects.get()
-        self.assertEqual((order.discount, order.total), (2001, 18005))
+        self.assertEqual((order.discount, order.total), (2001, 43005))

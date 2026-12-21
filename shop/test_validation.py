@@ -29,6 +29,7 @@ class ValidationTests(TestCase):
         self.client.post(reverse("shop:add_to_cart"), {"id": 22, "quantity": 2})
         for name, field, value in [
             ("checkout", "address", "a" * 501),
+            ("checkout", "note", "a" * 501),
             ("contact", "message", "a" * 2001),
             ("checkout", "phone", "sai"),
             ("contact", "phone", "sai"),

@@ -3,6 +3,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Order, Product
+from .test_helpers import checkout_data
 
 
 class OrderHistoryTests(TestCase):
@@ -22,7 +23,7 @@ class OrderHistoryTests(TestCase):
 
     def checkout(self):
         self.client.post(reverse("shop:add_to_cart"), {"id": 22, "quantity": 2})
-        data = {**self.recipient, "customer": self.other.pk}
+        data = checkout_data(self.client, **self.recipient, customer=self.other.pk)
         response = self.client.post(reverse("shop:checkout"), data, follow=True)
         return Order.objects.get(code=response.context["order_code"])
 

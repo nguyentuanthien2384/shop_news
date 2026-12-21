@@ -31,10 +31,10 @@ class CartFragmentTests(TestCase):
         for action, expected in [("increase", "570.000đ"), ("decrease", "380.000đ")]:
             response = self.update(action)
             self.assertContains(response, 'hx-swap-oob="innerHTML:#cart-content"')
-            self.assertContains(response, expected, count=3)
+            self.assertContains(response, expected, count=4)
         response = self.update("delete")
         self.assertContains(response, "empty-cart.jpg")
-        self.assertNotContains(response, "Tiến Hành Đặt Hàng")
+        self.assertNotContains(response, "Tiến hành thanh toán")
         self.assertFalse(self.client.session["cart"])
 
     def test_drawer_uses_cart_fragment_and_news_shows_same_count(self):

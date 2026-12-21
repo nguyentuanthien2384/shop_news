@@ -8,6 +8,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Order, OrderItem, Product
+from .test_helpers import checkout_data
 from .views.orders import place_order
 
 
@@ -69,15 +70,15 @@ class StockTests(TestCase):
         self.add(2)
         other = Client()
         other.post(reverse("shop:add_to_cart"), {"id": 22, "quantity": 1})
-        other.post(reverse("shop:checkout"), self.details)
+        other.post(reverse("shop:checkout"), checkout_data(other, **self.details))
         response = self.client.post(reverse("shop:checkout"), self.details, follow=True)
         self.assertContains(response, "Chỉ còn 1 sản phẩm")
-        self.assertNotContains(response, "Tiến hành đặt hàng")
+        self.assertNotContains(response, "Tiến hành thanh toán")
         self.assertEqual(self.client.session["cart"], {"22": 2})
         self.assertEqual(Order.objects.count(), 1)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertContains(self.update("decrease"), "Tiến hành đặt hàng")
-        self.client.post(reverse("shop:checkout"), self.details)
+        self.assertContains(self.update("decrease"), "Tiến hành thanh toán")
+        self.client.post(reverse("shop:checkout"), checkout_data(self.client, **self.details))
         order = Order.objects.latest("pk")
         order.status = "finish"
         admin.site._registry[Order].save_model(None, order, None, True)
@@ -93,8 +94,9 @@ class StockTests(TestCase):
             Product.objects.filter(pk=24).update(stock=0)
             place_order(order, lines)
 
+        data = checkout_data(self.client, **self.details)
         with patch("shop.views.orders.place_order", side_effect=sell_last_item):
-            response = self.client.post(reverse("shop:checkout"), self.details, follow=True)
+            response = self.client.post(reverse("shop:checkout"), data, follow=True)
         self.assertContains(response, "Tồn kho vừa thay đổi")
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 2)
@@ -108,7 +110,7 @@ class StockTests(TestCase):
             patch.object(OrderItem.objects, "bulk_create", side_effect=IntegrityError),
             self.assertRaises(IntegrityError),
         ):
-            self.client.post(reverse("shop:checkout"), self.details)
+            self.client.post(reverse("shop:checkout"), checkout_data(self.client, **self.details))
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 2)
         self.assertFalse(Order.objects.exists())

@@ -46,7 +46,7 @@ class StorePermissionsTests(TestCase):
         url = reverse("admin:shop_order_change", args=[self.order.pk])
         self.assertContains(self.client.get(url), self.product.name)
         response = self.client.post(url, {
-            "status": "confirm", "address": "Khác", "total": 1,
+            "status": "confirm", "address": "Khác", "total": 1, "shipping_fee": 999, "payment_method": "cod",
             "orderitem_set-TOTAL_FORMS": 1, "orderitem_set-INITIAL_FORMS": 1,
             "orderitem_set-0-id": self.line.pk, "orderitem_set-0-order": self.order.pk,
             "orderitem_set-0-quantity": 2,
@@ -57,7 +57,29 @@ class StorePermissionsTests(TestCase):
         self.assertEqual(self.order.status, "confirm")
         self.assertEqual(self.order.address, "Đà Nẵng")
         self.assertEqual(self.order.total, 190000)
+        self.assertIsNone(self.order.shipping_fee)
+        self.assertEqual(self.order.payment_method, "")
+        self.assertEqual(self.order.subtotal, 190000)
         self.assertEqual(self.line.quantity, 1)
+
+    def test_admin_cancels_once_and_blocks_late_cancellations(self):
+        self.client.force_login(self.staff)
+        url = reverse("admin:shop_order_change", args=[self.order.pk])
+        Product.objects.filter(pk=self.product.pk).update(stock=4)
+        OrderItem.objects.filter(pk=self.line.pk).update(stock_deducted=True)
+        data = {
+            "status": "cancel", "orderitem_set-TOTAL_FORMS": 1, "orderitem_set-INITIAL_FORMS": 1,
+            "orderitem_set-0-id": self.line.pk, "orderitem_set-0-order": self.order.pk,
+        }
+        for _ in range(2):
+            self.assertRedirects(self.client.post(url, data), reverse("admin:shop_order_changelist"))
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+        self.assertContains(self.client.post(url, {**data, "status": "order"}), "Đơn đã hủy không thể mở lại")
+        Order.objects.filter(pk=self.order.pk).update(status="delivery")
+        self.assertContains(self.client.post(url, data), "Chỉ có thể hủy đơn")
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
 
     def test_staff_can_answer_contacts_and_view_products(self):
         self.client.force_login(self.staff)

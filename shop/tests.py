@@ -21,6 +21,7 @@ from news.models import Article, Feed
 from news.models import Category as Topic
 
 from .helpers import format_currency_vietnam
+from .test_helpers import checkout_data
 from .models import Category, Contact, Order, OrderItem, PlantingMethod, Product, SiteSettings
 
 
@@ -37,7 +38,7 @@ class ShopTests(TestCase):
     def submit(self):
         self.add()
         return self.client.post(
-            reverse("shop:checkout"), {**self.customer, "address": "Hà Nội"}, follow=True
+            reverse("shop:checkout"), checkout_data(self.client, **self.customer, address="Hà Nội"), follow=True
         )
 
     def test_fixture(self):
@@ -238,10 +239,10 @@ class ShopTests(TestCase):
         self.assertIn('href="mailto:chao@nopiko.example"', mail.outbox[0].body)
         self.assertIn('href="tel:02800006868"', mail.outbox[0].body)
         lookup = self.client.post("/kiem-tra-don-hang/", {"code": order.code.lower()})
-        self.assertContains(lookup, "Chờ Xác Nhận")
+        self.assertContains(lookup, "Chờ xác nhận")
         self.assertContains(lookup, "Hà Nội")
         other = Client().post("/kiem-tra-don-hang/", {"code": order.code})
-        self.assertContains(other, "Chờ Xác Nhận")
+        self.assertContains(other, "Chờ xác nhận")
         self.assertNotContains(other, "Hà Nội")
         self.assertContains(
             self.client.post("/kiem-tra-don-hang/", {"code": "0"}), "Không tìm thấy"
@@ -253,7 +254,7 @@ class ShopTests(TestCase):
             patch.object(OrderItem.objects, "bulk_create", side_effect=IntegrityError),
             self.assertRaises(IntegrityError),
         ):
-            self.client.post("/thanh-toan/", {**self.customer, "address": "Hà Nội"})
+            self.client.post("/thanh-toan/", checkout_data(self.client, **self.customer, address="Hà Nội"))
         self.assertFalse(Order.objects.exists())
         self.assertTrue(self.client.session.get("cart"))
 
