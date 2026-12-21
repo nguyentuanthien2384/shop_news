@@ -1,4 +1,4 @@
-{% load format_currency_vietnam %}
+{% load ui format_currency_vietnam %}
 {% if totals.coupon_code and not totals.coupon_error %}
     <div class="flex justify-between gap-3 mb-2 text-sm">
         Tạm tính <span>{{ totals.subtotal|format_currency_vietnam }}</span>
@@ -9,3 +9,12 @@
     </div>
 {% endif %}
 <div class="total">Tổng tiền <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
+{% if show_shipping %}
+    <p class="shipping-note">{% icon "truck" 19 %}
+        {% if totals.shipping_remaining %}
+            <span>Mua thêm <strong>{{ totals.shipping_remaining|format_currency_vietnam }}</strong> để được miễn phí giao hàng. Tổng tiền chưa bao gồm phí giao hàng.</span>
+        {% else %}
+            <strong>Đơn hàng được miễn phí giao hàng.</strong>
+        {% endif %}
+    </p>
+{% endif %}

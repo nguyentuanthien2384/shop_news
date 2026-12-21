@@ -3,7 +3,7 @@
     {% page_seo as seo %}
     {% include "seo/swap.html" %}
 {% endif %}
-<div class="page-heading">
+<div class="page-heading" data-keyword="{{ params.keyword }}">
     <p class="eyebrow">{% icon "sprout" %} Cửa hàng cây cảnh</p>
     <h1>{% if params.keyword %}Kết quả cho “{{ params.keyword }}”{% else %}{{ item_category.name|default:"Tất cả sản phẩm" }}{% endif %}</h1>
     {% if item_category.description and not params.keyword %}
@@ -11,13 +11,24 @@
     {% endif %}
 </div>
 <div class="catalog-layout" x-data="filters">
-    {% include 'shop/pages/category/sidebar.html' %}
+    <div class="catalog-aside">
+        {% include 'shop/pages/category/sidebar.html' %}
+        {% include "shop/pages/share/product-slider.html" with items=items_product_latest title="Cây mới về" slider="latest" %}
+    </div>
     <div class="min-w-0">
         <div class="catalog-tools">
-            <button type="button" class="filter-open" @click="$refs.panel.showModal()">{% icon "sliders-horizontal" 17 %} Bộ lọc</button>
-            <p class="muted"><strong>{{ product_count }}</strong> sản phẩm</p>
+            <button type="button" class="filter-open" aria-haspopup="dialog" @click="$refs.panel.showModal()">{% icon "sliders-horizontal" 17 %} Bộ lọc{% if filter_tags %} ({{ filter_tags|length }}){% endif %}</button>
+            <p class="muted" role="status"><strong>{{ product_count }}</strong> sản phẩm</p>
             {% include 'shop/pages/category/order-and-count.html' %}
         </div>
+        {% if filter_tags %}
+            <nav class="active-filters" aria-label="Bộ lọc đang áp dụng" hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
+                {% for label, path in filter_tags %}
+                    <a href="{{ path }}" aria-label="Bỏ lọc {{ label }}">{{ label }} {% icon "x" 15 %}</a>
+                {% endfor %}
+                <a class="text-link" href="{{ request.path }}">Xóa tất cả</a>
+            </nav>
+        {% endif %}
         {% if items_product %}
             <div class="product-grid">
                 {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword catalog_lead=True %}
@@ -27,6 +38,7 @@
             <div class="empty">
                 {% icon "search" 36 %}
                 <h2>Không có sản phẩm phù hợp.</h2>
+                <p class="muted">Thử tên cây ngắn hơn hoặc bỏ bớt điều kiện lọc.</p>
                 <a class="btn" href="{% url 'shop:shop' %}">Xem tất cả sản phẩm</a>
             </div>
         {% endif %}

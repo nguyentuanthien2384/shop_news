@@ -3,8 +3,9 @@
     {% for name, value in params.items %}
         {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
     {% endfor %}
-    <select id="sort-product" name="order" aria-label="Sắp xếp theo giá">
-        <option value="-price">Giá cao đến thấp</option>
+    <select id="sort-product" name="order" aria-label="Sắp xếp sản phẩm">
+        <option value="newest" {% if params.order == 'newest' %}selected{% endif %}>Mới nhất</option>
+        <option value="-price" {% if params.order == '-price' %}selected{% endif %}>Giá cao đến thấp</option>
         <option value="price" {% if params.order == 'price' %}selected{% endif %}>Giá thấp đến cao</option>
     </select>
     <noscript><button class="btn" type="submit">Sắp xếp</button></noscript>

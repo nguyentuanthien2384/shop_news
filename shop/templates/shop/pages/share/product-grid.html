@@ -19,6 +19,9 @@
             <div>
                 <h3><a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">{% if keyword %}{{ item.name|highlight_shop:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
                 {% include 'shop/pages/share/price.html' %}
+                {% if item.card_reviews %}
+                    <p class="card-rating"><span aria-hidden="true">★</span> {{ item.card_rating|floatformat:1 }}/5 · {{ item.card_reviews }} đánh giá</p>
+                {% endif %}
             </div>
             {% if item.stock != 0 %}
                 <form method="post" action="{% url 'shop:add_to_cart' %}" hx-post="{% url 'shop:add_to_cart' %}"

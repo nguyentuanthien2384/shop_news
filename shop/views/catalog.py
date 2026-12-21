@@ -1,8 +1,9 @@
 import re
+from urllib.parse import urlencode
 
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Avg
+from django.db.models import Avg, Count, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -30,7 +31,7 @@ from shop.define import (
     SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX,
 )
 from shop.forms import ReviewForm, is_customer
-from shop.helpers import chunked, numeric
+from shop.helpers import chunked, format_currency_vietnam, numeric
 from shop.models import Category, Favorite, PlantingMethod, Product
 from shop.my_context import category_menu
 
@@ -48,6 +49,14 @@ def products():
     )
 
 
+def product_cards():
+    visible = Q(reviews__is_visible=True)
+    return products().defer("content", "summary").annotate(
+        card_rating=Avg("reviews__rating", filter=visible),
+        card_reviews=Count("reviews", filter=visible),
+    )
+
+
 def favorite_ids(request):
     if not is_customer(request.user):
         return set()
@@ -57,7 +66,7 @@ def favorite_ids(request):
 @never_cache
 @customer_required
 def favorites(request):
-    items = products().filter(favorite__customer=request.user).order_by("-favorite__pk")
+    items = product_cards().filter(favorite__customer=request.user).order_by("-favorite__pk")
     page = Paginator(items, SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE).get_page(request.GET.get("page"))
     return render(
         request,
@@ -115,8 +124,7 @@ def recommended_products(request, cards):
 
 def featured_products(category):
     return (
-        Product.objects.filter(category=category, status=APP_VALUE_STATUS_ACTIVE, special=True)
-        .defer("content", "summary")
+        product_cards().filter(category=category, special=True)
         .order_by("ordering", "pk")[:SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX]
     )
 
@@ -198,8 +206,7 @@ def product(request, product_slug):
     ).get_page(request.GET.get("page"))
 
     items_product_related = (
-        products()
-        .defer("content", "summary")
+        product_cards()
         .filter(category_id=item_product.category_id)
         .order_by("-id")
         .exclude(pk=item_product.pk)[:SETTING_PRODUCT_TOTAL_ITEMS_RELATED]
@@ -221,6 +228,28 @@ def product(request, product_slug):
     )
 
 
+def active_filters(path, params, methods):
+    tags = []
+
+    def add(label, *remove):
+        rest = {k: v for k, v in params.items() if v and k not in remove}
+        tags.append((label, path + ("?" + urlencode(rest) if rest else "")))
+
+    if params["keyword"]:
+        add(f'“{params["keyword"]}”', "keyword")
+    low, high = params["minPrice"], params["maxPrice"]
+    if low or high:
+        if low and high:
+            label = f"{format_currency_vietnam(low)} – {format_currency_vietnam(high)}"
+        else:
+            label = ("Từ " if low else "Đến ") + format_currency_vietnam(low or high)
+        add(label, "minPrice", "maxPrice")
+    if params["planting"]:
+        method = next((m for m in methods if str(m.pk) == params["planting"]), None)
+        add(method.name if method else "Phương pháp trồng", "planting")
+    return tags
+
+
 @vary_on_headers("HX-Target", "HX-Request")
 def category(request, category_slug=None):
     item_category = None
@@ -240,15 +269,18 @@ def category(request, category_slug=None):
             "favorite_ids": favorite_ids(request),
         })
 
+    sorting = {"newest": "-pk", "price": "price_real", "-price": "-price_real"}
+    order = request.GET.get("order")
     params = {
-        "order": request.GET.get("order") if request.GET.get("order") == "price" else "-price",
+        "order": order if order in sorting else "newest",
         "minPrice": numeric(request.GET.get("minPrice", "")),
         "maxPrice": numeric(request.GET.get("maxPrice", "")),
         "planting": numeric(request.GET.get("planting", "")),
         "keyword": request.GET.get("keyword", "").strip()[:100],
     }
 
-    items_product = products().defer("content", "summary").order_by(params["order"] + "_real", "pk")
+    items_product = products().defer("content", "summary") if target == "product-suggestions" else product_cards()
+    items_product = items_product.order_by(sorting[params["order"]], "pk")
 
     if item_category:
         items_product = items_product.filter(category=item_category)
@@ -303,6 +335,7 @@ def category(request, category_slug=None):
             "item_category": item_category,
             "items_product": items_product,
             "params": params,
+            "filter_tags": active_filters(request.path, params, items_planting_methods),
             "items_category": category_menu(request, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR),
             "items_planting_methods": items_planting_methods,
             "paginator": paginator,

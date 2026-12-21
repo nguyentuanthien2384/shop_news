@@ -35,6 +35,5 @@
                 <a href="?{% query_to_string params 'planting' item.id %}" {% if params.planting == item.id|stringformat:'s' %}aria-current="true"{% endif %}>{{ item.name }}</a>
             {% endfor %}
         </div>
-        {% include "shop/pages/share/product-slider.html" with items=items_product_latest title="Cây mới về" slider="latest" %}
     </div>
 </dialog>

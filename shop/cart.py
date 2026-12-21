@@ -2,7 +2,7 @@
 
 from django.utils import timezone
 
-from .define import APP_VALUE_STATUS_ACTIVE, MAX_QUANTITY
+from .define import APP_VALUE_STATUS_ACTIVE, FREE_SHIPPING_FROM, MAX_QUANTITY
 from .helpers import format_currency_vietnam
 from .models import Coupon, Product
 
@@ -58,12 +58,14 @@ def calculate_totals(lines, code):
             error = f"Mã áp dụng cho đơn từ {format_currency_vietnam(coupon.minimum_order)}."
         else:
             discount = coupon.discount_for(subtotal)
+    total = subtotal - discount
     return {
         "subtotal": subtotal,
         "coupon_code": code,
         "coupon_error": error,
         "discount": discount,
-        "total": subtotal - discount,
+        "total": total,
+        "shipping_remaining": max(0, FREE_SHIPPING_FROM - total),
     }
 
 
