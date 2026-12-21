@@ -7,6 +7,10 @@ from django.core.exceptions import ImproperlyConfigured
 from .settings_base import *
 
 DEBUG = False
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+}
 if not SECRET_KEY.strip():
     raise ImproperlyConfigured("Hãy đặt DJANGO_SECRET_KEY riêng cho máy chủ.")
 if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
