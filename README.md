@@ -82,6 +82,8 @@ Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed 
 | Staff | [The staff group](shop/management/commands/setup_shop_staff.py) can view products, process orders and respond to contacts. Assign it to a staff user in Django Admin. |
 | Plant guides | [Guide views](news/views.py) handle publication dates, topics, search and related plants. |
 
+For an existing, unedited 58-product and 18-guide demo, run `python manage.py migrate` and `python manage.py update_demo_content` to preview the content update. Add `--apply` to the second command to back up the database and update the sample copy and guide links. Fresh installs already include the revised [fixture](fixtures/demo.json).
+
 ![Plant guides with featured articles and topic navigation](docs/screenshots/news.jpg)
 
 ### Frontend development

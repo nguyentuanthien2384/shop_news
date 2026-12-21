@@ -86,6 +86,16 @@ Trong Django Admin, để trống **Slug** để tạo từ tên hoặc nhập c
 
 Đường dẫn sản phẩm độc lập với danh mục. Khi chuyển chuyên mục của bài viết, liên kết trước đó dẫn đến địa chỉ mới. Các đường dẫn `.html` cũ của nội dung đang công khai chuyển hướng với mã 301 cho GET và 308 cho POST để giữ dữ liệu biểu mẫu. Tham số tìm kiếm, lọc và phân trang được giữ lại.
 
+### Biên tập sản phẩm và Cẩm nang
+
+- **Sản phẩm** có tóm tắt ngắn đặt cạnh giá. Trong TinyMCE, dùng H3 cho các mục nhỏ dưới tiêu đề “Thông tin sản phẩm”. Ghi rõ đặc điểm nhận biết, chỗ đặt và cách chăm phù hợp với kiểu trồng. Giá và tồn kho lấy từ các trường riêng.
+- **Bài viết** bắt đầu bằng một đoạn văn trả lời câu hỏi chính. Đoạn đầu dùng cho thẻ xem trước và mô tả SEO mặc định. Dùng H2 cho từng phần, H3 khi cần chia nhỏ. Chọn **Cây liên quan** để tạo liên kết hai chiều theo slug. Mẫu trang đã hiển thị H1.
+- **Danh mục cây và chuyên mục** có ô giới thiệu ngay trong Admin. Đoạn này xuất hiện dưới H1 và làm mô tả SEO mặc định. Để trống nếu chưa có nội dung phù hợp.
+
+Bản cài mới dùng dữ liệu trong [demo.json](fixtures/demo.json). Với bản mẫu cũ đã có 58 cây và 18 bài Cẩm nang, chạy `python manage.py migrate` rồi `python manage.py update_demo_content` để xem số mục dự kiến thay đổi. Lệnh `python manage.py update_demo_content --apply` sao lưu trước khi ghi và giữ nguyên slug, giá, tồn kho, ảnh, các ô giới thiệu và SEO đã nhập. Lệnh dừng nếu tên, slug, nội dung hoặc liên kết khác bộ mẫu được hỗ trợ. Khi đó, hãy đối chiếu và biên tập các mục cần thiết trong Admin.
+
+Trước khi bán, xác nhận tên thương mại, giống cây, ảnh và kiểu trồng với nhà vườn. Có thể tra cứu hướng dẫn của RHS về [Lưỡi Hổ](https://www.rhs.org.uk/plants/sansevieria), [cây mọng nước](https://www.rhs.org.uk/plants/types/cacti-succulents/houseplants/growing-guide), [Trầu Bà](https://www.rhs.org.uk/plants/epipremnum/growing-guide) và [bố trí cây trên ban công](https://www.rhs.org.uk/garden-design/roof-gardens-balconies) khi cập nhật Cẩm nang.
+
 ### SEO và chia sẻ liên kết
 
 Trong Django Admin, mở một sản phẩm, danh mục cây, bài viết hoặc chuyên mục rồi mở **Thông tin SEO**. Hai ô đều có thể để trống. Hệ thống dùng tên hiện tại làm tiêu đề, thêm tên cửa hàng và lấy mô tả từ tóm tắt sản phẩm, đoạn đầu bài viết hoặc lời giới thiệu danh mục. Sửa SEO vẫn giữ nguyên tên hiển thị và slug.

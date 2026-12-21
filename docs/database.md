@@ -39,6 +39,7 @@ erDiagram
         int id PK
         string name UK
         string slug UK
+        string description "optional"
         string seo_title "optional"
         string seo_description "optional"
         boolean is_homepage
@@ -155,6 +156,7 @@ erDiagram
         int id PK
         string name UK
         string slug UK
+        string description "optional"
         string seo_title "optional"
         string seo_description "optional"
         boolean is_homepage
