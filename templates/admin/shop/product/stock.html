@@ -1,0 +1,42 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Trang quản trị</a> ›
+    <a href="{% url 'admin:shop_product_changelist' %}">Sản phẩm</a> ›
+    <a href="{% url 'admin:shop_product_change' product.pk %}">{{ product.name }}</a> › Kiểm kê
+</div>
+{% endblock %}
+{% block content %}
+    <div class="stock-page">
+        <form method="post" class="module stock-form">
+            <h2>{{ product.name }}</h2>
+            <div>
+                <p>Tồn kho hiện tại <strong>{{ product.stock|default_if_none:"Chưa theo dõi" }}</strong></p>
+                {% csrf_token %}
+                {{ form.as_div }}
+                <div class="stock-tools">
+                    <button type="submit" class="button default">Lưu thay đổi</button>
+                    <a href="{% url 'admin:shop_product_change' product.pk %}">Quay lại sản phẩm</a>
+                </div>
+            </div>
+        </form>
+        {% if movements != None %}
+        <section class="module">
+            <h2>Biến động gần đây</h2>
+            <ol class="order-timeline">
+                {% for row in movements %}
+                    <li>
+                        <time datetime="{{ row.created|date:'c' }}">{{ row.created|date:"d/m/Y H:i" }}</time>
+                        <strong>{{ row.get_movement_type_display }}</strong>
+                        {% if row.order %} · {{ row.order.code }}{% endif %}
+                        · {{ row.stock_before|default_if_none:"Chưa theo dõi" }} → {{ row.stock_after }}
+                        <p>{{ row.created_by|default:"Hệ thống" }}{% if row.note %} · {{ row.note }}{% endif %}</p>
+                    </li>
+                {% empty %}
+                    <li>Chưa có biến động tồn kho.</li>
+                {% endfor %}
+            </ol>
+        </section>
+        {% endif %}
+    </div>
+{% endblock %}

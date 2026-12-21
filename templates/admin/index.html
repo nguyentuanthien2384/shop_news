@@ -1,0 +1,36 @@
+{% extends "admin/index.html" %}
+{% load store_admin %}
+{% block content_title %}<h1>Tổng quan cửa hàng</h1>{% endblock %}
+{% block content %}
+<div id="content-main">
+    {% store_overview user as cards %}
+    {% if cards %}
+        <div class="store-overview">
+            {% for label, value, url, key in cards %}
+                <a href="{{ url }}" class="metric {{ key }}">
+                    <span>{{ label }}</span>
+                    <strong>{{ value }}</strong>
+                    {% if key == "sales" %}<small>Sau giảm giá, đã trừ phí giao hàng</small>{% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% store_sections app_list as sections %}
+    <div class="store-sections">
+        {% for title, models in sections %}
+            <section class="module">
+                <h2>{{ title }}</h2>
+                {% for model in models %}
+                    <div class="store-entry">
+                        {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>
+                        {% else %}{{ model.name }}{% endif %}
+                        {% if model.add_url %}<a href="{{ model.add_url }}" class="addlink" aria-label="Thêm {{ model.name }}">Thêm</a>{% endif %}
+                    </div>
+                {% endfor %}
+            </section>
+        {% empty %}
+            <p>Tài khoản chưa được cấp quyền quản lý.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

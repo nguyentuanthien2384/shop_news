@@ -1,0 +1,15 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}
+    {{ block.super }}
+    {% if original %}
+        <div class="stock-tools">
+            <strong>Tồn kho · {{ original.stock|default_if_none:"Chưa theo dõi" }}</strong>
+            {% if has_change_permission %}
+                <a href="{% url 'admin:shop_product_stock' original.pk %}" class="button">Nhập hàng và kiểm kê</a>
+            {% endif %}
+            {% if perms.shop.view_stockmovement %}
+                <a href="{% url 'admin:shop_stockmovement_changelist' %}?product__id__exact={{ original.pk }}">Lịch sử kho</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

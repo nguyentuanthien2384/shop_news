@@ -1,0 +1,12 @@
+<ol class="order-timeline">
+    {% for event in events %}
+        <li>
+            <time datetime="{{ event.created|date:'c' }}">{{ event.created|date:"d/m/Y H:i" }}</time>
+            {% if event.old_status %}{{ event.get_old_status_display }} → {% endif %}<strong>{{ event.get_new_status_display }}</strong>
+            · {{ event.changed_by|default:"Hệ thống" }}
+            {% if event.note %}<p>{{ event.note|linebreaksbr }}</p>{% endif %}
+        </li>
+    {% empty %}
+        <li>Đơn cũ chưa có lịch sử xử lý.</li>
+    {% endfor %}
+</ol>

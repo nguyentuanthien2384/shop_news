@@ -1,0 +1,49 @@
+from django import forms
+
+from .models import Order, StockMovement
+
+
+class OrderAdminForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = ("status", "admin_note", "cancel_reason")
+        widgets = {"admin_note": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = self.instance.status
+        allowed = (current, *Order.NEXT_STATUS[current])
+        if "status" in self.fields:
+            self.fields["status"].widget.choices = [
+                (key, name) for key, name in self.fields["status"].choices if key in allowed
+            ]
+        if "cancel_reason" in self.fields:
+            reason = self.fields["cancel_reason"]
+            reason.disabled = "cancel" not in allowed or current == "cancel"
+            if not reason.disabled:
+                reason.help_text = "Bắt buộc khi chọn Đã hủy. Chỉ dùng nội bộ."
+
+    def clean_cancel_reason(self):
+        reason = self.cleaned_data["cancel_reason"]
+        if reason and not self.fields["cancel_reason"].disabled and self.cleaned_data.get("status") != "cancel":
+            raise forms.ValidationError("Chỉ nhập lý do khi hủy đơn.")
+        return reason
+
+
+class StockForm(forms.Form):
+    expected_stock = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput)
+    movement_type = forms.ChoiceField(label="Thao tác", choices=(
+        (StockMovement.ADJUST, "Kiểm kê · nhập tổng số đang có"),
+        (StockMovement.RECEIVE, "Nhập hàng · cộng thêm vào tồn hiện tại"),
+    ))
+    quantity = forms.IntegerField(label="Số lượng", min_value=0)
+    note = forms.CharField(label="Lý do", max_length=500, widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, *args, stock, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial["expected_stock"] = stock
+        if stock is None:
+            self.fields["movement_type"].choices = [(StockMovement.ADJUST, "Kiểm kê lần đầu")]
+            self.fields["quantity"].help_text = "Nhập số cây thực tế đang có, kể cả khi bằng 0."
+        else:
+            self.initial["movement_type"] = StockMovement.RECEIVE
