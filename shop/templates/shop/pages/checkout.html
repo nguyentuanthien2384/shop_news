@@ -3,7 +3,7 @@
 {% load format_currency_vietnam l10n %}
 {% block content %}
 <div class="page-heading"><h1>Thanh toán</h1></div>
-<form method="post" action="{% url 'shop:checkout' %}" class="two-col" hx-disabled-elt="find button">
+<form method="post" action="{% url 'shop:checkout' %}" class="two-col checkout-form" hx-disabled-elt="find button">
     {% csrf_token %}
     <input type="hidden" name="expected_total" value="{{ totals.total|unlocalize }}">
     <section class="panel">
@@ -11,16 +11,22 @@
         {% include "shop/elements/fields.html" %}
     </section>
     <aside class="summary">
-        <div class="section-head"><h2>Đơn hàng</h2><a href="{% url 'shop:cart' %}" class="text-link">Chỉnh sửa</a></div>
-        {% for item in items_product_checkout %}
-            <div class="checkout-item">
-                {% photo item.product "small" css="size-14 rounded-xl object-cover" decorative=True %}
-                <div>{{ item.product.name }}<small class="block muted">Số lượng {{ item.quantity }}</small></div>
-                <strong>{{ item.item_price|format_currency_vietnam }}</strong>
-            </div>
-        {% endfor %}
-        {% include "shop/pages/share/totals.html" %}
-        <button class="btn w-full">Đặt hàng {% icon "arrow-right" 18 %}</button>
+        <details open x-data x-init="$el.open = !matchMedia('(max-width: 899px)').matches">
+            <summary>Đơn hàng ({{ item_cart_info.quantity_cart }} sản phẩm) {% icon "chevron-down" 20 %}</summary>
+            <a href="{% url 'shop:cart' %}" class="text-link">Chỉnh sửa giỏ hàng</a>
+            {% for item in items_product_checkout %}
+                <div class="checkout-item">
+                    {% photo item.product "small" css="size-14 rounded-xl object-cover" decorative=True %}
+                    <div>{{ item.product.name }}<small class="block muted">Số lượng {{ item.quantity }}</small></div>
+                    <strong>{{ item.item_price|format_currency_vietnam }}</strong>
+                </div>
+            {% endfor %}
+        </details>
+        {% include "shop/pages/share/totals.html" with show_shipping=True %}
     </aside>
+    <div class="place-order">
+        <p class="muted">Kiểm tra thông tin người nhận và tổng tiền trước khi đặt hàng.</p>
+        <button type="submit" class="btn w-full">Đặt hàng {% icon "arrow-right" 18 %}</button>
+    </div>
 </form>
 {% endblock %}

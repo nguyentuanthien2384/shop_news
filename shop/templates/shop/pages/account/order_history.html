@@ -9,7 +9,7 @@
             <div class="flex flex-wrap justify-between gap-3 mb-5">
                 <strong>Đơn hàng {{ order.code }}</strong>
                 <span>{{ order.created|date:"d/m/Y H:i" }}</span>
-                <strong class="text-leaf">{{ order.status_label }}</strong>
+                <strong class="order-status {{ order.status }}">{{ order.status_label }}</strong>
             </div>
             {% for line in order.orderitem_set.all %}
                 <div class="flex justify-between gap-4 mb-3">
@@ -18,13 +18,16 @@
                 </div>
             {% endfor %}
             {% include "shop/pages/share/totals.html" with totals=order %}
-            <details>
+            <details class="recipient">
                 <summary>Thông tin người nhận</summary>
                 <p class="mt-2">{{ order.name }} · {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
             </details>
         </article>
     {% empty %}
-        <p class="text-center">Bạn chưa có đơn hàng nào trong tài khoản này.</p>
+        <div class="empty">
+            <p>Bạn chưa có đơn hàng nào trong tài khoản này.</p>
+            <a href="{% url 'shop:shop' %}" class="btn">Khám phá cửa hàng</a>
+        </div>
     {% endfor %}
     {% include "pagination.html" with page=orders %}
     <p class="text-center">Đã mua hàng khi chưa đăng nhập?

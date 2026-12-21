@@ -130,9 +130,10 @@ def success(request):
 
 def contact(request):
     initial = {}
+    plant = None
     plant_slug = request.GET.get("cay", "")
     product_id = numeric(request.GET.get("product", ""), 18)
-    if request.method == "GET" and (plant_slug or product_id):
+    if plant_slug or product_id:
         lookup = {"slug": plant_slug} if plant_slug else {"pk": product_id}
         plant = products().filter(**lookup).first()
         if plant:
@@ -151,7 +152,7 @@ def contact(request):
                 field.widget.attrs["autofocus"] = True
                 break
     response = render(request, APP_PATH_PAGES + "contact.html", {
-        "title_page": "Liên hệ", "form": form,
+        "title_page": "Liên hệ", "form": form, "consultation_plant": plant,
         "description": "Xem địa chỉ, giờ mở cửa và đường đến tiệm. Gọi điện hoặc gửi lời nhắn để được tư vấn chọn cây, chăm cây và hỗ trợ đơn hàng.",
     })
     if form.errors:

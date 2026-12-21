@@ -1,10 +1,11 @@
 {% extends "shop/layout.html" %}
-{% load ui %}
+{% load ui format_currency_vietnam %}
 {% block content %}
 {% with item=item_product %}
-<section class="product-detail">
+<section class="product-detail" x-data="productDetail">
     <div class="plant-photo">
         {% photo item "detail" priority=True %}
+        <button class="round zoom-photo" type="button" aria-label="Phóng to ảnh {{ item.name }}" aria-haspopup="dialog" x-cloak @click="zoom">{% icon "zoom-in" 21 %}</button>
         {% if item.is_illustration %}<span class="photo-note">Ảnh minh họa</span>{% endif %}
         {% include 'shop/pages/share/favorite-button.html' %}
     </div>
@@ -16,22 +17,27 @@
             </a>
         {% endif %}
         {% include 'shop/pages/share/price.html' %}
-        <p class="leading-relaxed">{{ item.summary }}</p>
+        <p class="product-summary">{{ item.summary }}</p>
         {% if item.stock == 0 %}
             <p class="error-message mb-5">Hết hàng</p>
         {% else %}
-            {% if item.stock != None %}<p class="text-leaf mt-2">Còn {{ item.stock }} sản phẩm</p>{% endif %}
-            <form method="post" action="{% url 'shop:add_to_cart' %}" class="buy-form" x-data
-                  hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice" hx-disabled-elt="find button[type=submit]">
+            <p class="availability">{% if item.stock != None %}Còn {{ item.stock }} sản phẩm{% else %}Liên hệ để kiểm tra số lượng có sẵn{% endif %}</p>
+            <form method="post" action="{% url 'shop:add_to_cart' %}" id="buy-product" class="buy-form"
+                  hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice" hx-disabled-elt="#buy-product button[type=submit], #quick-add">
                 {% csrf_token %}
                 <div class="stepper">
-                    <button type="button" aria-label="Giảm" @click="$refs.qty.stepDown()">{% icon "minus" 16 %}</button>
-                    <input type="number" x-ref="qty" min="1" max="{{ item.quantity_limit }}" required value="1" aria-label="Số lượng" name="quantity">
-                    <button type="button" aria-label="Tăng" @click="$refs.qty.stepUp()">{% icon "plus" 16 %}</button>
+                    <button type="button" aria-label="Giảm" @click="$refs.qty.stepDown(); quantity = $refs.qty.value">{% icon "minus" 16 %}</button>
+                    <input type="number" x-ref="qty" @input="quantity = $el.value" min="1" max="{{ item.quantity_limit }}" required value="1" aria-label="Số lượng" name="quantity">
+                    <button type="button" aria-label="Tăng" @click="$refs.qty.stepUp(); quantity = $refs.qty.value">{% icon "plus" 16 %}</button>
                 </div>
                 <input type="hidden" value="{{ item.id }}" name="id">
-                <button type="submit" class="btn">{% icon "shopping-bag" %} Thêm vào giỏ hàng</button>
+                <button x-ref="mainBuy" type="submit" class="btn">{% icon "shopping-bag" %} Thêm vào giỏ hàng</button>
             </form>
+            <div class="quick-buy" x-cloak x-show="showBar">
+                <strong>{{ item.price_real|format_currency_vietnam }} <small x-text="quantity > 1 ? '× ' + quantity : ''"></small></strong>
+                <button type="submit" class="btn" form="buy-product" id="quick-add">{% icon "shopping-bag" 18 %} Thêm vào giỏ</button>
+                <a class="round" href="#top" hx-boost="false" aria-label="Lên đầu trang sản phẩm">{% icon "arrow-up" 19 %}</a>
+            </div>
         {% endif %}
         <ul class="perks">
             <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
@@ -40,6 +46,9 @@
         </ul>
     </div>
 </section>
+<dialog id="product-photo" aria-label="Ảnh {{ item.name }}" x-data @click.self="$el.close()">
+    <button class="round" aria-label="Đóng ảnh" type="button" @click="$el.closest('dialog').close()">{% icon "x" %}</button>
+</dialog>
 <section class="section reading">
     <h2>Thông tin sản phẩm</h2>
     <div class="prose" x-ignore>{{ item.content|safe }}</div>

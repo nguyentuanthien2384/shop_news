@@ -13,7 +13,7 @@
                             <p class="error-message">{% if item.product.stock %}Chỉ còn {{ item.product.stock }} sản phẩm.{% else %}Hết hàng.{% endif %}</p>
                         {% endif %}
                     </div>
-                    <strong>{{ item.item_price|format_currency_vietnam }}</strong>
+                    <strong><small>Thành tiền</small>{{ item.item_price|format_currency_vietnam }}</strong>
                     <form method="post" action="{% url 'shop:update_cart' %}"
                           hx-post="{% url 'shop:update_cart' %}" hx-target="#notice" hx-swap="innerHTML show:none"
                           hx-disabled-elt="find fieldset" hx-push-url="false" hx-sync="#cart-content:queue all">
@@ -43,7 +43,7 @@
                     <button class="text-link">Áp dụng</button>
                 {% endif %}
             </form>
-            {% include "shop/pages/share/totals.html" %}
+            {% include "shop/pages/share/totals.html" with show_shipping=True %}
             {% if insufficient_stock %}
                 <p class="error-message">Vui lòng giảm số lượng hoặc xóa sản phẩm hết hàng.</p>
             {% elif totals.coupon_error %}
@@ -58,6 +58,7 @@
     <div class="empty">
         <img src="{% static 'shop/assets/img/empty-cart.jpg' %}" alt="" class="max-w-40">
         <h2>Giỏ hàng đang trống</h2>
+        <p class="muted">Chọn một chậu cây để bắt đầu đơn hàng của bạn.</p>
         <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 17 %}</a>
     </div>
 {% endif %}

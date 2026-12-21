@@ -9,6 +9,10 @@
         <p class="eyebrow">{% icon "sprout" 20 %} Tư vấn và hỗ trợ</p>
         <h1>Liên hệ <em>{{ store.name }}</em></h1>
         <p>Bạn cần chọn cây, hỏi cách chăm hay kiểm tra đơn hàng? Gọi hoặc nhắn cho chúng mình nhé.</p>
+        <div class="contact-actions">
+            <a class="btn" href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 17 %} Gọi ngay</a>
+            <a class="text-link" href="#loi-nhan" hx-boost="false">Nhắn tin {% icon "arrow-right" 17 %}</a>
+        </div>
     </div>
 </section>
 
@@ -40,9 +44,17 @@
         </dl>
     </section>
 
-    <form id="loi-nhan" class="contact-form" method="post" action="{% url 'shop:contact' %}" hx-disabled-elt="find button" aria-labelledby="message-heading">
+    <form id="loi-nhan" class="contact-form" method="post" action="{% url 'shop:contact' %}{% if consultation_plant %}?cay={{ consultation_plant.slug }}{% endif %}" hx-disabled-elt="find button" aria-labelledby="message-heading">
         <h2 id="message-heading">Gửi lời nhắn</h2>
-        <p>Cho {{ store.name }} biết cách liên lạc với bạn nhé.</p>
+        {% if consultation_plant %}
+            <a class="consultation" href="{{ consultation_plant.get_absolute_url }}">
+                {% photo consultation_plant "small" css="size-14 rounded-xl object-cover" decorative=True %}
+                <span><small class="block muted">Bạn đang hỏi về</small>{{ consultation_plant.name }}</span>
+                {% icon "arrow-right" 17 %}
+            </a>
+        {% else %}
+            <p>Cho {{ store.name }} biết cách liên lạc với bạn nhé.</p>
+        {% endif %}
         {% csrf_token %}
         <div class="contact-fields">
             {% include "shop/elements/fields.html" %}
