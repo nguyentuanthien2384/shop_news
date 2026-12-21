@@ -4,7 +4,7 @@ from mysite.public_cache import CATEGORIES, STORE, public_data
 
 from .cart import cart_lines, cart_totals
 from .define import (
-    APP_VALUE_STATUS_ACTIVE, FREE_SHIPPING_FROM,
+    APP_VALUE_STATUS_ACTIVE, DELIVERY_DAYS, FREE_SHIPPING_FROM, SHIPPING_FEE,
     SETTING_CATEGORY_TOTAL_ITEMS_MENU, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR,
 )
 from .models import Category, SiteSettings
@@ -21,6 +21,8 @@ def category_menu(request, limit):
 def items_category_menu(request):
     return {
         "free_shipping_from": FREE_SHIPPING_FROM,
+        "standard_shipping_fee": SHIPPING_FEE,
+        "delivery_days": DELIVERY_DAYS,
         "items_category_menu": SimpleLazyObject(lambda: category_menu(request, SETTING_CATEGORY_TOTAL_ITEMS_MENU)),
         "store": SimpleLazyObject(lambda: public_data(STORE, SiteSettings.current, 1800)),
     }

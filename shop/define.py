@@ -18,10 +18,11 @@ APP_VALUE_STATUS_CHOICES = (("draft", "Draft"), ("published", "Published"))
 APP_VALUE_LAYOUT_CHOICES = (("list", "List"), ("grid", "Grid"))
 
 APP_VALUE_STATUS_ORDER_CHOICES = (
-    ("order", "Order"),
-    ("confirm", "Confirm"),
-    ("delivery", "Delivery"),
-    ("finish", "Finish"),
+    ("order", "Chờ xác nhận"),
+    ("confirm", "Đã xác nhận"),
+    ("delivery", "Đang giao hàng"),
+    ("finish", "Giao thành công"),
+    ("cancel", "Đã hủy"),
 )
 
 SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX = 8
@@ -36,7 +37,9 @@ SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR = 9
 SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE = 3
 SETTING_CATEGORY_TOTAL_ITEMS_MENU = 6
 MAX_QUANTITY = 999
+SHIPPING_FEE = 25_000
 FREE_SHIPPING_FROM = 300_000
+DELIVERY_DAYS = 3
 
 
 ADMIN_SRC_JS = (
@@ -48,7 +51,7 @@ ADMIN_SRC_JS = (
 ADMIN_SRC_CSS = {"all": ("my_admin/css/custom.css",)}
 
 
-NOTIFY_ORDER_SUCCESS = "Cảm ơn bạn đã đặt hàng từ chúng tôi!"
+NOTIFY_ORDER_SUCCESS = "Đặt hàng thành công"
 NOTIFY_CONTACT_SUCCESS = "Cảm ơn bạn đã liên hệ với chúng tôi!"
 
 NOTIFY_ORDER_CHECK_NOT_EXIST = "Không tìm thấy đơn hàng, vui lòng kiểm tra lại mã đơn!"

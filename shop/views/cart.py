@@ -15,6 +15,7 @@ def cart_context(request):
     lines = cart_lines(request)
     return {
         "items_product_cart": lines,
+        "cart_removed": request.session.pop("cart_removed", False),
         "insufficient_stock": any(line["insufficient_stock"] for line in lines),
         "totals": cart_totals(request),
     }
@@ -79,7 +80,9 @@ def update_cart(request):
         return cart_response(request, "Giỏ hàng không thay đổi.", update_items=True)
 
     notice = "Đã cập nhật giỏ hàng."
-    if action == "delete" or (action == "decrease" and saved[key] == 1):
+    if action == "decrease" and saved[key] == 1:
+        return cart_response(request, "Chọn Xóa để bỏ sản phẩm khỏi giỏ.", update_items=True)
+    if action == "delete":
         del saved[key]
         notice = "Đã xóa sản phẩm khỏi giỏ hàng."
     elif action == "increase":

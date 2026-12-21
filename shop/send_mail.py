@@ -7,6 +7,7 @@ from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
 from django.utils.html import escape
 
+from .define import DELIVERY_DAYS
 from .helpers import format_currency_vietnam
 from .models import SiteSettings
 
@@ -28,8 +29,13 @@ template_order = Template("""
     <p>Email: $email</p>
     <p>Số Điện Thoại: $phone</p>
     <p>Địa Chỉ: $address</p>
+    $note
+    <p>Tạm tính: $subtotal</p>
     $coupon_details
-    <p>Tổng tiền: $total_order</p>
+    <p>Phí vận chuyển: $shipping</p>
+    <p><b>Tổng thanh toán: $total_order</b></p>
+    <p>$payment</p>
+    <p>Dự kiến giao hàng trong vòng $days ngày kể từ khi đặt.</p>
     <p><b>Danh Sách Sản Phẩm:</b></p>
     <ol>
         $order_items
@@ -48,8 +54,8 @@ def mail_content_order(order, lines, link_order_check):
     coupon_details = ""
     if order.coupon_code:
         coupon_details = (
-            f"<p>Tạm tính: {format_currency_vietnam(order.subtotal)}</p>"
             f"<p>Mã {escape(order.coupon_code)}: −{format_currency_vietnam(order.discount)}</p>"
+            f"<p>Sau giảm giá: {format_currency_vietnam(order.after_discount)}</p>"
         )
     items = "".join(
         template_order_items.substitute(
@@ -66,7 +72,12 @@ def mail_content_order(order, lines, link_order_check):
         email=escape(order.email),
         phone=escape(order.phone),
         address=escape(order.address),
+        note=f"<p>Ghi chú: {escape(order.note)}</p>" if order.note else "",
+        subtotal=format_currency_vietnam(order.subtotal),
         coupon_details=coupon_details,
+        shipping=format_currency_vietnam(order.shipping_fee) if order.shipping_fee else "Miễn phí",
+        payment=escape(order.get_payment_method_display()),
+        days=DELIVERY_DAYS,
         total_order=format_currency_vietnam(order.total),
         order_items=items,
         link_order_check=escape(link_order_check),

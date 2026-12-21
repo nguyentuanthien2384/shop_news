@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.db import models
-from django.db.models import F
 from django.http.request import HttpRequest
 from django.utils.html import format_html
 
@@ -144,11 +143,11 @@ class OrderItemInline(admin.TabularInline):
     def has_add_permission(self, request, obj=None):
         return False
 
-    @admin.display(description="Price")
+    @admin.display(description="Đơn giá")
     def price_formatted(self, obj):
         return format_currency_vietnam(obj.price)
 
-    @admin.display(description="Total")
+    @admin.display(description="Thành tiền")
     def total_formatted(self, obj):
         return format_currency_vietnam(obj.total)
 
@@ -163,8 +162,12 @@ class OrderAdmin(admin.ModelAdmin):
         "created",
         "quantity",
         "coupon_code",
+        "subtotal_formatted",
         "discount_formatted",
+        "shipping_formatted",
         "total_formatted",
+        "payment_method",
+        "note",
         "address",
         "total",
     )
@@ -178,8 +181,12 @@ class OrderAdmin(admin.ModelAdmin):
         "created",
         "quantity",
         "coupon_code",
+        "subtotal_formatted",
         "discount_formatted",
+        "shipping_formatted",
         "total_formatted",
+        "payment_method",
+        "note",
         "address",
     )
     list_display = (
@@ -189,11 +196,13 @@ class OrderAdmin(admin.ModelAdmin):
         "phone",
         "created",
         "quantity",
+        "shipping_formatted",
         "total_formatted",
+        "payment_method",
         "status",
     )
-    list_filter = ["status"]
-    search_fields = ["name"]
+    list_filter = ["status", "created"]
+    search_fields = ["code", "name", "phone"]
     list_editable = ["status"]
 
     inlines = [OrderItemInline]
@@ -205,23 +214,21 @@ class OrderAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
-    @admin.display(description="Discount")
+    @admin.display(description="Tạm tính")
+    def subtotal_formatted(self, obj):
+        return format_currency_vietnam(obj.subtotal)
+
+    @admin.display(description="Phí vận chuyển")
+    def shipping_formatted(self, obj):
+        return format_currency_vietnam(obj.shipping_fee) if obj.shipping_fee is not None else "Chưa ghi nhận"
+
+    @admin.display(description="Giảm giá")
     def discount_formatted(self, obj):
         return format_currency_vietnam(obj.discount)
 
-    @admin.display(description="Total")
+    @admin.display(description="Tổng thanh toán")
     def total_formatted(self, obj):
         return format_currency_vietnam(obj.total)
-
-    def save_model(self, request, obj, form, change):
-        previous = Order.objects.select_for_update().get(pk=obj.pk).status if change else None
-        super().save_model(request, obj, form, change)
-        delta = int(obj.status == "finish") - int(previous == "finish")
-        if delta:
-            for item in obj.orderitem_set.all():
-                Product.objects.filter(pk=item.product_id).update(
-                    total_sold=F("total_sold") + delta * item.quantity
-                )
 
 
 admin.site.register(Category, CategoryAdmin)

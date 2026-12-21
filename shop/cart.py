@@ -2,7 +2,7 @@
 
 from django.utils import timezone
 
-from .define import APP_VALUE_STATUS_ACTIVE, FREE_SHIPPING_FROM, MAX_QUANTITY
+from .define import APP_VALUE_STATUS_ACTIVE, FREE_SHIPPING_FROM, MAX_QUANTITY, SHIPPING_FEE
 from .helpers import format_currency_vietnam
 from .models import Coupon, Product
 
@@ -29,6 +29,7 @@ def cart_lines(request):
     valid = {str(pk): quantity for pk, quantity in ids.items() if pk in products}
     if saved != valid:
         request.session["cart"] = valid
+        request.session["cart_removed"] = True
     if not valid:
         request.session.pop("coupon_code", None)
     request._cart_lines = [
@@ -58,14 +59,21 @@ def calculate_totals(lines, code):
             error = f"Mã áp dụng cho đơn từ {format_currency_vietnam(coupon.minimum_order)}."
         else:
             discount = coupon.discount_for(subtotal)
-    total = subtotal - discount
+    after_discount = subtotal - discount
+    remaining = max(0, FREE_SHIPPING_FROM - after_discount)
+    shipping_fee = SHIPPING_FEE if lines and remaining else 0
+    total = after_discount + shipping_fee
     return {
         "subtotal": subtotal,
         "coupon_code": code,
         "coupon_error": error,
         "discount": discount,
         "total": total,
-        "shipping_remaining": max(0, FREE_SHIPPING_FROM - total),
+        "after_discount": after_discount,
+        "shipping_fee": shipping_fee,
+        "shipping_remaining": remaining,
+        "shipping_progress": min(100, int(after_discount * 100 // FREE_SHIPPING_FROM)),
+        "coupon_increases_total": subtotal >= FREE_SHIPPING_FROM and total > subtotal,
     }
 
 

@@ -23,17 +23,18 @@ class CustomerDetailsForm(forms.ModelForm):
 
 class CheckoutForm(CustomerDetailsForm):
     address = forms.CharField(label="Địa chỉ giao hàng", max_length=500, widget=forms.Textarea(
-        attrs={"rows": 3, "autocomplete": "street-address"}
+        attrs={"rows": 3, "autocomplete": "street-address", "placeholder": "Số nhà, tên đường, phường/xã, tỉnh/thành phố"}
     ))
 
     class Meta:
         model = Order
-        fields = ("name", "email", "phone", "address")
-        labels = {"name": "Họ và tên", "phone": "Số điện thoại"}
+        fields = ("name", "phone", "email", "address", "note")
+        labels = {"name": "Họ và tên", "phone": "Số điện thoại", "note": "Ghi chú đơn hàng (không bắt buộc)"}
         widgets = {
             "name": forms.TextInput(attrs={"autocomplete": "name"}),
             "phone": forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+            "note": forms.Textarea(attrs={"rows": 2, "placeholder": "Ví dụ, vui lòng gọi trước khi giao cây."}),
         }
 
 
