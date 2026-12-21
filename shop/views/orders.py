@@ -3,7 +3,7 @@ from uuid import uuid4
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import F, Prefetch
+from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -12,7 +12,6 @@ from shop.cart import cart_lines, cart_totals
 from shop.decorators import customer_required
 from shop.define import (
     APP_PATH_PAGES,
-    APP_VALUE_STATUS_ACTIVE,
     NOTIFY_CONTACT_SUCCESS,
     NOTIFY_EMAIL_SUBJECT_CONTACT,
     NOTIFY_EMAIL_SUBJECT_ORDER,
@@ -22,13 +21,10 @@ from shop.define import (
 )
 from shop.forms import CheckoutForm, ContactForm, is_customer
 from shop.helpers import generate_order_code, numeric
-from shop.models import CustomerProfile, Order, OrderItem, Product
+from shop.models import CustomerProfile, Order, OrderItem
+from shop.stock import InsufficientStock, deduct_stock
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
 from shop.views.catalog import products
-
-
-class InsufficientStock(Exception):
-    pass
 
 
 def checkout_token(request, lines, totals):
@@ -50,25 +46,17 @@ def place_order(order, lines):
     # Ràng buộc duy nhất của checkout_token chặn hai lần gửi trước khi trừ kho.
     order.code = generate_order_code()
     order.quantity = sum(line["quantity"] for line in lines)
-    order.save()
+    order.save(actor=order.customer)
     # Trừ kho có điều kiện để hai đơn cùng lúc không thể mua quá số lượng còn lại.
     for line in sorted(lines, key=lambda row: row["product"].pk):
-        quantity = line["quantity"]
-        product = line["product"]
-        stock_filter = {"stock__isnull": True} if product.stock is None else {"stock__gte": quantity}
-        updated = Product.objects.filter(
-            pk=product.pk, price_real=product.price_real,
-            status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE,
-            **stock_filter,
-        ).update(stock=F("stock") - quantity)
-        if not updated:
-            raise InsufficientStock
+        deduct_stock(order, line["product"], line["quantity"])
 
     OrderItem.objects.bulk_create(
         [
             OrderItem(
                 order=order,
                 product=line["product"],
+                product_name=line["product"].name,
                 quantity=line["quantity"],
                 stock_deducted=line["product"].stock is not None,
                 price=line["product"].price_real,

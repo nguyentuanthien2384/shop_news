@@ -13,7 +13,7 @@
             </div>
             {% for line in order.orderitem_set.all %}
                 <div class="flex justify-between gap-4 mb-3">
-                    <div>{{ line.product.name }}<small class="block muted">{{ line.quantity }} × {{ line.price|format_currency_vietnam }}</small></div>
+                    <div>{{ line.display_name }}<small class="block muted">{{ line.quantity }} × {{ line.price|format_currency_vietnam }}</small></div>
                     <span>{{ line.total|format_currency_vietnam }}</span>
                 </div>
             {% endfor %}

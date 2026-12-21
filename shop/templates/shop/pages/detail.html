@@ -21,7 +21,7 @@
         {% if item.stock == 0 %}
             <p class="error-message mb-5">Hết hàng</p>
         {% else %}
-            <p class="availability">{% if item.stock != None %}Còn {{ item.stock }} sản phẩm{% else %}Liên hệ để kiểm tra số lượng có sẵn{% endif %}</p>
+            <p class="availability">{% if item.stock != None %}{% if item.low_stock %}Sắp hết hàng · {% endif %}Còn {{ item.stock }} sản phẩm{% else %}Liên hệ để kiểm tra số lượng có sẵn{% endif %}</p>
             <form method="post" action="{% url 'shop:add_to_cart' %}" id="buy-product" class="buy-form"
                   hx-post="{% url 'shop:add_to_cart' %}" hx-target="#notice" hx-disabled-elt="#buy-product button[type=submit], #quick-add">
                 {% csrf_token %}
