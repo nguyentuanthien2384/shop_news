@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
@@ -19,6 +20,7 @@ def cart_context(request):
     }
 
 
+@never_cache
 @vary_on_headers("HX-Target")
 def cart(request):
     context = cart_context(request)

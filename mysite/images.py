@@ -1,8 +1,10 @@
 """Ảnh gốc và các bản hiển thị trên bộ lưu trữ media của dự án."""
 
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
+from django.core.cache import cache
 from django.core.files.images import get_image_dimensions
 from django.db import models
 from django.dispatch import receiver
@@ -33,6 +35,11 @@ def variant(image, suffix):
 
 def variant_name(name, suffix):
     return name.rsplit(".", 1)[0].removesuffix("-original") + "-" + suffix
+
+
+def photo_key(storage, name):
+    location = f"{storage.path(name)}:{storage.url(name)}"
+    return "photo:" + sha256(location.encode()).hexdigest()
 
 
 def versions_ready(image):
@@ -80,12 +87,14 @@ def make_versions(image):
         canvas.paste(photo, mask=photo.getchannel("A"))
         photo = canvas
     photo.save(image.storage.path(variant(image, "share.jpg")), quality=85, optimize=True)
+    cache.delete(photo_key(image.storage, image.name))
 
 
 @receiver(cleanup_post_delete)
 def remove_versions(sender, file, file_name, success, **kwargs):
     # django-cleanup chỉ xóa ảnh cũ sau khi giao dịch thay ảnh đã thành công.
     if success and sender._meta.label_lower in ("shop.product", "news.article") and "-original." in file_name:
+        cache.delete(photo_key(file.storage, file_name))
         small, card, _ = sizes_for(file)
         for suffix in (f"{small}.webp", f"{card}.webp", "full.webp", "share.jpg"):
             file.storage.delete(variant_name(file_name, suffix))
@@ -112,13 +121,34 @@ class ImagePage(SEOModel):
             make_versions(self.image)
 
 
-def photo_info(item):
+def photo_info(item, request=None):
+    if request is None:
+        return read_photo(item)
+    # Trang chi tiết và SEO dùng chung kết quả trong một lần tải.
+    images = request.__dict__.setdefault("_page_images", {})
+    key = (item._meta.label_lower, item.pk, item.image.name)
+    if key not in images:
+        images[key] = read_photo(item)
+    return images[key]
+
+
+def read_photo(item):
     """Chỉ đọc ảnh có sẵn. Dùng bản gốc trong lúc nâng cấp dữ liệu cũ."""
     image = item.image
     alt = item.image_alt.strip() or item.name
     if image:
         storage = image.storage
         full = variant(image, "full.webp")
+        key = photo_key(storage, image.name)
+        # Một lần kiểm tra thư mục thay cho việc mở ảnh và kiểm tra từng tệp.
+        # Việc xóa hoặc tạo lại ảnh thu nhỏ cũng làm thay đổi mốc này.
+        try:
+            modified = Path(image.path).parent.stat().st_mtime_ns
+        except OSError:
+            modified = None
+        stamp, saved = cache.get(key, (None, None))
+        if modified is not None and stamp == modified:
+            return {**saved, "alt": alt}
         for name in (full, image.name):
             try:
                 width, height = get_image_dimensions(storage.path(name))
@@ -134,11 +164,13 @@ def photo_info(item):
                         sources[size] = storage.url(path)
             sources[width] = storage.url(name)
             share = variant(image, "share.jpg")
-            return {
+            info = {
                 "url": sources[width], "sources": sources, "width": width, "height": height,
                 "share": storage.url(share) if name == full and storage.exists(share) else sources[width],
-                "alt": alt,
             }
+            if name == full and modified is not None:
+                cache.set(key, (modified, info), 86400)
+            return {**info, "alt": alt}
     placeholder = static("ui/plant-care.webp")
     return {
         "url": placeholder, "share": placeholder, "width": 1402, "height": 1122,

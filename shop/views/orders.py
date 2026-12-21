@@ -114,6 +114,7 @@ def checkout(request):
     )
 
 
+@never_cache
 def success(request):
     is_contact = request.GET.get("t") == "contact"
     return render(

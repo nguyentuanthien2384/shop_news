@@ -1,15 +1,24 @@
 from django.utils.functional import SimpleLazyObject
 
+from mysite.public_cache import CATEGORIES, STORE, public_data
+
 from .cart import cart_lines, cart_totals
-from .define import APP_VALUE_STATUS_ACTIVE, SETTING_CATEGORY_TOTAL_ITEMS_MENU
+from .define import APP_VALUE_STATUS_ACTIVE, SETTING_CATEGORY_TOTAL_ITEMS_MENU, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR
 from .models import Category, SiteSettings
 
 
+def category_menu(request, limit):
+    if not hasattr(request, "_category_menu"):
+        count = max(SETTING_CATEGORY_TOTAL_ITEMS_MENU, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR)
+        categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering", "pk")
+        request._category_menu = public_data(CATEGORIES, lambda: list(categories[:count]))
+    return request._category_menu[:limit]
+
+
 def items_category_menu(request):
-    categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering")
     return {
-        "items_category_menu": categories[:SETTING_CATEGORY_TOTAL_ITEMS_MENU],
-        "store": SimpleLazyObject(SiteSettings.current),
+        "items_category_menu": SimpleLazyObject(lambda: category_menu(request, SETTING_CATEGORY_TOTAL_ITEMS_MENU)),
+        "store": SimpleLazyObject(lambda: public_data(STORE, SiteSettings.current, 1800)),
     }
 
 

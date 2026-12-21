@@ -158,7 +158,7 @@ def page_seo(context):
 
     detail = product or article
     if detail:
-        photo = photo_info(detail)
+        photo = photo_info(detail, request)
         image = photo["url"]
         seo["image_alt"] = photo["alt"]
         seo["share_image"] = request.build_absolute_uri(photo["share"])

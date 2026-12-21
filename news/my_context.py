@@ -3,7 +3,9 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.functional import SimpleLazyObject
 
+from mysite.public_cache import RECENT, TOPICS, public_data
 from shop.helpers import numeric
 
 from .define import (
@@ -24,7 +26,7 @@ from .models import Article, Category, Feed
 def items_category_sidebar_menu(request):
     items_category_sidebar_menu = (
         Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE)
-        .order_by("ordering")
+        .order_by("ordering", "pk")
         .annotate(
             num_articles=Count(
                 "article",
@@ -36,7 +38,10 @@ def items_category_sidebar_menu(request):
         )[:SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR]
     )
 
-    return {"items_category_sidebar_menu": items_category_sidebar_menu}
+    def topics():
+        return public_data(TOPICS, lambda: list(items_category_sidebar_menu))
+
+    return {"items_category_sidebar_menu": SimpleLazyObject(topics)}
 
 
 def items_feed_sidebar_menu(request):
@@ -50,12 +55,13 @@ def items_feed_sidebar_menu(request):
 def items_article_sidebar_recent(request):
     skip_slug = get_skip_slug_article(request)
 
-    items_article_sidebar_recent = (
-        Article.published()
-        .exclude(slug=skip_slug)[:SETTING_ARTICLE_TOTAL_ITEMS_RECENT]
-    )
+    def recent():
+        limit = SETTING_ARTICLE_TOTAL_ITEMS_RECENT
+        # Lấy dư một bài để dùng chung danh sách khi loại bài đang đọc.
+        rows = public_data(RECENT, lambda: list(Article.published().defer("content")[:limit + 1]), 300)
+        return [article for article in rows if article.slug != skip_slug][:limit]
 
-    return {"items_article_sidebar_recent": items_article_sidebar_recent}
+    return {"items_article_sidebar_recent": SimpleLazyObject(recent)}
 
 
 def items_article_footer_random(request):
@@ -71,7 +77,7 @@ def items_article_footer_random(request):
 
 
 def items_article_header_trending(request):
-    articles = Article.published().exclude(slug=get_skip_slug_article(request))
+    articles = Article.published().defer("content").exclude(slug=get_skip_slug_article(request))
     # A different title can wrap onto another line and shift the stories below it.
     if request.headers.get("HX-History-Restore-Request") == "true":
         saved = numeric(request.headers.get("X-Featured-Article", ""), 18)

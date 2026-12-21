@@ -22,7 +22,7 @@ from .models import Article, Category, Feed
 
 @vary_on_headers("HX-History-Restore-Request", "X-Featured-Article")
 def index(request):
-    items_article_special = Article.published().filter(special=True)[
+    items_article_special = Article.published().defer("content").filter(special=True)[
         :SETTING_ARTICLE_TOTAL_ITEMS_SPECIAL
     ]
 
@@ -81,7 +81,7 @@ def article(request, category_slug, article_slug):
     if category_slug != item_article.category.slug:
         return moved(request, item_article.get_absolute_url())
 
-    items_article_related = Article.published().filter(category=item_article.category).exclude(
+    items_article_related = Article.published().defer("content").filter(category=item_article.category).exclude(
         pk=item_article.pk
     )[:SETTING_ARTICLE_TOTAL_ITEMS_RELATED]
 
@@ -91,7 +91,7 @@ def article(request, category_slug, article_slug):
         {
             "title_page": item_article.name,
             "item_article": item_article,
-            "plants": products().filter(articles=item_article).order_by("ordering", "pk"),
+            "plants": products().defer("content", "summary").filter(articles=item_article).order_by("ordering", "pk"),
             "favorite_ids": favorite_ids(request),
             "items_article_related": items_article_related,
         },
