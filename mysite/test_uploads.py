@@ -42,3 +42,8 @@ class AdminImageTests(TestCase):
             field.clean(SimpleUploadedFile(self.product.image.name, self.content))
         with patch.object(field, "max_pixels", 100), self.assertRaisesMessage(ValidationError, "20 triệu"):
             field.clean(SimpleUploadedFile(self.product.image.name, self.content))
+
+    def test_truncated_jpeg_is_rejected_before_generating_webp(self):
+        truncated = self.content[:len(self.content) // 2]
+        with self.assertRaisesMessage(ValidationError, "Ảnh bị hỏng"):
+            AdminImageField().clean(SimpleUploadedFile("cay.jpg", truncated))

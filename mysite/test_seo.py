@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
+from mysite.images import photo_info
 from news.models import Article, Category as Topic
 from shop.models import Category, Product, Review, SiteSettings
 
@@ -37,6 +38,8 @@ class SEOTests(TestCase):
                 self.assertContains(form, "Thông tin SEO")
                 self.assertContains(form, 'name="seo_title"')
                 self.assertContains(form, 'name="seo_description"')
+                if model in (Product, Article):
+                    self.assertContains(form, 'name="image_alt"')
                 self.assertNotContains(form, 'name="slug"')
                 path = obj.get_absolute_url()
                 obj.seo_title = "Góc xanh"
@@ -100,7 +103,7 @@ class SEOTests(TestCase):
         self.assertEqual(post["url"], "https://testserver" + path)
         self.assertEqual(post["headline"], article.name)
         self.assertEqual(post["description"], "Chăm cây đúng cách & đúng lúc.")
-        self.assertEqual(post["image"], "https://testserver" + article.image.url)
+        self.assertEqual(post["image"], "https://testserver" + photo_info(article)["url"])
         self.assertEqual(post["datePublished"], article.publish_date.isoformat())
         crumbs = data["BreadcrumbList"]["itemListElement"]
         self.assertEqual([link["item"] for link in crumbs], [

@@ -44,7 +44,9 @@ class NewsTests(TestCase):
         Article.objects.filter(pk=article.pk).update(image="news/images/missing-cover.jpg")
         page = self.client.get(article.get_absolute_url())
         self.assertContains(page, article.name)
-        self.assertNotContains(page, 'class="article-cover"')
+        self.assertContains(page, 'class="article-cover"')
+        self.assertContains(page, 'src="/static/ui/plant-care.webp"')
+        self.assertNotContains(page, "missing-cover.jpg")
 
     def test_unpublished_and_future_articles(self):
         article = Article.objects.first()

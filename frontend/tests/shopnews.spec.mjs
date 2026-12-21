@@ -214,9 +214,13 @@ test('featured products open at the top and Back restores the category without j
     const tabs = page.locator('.featured-tabs');
     const category = tabs.getByText('Cây ăn quả');
     await category.click();
-    const product = page.locator('.product-grid img[alt="Cây Siro - Kim Quýt"]');
+    const product = page.locator('.product-grid a[href="/san-pham/cay-siro-kim-quyt/"] img');
     await expect(product).toBeVisible();
+    await expect(product).toHaveAttribute('loading', 'lazy');
+    await expect(product).toHaveAttribute('alt', /Siro/);
     await product.evaluate(img => img.scrollIntoView({block: 'center'}));
+    await product.evaluate(img => img.decode());
+    expect(await product.evaluate(img => img.currentSrc)).toMatch(/-480\.webp$/);
     const position = () => tabs.evaluate(el => [scrollY, el.scrollLeft]);
     const before = await position();
     expect(before[0]).toBeGreaterThan(0);
@@ -229,6 +233,11 @@ test('featured products open at the top and Back restores the category without j
     ]);
     await expect(page.locator('.detail-copy')).toBeVisible();
     expect(firstFrame).toBe(0);
+    const image = page.locator('.product-detail img');
+    await expect(image).toHaveAttribute('fetchpriority', 'high');
+    await expect(page.locator('.product-detail .photo-note')).toHaveText('Ảnh minh họa');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /cay-siro-kim-quyt\/.*-share\.jpg$/);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', await image.getAttribute('alt'));
 
     // Hold the response for one frame to check the detail page while Back is pending.
     let leavingY;
@@ -629,14 +638,19 @@ test('related articles stay in place while the cover loads and after Back', asyn
     const path = '/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/';
     let releaseCover;
     const pending = new Promise(resolve => { releaseCover = resolve; });
-    await page.route('**/guides/cay-luoi-ho.jpg', async route => {
+    let requested = false;
+    await page.route(/\/news\/images\/article\/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re\/.*\.webp$/, async route => {
+        requested = true;
         await pending;
         await route.continue();
     });
     await page.goto(path, {waitUntil: 'domcontentloaded'});
     await fits(page);
     const cover = page.locator('.article-cover');
+    await expect.poll(() => requested).toBeTruthy();
+    await expect(cover).toHaveAttribute('fetchpriority', 'high');
     const reservedHeight = await cover.evaluate(img => img.offsetHeight);
+    expect(reservedHeight).toBeGreaterThan(0);
     releaseCover();
     await cover.evaluate(img => img.decode());
     expect(await cover.evaluate(img => img.offsetHeight)).toBe(reservedHeight);
