@@ -62,6 +62,10 @@ Keep Gunicorn on the internal Docker network. The production settings trust the 
 
 Keep the project name stable so Compose reuses the same volumes. The `data` volume holds `/data/db.sqlite3`, `media` holds uploaded files, and `certificates` holds Caddy's certificate data. Django regenerates `static` during startup.
 
+Production uses Django's static file manifest. Build the frontend before deploying CSS or JS changes. Run `python frontend/build_banners.py` when replacing a banner source. After startup, inspect a public page in the browser's Network panel. Caddy negotiates Zstandard or gzip, caches versioned static assets for one year and caches generated product and guide images for 30 days. The default for Django responses is `private, no-cache`. Caddy preserves stricter headers such as `no-store` on the cart.
+
+The bundled Gunicorn configuration uses a single worker and Django's local memory cache. Each process has its own cache. Admin saves invalidate the relevant entries after commit in that worker. Restart the web service after bulk imports performed in another process if the changes need to appear before cache expiry.
+
 For existing media, run `python manage.py optimize_images` inside the web container after migrating. Check its output before running `python manage.py optimize_images --apply`. It backs up affected originals and generates missing WebP and JPEG sizes. Older demo volumes need the new originals listed in [demo.json](../fixtures/demo.json) copied into the same relative paths under `/app/media/` with write access for `shopnews`. Rebuilding the container leaves populated volumes intact.
 
 Django stores automatic SQLite snapshots in `/data/backups/` before migrations and fixture loads. A failed backup stops startup before that operation. To create an additional snapshot, run `docker compose --env-file .env.production -f compose.production.yaml exec web python manage.py backup_db`. Copy completed snapshots to private storage outside the volume. They share its lifetime and there is no automatic cleanup.

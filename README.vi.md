@@ -136,6 +136,8 @@ Khi sửa giao diện, dùng Node.js 22 trở lên và chạy `npm ci` ở thư 
 
 ## Cách chuyển trang và cập nhật giỏ hàng
 
+Trang chủ dựng tối đa 8 cây của một tab nổi bật. Chọn tab khác để HTMX lấy riêng lưới cây từ URL danh mục. Trình duyệt lưu slug danh mục và vị trí cuộn trong lịch sử. Khi quay lại, Django đọc lại giá, tồn kho và danh mục đang được phép hiển thị. Khi tắt JavaScript, liên kết mở trang danh mục đầy đủ.
+
 Django vẫn xử lý URL, đọc dữ liệu và trả về HTML. Tệp `templates/base.html` dùng `hx-boost` để HTMX thay nội dung trang khi bạn mở liên kết nội bộ hoặc gửi biểu mẫu. Trình duyệt giữ nguyên tài liệu, cập nhật địa chỉ và tiêu đề. Trang quản trị Django và các liên kết ra ngoài vẫn mở theo cách thông thường.
 
 HTMX 2.0.11 nằm trong `static/vendor/htmx/`. Chạy dự án chỉ cần các bước cài đặt Python ở trên. Khi tắt JavaScript, các liên kết và biểu mẫu Django vẫn gửi yêu cầu theo cách truyền thống.
@@ -296,9 +298,19 @@ Lệnh cuối bật tự tải lại khi sửa mã. Khi kiểm thử với MySQL
 
 Trình khởi động cài `requirements-dev.txt`, bao gồm [Django Debug Toolbar](https://django-debug-toolbar.readthedocs.io/en/stable/installation.html). Để xem số truy vấn, đặt `DJANGO_DEBUG=1` và `DJANGO_DEBUG_TOOLBAR=1` trong `.env`, khởi động lại rồi mở trực tiếp trang cần đo tại `127.0.0.1`. Chọn mục **SQL**. Khi dùng xong, đặt lại `DJANGO_DEBUG_TOOLBAR=0` rồi khởi động lại. Thanh công cụ chỉ dành cho máy cá nhân.
 
-Với SQLite mẫu, khách chưa đăng nhập và giỏ trống, số truy vấn khi mở trực tiếp Trang chủ là 9, Cửa hàng là 8, Cẩm nang là 8, Giới thiệu và Liên hệ mỗi trang là 3.
+Với SQLite mẫu, khách chưa đăng nhập và giỏ trống, khi đo từng trang riêng với cache trống rồi mở lại ngay, số truy vấn lần lượt là 10 và 6 cho Trang chủ, 8 và 4 cho Cửa hàng, 10 và 4 cho Cẩm nang, 4 và 0 cho mỗi trang Giới thiệu và Liên hệ. Số thực tế thay đổi theo dữ liệu và những trang đã mở trước đó.
 
 Trong `shop/admin.py`, `select_related("category")` lấy danh mục cùng sản phẩm. `prefetch_related("planting_methods")` lấy các phương pháp trồng cho cả danh sách trong một truy vấn. Xem `shop/test_queries.py` để biết cách đếm và kiểm tra truy vấn.
+
+### Hiệu năng và bộ nhớ đệm
+
+Xem [kết quả đo và cách kiểm tra lại](docs/performance.md) trên bộ mẫu 58 sản phẩm và 18 bài Cẩm nang.
+
+Dự án dùng bộ nhớ đệm cục bộ của Django. Thông tin cửa hàng được giữ tối đa 30 phút, menu 15 phút và danh sách bài mới 5 phút. Khi lưu hoặc xóa trong Admin, Django xóa dữ liệu liên quan sau khi giao dịch thành công. Với bài hẹn giờ, cache chuyên mục và bài mới hết hạn chậm nhất vào giờ đăng. Giá, tồn kho, giỏ hàng và danh sách yêu thích luôn lấy theo yêu cầu hiện tại.
+
+Thông tin về các kích thước ảnh được lưu tối đa 24 giờ. SEO và giao diện dùng chung kết quả đọc ảnh. ALT vẫn lấy từ bản ghi hiện tại. Nếu thay banner gốc trong `static/ui/`, chạy `python frontend/build_banners.py` trong môi trường dự án và giữ các bản WebP mới cùng mã nguồn.
+
+Chạy `python manage.py test mysite.test_performance shop.test_queries` để kiểm tra giới hạn HTML, truy vấn, cache, giờ đăng bài và thông tin mua hàng. Dùng `npm test` để kiểm tra cả desktop và mobile. Khi đo Lighthouse, dùng cấu hình triển khai HTTPS với Caddy. Cổng 8000 chạy trực tiếp bằng Django dành cho phát triển.
 
 ### Kiểm tra dữ liệu
 

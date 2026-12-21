@@ -90,6 +90,8 @@ New admin uploads and fresh demo installs generate WebP sizes and JPEG sharing i
 
 ### Frontend development
 
+The homepage renders one featured category at a time. HTMX uses the same category URL as the regular browser link and requests only the product grid. The selected category slug is restored on Back. See the [performance notes](README.vi.md#hiệu-năng-và-bộ-nhớ-đệm) for cache lifetimes, banner sizes and regression tests.
+
 [Store on mobile](docs/screenshots/shop-mobile.jpg) · [Guides on mobile](docs/screenshots/news-mobile.jpg)
 
 Python and Docker use the checked-in assets. To change styles, JavaScript or Tailwind classes, run `npm ci` with Node.js 22 or later and edit [frontend](frontend) and the Django templates. Run `npm run build` and include the updated `static/site.css`, `static/site.js` and `static/ui/` files. These include local fonts, a Lucide sprite, Alpine.js and Swiper.
