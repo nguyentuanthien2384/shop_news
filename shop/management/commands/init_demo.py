@@ -6,6 +6,7 @@ from django.core import serializers
 from django.core.management import BaseCommand, CommandError, call_command
 from django.db import transaction
 
+from mysite.images import make_versions, versions_ready
 from news.models import Article, Feed
 from news.models import Category as NewsCategory
 from shop.management.backups import backup_database
@@ -34,6 +35,11 @@ class Command(BaseCommand):
             self.upgrade_guides(rows, options["verbosity"])
         else:
             call_command("loaddata", str(data), verbosity=options["verbosity"])
+        for model in (Product, Article):
+            sample = {row["fields"]["image"] for row in rows if row["model"] == model._meta.label_lower}
+            for item in model.objects.filter(image__in=sample):
+                if not versions_ready(item.image):
+                    make_versions(item.image)
         self.stdout.write(self.style.SUCCESS("Đã nạp dữ liệu mẫu của Cửa hàng và Cẩm nang."))
 
     def upgrade_guides(self, rows, verbosity):

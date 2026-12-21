@@ -196,7 +196,7 @@
       "price_sale": "190000",
       "summary": "Cây Vạn Lộc có mảng lá hồng xen xanh, hợp với bàn cạnh cửa sổ có rèm hoặc kệ sáng nơi bạn dễ quan sát lá mới.",
       "content": "<h3>Nhìn gần một chiếc lá</h3> <p>Trên cùng một bụi Vạn Lộc, có lá hồng gần hết phiến, có lá lại giữ nhiều chấm xanh dọc gân. Sự chênh lệch màu giữa lá non và lá già tạo chiều sâu cho cả chậu. Khi chọn, hãy nhìn thêm cụm lá đang mở ở giữa bụi và phần cuống sát gốc.</p> <h3>Một điểm màu bên cửa sổ</h3> <p>Chọn nền bàn sáng hoặc gỗ sẫm trơn để vân lá hiện rõ. Nếu nắng trưa chiếu thành vệt nóng trên bàn, dịch chậu vào phía trong rèm. Chừa một khoảng nhỏ với mặt kính để những lá ngoài cùng không áp lên kính nóng.</p> <h3>Cách chăm cây Vạn Lộc</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Khi tặng dịp khai trương, bạn có thể dùng tên Vạn Lộc để gửi lời chúc thuận lợi. Kèm theo một tấm thiệp nhỏ ghi vị trí đặt cây phù hợp ở cửa hàng mới.</p>",
-      "image": "shop/images/product/2bacb687-2781-49b0-ac36-bca2ae23abda.jpg",
+      "image": "shop/images/product/cay-van-loc/cay-van-loc-217939aea7-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 1,
@@ -207,7 +207,8 @@
       "planting_methods": [
         1
       ],
-      "seo_title": "Cây Vạn Lộc lá hồng để bàn"
+      "seo_title": "Cây Vạn Lộc lá hồng để bàn",
+      "image_alt": "Cây Vạn Lộc lá hồng xen xanh trong chậu trắng đặt trên nền cỏ"
     }
   },
   {
@@ -219,7 +220,7 @@
       "price_sale": null,
       "summary": "Cây Trường Sinh có lá xanh dày, tròn và bóng. Dáng bụi thấp dễ đặt bên giá sách hoặc trên bàn nhỏ có ánh sáng dịu.",
       "content": "<h3>Tán lá nhìn từ trên xuống</h3> <p>Những lá tròn mọc gần nhau tạo thành một vòm xanh nhỏ. Đặt cây thấp hơn tầm mắt một chút, bạn sẽ thấy rõ các tầng lá và những đọt xanh non ở giữa. Khi chọn chậu, hãy nhìn quanh gốc để tìm bụi có nhiều nhánh khỏe, lá căng và cuống chắc.</p> <h3>Để cây gần tay nhưng xa mép bàn</h3> <p>Một góc bàn bên cửa sổ có rèm giúp lá nhận sáng mà không bị nắng trưa chiếu thẳng. Dùng đĩa lót vừa đáy chậu và chừa chỗ nhấc cây lên kiểm tra. Tránh kê ngay sau màn hình nóng hoặc ở sâu trong hộc sách.</p> <h3>Cách chăm cây Trường Sinh</h3> <ul><li>Kiểm tra ở sát mép bầu. Chỉ tưới khi lớp đất phía trên đã khô rõ, giảm lượng nước đọng quanh gốc bằng cách để chậu ráo hẳn.</li> <li>Chọn hỗn hợp trồng thoáng và chậu có lỗ đáy. Nếu dùng chậu trang trí bên ngoài, nhấc bầu ra khi tưới.</li></ul> <p>Lá dày có thể còn căng khi mặt đất đã se lại. Nếu phân vân, thử nhấc chậu và kiểm tra bên dưới lớp mặt trước khi lấy bình tưới. Đây là thói quen hữu ích cho người mới trồng.</p>",
-      "image": "shop/images/product/74b6929f-1954-49e6-a80f-9b7d3cc8c1a4.jpg",
+      "image": "shop/images/product/cay-truong-sinh/cay-truong-sinh-bd36f7e69d-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 2,
@@ -229,7 +230,8 @@
       "price_real": "190000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Tán Trường Sinh lá xanh tròn trong chậu sứ trắng trên bàn gỗ"
     }
   },
   {
@@ -241,7 +243,7 @@
       "price_sale": "250000",
       "summary": "Cây Trạng Nguyên nổi bật với lá bắc đỏ ôm cụm hoa nhỏ, tạo điểm nhấn ấm áp cho bàn đón khách hoặc góc cửa sổ sáng.",
       "content": "<h3>Nhìn kỹ phần màu đỏ</h3> <p>Điều dễ nhận ra ở Trạng Nguyên là tầng lá bắc rực màu phía trên tán lá xanh. Nhìn vào tâm từng cụm, bạn sẽ thấy những hoa nhỏ nằm giữa các lá bắc. Chọn cây có cành phân bố đều, còn lá phía dưới và phần ngọn không bị dập khi vận chuyển.</p> <h3>Bày chậu trong dịp lễ</h3> <p>Một chậu đơn trên nền tường sáng đã đủ thu hút ánh nhìn. Đặt cây bên cạnh cửa sổ có ánh sáng tán xạ và tránh luồng gió lạnh từ máy điều hòa. Khi dùng làm quà, nên chọn giấy bọc thấp hơn tán để người nhận nhìn rõ dáng cây.</p> <h3>Cách chăm cây Trạng Nguyên</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Nếu chậu được bọc giấy trang trí, hãy tháo lớp bọc trước mỗi lần tưới. Chỉ bọc lại sau khi đáy đã ráo để nước không tích thành vũng quanh bầu rễ.</p>",
-      "image": "shop/images/product/9502920c-f725-4683-9236-5f4f95f064fd.png",
+      "image": "shop/images/product/cay-trang-nguyen/cay-trang-nguyen-cf0b28fae6-original.png",
       "total_sold": 0,
       "special": false,
       "ordering": 3,
@@ -251,7 +253,8 @@
       "price_real": "250000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cây Trạng Nguyên với tầng lá bắc đỏ nổi bật trên tán lá xanh"
     }
   },
   {
@@ -263,7 +266,7 @@
       "price_sale": "155000",
       "summary": "Cây Si Bonsai có thân uốn, rễ nổi và tán lá nhỏ. Chọn góc sáng để ngắm đường nét thân cây từ nhiều hướng.",
       "content": "<h3>Dáng thân quyết định góc nhìn</h3> <p>Hai cây si cùng kích thước có thể cho cảm giác rất khác nhau. Hãy xoay chậu chậm để tìm mặt có đường thân rõ, khoảng hở đẹp giữa các cành và phần rễ nổi cân đối. Nếu chọn làm quà, bạn có thể hỏi ảnh mặt trước và mặt bên của cây thực tế.</p> <h3>Kê chậu ngang tầm nhìn</h3> <p>Kệ thấp bên hiên sáng hoặc bệ cửa sổ rộng giúp thấy trọn phần gốc. Chừa khoảng trống phía sau thay vì ép tán vào tường. Khi chuyển từ trong nhà ra hiên, cho cây làm quen dần với nắng buổi sáng.</p> <h3>Cách chăm cây Si Bonsai</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <p>Chậu bonsai nông có thể khô nhanh hơn chậu sâu bên cạnh. Để giữ đường nét ban đầu, quan sát một đợt chồi mới trước khi tỉa và chỉ rút ngắn những nhánh đã che mất dáng thân.</p>",
-      "image": "shop/images/product/9dfdbbd2-5585-4c16-8739-05e593663c81.jpg",
+      "image": "shop/images/product/cay-si-bonsai/cay-si-bonsai-c7c694212d-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 7,
@@ -273,7 +276,8 @@
       "price_real": "155000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Hai chậu Si Bonsai nhỏ có thân uốn và rễ nổi trong chậu đỏ"
     }
   },
   {
@@ -285,7 +289,7 @@
       "price_sale": null,
       "summary": "Cây Phát Lộc Thuyền có những thân xanh xếp thành dáng thuyền, thích hợp làm quà khai trương hoặc bày trên quầy tiếp khách sáng.",
       "content": "<h3>Chọn theo chiều ngang</h3> <p>Các đoạn thân được xếp theo độ cao khác nhau, phần chồi lá hướng lên tạo cảm giác như một cánh buồm nhỏ. Khi ngắm từ phía trước, bạn sẽ thấy rõ đường cong của cả cụm. Hỏi chiều dài và bề rộng của phần đế nếu bạn định đặt trên một kệ hẹp.</p> <h3>Chừa chỗ cho chồi mới</h3> <p>Đặt mặt dài song song với cạnh quầy, ở nơi có ánh sáng dịu. Tránh vị trí khách thường đặt túi hoặc với tay lấy đồ. Đừng để dây ruy băng hay vật trang trí chèn vào các chồi đang mở.</p> <h3>Cách chăm cây Phát Lộc Thuyền</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Mẫu trồng đất cần được kiểm tra độ ẩm ở cả hai đầu của chậu dài. Tưới chậm quanh từng cụm thân để nước thấm đều. Khi tặng, một lời chúc thuận buồm xuôi gió rất hợp với dáng cây này.</p>",
-      "image": "shop/images/product/b0551186-ea6d-497b-baad-479105815511.jpg",
+      "image": "shop/images/product/cay-phat-loc-thuyen/cay-phat-loc-thuyen-d048e02897-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 5,
@@ -295,7 +299,8 @@
       "price_real": "350000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Phát Lộc Thuyền với những thân xanh xếp nghiêng và nơ đỏ trên đế vàng"
     }
   },
   {
@@ -307,7 +312,7 @@
       "price_sale": null,
       "summary": "Cây Ngân Hậu có lá dài với vệt sáng bạc chạy dọc phiến xanh, hợp với kệ rộng gần cửa sổ và góc đọc sách có ánh sáng dịu.",
       "content": "<h3>Xem vân lá dưới ánh sáng tự nhiên</h3> <p>Các dải xanh đậm và xanh bạc chạy từ cuống ra đầu lá tạo cảm giác như những nét cọ dài. Lá xòe sang hai bên nên bề ngang tán có thể lớn hơn miệng chậu khá nhiều. Đo khoảng trống trên kệ theo tầm vươn của lá ngoài cùng.</p> <h3>Đặt cạnh đồ nội thất màu trầm</h3> <p>Nền gỗ sẫm làm nổi các mảng bạc, nhất là khi ánh sáng chiếu từ bên hông. Tránh ép lá vào gáy sách hoặc sát mép cửa thường xuyên đóng mở. Nếu bàn chỉ sáng một phía, xoay chậu từng chút khi thấy lá nghiêng rõ.</p> <h3>Cách chăm cây Ngân Hậu</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Dùng một tay đỡ mặt dưới phiến lá khi lau bụi. Đưa khăn mềm ẩm từ gốc lá ra phía đầu nhọn để tránh tạo nếp gấp ngang trên những lá dài. Với kệ sát tường, chọn bụi có phần lá ngoài hướng về phía còn trống.</p>",
-      "image": "shop/images/product/2d3477df-b74b-4e87-88f8-a1ffc12db3da.jpg",
+      "image": "shop/images/product/cay-ngan-hau/cay-ngan-hau-1ab0e0f9d1-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 4,
@@ -317,7 +322,8 @@
       "price_real": "250000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cây Ngân Hậu có vệt lá xanh bạc dài trong chậu xanh ngọc"
     }
   },
   {
@@ -329,7 +335,7 @@
       "price_sale": "200000",
       "summary": "Cây Lưỡi Hổ có lá mọc thẳng, vân xanh và viền vàng nổi bật. Dáng gọn phù hợp với góc bàn sáng hoặc bệ cửa sổ hẹp.",
       "content": "<h3>Chọn cây theo dáng lá</h3> <p>Những lá dày vươn lên từ sát mặt đất, tạo thành từng cụm như một chiếc quạt dựng đứng. Mẫu trong ảnh có viền vàng chạy dọc hai mép lá. Khi chọn cây để bàn, hãy xem cả chiều cao của lá dài nhất và độ xòe ở gốc.</p> <h3>Góc đặt cho một chậu nhỏ</h3> <p>Bạn có thể đặt chậu ở đầu bàn gần cửa sổ, nơi lá nhận được ánh sáng dịu mà không che màn hình. Nếu bên trên có kệ sách, chừa khoảng cao cho đợt lá tiếp theo. Tránh chỗ tay áo dễ quệt vào đầu lá.</p> <h3>Cách chăm cây Lưỡi Hổ</h3> <ul><li>Với cây trồng đất, đợi bầu đất khô rồi mới tưới đẫm và để ráo. Không để đáy chậu ngâm trong nước thừa.</li> <li>Chọn chậu có lỗ thoát và giá thể dành cho cây mọng nước. Kiểm tra độ ẩm bên dưới lớp phủ thay vì tưới theo ngày cố định.</li></ul> <p>Mặt chậu phủ sỏi có thể trông khô dù đất bên dưới vẫn ẩm. Gạt vài viên sỏi sang một bên để kiểm tra sát thành chậu. Khi tưới, hướng vòi xuống đất và tránh để nước đọng giữa các bẹ lá.</p>",
-      "image": "shop/images/product/610bfbdb-d58e-4e27-a1f6-bbaea738aa9c.jpg",
+      "image": "shop/images/product/cay-luoi-ho/cay-luoi-ho-08e9efea92-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 9,
@@ -341,7 +347,8 @@
         1
       ],
       "seo_title": "Cây Lưỡi Hổ để bàn – Dáng lá thẳng, viền vàng",
-      "seo_description": "Chọn cây Lưỡi Hổ theo chiều cao lá và bề rộng chậu. Xem ảnh, giá bán, gợi ý đặt cây trên bàn và cách kiểm tra đất trước khi tưới."
+      "seo_description": "Chọn cây Lưỡi Hổ theo chiều cao lá và bề rộng chậu. Xem ảnh, giá bán, gợi ý đặt cây trên bàn và cách kiểm tra đất trước khi tưới.",
+      "image_alt": "Cây Lưỡi Hổ lá xanh viền vàng trong chậu trắng phủ sỏi vàng"
     }
   },
   {
@@ -353,7 +360,7 @@
       "price_sale": null,
       "summary": "Cây Lan Quân Tử có lá dài xếp thành hai hàng như cánh quạt. Tán xanh đậm hợp với kệ thấp và bàn rộng gần cửa sổ.",
       "content": "<h3>Ngắm cây cả khi chưa có hoa</h3> <p>Hai hàng lá mọc đối nhau rồi cong nhẹ về hai phía. Dáng cân xứng ấy là điểm đáng ngắm quanh năm, kể cả khi cây chỉ có lá như mẫu trong ảnh. Nếu mua vào dịp đặc biệt, hãy hỏi tình trạng nụ của cây đang có tại cửa hàng.</p> <h3>Xoay mặt quạt về phía người ngồi</h3> <p>Một kệ thấp có nền tường trơn giúp nhìn rõ đường cong của từng lá. Đo khoảng trống theo chiều ngang từ đầu lá này đến đầu lá đối diện. Chọn nơi sáng dịu, tránh nắng gắt hắt qua cửa kính vào buổi trưa.</p> <h3>Cách chăm cây Lan Quân Tử</h3> <ul><li>Kiểm tra ở sát mép bầu. Chỉ tưới khi lớp đất phía trên đã khô rõ, giảm lượng nước đọng quanh gốc bằng cách để chậu ráo hẳn.</li> <li>Chọn hỗn hợp trồng thoáng và chậu có lỗ đáy. Nếu dùng chậu trang trí bên ngoài, nhấc bầu ra khi tưới.</li></ul> <p>Lan Quân Tử có rễ mọng và phần gốc gồm nhiều bẹ lá ôm nhau. Rót nước quanh thành chậu, giữ phần giữa bụi thông thoáng. Khi thay chậu, tránh vùi sâu phần cổ cây dưới lớp đất mới.</p>",
-      "image": "shop/images/product/5db5bb21-cfd0-4e61-b5f2-968682590f7b.png",
+      "image": "shop/images/product/cay-lan-quan-tu/cay-lan-quan-tu-f456fa0bb5-original.png",
       "total_sold": 0,
       "special": false,
       "ordering": 4,
@@ -363,7 +370,8 @@
       "price_real": "250000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Lan Quân Tử có hai hàng lá dài xếp như cánh quạt trong chậu gốm"
     }
   },
   {
@@ -375,7 +383,7 @@
       "price_sale": null,
       "summary": "Cây Huy Hoàng có lá bản rộng, gân sáng và viền xanh. Một chậu đơn đủ làm nổi góc bàn tiếp khách có ánh sáng tán xạ.",
       "content": "<h3>Lá sáng nổi bật trên nền xanh</h3> <p>Các mảng màu nhạt trải dọc gân giữa rồi tỏa ra hai bên, để lại viền lá xanh đậm. Nhìn từ trên xuống, mỗi tầng lá giống một vòng cánh xếp lệch nhau. Chọn bụi còn lá non cuộn ở giữa và các cuống ngoài đứng vững.</p> <h3>Tận dụng một góc bàn rộng</h3> <p>Kê chậu lệch khỏi đường nhìn giữa hai người ngồi đối diện. Vị trí cạnh cửa sổ có rèm mỏng giúp bạn thấy rõ hoa văn mà không để lá hứng nắng trưa. Hãy thử mở ngăn kéo và xoay màn hình trước khi chọn chỗ cố định.</p> <h3>Cách chăm cây Huy Hoàng</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Nếu một lá già ngoài cùng ngả vàng, kiểm tra độ ẩm và quan sát các lá còn lại trước khi đổi cách chăm. Cắt bỏ cuống lá đã hỏng bằng kéo sạch, tránh làm xước chồi đang mở.</p>",
-      "image": "shop/images/product/98cc60e7-0e90-487a-b692-b7c8f5e54dac.jpg",
+      "image": "shop/images/product/cay-huy-hoang/cay-huy-hoang-89b0d8cf96-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 8,
@@ -385,7 +393,8 @@
       "price_real": "199000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cây Huy Hoàng lá bản rộng có gân và mảng sáng trong chậu trắng"
     }
   },
   {
@@ -397,7 +406,7 @@
       "price_sale": "200000",
       "summary": "Cây Hạnh Phúc có nhiều nhánh nhỏ mang lá xanh bóng. Tán nhẹ và thoáng thích hợp đặt trên đôn thấp ở góc phòng sáng.",
       "content": "<h3>Nét riêng của bộ tán</h3> <p>Các lá nhỏ mọc dọc theo nhánh mảnh, tạo nhiều khoảng hở cho ánh sáng xuyên qua. Khi đứng ngang tầm chậu, bạn có thể thấy đường thân bên dưới lớp tán. Chọn cây có nhánh vươn về nhiều phía nếu định bày ở giữa hai khu vực sinh hoạt.</p> <h3>Đặt cây ở nơi thường đi qua</h3> <p>Kệ gần ban công có rèm hoặc đôn bên ghế đọc sách đều giúp bạn quan sát chồi mới. Đừng đặt sát luồng gió điều hòa vì các lá nhỏ dễ mất ẩm. Chừa đủ chỗ để nhấc chậu khỏi đôn khi cần tưới.</p> <h3>Cách chăm cây Hạnh Phúc</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <p>Tên cây gợi lời chúc sum vầy khi về nhà mới. Trước khi chọn làm quà tân gia, hãy hỏi người nhận muốn đặt trên bàn hay dưới sàn để chọn được chiều cao tương ứng. Một chiếc đôn rộng hơn đáy chậu sẽ để được cả đĩa hứng bên dưới.</p>",
-      "image": "shop/images/product/e7b94abc-2572-401a-9557-3aae8ad4083e.jpg",
+      "image": "shop/images/product/cay-hanh-phuc/cay-hanh-phuc-5a73982eda-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 10,
@@ -407,7 +416,8 @@
       "price_real": "200000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cây Hạnh Phúc có nhiều tầng lá nhỏ xanh bóng trên đôn gỗ"
     }
   },
   {
@@ -419,7 +429,7 @@
       "price_sale": null,
       "summary": "Cây Cỏ Lan Chi có lá dài rủ mềm, sọc sáng dọc lá. Có thể bày trên mép kệ hoặc treo gần cửa sổ để ngắm chồi con.",
       "content": "<h3>Một bụi lá tỏa tròn</h3> <p>Từ một tâm nhỏ, các lá hẹp cong ra ngoài theo nhiều hướng như vòi nước đang tỏa. Khi đủ trưởng thành, cây có thể vươn ra những ngồng dài mang cây con. Đặt chậu cao hơn mặt bàn một chút để các lá dưới không bị gập.</p> <h3>Từ chậu để bàn đến chậu treo</h3> <p>Cạnh cửa sổ sáng nhẹ là vị trí thuận tiện để nhìn thấy sọc lá. Nếu chuyển lên móc treo, chọn nơi có thể hạ chậu xuống tưới và kiểm tra đáy. Tránh để đầu lá quét vào lối đi hoặc vướng cánh quạt.</p> <h3>Cách chăm cây Cỏ Lan Chi</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Bạn có thể đặt một chậu đất nhỏ bên cạnh rồi ghim nhẹ gốc cây con lên mặt đất ẩm. Chờ cây con bám rễ chắc mới tách khỏi ngồng nối với cây mẹ. Nếu chỉ muốn ngắm tán mẹ, bạn có thể giữ nguyên những ngồng con buông dọc kệ.</p>",
-      "image": "shop/images/product/182074b7-64fc-4a3d-88bc-faa3f351ca4c.jpg",
+      "image": "shop/images/product/cay-co-lan-chi/cay-co-lan-chi-0fb9b7149c-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 3,
@@ -429,7 +439,8 @@
       "price_real": "200000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Bụi Cỏ Lan Chi lá sọc dài rủ quanh chậu tròn đặt trên bàn"
     }
   },
   {
@@ -441,7 +452,7 @@
       "price_sale": "180000",
       "summary": "Cây Trầu Bà Vàng trồng trong nước có lá hình tim, dây mềm và bộ rễ dễ quan sát qua bình trong suốt. Hợp với bàn cạnh cửa sổ.",
       "content": "<h3>Nhìn cả phần lá lẫn bộ rễ</h3> <p>Từng lá hình tim nằm dọc theo dây, lá mới sáng và mềm hơn lá đã mở lâu. Bình trong giúp bạn theo dõi những đầu rễ đang phát triển. Trước khi chọn vị trí, hãy quyết định bạn muốn giữ cụm lá gọn hay để dây rủ xuống cạnh bàn.</p> <h3>Dẫn dây theo mép kệ</h3> <p>Chọn nơi sáng tán xạ, tránh nắng chiếu trực tiếp làm bình nóng lên. Kê đáy bình trên mặt phẳng chắc và giữ dây tránh xa ngăn kéo. Một chiếc kẹp có khe rộng có thể hướng dây sang bên mà không siết thân.</p> <h3>Chăm cây trong bình nước</h3> <ul><li>Với mẫu thủy sinh, để rễ chạm nước và giữ phần cuống lá bên trên. Bổ sung nước khi mực nước hạ thấp.</li> <li>Khi nước vẩn đục, nhấc cây ra, rửa bình và kiểm tra rễ. Dùng nước sạch, tránh để vụn lá chìm dưới đáy bình.</li></ul> <p>Khi khoảng cách giữa các lá mới ngày một dài, thử đưa bình gần nguồn sáng hơn. Muốn tán gọn, tìm đốt mang lá khỏe rồi cắt phía trên đốt đó bằng kéo sạch. Ướm thử chiều dài dây bằng một đoạn chỉ để chọn vị trí đặt kẹp trước khi cố định.</p>",
-      "image": "shop/images/product/27799c35-c142-4895-83c0-5c9e47bc7d4a.jpg",
+      "image": "shop/images/product/cay-trau-ba-vang/cay-trau-ba-vang-aad815b6cc-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 4,
@@ -452,7 +463,8 @@
       "planting_methods": [
         2
       ],
-      "seo_title": "Cây Trầu Bà Vàng thủy sinh để bàn"
+      "seo_title": "Cây Trầu Bà Vàng thủy sinh để bàn",
+      "image_alt": "Trầu Bà Vàng lá hình tim trồng trong bình thủy tinh trên bàn gỗ"
     }
   },
   {
@@ -464,7 +476,7 @@
       "price_sale": null,
       "summary": "Cây Nha Đam có lá mọng thuôn nhọn, xếp thành cụm xanh. Chọn mẫu trồng đất hoặc bình thủy sinh cho vị trí nhiều ánh sáng.",
       "content": "<h3>Một dáng cây dễ nhận ra</h3> <p>Các lá dày mọc từ gốc, mép có răng nhỏ và bề mặt lá có thể điểm đốm sáng. Nhìn ngang chậu để ước lượng độ vươn của lá ngoài cùng. Nên chọn chỗ đặt ít va chạm với tay khi lấy sách hoặc mở cửa.</p> <h3>Chọn kiểu trồng trước khi mua</h3> <p>Chậu đất có lỗ thoát thuận tiện cho người muốn để cây ở bệ cửa sổ. Bình trong lại giúp nhìn thấy bộ rễ và mực nước. Cả hai đều cần góc sáng, làm quen dần với nắng sớm nếu trước đó được bày trong nhà.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Với cây trồng đất, đợi bầu đất khô rồi mới tưới đẫm và để ráo. Không để đáy chậu ngâm trong nước thừa.</li> <li>Chọn chậu có lỗ thoát và giá thể dành cho cây mọng nước. Kiểm tra độ ẩm bên dưới lớp phủ thay vì tưới theo ngày cố định.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Với mẫu thủy sinh, chỉ để phần rễ tiếp xúc với nước, giữ gốc và bẹ lá phía trên mặt nước. Rửa bình khi có cặn, tránh để lá ngoài tì lên vành bình quá hẹp. Nếu rễ đã chật miệng bình, đổi sang bình có cổ rộng hơn để dễ kiểm tra.</p>",
-      "image": "shop/images/product/aab77653-f146-4ecd-9acb-e8dfa1ec69f3.png",
+      "image": "shop/images/product/cay-nha-dam/cay-nha-dam-f92cd4457a-original.png",
       "total_sold": 0,
       "special": true,
       "ordering": 6,
@@ -475,7 +487,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Cây Nha Đam có lá mọng mọc thành cụm trong bình thủy tinh có chân"
     }
   },
   {
@@ -487,7 +500,7 @@
       "price_sale": null,
       "summary": "Cây Đuôi Công Hồng có mảng hồng đậm giữa phiến lá viền xanh. Mẫu thủy sinh tạo điểm màu dịu trên bàn nhận sáng qua rèm.",
       "content": "<h3>Một chiếc lá có nhiều lớp màu</h3> <p>Nhìn nghiêng, phần viền sẫm tạo thành đường khung bao quanh những vệt hồng như nét vẽ. Các lá vươn từ cuống dài, thay đổi góc mở trong ngày. Hãy ngắm cây vào buổi sáng và chiều để thấy tán thay đổi ra sao.</p> <h3>Chọn góc sáng mát</h3> <p>Một vị trí cách cửa kính nóng và tránh gió điều hòa thổi thẳng giúp các mép lá ít bị khô. Nền bàn có màu trung tính sẽ làm rõ phần hồng. Dành khoảng trống hai bên để lá có thể nâng và hạ mà không vướng đồ vật.</p> <h3>Chăm cây trong bình nước</h3> <ul><li>Với mẫu thủy sinh, để rễ chạm nước và giữ phần cuống lá bên trên. Bổ sung nước khi mực nước hạ thấp.</li> <li>Khi nước vẩn đục, nhấc cây ra, rửa bình và kiểm tra rễ. Dùng nước sạch, tránh để vụn lá chìm dưới đáy bình.</li></ul> <p>Nếu thấy mép lá chuyển nâu, xem lại luồng gió và chất lượng nước trong bình trước khi chuyển cây sang chỗ nắng hơn. Theo dõi một lá vừa mở để đánh giá thay đổi. Đánh dấu mực nước thích hợp bằng miếng băng nhỏ phía sau bình để việc châm nước thuận tiện hơn.</p>",
-      "image": "shop/images/product/6b27e810-3fc0-407d-a145-76d4f983ee3a.jpg",
+      "image": "shop/images/product/cay-duoi-cong-hong/cay-duoi-cong-hong-b1e22873ac-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 8,
@@ -497,7 +510,8 @@
       "price_real": "175000",
       "planting_methods": [
         2
-      ]
+      ],
+      "image_alt": "Đuôi Công Hồng với mảng lá hồng đậm viền xanh sẫm"
     }
   },
   {
@@ -509,7 +523,7 @@
       "price_sale": "200000",
       "summary": "Cây Đuôi Công Xanh có sọc xanh đậm xen những dải bạc trên phiến lá tròn rộng. Mẫu thủy sinh hợp với góc sáng gián tiếp.",
       "content": "<h3>Vân lá như những đường cong song song</h3> <p>Từ gân giữa, các sọc tỏa ra và hơi uốn theo đường viền của lá. Mỗi cuống đưa phiến lá ra một hướng riêng nên cây đẹp khi nhìn từ trên xuống. Chọn bàn thấp hoặc kệ bên ghế để ngắm được cả mặt lá.</p> <h3>Khoảng trống quanh bình</h3> <p>Đo ngang hai lá xa nhau nhất thay vì chỉ đo đường kính đáy bình. Đặt bình ở nơi có ánh sáng lọc qua rèm, tránh luồng khí nóng từ máy tính. Chừa khoảng phía sau cho lá cử động khi ánh sáng trong ngày thay đổi.</p> <h3>Chăm cây trong bình nước</h3> <ul><li>Với mẫu thủy sinh, để rễ chạm nước và giữ phần cuống lá bên trên. Bổ sung nước khi mực nước hạ thấp.</li> <li>Khi nước vẩn đục, nhấc cây ra, rửa bình và kiểm tra rễ. Dùng nước sạch, tránh để vụn lá chìm dưới đáy bình.</li></ul> <p>Với lá rộng, bạn có thể đặt lòng bàn tay dưới phiến rồi lau từng nửa lá bằng khăn ẩm mềm. Tránh kéo mạnh từ đầu lá vì lực kéo có thể làm gập cuống. Đổi hướng bình khi lau để kiểm tra bụi ở cả những chiếc lá quay vào tường.</p>",
-      "image": "shop/images/product/5061a278-9654-4762-955b-ba44b947d077.jpg",
+      "image": "shop/images/product/cay-duoi-cong-xanh/cay-duoi-cong-xanh-69918a5aa0-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 10,
@@ -519,7 +533,8 @@
       "price_real": "200000",
       "planting_methods": [
         2
-      ]
+      ],
+      "image_alt": "Đuôi Công Xanh có lá tròn rộng với vân bạc chạy cong từ gân giữa"
     }
   },
   {
@@ -531,7 +546,7 @@
       "price_sale": null,
       "summary": "Cây Thịnh Vượng có lá đốm hồng xen xanh, thích hợp làm quà tặng để bàn. Có thể chọn chậu đất hoặc bình trồng nước.",
       "content": "<h3>Những đốm màu không trùng nhau</h3> <p>Có lá chỉ điểm hồng dọc gân, có lá lại có cả mảng hồng lớn ở giữa. Các cuống đứng gần nhau cho dáng bụi gọn, dễ kết hợp với bình thủy tinh tròn hoặc chậu gốm trơn. Hỏi ảnh cây thực tế nếu bạn thích một tông màu cụ thể.</p> <h3>Một món quà cho chỗ làm mới</h3> <p>Tặng chậu đất nếu người nhận đã quen kiểm tra ẩm trước khi tưới. Bình trong phù hợp với người thích ngắm bộ rễ và có chỗ thay nước thuận tiện. Đặt cả hai kiểu gần nguồn sáng dịu để dễ quan sát màu lá mới.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Nếu dùng bình nước, rửa sạch cặn bám thành bình và giữ cuống lá cao hơn mực nước. Có thể viết lời chúc thịnh vượng lên thiệp rời để phần tán nhiều màu được thoáng.</p>",
-      "image": "shop/images/product/edf91abb-3370-4555-9403-07b481bfb9fb.jpg",
+      "image": "shop/images/product/cay-thinh-vuong/cay-thinh-vuong-b65a2437d3-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 2,
@@ -542,7 +557,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Cây Thịnh Vượng lá đốm hồng xanh trong bình thủy tinh tròn"
     }
   },
   {
@@ -554,7 +570,7 @@
       "price_sale": null,
       "summary": "Cây Xương Rồng Mủ Đục có thân xanh chia cạnh, dáng thấp gọn. Phù hợp với bệ cửa sổ nhiều sáng và kệ trưng bày nhỏ.",
       "content": "<h3>Chọn mặt đẹp của thân cây</h3> <p>Những đường gờ chạy dọc thân tạo thành mảng sáng tối rõ rệt khi có nắng xiên. Mẫu trong ảnh có phần đỉnh xanh nhạt hơn các cạnh bên dưới. Hãy hỏi thêm ảnh chụp ngang để xem cây đứng thẳng ra sao và còn bao nhiêu khoảng trống quanh gốc.</p> <h3>Chậu nhỏ ở nơi nhiều sáng</h3> <p>Một đế chậu chắc sẽ hữu ích nếu bạn đặt gần cửa sổ hay mở. Làm quen với nắng từ từ, bắt đầu ở nơi có nắng sớm. Chừa khoảng cách với mép bàn và các vật thường cầm lên đặt xuống.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Với cây trồng đất, đợi bầu đất khô rồi mới tưới đẫm và để ráo. Không để đáy chậu ngâm trong nước thừa.</li> <li>Chọn chậu có lỗ thoát và giá thể dành cho cây mọng nước. Kiểm tra độ ẩm bên dưới lớp phủ thay vì tưới theo ngày cố định.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Nếu muốn ngắm bộ rễ trong bình thủy sinh, hãy hỏi về mẫu đã thích nghi với cách trồng này và cách giữ phần gốc bên trên mực nước. Tránh chuyển thẳng một cây đang trồng đất vào nước.</p>",
-      "image": "shop/images/product/cbb17e9c-7902-4ba0-a72a-38274cef997e.jpg",
+      "image": "shop/images/product/cay-xuong-rong-mu-duc/cay-xuong-rong-mu-duc-c949c25cc6-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 1,
@@ -565,7 +581,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Cây Xương Rồng Mủ Đục thân xanh chia cạnh trong chậu màu cam"
     }
   },
   {
@@ -577,7 +594,7 @@
       "price_sale": "45000",
       "summary": "Cây Xương Rồng Asterias có thân tròn dẹt, chia múi đều như ngôi sao khi nhìn từ trên xuống. Hợp với bệ cửa sổ sáng.",
       "content": "<h3>Ngắm họa tiết trên đỉnh cây</h3> <p>Các múi tỏa từ tâm ra vành ngoài, trên mỗi múi có hàng chấm nhỏ nổi bật trên nền xanh sẫm. Một chiếc chậu tròn với miệng rộng hơn thân cây một chút giúp nhìn rõ đường viền ngôi sao. Chọn mẫu có thân chắc và phần gốc khô ráo.</p> <h3>Bày thấp hơn tầm mắt</h3> <p>Kệ ngang thắt lưng cạnh cửa có nắng sớm là nơi thuận tiện để quan sát từ trên xuống. Nếu đặt cùng các cây cao, đưa Asterias ra mép đón sáng để không bị tán khác che cả ngày. Tránh kê ở nơi hứng mưa tạt.</p> <h3>Cách chăm cây Xương Rồng Asterias</h3> <ul><li>Với cây trồng đất, đợi bầu đất khô rồi mới tưới đẫm và để ráo. Không để đáy chậu ngâm trong nước thừa.</li> <li>Chọn chậu có lỗ thoát và giá thể dành cho cây mọng nước. Kiểm tra độ ẩm bên dưới lớp phủ thay vì tưới theo ngày cố định.</li></ul> <p>Giữ một khoảng nhỏ giữa thân và miệng chậu để đưa vòi tưới vào. Khi phủ sỏi trang trí, chừa một điểm trống sát thành chậu để thử độ khô của đất bên dưới. Bình có vòi dài sẽ giúp bạn tiếp cận phần đất khuất dưới mép thân.</p>",
-      "image": "shop/images/product/3e919e2c-6ebf-43c5-860c-520b21c32f34.jpg",
+      "image": "shop/images/product/cay-xuong-rong-asterias/cay-xuong-rong-asterias-68abf6c3bc-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 3,
@@ -588,7 +605,8 @@
       "planting_methods": [
         1
       ],
-      "seo_title": "Xương Rồng Asterias – Chậu nhỏ cho bệ cửa sổ"
+      "seo_title": "Xương Rồng Asterias – Chậu nhỏ cho bệ cửa sổ",
+      "image_alt": "Xương Rồng Asterias thân tròn dẹt chia múi, phủ chấm trắng"
     }
   },
   {
@@ -600,7 +618,7 @@
       "price_sale": null,
       "summary": "Cây Sen Thái có lá xanh phấn xếp thành hoa thị cân đối. Dáng xòe ngang thích hợp với chậu miệng rộng trên kệ đón nắng sớm.",
       "content": "<h3>Ngắm các tầng lá</h3> <p>Lá ngoài mở rộng gần như nằm ngang, trong khi những lá ở tâm còn ôm sát nhau. Lớp phấn mỏng khiến màu xanh trông dịu dưới ánh sáng tự nhiên. Khi chọn cây, quan sát khoảng cách giữa các tầng và độ cân đối của phần tâm.</p> <h3>Bày một chậu hay cả nhóm</h3> <p>Một chậu đơn giúp thấy rõ đường viền hoa thị. Nếu ghép nhiều chậu trên cùng khay, chừa khoảng giữa hai tán để lá không cọ vào nhau mỗi lần nhấc cây. Chọn chỗ sáng thoáng và tăng dần thời gian nhận nắng sáng.</p> <h3>Cách chăm cây Sen Thái</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Khi vành lá đã phủ kín miệng chậu, hãy kiểm tra thêm rễ và tốc độ thoát nước trước khi thay. Dùng tay đỡ bầu đất khi nhấc cây, hạn chế chạm lên mặt lá có phấn. Khi di chuyển khay, giữ chân từng chậu để các hoa thị không xô vào nhau.</p>",
-      "image": "shop/images/product/fecfdd8c-5863-4e73-b72f-8de90109666c.jpg",
+      "image": "shop/images/product/cay-sen-thai/cay-sen-thai-3d557dda0c-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 2,
@@ -610,7 +628,8 @@
       "price_real": "70000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cây Sen Thái xanh phấn xếp tầng trong chậu có họa tiết đen trắng"
     }
   },
   {
@@ -622,7 +641,7 @@
       "price_sale": null,
       "summary": "Cây Sen Thược Dược có lá xanh mềm màu, đầu lá tròn và tán xòe như một bông hoa nhỏ. Hợp với kệ nhiều sáng, thoáng gió.",
       "content": "<h3>Tìm một hoa thị cân đối</h3> <p>Những chiếc lá hình thìa xếp so le, lớp ngoài mở rộng để lộ phần tâm nhỏ. Khi nhìn từ bên hông, bạn có thể thấy các tầng lá nối sát nhau hay đã vươn dài. Chọn bụi có tâm nguyên vẹn, lá dưới chắc và không bị kẹp vào thành chậu.</p> <h3>Một khoảng nắng buổi sáng</h3> <p>Đặt cây ở phía ngoài của kệ, nơi ánh sáng không bị tấm ván tầng trên che khuất. Nếu cây từng ở trong nhà lâu ngày, đưa ra nắng nhẹ từng chút. Kê chậu sao cho khi kéo rèm bạn không quệt qua các lá ngoài.</p> <h3>Cách chăm cây Sen Thược Dược</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Để biết ánh sáng đã phù hợp chưa, hãy chụp phần tâm cùng một góc qua vài tuần. Nếu lá mới mọc cách xa nhau, thử dịch cây tới chỗ sáng hơn và tiếp tục quan sát.</p>",
-      "image": "shop/images/product/4726e7eb-6646-4e1e-ace1-55adbdf9b225.jpg",
+      "image": "shop/images/product/cay-sen-thuoc-duoc/cay-sen-thuoc-duoc-c287c2f04f-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 4,
@@ -632,7 +651,8 @@
       "price_real": "65000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Thược Dược lá xanh hình thìa tỏa quanh tâm"
     }
   },
   {
@@ -644,7 +664,7 @@
       "price_sale": "75000",
       "summary": "Cây Sen Thạch Bích có thân phân nhánh và lá dày mọc thành cặp. Dáng như một cây gỗ thu nhỏ, hợp với bậu cửa sổ sáng.",
       "content": "<h3>Theo dõi dáng cành khi cây lớn</h3> <p>Khác với những chậu sen xếp lá thành hoa thị sát đất, Thạch Bích để lộ từng đoạn thân giữa các cặp lá. Một nhánh vươn ngang có thể tạo dáng lệch duyên dáng. Khi chọn cây, nhìn từ bên hông để xem trọng tâm tán có nằm trên đáy chậu hay không.</p> <h3>Chọn chậu có đế vững</h3> <p>Lá dày khiến những nhánh vươn ra ngoài khá nặng. Kê cây trên bề mặt phẳng, ở nơi nhiều sáng và có nắng nhẹ đầu ngày. Để khoảng trống quanh đầu cành, nhất là khi xếp gần các món quà nhỏ trên bàn sự kiện.</p> <h3>Cách chăm cây Sen Thạch Bích</h3> <ul><li>Với cây trồng đất, đợi bầu đất khô rồi mới tưới đẫm và để ráo. Không để đáy chậu ngâm trong nước thừa.</li> <li>Chọn chậu có lỗ thoát và giá thể dành cho cây mọng nước. Kiểm tra độ ẩm bên dưới lớp phủ thay vì tưới theo ngày cố định.</li></ul> <p>Muốn giữ tán gọn, chờ cây ổn định rồi quan sát các cặp lá trên nhánh quá dài. Dùng kéo sạch cắt phía trên một cặp lá và theo dõi chồi bên trước khi tỉa tiếp.</p>",
-      "image": "shop/images/product/c42132ba-4e62-4fa2-a4d2-6f489268ce3a.jpg",
+      "image": "shop/images/product/cay-sen-thach-bich/cay-sen-thach-bich-90eb9e66ef-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 5,
@@ -654,7 +674,8 @@
       "price_real": "75000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Thạch Bích có lá dày mọc thành cặp trên nhánh ngắn"
     }
   },
   {
@@ -666,7 +687,7 @@
       "price_sale": null,
       "summary": "Cây Sen Sỏi Trắng có lá căng tròn như viên sỏi, phủ sắc xanh bạc. Chậu nhỏ đặt thấp giúp ngắm rõ từng cụm lá mọng.",
       "content": "<h3>Những viên sỏi có màu xanh</h3> <p>Sắc trắng trên tên gọi gợi lớp phấn nhạt phủ trên lá. Khi nhìn dưới nắng sớm, bạn có thể thấy tông xanh ở phần gốc và màu sáng hơn trên đỉnh lá. Mỗi lá dày chiếm khá nhiều chỗ nên một cụm nhỏ cũng có dáng đầy đặn.</p> <h3>Bố trí nơi ít va chạm</h3> <p>Kệ sáng có mái che mưa là lựa chọn thuận tiện. Chừa một khoảng giữa cây và mép khay để lấy chậu ra bằng cách cầm vào thành. Tránh kê ngay cạnh nơi đặt chìa khóa hay những món đồ thường xuyên được di chuyển.</p> <h3>Cách chăm cây Sen Sỏi Trắng</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Khi đem cây đi tặng, cố định phần đáy chậu trong hộp thay vì quấn chặt quanh tán. Nếu bụi bám lên mặt lá, dùng cọ mềm gạt nhẹ để giữ lớp phấn tự nhiên. Chọn hộp đủ cao để nắp không tì lên đỉnh cây khi đóng lại.</p>",
-      "image": "shop/images/product/690b6afa-51bf-4450-bc7a-c0e79cca2198.png",
+      "image": "shop/images/product/cay-sen-soi-trang/cay-sen-soi-trang-ad83243dc6-original.png",
       "total_sold": 0,
       "special": true,
       "ordering": 6,
@@ -676,7 +697,8 @@
       "price_real": "65000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cụm Sen Sỏi Trắng lá bầu phủ lớp phấn xanh bạc"
     }
   },
   {
@@ -688,7 +710,7 @@
       "price_sale": null,
       "summary": "Cây Sen Kim Cương Trắng có lá dày thuôn về đầu, xếp quanh tâm thành cụm sáng màu. Phù hợp với kệ nhỏ có nắng dịu.",
       "content": "<h3>Quan sát đầu lá</h3> <p>Điểm thu hút của chậu sen này là đường chuyển từ phần thân lá bầu tròn sang đầu lá nhỏ. Khi ánh sáng chiếu nghiêng, mép từng lá hiện rõ như những cạnh được mài. Nhìn từ phía trên để chọn cây có tâm gọn và các tầng ngoài xòe đều.</p> <h3>Đổi vị trí theo vệt sáng</h3> <p>Đặt chậu ở bậu cửa có nắng đầu ngày và tránh nơi kính hắt nóng vào trưa. Nếu đặt trên giá nhiều tầng, thử nhìn bóng của tầng trên vào giữa buổi. Chỉ cần dịch khay ra ngoài một chút có thể giúp cả tán nhận sáng.</p> <h3>Cách chăm cây Sen Kim Cương Trắng</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Khi cần thay chậu, thử đặt bầu cũ vào chậu mới để xem độ cao trước khi thêm đất. Giữ tầng lá thấp nhất cách mặt giá thể, tránh lấp đất lên các lá sát gốc.</p>",
-      "image": "shop/images/product/dc86e550-c2fc-474c-839f-084dda35f332.jpg",
+      "image": "shop/images/product/cay-sen-kim-cuong-trang/cay-sen-kim-cuong-trang-5db458fa2d-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 5,
@@ -698,7 +720,8 @@
       "price_real": "65000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Kim Cương Trắng có lá dày thuôn về đầu xếp quanh tâm"
     }
   },
   {
@@ -710,7 +733,7 @@
       "price_sale": null,
       "summary": "Cây Sen Hoa Hồng Xoắn có lá ôm tâm theo vòng xoáy, mép lá ánh nâu đỏ. Chọn nơi sáng để ngắm các lớp lá từ phía trên.",
       "content": "<h3>Nhận ra đường xoáy của lá</h3> <p>Lần theo mép một chiếc lá từ ngoài vào tâm, bạn sẽ thấy lá kế tiếp lệch sang một bên như cánh hoa đang cuộn. Sắc ở mép thay đổi theo từng cây và điều kiện trồng. Chọn theo độ chắc của lá và dáng tâm trước khi so màu.</p> <h3>Bày trên khay thấp</h3> <p>Chậu gốm đơn sắc giúp nổi đường xoáy tự nhiên. Đặt khay ở vị trí thoáng, có nắng sớm và không hứng nước từ chậu treo bên trên. Đừng xếp quá sát những bụi sen có tán lớn hơn vì chúng có thể phủ lên phần tâm.</p> <h3>Cách chăm cây Sen Hoa Hồng Xoắn</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Nếu nước đọng trong các kẽ sau mưa, nghiêng nhẹ cả chậu cho nước chảy ra rồi đặt ở nơi thoáng. Kiểm tra các lá dưới cùng trước khi thêm đất hoặc chuyển sang chậu rộng hơn.</p>",
-      "image": "shop/images/product/c491133f-814b-459a-8dae-765dbf03654d.png",
+      "image": "shop/images/product/cay-sen-hoa-hong-xoan/cay-sen-hoa-hong-xoan-7bccf7de26-original.png",
       "total_sold": 0,
       "special": true,
       "ordering": 7,
@@ -720,7 +743,8 @@
       "price_real": "65000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Hoa Hồng Xoắn lá xanh viền nâu đỏ trong chậu nhỏ"
     }
   },
   {
@@ -732,7 +756,7 @@
       "price_sale": "55000",
       "summary": "Cây Sen Đá Rubi tạo thành hoa thị xanh với đầu lá nhỏ hơi ửng màu. Tán gọn dễ phối cùng sen đá lá tròn trên bệ cửa sổ.",
       "content": "<h3>Chọn theo dáng tâm và độ chắc</h3> <p>Nhìn từ trên xuống, những đầu lá nhọn nhẹ tạo thành nhiều vòng nhỏ quanh phần ngọn. Tông màu ở đầu lá có thể khác giữa hai lứa cây. Khi so các chậu cùng cỡ, ưu tiên cây có tâm đang ra lá, các tầng dưới gắn chắc và bầu đứng vững.</p> <h3>Một chậu nhỏ trên kệ sáng</h3> <p>Đặt Rubi cạnh một chậu Sen Sỏi Trắng để thấy sự khác biệt giữa lá nhọn và lá tròn. Chừa khe đủ rộng để cầm từng chậu lên kiểm tra. Chọn kệ đón nắng sớm và có mái che khi mưa kéo dài.</p> <h3>Cách chăm cây Sen Đá Rubi</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Nếu mua cây đang có lớp sỏi phủ mặt, hỏi xem bên dưới là loại đất gì. Khi chậu lâu khô hoặc rễ đã chen kín đáy, hãy cân nhắc thay giá thể thay vì chỉ tăng kích thước chậu.</p>",
-      "image": "shop/images/product/edc923b3-d63e-4893-acad-231c25a2d1f9.jpg",
+      "image": "shop/images/product/cay-sen-da-rubi/cay-sen-da-rubi-dd5c06de14-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 9,
@@ -742,7 +766,8 @@
       "price_real": "55000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Đá Rubi xếp thành hoa thị xanh giữa lớp sỏi sáng màu"
     }
   },
   {
@@ -754,7 +779,7 @@
       "price_sale": "89000",
       "summary": "Cây Sen Bánh Bao Viền Hồng có lá bầu ôm sát tâm, đường viền hồng mảnh trên nền xanh phấn. Hợp với chậu nhỏ ở nơi nhiều sáng.",
       "content": "<h3>Vẻ tròn đầy của cụm lá</h3> <p>Những lá ngoài hơi ngửa ra trong khi lá ở giữa vẫn khum lại. Nhìn ngang chậu sẽ thấy dáng tròn giống một chiếc bánh nhỏ. Viền lá có thể đậm hoặc nhạt tùy thời điểm, nên xem ảnh chụp dưới ánh sáng tự nhiên khi muốn chọn màu.</p> <h3>Phối chậu để làm quà</h3> <p>Chậu màu đất nung hoặc kem nhạt làm nổi đường viền hồng. Đặt cây trên kệ có nắng sớm, tránh để sát kính nóng. Nếu gói quà, giữ mép giấy thấp hơn lá dưới cùng để người nhận dễ cầm chậu và quan sát cây.</p> <h3>Cách chăm cây Sen Bánh Bao Viền Hồng</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Khi có lá khô ở tầng ngoài, đợi lá khô hẳn và dễ tách mới dọn. Tránh dùng ngón tay miết quanh đường viền vì có thể làm mất lớp phấn trên những lá sát bên.</p>",
-      "image": "shop/images/product/d2ba5e4a-986a-43fd-ba44-1b9afc731cb9.jpg",
+      "image": "shop/images/product/cay-sen-banh-bao-vien-hong/cay-sen-banh-bao-vien-hong-d047b0c8b6-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 8,
@@ -764,7 +789,8 @@
       "price_real": "89000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Bánh Bao Viền Hồng có lá bầu tròn trong chậu đỏ"
     }
   },
   {
@@ -776,7 +802,7 @@
       "price_sale": "50000",
       "summary": "Cây Sen Đá Bắp Cải Xanh có tán mở rộng với các lớp lá lượn sóng. Một chậu đơn trên bệ sáng sẽ làm rõ những đường viền mềm.",
       "content": "<h3>Để ý độ rộng của hoa thị</h3> <p>Tầng lá dưới mở ra như một chiếc đĩa nông, các lá phía trong uốn nhẹ quanh tâm. Cây có thể chiếm bề ngang lớn hơn cảm giác khi xem ảnh chụp từ trên. Hãy hỏi đường kính cả tán trước khi chọn khay có nhiều ô nhỏ.</p> <h3>Chừa khoảng thở quanh vành lá</h3> <p>Bậu cửa sổ có mái hắt và ánh nắng nhẹ đầu ngày giúp giữ lá ngoài khô thoáng sau khi tưới. Nếu ghép cùng các loại sen thấp hơn, dùng đôn nhỏ để nâng chậu lên, tránh để lá tầng dưới che mất cây bên cạnh.</p> <h3>Cách chăm cây Sen Đá Bắp Cải Xanh</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Với tán rộng, bình tưới có vòi nhỏ giúp đưa nước xuống sát đất. Sau khi tưới, kiểm tra mặt dưới của những lá nằm gần thành chậu và dọn phần lá khô dễ tách.</p>",
-      "image": "shop/images/product/f781ffc3-cd8a-4d97-b10b-7393219a3332.jpg",
+      "image": "shop/images/product/cay-sen-da-bap-cai-xanh/cay-sen-da-bap-cai-xanh-1910dc545c-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 9,
@@ -786,7 +812,8 @@
       "price_real": "50000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Đá Bắp Cải Xanh với các lớp lá viền lượn sóng"
     }
   },
   {
@@ -798,7 +825,7 @@
       "price_sale": null,
       "summary": "Cây Sen Đá Bông Hồng Đen có các lớp lá xếp như cánh hồng. Màu lá có thể thiên xanh hoặc sẫm tùy cây và điều kiện đón sáng.",
       "content": "<h3>Hiểu màu sắc qua ảnh thật</h3> <p>Tên Bông Hồng Đen gợi sắc trầm ở những tầng lá ngoài. Mẫu trong ảnh vẫn có phần tâm xanh rõ, các lá khum vào nhau thành vòng. Nếu định phối theo một bảng màu cụ thể, hãy xem cây đang có dưới ánh sáng ban ngày trước khi đặt.</p> <h3>Một điểm trầm trên kệ</h3> <p>Chậu sáng màu giúp đường viền ngoài hiện rõ hơn. Kê ở nơi sáng thoáng, cho cây quen dần với nắng buổi sáng. Đừng vội chuyển từ trong phòng ra chỗ nắng gắt chỉ để mong lá chuyển sang màu sẫm.</p> <h3>Cách chăm cây Sen Đá Bông Hồng Đen</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Khi chọn nhiều chậu làm quà, hãy so dáng hoa thị và kích thước bầu trước. Dùng thẻ tên nhỏ cắm sát thành chậu để không che mất phần tâm khi người nhận mở hộp. Một dải giấy màu kem quanh thân chậu sẽ giúp phân biệt tên từng phần quà.</p>",
-      "image": "shop/images/product/52669594-e1c9-4928-a917-b95e2396296c.jpg",
+      "image": "shop/images/product/cay-sen-da-bong-hong-den/cay-sen-da-bong-hong-den-64667abe5e-original.jpg",
       "total_sold": 0,
       "special": false,
       "ordering": 11,
@@ -808,7 +835,8 @@
       "price_real": "65000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Đá Bông Hồng Đen có tâm lá xanh và vòng lá ngoài sẫm màu"
     }
   },
   {
@@ -820,7 +848,7 @@
       "price_sale": "60000",
       "summary": "Cây Sen Đá Bông Hồng Xanh có tán xếp lớp màu xanh dịu, hợp với khay sen đá nhỏ hoặc chậu gốm đơn sắc gần cửa sổ.",
       "content": "<h3>Bông hồng tạo từ nhiều lớp lá</h3> <p>Phần tâm khép gọn trong khi vòng lá ngoài mở ra như cánh hoa. Đường viền các lá hiện rõ khi nhìn hơi nghiêng. Đặt cạnh Sen Đá Bắp Cải Xanh, bạn sẽ thấy sự khác biệt giữa dáng ôm tâm và dáng tán mở rộng.</p> <h3>Xếp khay theo hướng đón sáng</h3> <p>Hãy đặt những chậu thấp ở phía gần nguồn sáng, những cây vươn cao hơn ở hàng sau. Kê khay trên mặt phẳng để dễ nhấc từng chậu ra khi tưới. Nếu cửa sổ chỉ có nắng trưa, dùng lớp rèm mỏng trong thời gian đầu.</p> <h3>Cách chăm cây Sen Đá Bông Hồng Xanh</h3> <ul><li>Đợi giá thể khô khắp bầu rồi mới tưới. Hướng dòng nước xuống đất, cho nước thừa chảy ra hết trước khi đặt lại lên kệ.</li> <li>Dùng chậu có lỗ đáy và hỗn hợp trồng sen đá thoát nước nhanh. Gỡ lá khô rơi trên mặt chậu để gốc luôn thoáng.</li></ul> <p>Đừng tưới đồng loạt chỉ vì các chậu nằm trên cùng một khay. Một cây vừa thay đất hoặc ở góc khuất gió có thể giữ ẩm lâu hơn các cây còn lại. Thử so sức nặng của từng chậu sau khi tưới để làm mốc cho lần sau.</p>",
-      "image": "shop/images/product/b80d81d7-b8c9-494d-83dd-9ccf158a25ab.jpg",
+      "image": "shop/images/product/cay-sen-da-bong-hong-xanh/cay-sen-da-bong-hong-xanh-bdc20e36c5-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 12,
@@ -830,7 +858,8 @@
       "price_real": "60000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Sen Đá Bông Hồng Xanh có các lớp lá xanh ôm sát tâm"
     }
   },
   {
@@ -842,7 +871,7 @@
       "price_sale": null,
       "summary": "Hoa Cúc Mặt Trời có nhiều bông vàng nhỏ nổi trên tán xanh, thích hợp trồng thành dải ở mép sân hoặc trong chậu đón nắng.",
       "content": "<h3>Một dải màu vàng sát lối đi</h3> <p>Các cành mang hoa vươn ra nhiều hướng, tạo mảng màu nhìn rõ ngay cả từ đầu sân. Nếu muốn ngắm hoa qua nhiều đợt, chọn bụi có cả nụ nhỏ và bông đang mở. Vạch nhẹ phần tán để xem các cành phía trong còn khỏe và gốc có đứng vững.</p> <h3>Thử xếp chậu trước khi trồng</h3> <p>Đặt vài chậu dọc mép sân có nắng, lùi lại phía cổng và quan sát khoảng cách giữa những tán lá. Chừa một đường nhỏ để tưới và nhặt hoa tàn. Tránh chỗ nước từ mái đổ mạnh làm cụp những cành mang nụ.</p> <h3>Cách chăm hoa Cúc Mặt Trời</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Khi một cụm hoa đã qua đợt nở, dùng kéo sạch ngắt phần tàn phía trên một cặp lá khỏe. Giữ lại những cành đang có nụ để dải hoa vẫn còn màu. Nếu bồn sát hàng rào, nhớ giữ một khoảng để đưa kéo tới cả mặt sau bụi.</p>",
-      "image": "shop/images/product/2224a559-477d-4724-a89d-8d3a707acf09.jpg",
+      "image": "shop/images/product/hoa-cuc-mat-troi/hoa-cuc-mat-troi-4e888fb4f0-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 1,
@@ -852,7 +881,8 @@
       "price_real": "9000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cúc Mặt Trời nở nhiều hoa vàng nhỏ trên tán xanh trong chậu đất nung"
     }
   },
   {
@@ -864,7 +894,7 @@
       "price_sale": null,
       "summary": "Cây Ngọc Ngân có mảng lá trắng bạc xen xanh đậm, giúp làm sáng góc hiên có bóng râm hoặc khoảng sân dưới tán cây lớn.",
       "content": "<h3>Sắc bạc giữa những bụi xanh</h3> <p>Mỗi lá có một vùng sáng rộng, xen các vệt xanh chạy dọc gân và viền. Nhìn từ xa, cả bụi như một khoảng sáng dưới tán cây lớn. Chọn những chậu có lá phân bố đều về các phía nếu bạn định bày ở góc có thể đi vòng quanh.</p> <h3>Chọn chỗ râm sáng trong sân</h3> <p>Đặt thử dưới mái hiên có ánh sáng hắt, nơi nắng trưa không chiếu trực tiếp lên phần lá bạc. Có thể kê chậu phía trước một bụi lá xanh sẫm để tán hiện rõ hơn. Tránh luồng nước từ mái xối thẳng xuống gốc.</p> <h3>Cách chăm cây Ngọc Ngân</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Sau một trận mưa, kiểm tra cả phần đất ở giữa bụi trước khi tưới tiếp. Nếu giọt nước bắn đất lên các mảng sáng, lau nhẹ bằng khăn ẩm và kê chậu cao hơn mặt sân một chút.</p>",
-      "image": "shop/images/product/b8c89ca6-f75b-4b25-8b5e-4c17053f8b35.jpg",
+      "image": "shop/images/product/cay-ngoc-ngan/cay-ngoc-ngan-f02fc6ab9e-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 5,
@@ -874,7 +904,8 @@
       "price_real": "60000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Ngọc Ngân có lá trắng bạc đốm xanh đậm trong chậu trắng tròn"
     }
   },
   {
@@ -886,7 +917,7 @@
       "price_sale": null,
       "summary": "Hoa Mào Gà Lửa có cụm hoa dựng đứng như ngọn lửa nhỏ, tạo nhịp màu ấm cho bồn hoa nhiều nắng và dọc lối vào nhà.",
       "content": "<h3>Độ cao của từng bông</h3> <p>Cụm hoa vươn lên trên nền lá, đầu thuôn và có nhiều nhánh mảnh tạo cảm giác mềm như lông vũ. Các ngọn trong cùng một chậu có thể cao thấp khác nhau. Khi chọn cây cho bồn dài, nhìn ngang để so chiều cao thực tế của cả cụm.</p> <h3>Đặt phía sau những cây thấp</h3> <p>Bạn có thể thử xếp Mào Gà Lửa ở hàng sau Cúc Mặt Trời, nơi ngọn hoa vẫn nhìn thấy từ ngoài cổng. Chọn vị trí có nhiều nắng, tránh nơi thường xuyên bị gió quật. Để các cụm hoa cách nhau khi cây còn trong chậu.</p> <h3>Cách chăm hoa Mào Gà Lửa</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Khi di chuyển chậu đang có hoa, nâng từ đáy để tránh bẻ gãy ngọn. Nếu một cành bị nghiêng sau mưa, đợi tán ráo rồi kiểm tra gốc và dùng que đỡ khi cần.</p>",
-      "image": "shop/images/product/c0d0116d-c036-4022-ac4f-3df6ea0ae493.jpg",
+      "image": "shop/images/product/hoa-mao-ga-lua/hoa-mao-ga-lua-e40402c07e-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 7,
@@ -896,7 +927,8 @@
       "price_real": "80000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa hoa Mào Gà Lửa có chùm hoa đỏ vươn thẳng trên nền lá xanh"
     }
   },
   {
@@ -908,7 +940,7 @@
       "price_sale": null,
       "summary": "Cây Lá Dứa mọc thành bụi, lá dài uốn thành vòm xanh. Dáng tỏa đều phù hợp với góc sân ẩm thoáng hoặc lối đi rộng.",
       "content": "<h3>Đo theo vòng lá ngoài</h3> <p>Các lá dài mọc sát nhau từ gốc rồi cong dần về đầu. Một chậu nhỏ có thể phủ kín khoảng rộng hơn miệng chậu nhiều lần. Khi chọn vị trí, ước lượng khoảng cách từ tâm bụi đến đầu lá dài nhất và tính thêm chỗ cho những nhánh con.</p> <h3>Tạo tầng xanh ở giữa sân</h3> <p>Đặt bụi Lá Dứa trước một cây thân cao hoặc dùng để nối khoảng trống giữa hai bồn hoa. Chọn nơi có nắng nhẹ buổi sáng và nền đất giữ được ẩm nhưng thoát nước. Lùi chậu khỏi mép đường để lá không vướng vào chân người đi qua.</p> <h3>Cách chăm cây Lá Dứa</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <p>Dọn lá già từ phía ngoài, giữ các lá non ở giữa nguyên vẹn. Khi bụi đã chật chậu, tìm nhánh con có rễ riêng để tách thay vì cắt ngang toàn bộ tán.</p>",
-      "image": "shop/images/product/76abcd68-1e1b-4ea8-93d5-a00db1f98b49.jpg",
+      "image": "shop/images/product/cay-la-dua/cay-la-dua-3bc911aa12-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 2,
@@ -918,7 +950,8 @@
       "price_real": "40000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Bụi Lá Dứa có lá xanh dài cong thành vòm trong chậu ngoài vườn"
     }
   },
   {
@@ -930,7 +963,7 @@
       "price_sale": "40000",
       "summary": "Cây Diệu Kỷ Đỏ tạo mảng lá hồng đỏ xen xanh, hợp trồng viền bồn cây thấp hoặc đặt ở nơi đón nắng nhẹ buổi sáng.",
       "content": "<h3>Phối màu bằng lá</h3> <p>Nhiều lá nhỏ nằm sát nhau trên các nhánh ngắn, tạo bề mặt tán lấm tấm màu hồng đỏ. Mỗi bụi có tỷ lệ màu khác nhau. Đặt thử cạnh nền gạch sân để xem màu lá nổi bật nhất khi nhìn từ cửa hay từ lối vào.</p> <h3>Dùng làm đường viền mềm</h3> <p>Xếp các chậu đất thành một đoạn ngắn ở mép bồn rồi quan sát qua vài buổi nắng. Nếu màu lá ở phía trong quá khác phần hướng sáng, dịch cả hàng ra nơi thoáng hơn. Để lại khoảng trống cho nhánh bên vươn ra.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Muốn bày một bình thủy sinh trên bàn hiên, hãy chọn mẫu đã có rễ trong nước. Giữ phần lá thấp nhất cao hơn miệng bình và rửa bình khi có cặn. Với bụi trồng đất, tỉa những ngọn vượt khỏi đường viền.</p>",
-      "image": "shop/images/product/29f9374c-e59e-4d28-bd45-d4bb42e76120.jpg",
+      "image": "shop/images/product/cay-dieu-ky-do/cay-dieu-ky-do-ce438f8764-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 3,
@@ -941,7 +974,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Diệu Kỷ Đỏ với lá hồng đỏ nhỏ mọc thành bụi thấp trong chậu"
     }
   },
   {
@@ -953,7 +987,7 @@
       "price_sale": null,
       "summary": "Cây Cẩm Tú Mai có lá nhỏ và những bông tím li ti. Bụi thấp, dễ tạo viền mềm ven lối đi hoặc quanh bồn cây lớn.",
       "content": "<h3>Vẻ đẹp khi nhìn gần</h3> <p>Hoa nhỏ nằm rải giữa các lá xanh, vì vậy chậu Cẩm Tú Mai hợp với nơi bạn đi ngang mỗi ngày. Từ xa người xem thấy một dải lá mịn, đến gần mới nhận ra từng bông tím. Chọn bụi phân cành từ thấp để đường viền nhanh có độ đầy.</p> <h3>Vẽ đường cong cho bồn hoa</h3> <p>Thử đặt các chậu theo mép cong của lối đi trước khi đào hố. Giữ các tâm bụi cách nhau để cành còn khoảng vươn ngang. Nơi có nắng và thoát nước sau mưa giúp phần gốc không bị ngập lâu.</p> <h3>Cách chăm cây Cẩm Tú Mai</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Muốn chỉnh dáng, dùng kéo sạch tỉa từng đầu cành vượt ra đường đi. Chia việc cắt tỉa thành từng đoạn để giữ lại những nhánh có hoa trong lúc phần vừa tỉa ra chồi mới. Nhìn dọc theo bồn ở tầm thấp để nhận ra đoạn nào còn thiếu nhánh.</p>",
-      "image": "shop/images/product/449ea4c6-95fc-4a2e-b8db-9d2aba520e58.jpg",
+      "image": "shop/images/product/cay-cam-tu-mai/cay-cam-tu-mai-bb72bf4e80-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 7,
@@ -963,7 +997,8 @@
       "price_real": "25000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cẩm Tú Mai có nhiều nhánh lá nhỏ và hoa tím li ti"
     }
   },
   {
@@ -975,7 +1010,7 @@
       "price_sale": "70000",
       "summary": "Hoa Xác Pháo Tím vươn thành từng cụm hoa dài phía trên tán lá. Sắc tím hợp với bồn hoa đón sáng và khoảng sân có nền tường nhạt.",
       "content": "<h3>Những nét đứng trong bồn hoa</h3> <p>Các hoa nhỏ xếp dọc trục, tạo những vệt màu cao hơn khối lá bên dưới. Khi mua để ghép bồn, nhìn từ bên hông để chọn vài cây có ngồng hoa ở độ cao khác nhau. Tìm cả những ngọn còn nụ giữa các bông đã nở.</p> <h3>Đặt giữa hai tầng cây</h3> <p>Xếp chậu sau viền Cẩm Tú Mai hoặc bên cạnh mảng Cúc Mặt Trời để tạo tương phản. Chọn góc sân có nắng, tránh chân tường bí gió và đường nước từ mái chảy xuống. Chừa lối đưa tay vào giữa các chậu khi chăm.</p> <h3>Cách chăm hoa Xác Pháo Tím</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Khi một ngồng đã tàn gần hết, tìm cặp lá khỏe bên dưới để cắt phần hoa cũ. Nếu bụi bị nghiêng về một bên, xem lại hướng sáng trước khi cắm thêm que đỡ. Khi buộc, để vòng dây đủ lỏng cho cành tiếp tục vươn lên.</p>",
-      "image": "shop/images/product/82241b92-7780-432d-b2ec-24ad54926a92.jpg",
+      "image": "shop/images/product/hoa-xac-phao-tim/hoa-xac-phao-tim-f58bda63ff-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 4,
@@ -985,7 +1020,8 @@
       "price_real": "70000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Cụm Xác Pháo Tím có ngồng hoa tím nhạt vươn trên tán lá"
     }
   },
   {
@@ -997,7 +1033,7 @@
       "price_sale": "100000",
       "summary": "Cây Đại Đế Vương có phiến lá lớn, dày và bóng, tạo thành bụi vững chãi. Hợp với sảnh sáng hoặc khoảng trống cạnh bàn họp.",
       "content": "<h3>Đo theo tầm vươn của lá</h3> <p>Từ một cụm gốc, những cuống khỏe đẩy phiến lá rộng về nhiều hướng. Phần lá non có thể mang sắc khác với tầng lá già, tạo điểm nhấn ở giữa bụi. Khi chọn cây, hỏi chiều ngang tán tại điểm rộng nhất để dự tính khoảng sàn cần dành cho chậu.</p> <h3>Chọn góc nhìn từ cửa</h3> <p>Đặt cây ở cuối phòng có ánh sáng tự nhiên dịu, nơi người bước vào nhìn thấy cả tán. Chừa khoảng cách với ghế kéo ra và cánh cửa khi mở hết. Một chậu trơn có đáy vững giúp tôn dáng lá bản lớn.</p> <h3>Cách chăm cây Đại Đế Vương</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Lá rộng dễ bám bụi trong phòng họp. Khi lau, đỡ từng phiến bằng lòng bàn tay và dùng khăn ẩm mềm. Quan sát phần lá đang cuộn ở giữa, để lá tự mở dần. Khi cần di chuyển cây qua cửa hẹp, đo trước khoảng cách giữa hai đầu lá.</p>",
-      "image": "shop/images/product/1d01894a-32f5-4064-bb62-720025a0a259.jpg",
+      "image": "shop/images/product/cay-dai-de-vuong/cay-dai-de-vuong-63ef85b1cd-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 2,
@@ -1007,7 +1043,8 @@
       "price_real": "100000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Đại Đế Vương lá xanh đậm và lá non màu đồng trên cuống đỏ"
     }
   },
   {
@@ -1019,7 +1056,7 @@
       "price_sale": "150000",
       "summary": "Cây Cau Hawai có thân mảnh mọc thành cụm, lá xanh chia nhiều lá chét nhỏ. Dáng thanh thoát hợp với góc phòng gần cửa kính có rèm.",
       "content": "<h3>Một tấm màn xanh nhẹ</h3> <p>Các tàu lá vươn lên rồi cong nhẹ ra ngoài, giữa những lá chét vẫn có khe hở để ánh sáng đi qua. Bạn có thể dùng một cụm cau để phân cách bàn làm việc và ghế chờ mà vẫn giữ được tầm nhìn sang phía bên kia.</p> <h3>Tính cả độ xòe trên cao</h3> <p>Vạch thử một vòng tròn trên nền theo kích thước đáy chậu, sau đó đo thêm ngang vai người ngồi. Chọn nơi có ánh sáng lọc qua rèm, tránh họng điều hòa và góc thường xuyên có gió lùa. Kê cách kính để đầu lá không chạm bề mặt nóng.</p> <h3>Cách chăm cây Cau Hawai</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <p>Nếu đầu lá khô, kiểm tra trước vị trí bị gió thổi và độ ẩm trong bầu. Khi dọn tàu đã khô hẳn, giữ nguyên phần ngọn xanh ở giữa từng thân. Khi lau bụi, đỡ từng tàu lá để các lá chét mảnh không bị kéo ngược chiều.</p>",
-      "image": "shop/images/product/47a6495d-89b3-4fa4-9c58-dbd4e8b61025.jpg",
+      "image": "shop/images/product/cay-cau-hawai/cay-cau-hawai-0db70ce48a-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 5,
@@ -1029,7 +1066,8 @@
       "price_real": "150000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa bụi Cau Hawai có tàu lá mảnh tỏa nhẹ bên khung cửa sổ"
     }
   },
   {
@@ -1041,7 +1079,7 @@
       "price_sale": null,
       "summary": "Cây Bàng Singapore có lá lớn, gân rõ và dáng thân thẳng. Đặt cạnh cửa sổ sáng để tạo điểm nhìn cho góc phòng hoặc sảnh chờ.",
       "content": "<h3>Dáng cây nhìn từ xa</h3> <p>Mỗi lá có phần giữa hơi thắt lại, mép lượn nhẹ và các đường gân nổi rõ. Những lá xếp dọc thân tạo một mảng xanh cao, nổi bật trên nền tường trơn. Khi chọn mẫu, hỏi chiều cao tính cả chậu và vị trí bắt đầu phân nhánh.</p> <h3>Dành một góc đủ sáng</h3> <p>Ưu tiên chỗ nhận ánh sáng tự nhiên dồi dào, tránh chuyển đột ngột từ góc râm ra sát kính có nắng trưa. Đứng ở cửa phòng để xem cây có che biển chỉ dẫn hoặc vướng rèm kéo không. Chừa chỗ xoay và vệ sinh phía sau chậu.</p> <h3>Cách chăm cây Bàng Singapore</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Lau bụi theo từng bên gân chính để tránh gập lá. Nếu cây rụng lá sau khi chuyển chỗ, ghi lại ánh sáng và độ ẩm vài ngày trước khi tiếp tục đổi vị trí hoặc thay đất.</p>",
-      "image": "shop/images/product/ad030191-f243-48b1-8ae8-c642ddbed715.jpg",
+      "image": "shop/images/product/cay-bang-singapore/cay-bang-singapore-802ff6b2a7-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 3,
@@ -1052,7 +1090,8 @@
       "planting_methods": [
         1
       ],
-      "seo_title": "Cây Bàng Singapore cho phòng khách và văn phòng"
+      "seo_title": "Cây Bàng Singapore cho phòng khách và văn phòng",
+      "image_alt": "Minh họa cây Bàng Singapore thân thẳng với lá bản rộng gân sáng trong chậu kem"
     }
   },
   {
@@ -1064,7 +1103,7 @@
       "price_sale": null,
       "summary": "Cây Bạch Mã Hoàng Tử có cuống sáng màu, gân trắng nổi trên lá xanh. Có thể chọn trồng đất hoặc thủy sinh cho văn phòng sáng dịu.",
       "content": "<h3>Đường gân tạo điểm nhấn</h3> <p>Từ gân chính màu sáng, những gân nhỏ tỏa chéo ra hai bên phiến lá. Phần cuống đứng thẳng giúp bạn nhìn thấy cả khoảng sáng giữa các tầng lá. Mẫu chậu cao thích hợp đặt thấp để ngắm từ ngang tầm ghế.</p> <h3>Chọn cách trồng theo chỗ đặt</h3> <p>Chậu đất phù hợp với sàn phòng họp và những nơi cần phần đế nặng. Mẫu thủy sinh thuận tiện khi có bồn rửa gần đó và người phụ trách thay nước. Tránh nắng gắt qua kính, nhất là với bình trong suốt đặt ở bàn tiếp tân.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Nếu chọn bình thủy sinh, giữ rễ trong nước nhưng để phần gốc cuống khô thoáng. Khi vệ sinh bình, kiểm tra các rễ ở giữa cụm và loại bỏ lá già rơi xuống nước. Mực nước nên đủ để rễ chạm nước mà vẫn còn khoảng thoáng ở cổ bình.</p>",
-      "image": "shop/images/product/3a5cb964-92cc-4532-bdf6-e832a86018dc.jpg",
+      "image": "shop/images/product/cay-bach-ma-hoang-tu/cay-bach-ma-hoang-tu-1cbcaab52e-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 4,
@@ -1075,7 +1114,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Minh họa bạch Mã Hoàng Tử với gân sáng trên nền lá xanh và cuống trắng"
     }
   },
   {
@@ -1087,7 +1127,7 @@
       "price_sale": "350000",
       "summary": "Cây Thiết Mộc Lan có thân dạng cột và từng chùm lá dài rủ nhẹ. Phù hợp đặt cạnh tủ thấp hoặc tại góc văn phòng có ánh sáng tự nhiên.",
       "content": "<h3>Nhìn vào độ cao của từng chồi</h3> <p>Các chùm lá mọc từ những vị trí khác nhau trên thân, tạo nhiều tầng xanh ngay trong một chậu. Một chậu có chồi thấp giúp che khoảng trống gần sàn, còn chồi cao tạo điểm nhìn trên nền tường. Hãy xem ảnh toàn cây để chọn dáng phù hợp.</p> <h3>Đón sáng mà không chắn lối</h3> <p>Đặt ở góc sáng gián tiếp, gần cửa sổ có rèm hoặc bên cạnh tủ hồ sơ thấp. Mở hết cánh tủ rồi mới quyết định vị trí cuối cùng. Lá dài có thể vươn vượt ra ngoài mép tủ và dễ bị kẹp khi đóng cửa.</p> <h3>Cách chăm cây Thiết Mộc Lan</h3> <ul><li>Kiểm tra ở sát mép bầu. Chỉ tưới khi lớp đất phía trên đã khô rõ, giảm lượng nước đọng quanh gốc bằng cách để chậu ráo hẳn.</li> <li>Chọn hỗn hợp trồng thoáng và chậu có lỗ đáy. Nếu dùng chậu trang trí bên ngoài, nhấc bầu ra khi tưới.</li></ul> <p>Để ý đất ở phía khuất sau thân vì chỗ này có thể lâu khô. Khi làm sạch tán, vuốt khăn mềm dọc theo chiều lá và tránh làm nước đọng giữa các ngọn.</p>",
-      "image": "shop/images/product/0e57350e-a227-4e57-a650-44104e6c18d4.jpg",
+      "image": "shop/images/product/cay-thiet-moc-lan/cay-thiet-moc-lan-65740d1742-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 1,
@@ -1097,7 +1137,8 @@
       "price_real": "350000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa thiết Mộc Lan có ba thân cao thấp và chùm lá xanh sọc vàng"
     }
   },
   {
@@ -1109,7 +1150,7 @@
       "price_sale": null,
       "summary": "Cây Cau Phú Quý có nhiều thân mọc thành bụi và tàu lá cong mềm. Tán xanh thoáng phù hợp ngăn nhẹ khu chờ với nơi làm việc.",
       "content": "<h3>Lựa chọn độ dày của bụi</h3> <p>Những tàu lá dài tỏa từ nhiều thân, tạo khoảng xanh liên tục khi ngắm ngang tầm mắt. Nếu muốn nhìn xuyên qua tán, chọn bụi có khoảng cách giữa các thân. Với góc tường trống, một bụi xòe rộng sẽ giúp làm mềm hai cạnh tường.</p> <h3>Thử vị trí từ hai phía</h3> <p>Đặt cây ở nơi sáng tán xạ, nhìn thử từ ghế chờ và lối nhân viên đi lại. Chừa khoảng cho đầu lá đung đưa khi có gió. Tránh đặt ngay trước cửa gió điều hòa vì các lá chét mảnh dễ bị khô đầu.</p> <h3>Cách chăm cây Cau Phú Quý</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <p>Nâng nhẹ những tàu thấp để kiểm tra cả hai phía bầu khi tưới. Lá rụng có thể mắc ở kẽ giữa các thân, nên dọn định kỳ để quan sát được phần gốc và chồi mới. Nếu kê hai bụi liền nhau, chừa khe vừa tay để bạn có thể kiểm tra gốc phía trong.</p>",
-      "image": "shop/images/product/48eaf24a-7719-4e92-b7ba-759759427707.jpg",
+      "image": "shop/images/product/cay-cau-phu-quy/cay-cau-phu-quy-b76398e636-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 6,
@@ -1119,7 +1160,8 @@
       "price_real": "90000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cau Phú Quý có nhiều thân vàng xanh và tàu lá cong mềm cạnh cửa sổ"
     }
   },
   {
@@ -1131,7 +1173,7 @@
       "price_sale": "200000",
       "summary": "Cây Trầu bà Lá Xẻ có phiến lá lớn với đường xẻ sâu, tạo bóng lá đẹp trên tường sáng. Có lựa chọn trồng đất và thủy sinh.",
       "content": "<h3>Ngắm sự thay đổi của lá</h3> <p>Trên một cây, lá non có thể còn nguyên phiến trong khi lá lớn đã xuất hiện các đường xẻ. Mỗi phiến mở theo một hướng riêng, nên hãy xem hình toàn tán nếu cần đặt cạnh ghế làm việc. Chọn cây có cuống chắc và ngọn mới nguyên vẹn.</p> <h3>Dành khoảng trống phía trước</h3> <p>Chọn vị trí có ánh sáng gián tiếp dồi dào. Để mặt lá hướng về nguồn sáng, cách rèm kéo và lưng ghế. Với mẫu trồng đất có thân vươn dài, một trụ đỡ ở phía sau giúp định hướng thân mà vẫn để cuống lá cử động.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Với bình thủy sinh, chọn đáy đủ rộng để cân được tán lá lệch. Giữ phần rễ trong nước và các cuống ở trên. Khi nhấc cây ra vệ sinh bình, đỡ thân thay vì kéo từng cuống.</p>",
-      "image": "shop/images/product/5f590808-159c-48d4-94a3-73049ec98547.jpg",
+      "image": "shop/images/product/cay-trau-ba-la-xe/cay-trau-ba-la-xe-b008a075e3-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 7,
@@ -1142,7 +1184,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Minh họa cây Trầu Bà Lá Xẻ có lá xanh lớn với đường xẻ và lỗ tự nhiên"
     }
   },
   {
@@ -1154,7 +1197,7 @@
       "price_sale": null,
       "summary": "Cây Phát Tài Núi có thân nổi rõ và những cụm lá hẹp xòe như quạt. Dáng cao gọn hợp với góc sảnh sáng hoặc gần cửa ra ban công.",
       "content": "<h3>Tạo đường nét theo chiều cao</h3> <p>Từng chùm lá mọc ở đầu thân, để lộ khoảng trống bên dưới tán. Kiểu dáng này giúp góc phòng có điểm nhấn trên cao trong khi phần sàn vẫn dễ quan sát. Hỏi chiều cao đến ngọn cao nhất và đường kính cụm lá lớn nhất trước khi chọn.</p> <h3>Cân đối với đồ nội thất</h3> <p>Bố trí cây bên cạnh tủ thấp hoặc vách ngăn, ở chỗ có nhiều ánh sáng tự nhiên. Nếu đưa ra hiên, tăng thời gian đón nắng dần. Tránh vị trí dưới đèn thả thấp hoặc ngay sau cửa vì lá có thể chạm vào khi mở.</p> <h3>Cách chăm cây Phát Tài Núi</h3> <ul><li>Kiểm tra ở sát mép bầu. Chỉ tưới khi lớp đất phía trên đã khô rõ, giảm lượng nước đọng quanh gốc bằng cách để chậu ráo hẳn.</li> <li>Chọn hỗn hợp trồng thoáng và chậu có lỗ đáy. Nếu dùng chậu trang trí bên ngoài, nhấc bầu ra khi tưới.</li></ul> <p>Kiểm tra đế chậu có bị nghiêng theo hướng vươn của ngọn hay không. Khi dọn lá già đã khô, gỡ nhẹ từ vòng thấp nhất và giữ nguyên các ngọn xanh đang phát triển.</p>",
-      "image": "shop/images/product/0ae8a62c-a229-4968-871b-a717fcab2a2d.jpg",
+      "image": "shop/images/product/cay-phat-tai-nui/cay-phat-tai-nui-462926c53b-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 8,
@@ -1164,7 +1207,8 @@
       "price_real": "200000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa phát Tài Núi có hai thân cao thấp với chùm lá hẹp tỏa tròn"
     }
   },
   {
@@ -1176,7 +1220,7 @@
       "price_sale": "250000",
       "summary": "Cây Đại Phú Gia có lá xanh rộng, cuống dày và tán xòe lớn. Thích hợp với phòng khách, sảnh đón hoặc góc họp có nhiều khoảng trống.",
       "content": "<h3>Đặt thử theo kích thước thật</h3> <p>Tán lá vươn chếch lên từ thân mập rồi mở rộng về hai bên. Một lá mới có thể làm thay đổi đáng kể bề ngang của cả bụi. Dùng hai chiếc ghế đánh dấu khoảng rộng dự kiến rồi thử đi ngang trước khi quyết định đặt cây ở lối vào.</p> <h3>Lấy nền tường làm phông</h3> <p>Một mảng tường ít họa tiết sẽ giúp người nhìn thấy đường cong của từng phiến lá. Chọn góc sáng dịu, tránh kính hắt nắng trưa và luồng gió thổi liên tục. Để chậu cách tường đủ xa để lau được cả mặt sau của tán.</p> <h3>Cách chăm cây Đại Phú Gia</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <p>Chậu trang trí cao dễ che khuất phần nước dư bên trong. Dùng chậu lót có thể nhấc ra hoặc bố trí đường thoát thuận tiện. Lau lá bằng khăn mềm khi thấy bụi làm mờ bề mặt.</p>",
-      "image": "shop/images/product/ea7a8d4c-2955-485d-aa97-25d836311725.jpg",
+      "image": "shop/images/product/cay-dai-phu-gia/cay-dai-phu-gia-994abc33c4-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 9,
@@ -1186,7 +1230,8 @@
       "price_real": "250000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Đại Phú Gia có phiến lá xanh rộng và bẹ lá dày ôm quanh thân"
     }
   },
   {
@@ -1198,7 +1243,7 @@
       "price_sale": null,
       "summary": "Cây Lan Cẩm Cù Hoa Vàng có dây mềm, lá dày mọc thành cặp. Treo chậu cạnh cửa sổ sáng hoặc dẫn dây quanh một vòng đỡ nhỏ.",
       "content": "<h3>Chọn theo chiều dài của dây</h3> <p>Lá mọc đối nhau trên từng đoạn thân, tạo thành chuỗi xanh khi buông khỏi miệng chậu. Hoa là điểm đáng chờ đợi khi cây trưởng thành. Nếu cần cây đang có hoa để làm quà, hãy hỏi ảnh và tình trạng nụ của chậu thực tế.</p> <h3>Buông rủ hay uốn vòng</h3> <p>Ở cửa sổ sáng tán xạ, có thể để vài dây rủ tự nhiên bên cạnh rèm. Với bệ hẹp, dùng vòng đỡ và buộc lỏng phần thân để thu gọn tán. Chọn chỗ có thể đưa tay tới kiểm tra cả mặt sau của lá.</p> <h3>Cách chăm cây Lan Cẩm Cù Hoa Vàng</h3> <ul><li>Kiểm tra ở sát mép bầu. Chỉ tưới khi lớp đất phía trên đã khô rõ, giảm lượng nước đọng quanh gốc bằng cách để chậu ráo hẳn.</li> <li>Chọn hỗn hợp trồng thoáng và chậu có lỗ đáy. Nếu dùng chậu trang trí bên ngoài, nhấc bầu ra khi tưới.</li></ul> <p>Sau một đợt hoa, giữ lại cuống hoa cũ còn xanh vì cây có thể ra hoa tiếp tại đó. Khi gỡ dây rối, lần từ ngọn vào trong để tránh kéo đứt chồi nhỏ. Chụp lại vị trí cuống cũ để dễ nhận ra chúng giữa những dây mới.</p>",
-      "image": "shop/images/product/b05934a7-9ad4-4986-ab5a-b4a47b9fca86.jpg",
+      "image": "shop/images/product/cay-lan-cam-cu-hoa-vang/cay-lan-cam-cu-hoa-vang-b62cb55021-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 1,
@@ -1208,7 +1253,8 @@
       "price_real": "110000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Lan Cẩm Cù Hoa Vàng với các cặp lá dày trên dây leo"
     }
   },
   {
@@ -1220,7 +1266,7 @@
       "price_sale": "99000",
       "summary": "Cây Thường Xuân có lá xẻ thùy dọc theo dây mảnh, thích hợp để rủ trên kệ cao hoặc dẫn quanh khung ở nơi sáng mát.",
       "content": "<h3>Dáng lá nhìn gần cửa sổ</h3> <p>Những lá nhỏ có các thùy nhọn xếp xen nhau dọc theo thân. Khi ngắm ngược sáng, đường viền từng lá nổi rõ trên nền rèm mỏng. Hãy chọn chậu có nhiều nhánh mọc từ gần gốc nếu muốn tạo một dải xanh dày ở mép kệ.</p> <h3>Giữ dây cách bề mặt tường</h3> <p>Thường Xuân có thể bám vào bề mặt tiếp xúc. Dùng khung rời để dẫn dây nếu cần giữ nguyên lớp sơn. Kê chậu ở nơi sáng dịu, thoáng mát và tránh vùng tích nhiệt giữa hai lớp kính. Đừng để ngọn cuốn vào dây kéo rèm.</p> <h3>Cách chăm cây Thường Xuân</h3> <ul><li>Thử độ ẩm ở gần gốc, tưới chậm khi mặt đất bắt đầu khô. Chậu treo ở đầu gió thường cần kiểm tra sớm hơn chậu đặt dưới sàn.</li> <li>Chọn bầu có lỗ thoát và giá thể thoáng. Định kỳ xem rễ có chặn lỗ đáy hay không.</li></ul> <p>Vạch các nhánh rủ để kiểm tra mặt dưới lá gần miệng chậu. Khi dây quá dài, cắt phía trên một đốt khỏe rồi hướng các nhánh mới sang khoảng còn thưa. Giữ một đoạn dây rủ ngắn phía gần cửa để tiện kéo rèm và lau kính.</p>",
-      "image": "shop/images/product/add75254-1669-494a-b0be-6a8cbb76fc3c.jpg",
+      "image": "shop/images/product/cay-thuong-xuan/cay-thuong-xuan-cad734ff13-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 2,
@@ -1230,7 +1276,8 @@
       "price_real": "99000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Chậu Thường Xuân có lá nhỏ xẻ thùy và dây rủ qua mép chậu"
     }
   },
   {
@@ -1242,7 +1289,7 @@
       "price_sale": null,
       "summary": "Hồng Thiên Hương có chùm hoa hồng mềm nổi trên lá xanh. Phù hợp tạo mảng hoa cho khung tựa, hàng rào hoặc góc sân đón nắng.",
       "content": "<h3>Chọn theo chỗ cho cành vươn</h3> <p>Những bông hồng nhỏ tập trung thành chùm ở đầu nhánh. Khi chọn cây, nhìn thêm số cành khỏe từ gốc và chiều dài phần cành còn có thể uốn. Một chậu nhiều nụ ở các giai đoạn khác nhau giúp bạn theo dõi hoa mở dần.</p> <h3>Dẫn cành trên khung thoáng</h3> <p>Chọn nơi có nắng và không khí lưu thông. Đặt khung cách mặt tường một khoảng để có thể luồn dây buộc và kiểm tra lá phía sau. Dùng dây mềm giữ từng cành theo hướng xòe quạt, tránh ép nhiều nhánh chồng vào một điểm.</p> <h3>Cách chăm hồng Thiên Hương</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Cắt các chùm hoa đã tàn bằng kéo sạch và dọn lá rụng ở chân cây. Khi cành dài thêm, kiểm tra các vòng buộc cũ rồi nới rộng để thân không bị hằn. Chọn dây buộc có màu gần với nền giàn để đường cành tự nhiên nổi bật hơn.</p>",
-      "image": "shop/images/product/e4ace48f-8a62-4edd-a93c-297cbad2f51a.jpg",
+      "image": "shop/images/product/hong-thien-huong/hong-thien-huong-c19f8530f3-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 3,
@@ -1252,7 +1299,8 @@
       "price_real": "230000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Chùm Hồng Thiên Hương màu hồng nhạt giữa những lá xanh"
     }
   },
   {
@@ -1264,7 +1312,7 @@
       "price_sale": "80000",
       "summary": "Cây Tắc Kè Thái có lá nhỏ mọc sát nhau, tạo bề mặt xanh dày trên tường nhám hoặc trụ sân. Phù hợp với mảng tường dành riêng cho cây bám.",
       "content": "<h3>Chọn bề mặt trước khi chọn cây</h3> <p>Các nhánh non bò sát nền tựa, nối nhau thành mảng như một tấm thảm đứng. Rễ bám có thể để lại dấu khi gỡ dây. Nếu cần giữ nguyên lớp sơn hoặc thường xuyên thay đổi bố cục sân, hãy dùng một tấm tựa độc lập.</p> <h3>Bắt đầu từ mép dưới</h3> <p>Đặt bầu ở chân tường có ánh sáng dịu, tránh vị trí tường hắt nhiệt mạnh suốt trưa. Hướng vài ngọn non tới các điểm khác nhau trên mặt tựa. Để trống phần quanh cửa sổ, rãnh thoát nước và các khe cần kiểm tra thường xuyên.</p> <h3>Cách chăm cây Tắc Kè Thái</h3> <ul><li>Thử đất dưới tán, nhất là sau những ngày nắng hoặc có gió. Tưới chậm khi lớp mặt bắt đầu se, để nước thấm tới phần rễ sâu.</li> <li>Đất cần giữ ẩm vừa đủ và có đường thoát nước. Kiểm tra lỗ đáy khi thấy nước rút chậm bất thường.</li></ul> <p>Khi mảng lá đã dày, tỉa các nhánh nhô ra khỏi đường viền trước khi chúng hóa cứng. Kiểm tra phần gốc dưới tán vì lá dày có thể che bớt nước mưa tới bầu. Một khung hẹp dọc lối vào cũng có thể dùng để giới hạn bề ngang của mảng xanh.</p>",
-      "image": "shop/images/product/f1b3be79-ef18-4e6a-a9ad-d352b2d4dfcf.jpg",
+      "image": "shop/images/product/cay-tac-ke-thai/cay-tac-ke-thai-f695ea4b9f-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 4,
@@ -1274,7 +1322,8 @@
       "price_real": "80000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Tắc Kè Thái mọc thành mảng lá xanh dày trên tường"
     }
   },
   {
@@ -1286,7 +1335,7 @@
       "price_sale": null,
       "summary": "Cây Móng Cọp Vàng là dây leo cần giàn rộng và khoảng trống cho chùm hoa buông xuống. Thích hợp với sân thoáng có nhiều ánh sáng.",
       "content": "<h3>Hình dung cả giàn khi cây lớn</h3> <p>Điểm thu hút của Móng Cọp Vàng nằm ở những chùm hoa rủ với từng cánh cong. Cây trong ảnh đang ở giai đoạn phát triển dây trên giàn. Hãy hỏi chiều dài dây và tình trạng ra nụ của cây nếu bạn muốn ngắm hoa sớm.</p> <h3>Chọn vị trí cho giàn</h3> <p>Ưu tiên khoảng sân sáng có chỗ cho bộ rễ và giàn vững. Đứng dưới giàn để kiểm tra khoảng cao dành cho chùm hoa, nhất là phía trên lối đi. Dẫn các ngọn theo nhiều hướng ngay từ đầu để tán trải đều thay vì quấn dày một góc.</p> <h3>Cách chăm cây Móng Cọp Vàng</h3> <ul><li>Kiểm tra đất ở vài điểm quanh gốc. Khi lớp trên bắt đầu khô, tưới chậm thành nhiều lượt để làm ẩm đều bầu rễ.</li> <li>Dùng chậu vững, đủ rộng và thoát nước tốt. Sau mưa, kiểm tra đáy chậu và tránh để nước đọng lâu quanh gốc.</li></ul> <p>Quan sát các điểm dây đổi hướng trên thanh ngang. Nới vòng buộc khi cành lớn và dẫn ngọn trở lại phần giàn trống trước khi dây bò vào mái hoặc vướng cây bên cạnh. Với giàn nhiều ô, đánh dấu hướng định dẫn bằng những đoạn dây màu có thể tháo ra.</p>",
-      "image": "shop/images/product/f96af265-b450-4f97-9227-4c505e39df13.jpg",
+      "image": "shop/images/product/cay-mong-cop-vang/cay-mong-cop-vang-8965e71a3d-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 6,
@@ -1296,7 +1345,8 @@
       "price_real": "90000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Dây Móng Cọp Vàng có tán lá xanh đang phát triển trên giàn"
     }
   },
   {
@@ -1308,7 +1358,7 @@
       "price_sale": null,
       "summary": "Hoa Triệu Chuông Chậu Treo có nhiều hoa vàng nhỏ hình chuông, cành tỏa qua mép chậu. Hợp với ban công có nắng và hiên thoáng.",
       "content": "<h3>Ngắm từ phía dưới tán</h3> <p>Các bông nhỏ hướng ra nhiều phía, xen giữa nụ và lá xanh. Khi treo ngang tầm mắt, bạn sẽ thấy được cả phần hoa ngoài và những cành đang rủ xuống. Chọn bụi có nụ phân bố quanh miệng để chậu trông đầy từ nhiều góc.</p> <h3>Tìm vị trí treo thuận tay</h3> <p>Chọn nơi nhận nắng và tránh những đợt mưa xối trực tiếp. Đặt chậu ở độ cao có thể kiểm tra mặt đất, cách cửa mở và quần áo phơi. Tính trước chỗ nước chảy xuống để mỗi lần tưới không làm ướt lối đi.</p> <h3>Cách chăm hoa Triệu Chuông Chậu Treo</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Lật nhẹ các nhánh bên rìa để xem phần giữa có bị thưa hay đọng lá tàn. Nếu vài cành vươn quá xa, tỉa lần lượt từng nhánh để những cành còn lại tiếp tục mang hoa. Xoay chậu khi hạ xuống để kiểm tra cả các nhánh quay vào mặt tường.</p>",
-      "image": "shop/images/product/e35829eb-31f5-4cc1-86a0-83d851ac49c9.jpg",
+      "image": "shop/images/product/hoa-trieu-chuong-chau-treo/hoa-trieu-chuong-chau-treo-5c2a365038-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 6,
@@ -1318,7 +1368,8 @@
       "price_real": "100000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Chậu treo Triệu Chuông nở nhiều hoa vàng giữa tán lá rủ"
     }
   },
   {
@@ -1330,7 +1381,7 @@
       "price_sale": "75000",
       "summary": "Cây Bướm Đêm có lá tím chia ba như cánh bướm, cuống mảnh vươn khỏi miệng chậu. Phù hợp với kệ sáng hoặc bàn bên cửa sổ.",
       "content": "<h3>Quan sát cây theo giờ</h3> <p>Ba lá chét hình tam giác mở ra khi trời sáng và có thể khép lại lúc chiều tối. Cùng một chậu nhìn vào hai thời điểm sẽ có dáng khác hẳn. Hãy xem độ căng của cuống và tình trạng lá vào ban ngày khi lựa cây.</p> <h3>Đặt ở nơi nhìn được từ trên</h3> <p>Kệ thấp cạnh cửa sổ sáng dịu giúp bạn nhìn thấy cả mặt tím của lá. Một chiếc chậu sáng màu tạo đường viền rõ bên dưới các cuống mảnh. Đặt cách quạt và mép rèm, tránh nơi tay áo thường xuyên chạm qua.</p> <h3>Chăm cây trồng đất</h3> <ul><li>Để lớp đất mặt se lại rồi kiểm tra bên dưới. Nếu còn ẩm, hãy chờ thêm trước khi tưới.</li> <li>Dùng đất trồng tơi, có thành phần tạo khe thoáng cho rễ. Sau khi tưới đều quanh gốc, để nước thoát hết qua đáy và đổ bỏ nước trong đĩa lót.</li></ul> <h3>Chăm mẫu thủy sinh</h3> <p>Nếu dùng bình thủy sinh, giữ phần củ phía trên mực nước và quan sát rễ khi thay nước. Lá khép vào tối là cử động thường gặp, nên kiểm tra lại vào sáng hôm sau trước khi tăng tưới.</p>",
-      "image": "shop/images/product/c8dd925e-6096-4273-9fe7-eb53675bc56e.jpg",
+      "image": "shop/images/product/cay-buom-dem/cay-buom-dem-beb7e2899f-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 7,
@@ -1341,7 +1392,8 @@
       "planting_methods": [
         1,
         2
-      ]
+      ],
+      "image_alt": "Bướm Đêm lá tím hình tam giác mọc thành bụi trong chậu trắng"
     }
   },
   {
@@ -1353,7 +1405,7 @@
       "price_sale": null,
       "summary": "Cây Lan Tỏi có dây leo và chùm hoa tím chuyển sắc nhạt dần. Hợp với giàn cổng, hàng rào thoáng hoặc mảng sân đón nắng.",
       "content": "<h3>Một chùm hoa nhiều sắc độ</h3> <p>Trên cùng một nhánh có thể thấy bông tím đậm mới nở bên cạnh những bông đã nhạt màu. Tên Lan Tỏi gợi mùi đặc trưng khi lá bị vò. Chọn cây có nhiều nhánh khỏe để dễ phân đều trên khung thay vì chỉ nhìn số bông đang mở.</p> <h3>Hướng dây lên giàn</h3> <p>Đặt gốc ở nơi có nắng và đất thoát nước, dành khoảng trống hai bên cổng để kiểm tra cành. Dẫn mỗi ngọn lên một thanh đỡ rồi hướng dần theo chiều ngang. Tránh để các dây non quấn vào bản lề hoặc chạy qua phần cổng cần mở.</p> <h3>Cách chăm cây Lan Tỏi</h3> <ul><li>Kiểm tra đất ở vài điểm quanh gốc. Khi lớp trên bắt đầu khô, tưới chậm thành nhiều lượt để làm ẩm đều bầu rễ.</li> <li>Dùng chậu vững, đủ rộng và thoát nước tốt. Sau mưa, kiểm tra đáy chậu và tránh để nước đọng lâu quanh gốc.</li></ul> <p>Sau đợt hoa, gỡ những nhánh đan chéo và rút ngắn phần vươn quá xa. Nhìn từ cả trong lẫn ngoài cổng để giữ lại những cành đang lấp khoảng trống trên giàn. Đánh dấu vị trí các thanh có thể buộc thêm dây cho những nhánh mới ở vụ sau.</p>",
-      "image": "shop/images/product/f085c36d-322a-46b7-a495-9a1ba8b5faf7.jpg",
+      "image": "shop/images/product/cay-lan-toi/cay-lan-toi-f9a2f4bea9-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 8,
@@ -1363,7 +1415,8 @@
       "price_real": "130000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa dây Lan Tỏi mang chùm hoa tím trên giàn tre nhỏ trong chậu đất nung"
     }
   },
   {
@@ -1375,7 +1428,7 @@
       "price_sale": null,
       "summary": "Cây Hoa Bách Nhật có cụm hoa tròn màu tím hồng trên cành mảnh, thích hợp trồng thành nhóm ở khoảng sân nhiều nắng.",
       "content": "<h3>Những chấm màu phía trên tán</h3> <p>Từng cụm hoa nhỏ có dáng tròn như chiếc cúc áo ở đầu cành. Khi có gió nhẹ, những cành dài chuyển động trên nền lá, tạo cảm giác thoáng cho bồn cây. Chọn bụi có nhiều nhánh tỏa đều và còn các nụ nhỏ ở bên trong.</p> <h3>Tạo chiều sâu cho khoảng sân</h3> <p>Đặt Bách Nhật ở phía trước nền lá xanh đậm để từng đầu hoa hiện rõ. Nếu bồn sát lối đi, lùi phần gốc vào trong để những cành ngoài không vướng người qua lại. Chọn vị trí có nắng trực tiếp và không bị đọng nước.</p> <h3>Cách chăm cây Hoa Bách Nhật</h3> <ul><li>Kiểm tra đất vào đầu ngày, tưới quanh gốc khi lớp mặt bắt đầu khô. Chú ý các chậu sát nền gạch vì chúng có thể mất nước nhanh.</li> <li>Dùng đất tơi, thoát nước tốt. Sau mưa, kiểm tra các lỗ dưới chậu và dọn lá rụng che kín mặt bầu.</li></ul> <p>Khi cắt vài cành để cắm lọ, chọn cành có hoa đã mở và cắt ngay trên một cặp lá. Để lại các nhánh ngắn mang nụ cho đợt hoa tiếp theo. Bạn có thể giữ riêng một cụm sát bậc cửa để ngắm khi các nhóm khác đang ra chồi.</p>",
-      "image": "shop/images/product/7cd1e14c-5713-4733-917c-eab37f252ed4.jpg",
+      "image": "shop/images/product/cay-hoa-bach-nhat/cay-hoa-bach-nhat-75cc419bf4-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 8,
@@ -1385,7 +1438,8 @@
       "price_real": "29000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Hoa Bách Nhật có cụm hoa tròn tím hồng ở đầu cành"
     }
   },
   {
@@ -1397,7 +1451,7 @@
       "price_sale": null,
       "summary": "Cây Khế Chua có lá kép nhỏ và quả chia múi dọc đặc trưng. Thích hợp với khoảng sân có nắng, đủ chỗ cho cành ngang và bầu rễ.",
       "content": "<h3>Ngắm dáng cành mang quả</h3> <p>Từng lá gồm nhiều lá chét xếp trên một trục mảnh. Quả có các cạnh nổi rõ, khi nhìn từ đầu quả sẽ thấy hình ngôi sao quen thuộc. Ảnh minh họa cho thấy cây đang mang quả, nên hỏi thêm tuổi và tình trạng hiện tại của cây trước khi chọn.</p> <h3>Dự tính khoảng tán khi trưởng thành</h3> <p>Chọn nơi đón nắng và có đủ chỗ để đi vòng quanh kiểm tra cành. Nếu trồng trong chậu, tính cả chiều rộng miệng chậu và đường vận chuyển từ cổng vào sân. Lùi cây khỏi vị trí đỗ xe hoặc lối đi ngay dưới quả.</p> <h3>Cách chăm cây Khế Chua</h3> <ul><li>Kiểm tra đất ở vài điểm quanh gốc. Khi lớp trên bắt đầu khô, tưới chậm thành nhiều lượt để làm ẩm đều bầu rễ.</li> <li>Dùng chậu vững, đủ rộng và thoát nước tốt. Sau mưa, kiểm tra đáy chậu và tránh để nước đọng lâu quanh gốc.</li></ul> <p>Khi cây đang mang quả, giữ độ ẩm trong bầu ổn định và tránh đổi chậu chỉ để trang trí. Đợi cây qua giai đoạn này rồi xem lại rễ và khả năng thoát nước trước khi quyết định thay.</p>",
-      "image": "shop/images/product/9549a24e-c5d7-41ad-ba0c-f897713c8c91.jpg",
+      "image": "shop/images/product/cay-khe-chua/cay-khe-chua-098c966709-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 1,
@@ -1407,7 +1461,8 @@
       "price_real": "450000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Khế Chua trồng chậu với quả xanh vàng chia múi dọc"
     }
   },
   {
@@ -1419,7 +1474,7 @@
       "price_sale": "250000",
       "summary": "Cây Đào Tiên có thân nổi rõ, tán lá xanh và quả tròn đặc trưng khi cây trưởng thành. Phù hợp với sân vườn có khoảng trống rộng.",
       "content": "<h3>Chọn cây làm điểm nhìn trong sân</h3> <p>Đường thân và các cành chính tạo nên dáng của Đào Tiên ngay cả khi cây chưa có quả. Trên cây trưởng thành, quả có thể xuất hiện sát thân hoặc cành lớn. Khi chọn mẫu, hãy nhìn từ phía lối vào để tìm góc thấy rõ thân và tán.</p> <h3>Đặt cách khu vực thường ngồi</h3> <p>Dành khoảng sân có nắng, đất thoát nước và chỗ cho tán phát triển. Tránh đặt ghế hoặc lối đi ngay dưới vị trí quả có thể rơi. Với cây trồng chậu, hỏi kích thước bầu và lối vận chuyển trước khi chọn vị trí cố định.</p> <h3>Cách chăm cây Đào Tiên</h3> <ul><li>Kiểm tra đất ở vài điểm quanh gốc. Khi lớp trên bắt đầu khô, tưới chậm thành nhiều lượt để làm ẩm đều bầu rễ.</li> <li>Dùng chậu vững, đủ rộng và thoát nước tốt. Sau mưa, kiểm tra đáy chậu và tránh để nước đọng lâu quanh gốc.</li></ul> <p>Nếu muốn giữ dáng thân lộ rõ, quan sát các chồi thấp rồi tỉa chọn lọc từng nhánh nhỏ. Hỏi cửa hàng về mức độ trưởng thành của cây thay vì dự đoán thời điểm có quả qua chiều cao.</p>",
-      "image": "shop/images/product/5e0e5552-755c-4fc5-8956-0d44b58c5601.jpg",
+      "image": "shop/images/product/cay-dao-tien/cay-dao-tien-ab3247f836-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 2,
@@ -1429,7 +1484,8 @@
       "price_real": "250000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Đào Tiên có thân uốn nhẹ và tán xanh trên các nhánh ngang"
     }
   },
   {
@@ -1441,7 +1497,7 @@
       "price_sale": null,
       "summary": "Cây Chanh Ngón Tay có cành mảnh, lá nhỏ và quả thuôn dài khi trưởng thành. Cần nơi nhiều nắng, thoáng và đủ chỗ chăm quanh tán.",
       "content": "<h3>Chọn dáng phù hợp với chỗ trồng</h3> <p>Cành nhỏ phân nhánh dày tạo thành bộ tán khá rộng so với thân chính. Trước khi chọn, xem độ xòe của hai cành xa nhau nhất và hỏi cây đang ở giai đoạn nào. Tên gọi ngón tay gợi hình dạng dài, hẹp của quả.</p> <h3>Một góc sân dành riêng cho cây</h3> <p>Ưu tiên nơi có nhiều nắng và tránh gió mạnh. Cành có thể mang gai, vì thế hãy đặt lùi khỏi lối đi và chừa khoảng để xoay người khi chăm. Nếu dự định trồng trên sân thượng, kiểm tra trước chỗ thoát nước và không gian cho chậu lớn.</p> <h3>Cách chăm cây Chanh Ngón Tay</h3> <ul><li>Kiểm tra đất ở vài điểm quanh gốc. Khi lớp trên bắt đầu khô, tưới chậm thành nhiều lượt để làm ẩm đều bầu rễ.</li> <li>Dùng chậu vững, đủ rộng và thoát nước tốt. Sau mưa, kiểm tra đáy chậu và tránh để nước đọng lâu quanh gốc.</li></ul> <p>Khi quan sát chồi non, lật nhẹ vài lá để kiểm tra mặt dưới. Ghi nhận đợt ra lá và tình trạng ẩm của bầu trước khi điều chỉnh cách tưới hoặc chuyển cây sang vị trí khác.</p>",
-      "image": "shop/images/product/95be7433-4205-4e6a-a904-28aee61ca09d.jpg",
+      "image": "shop/images/product/cay-chanh-ngon-tay/cay-chanh-ngon-tay-81d48f381b-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 3,
@@ -1451,7 +1507,8 @@
       "price_real": "3500000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa cây Chanh Ngón Tay có lá nhỏ và quả xanh thuôn dài trên cành"
     }
   },
   {
@@ -1463,7 +1520,7 @@
       "price_sale": null,
       "summary": "Cây Siro - Kim Quýt có tán lá nhỏ và cành phân nhánh, phù hợp với chậu sân vườn đón nắng hoặc góc xanh có chỗ cho tán phát triển.",
       "content": "<h3>Chọn theo cây thực tế</h3> <p>Bộ tán gồm nhiều nhánh nhỏ, có thể tạo thành một khối xanh khá dày khi nhìn từ phía trước. Tên gọi tại các vườn có thể khác nhau. Nếu chọn cây vì đặc điểm của quả, hãy hỏi ảnh lá, thân và quả của đúng giống đang được bán.</p> <h3>Chừa chỗ quanh chậu</h3> <p>Đặt cây ở góc sân sáng, có nắng và đường thoát nước thuận tiện. Giữ một khoảng lùi với mép lối đi để các đầu cành mới không vướng người qua lại. Chọn chậu có đế rộng để giữ ổn định khi tán phát triển lệch về hướng sáng.</p> <h3>Cách chăm cây Siro - Kim Quýt</h3> <ul><li>Kiểm tra đất ở vài điểm quanh gốc. Khi lớp trên bắt đầu khô, tưới chậm thành nhiều lượt để làm ẩm đều bầu rễ.</li> <li>Dùng chậu vững, đủ rộng và thoát nước tốt. Sau mưa, kiểm tra đáy chậu và tránh để nước đọng lâu quanh gốc.</li></ul> <p>Khi chăm tán, tách nhẹ các nhánh để nhìn rõ cành mọc vào trong và phần lá bị che. Tỉa cành khô trước, giữ lại cành khỏe và quan sát đợt chồi tiếp theo trước khi chỉnh dáng thêm.</p>",
-      "image": "shop/images/product/89ab60d1-91bc-4b5b-8c48-724697d5d80c.jpg",
+      "image": "shop/images/product/cay-siro-kim-quyt/cay-siro-kim-quyt-d6d0e4b970-illustration-original.jpg",
       "total_sold": 0,
       "special": true,
       "ordering": 4,
@@ -1473,7 +1530,8 @@
       "price_real": "100000",
       "planting_methods": [
         1
-      ]
+      ],
+      "image_alt": "Minh họa bụi Siro - Kim Quýt cành mảnh tỏa đều, lá xanh nhỏ trong chậu đất nung"
     }
   },
   {
@@ -1487,14 +1545,15 @@
       "special": false,
       "publish_date": "2026-01-01T02:00:00Z",
       "content": "<p>Khi xem sen đá trong đợt giảm giá, hãy so cả kích thước cây, loại chậu và tình trạng bầu rễ. Hai mức giá chỉ dễ so khi bạn biết mình sẽ nhận gì.</p> <h2>Đo chỗ đặt trước khi xem giá</h2> <p>Lấy một tờ giấy đặt lên bệ cửa sổ và đánh dấu phần mặt phẳng không bị cánh cửa quét qua. Đo chiều sâu ở đoạn hẹp nhất. Nếu bạn muốn bày nhiều chậu, thử đặt vài chiếc cốc lên giấy và chừa khe đủ rộng để nhấc từng chiếc ra.</p> <p>Ghi lại giờ có nắng và khả năng che mưa. Một khay nhiều cây sẽ khó chăm nếu bạn chỉ có một khoảng sáng nhỏ và phải xếp chồng tán lên nhau.</p> <h2>So những chậu cùng quy cách</h2> <p>Một bên có thể báo đường kính miệng chậu, bên kia báo đường kính tán. Hãy hỏi cả hai số đo. Xem giá đã gồm chậu trang trí, đất trồng và đĩa lót chưa. Nếu cần thay chậu ngay khi nhận, cộng cả khoản đó vào số tiền dự kiến.</p> <p>Khi mua theo nhóm, chia tổng tiền phải trả sau các khoản phí cho số chậu bạn thực sự muốn giữ. Nếu phần lớn các cây trong nhóm không có nơi đặt phù hợp, mua ít cây lẻ có thể dễ chăm hơn.</p> <h2>Chọn dáng trước, chọn màu sau</h2> <p>Sen Đá Rubi có đầu lá gọn, còn Sen Bánh Bao Viền Hồng tạo dáng tròn khi nhìn ngang. Cả hai đáng xem nếu bạn thích một cụm lá ôm sát tâm. Với Sen Đá Bắp Cải Xanh, nhớ tính cả vành lá xòe ra ngoài chậu. Sen Đá Bông Hồng Xanh hợp khi bạn muốn thấy rõ từng vòng lá.</p> <p>Xin ảnh chụp trên xuống và ảnh ngang dưới ánh sáng tự nhiên. Nhìn xem tâm còn nguyên, lá dưới có mảng mềm bất thường hay bầu đang nghiêng khỏi chậu. Một chút khác biệt về sắc lá giữa hai ảnh có thể do ánh sáng lúc chụp.</p> <h2>Trước khi xác nhận đơn</h2> <ul> <li>Kiểm tra đúng mẫu cây, số lượng và mức giá ở giỏ hàng.</li> <li>Nếu có ưu đãi, đọc thời gian áp dụng, điều kiện về số lượng và sản phẩm được chọn.</li> <li>Hỏi cách đóng gói để tránh chèn ép lá khi vận chuyển.</li> </ul> <p>Khi nhận cây, mở gói và kiểm tra độ ẩm trước khi tưới. Để từng chậu ở nơi sáng dịu rồi cho cây quen dần với nắng ở vị trí mới.</p>",
-      "image": "news/images/guides/cay-sen-da-rubi.jpg",
+      "image": "news/images/article/cach-chon-sen-da-trong-dot-giam-gia/cach-chon-sen-da-trong-dot-giam-gia-c9c6c226ed-original.jpg",
       "category": 10,
       "products": [
         46,
         47,
         48,
         50
-      ]
+      ],
+      "image_alt": "Khách so hai chậu sen đá lá viền hồng và lá lượn sóng ở vườn cây"
     }
   },
   {
@@ -1508,13 +1567,14 @@
       "special": false,
       "publish_date": "2026-01-02T02:00:00Z",
       "content": "<p>Quà khai trương nên vừa quầy, hợp ánh sáng và dễ chăm sau ngày mở cửa. Chọn giữa Phát Lộc Thuyền, Vạn Lộc và Thịnh Vượng theo lời chúc.</p> <h2>Hỏi ba điều trước khi đặt quà</h2> <p>Một chậu cây có thể được bày giữa bàn đón khách trong buổi lễ rồi chuyển sang quầy thu ngân vào hôm sau. Hãy hỏi người quen ở cửa hàng xem cây sẽ ở đâu lâu dài. Ảnh chụp quầy lúc đang hoạt động giúp bạn hình dung chỗ còn trống thực sự.</p> <ul> <li>Từ mặt quầy tới kệ phía trên còn bao nhiêu khoảng cao?</li> <li>Cửa kính có nắng chiếu thẳng vào buổi chiều hay luôn có rèm che?</li> <li>Ai có thể lấy chậu đi tưới hoặc thay nước khi quán đông?</li> </ul> <p>Nếu chưa rõ kích thước, chọn dáng gọn và gửi kèm đĩa lót để chủ tiệm có thể di chuyển dễ dàng.</p> <h2>Phát Lộc Thuyền cho lời chúc thuận buồm</h2> <p>Các thân xếp theo chiều ngang như một con thuyền nhỏ. Mẫu này đẹp khi đặt mặt dài hướng về phía khách bước vào. Hãy dành chỗ cho hai đầu thuyền và kiểm tra xem người đứng sau quầy còn đưa tay chuyển hàng thuận tiện không.</p> <p>Một lời chúc có thể viết là “Chúc chuyến đi mới của cả nhóm gặp gió thuận và thêm nhiều bạn đồng hành”. Đặt thiệp bên cạnh để không che hình dáng của cụm thân.</p> <h2>Vạn Lộc hay Thịnh Vượng cho quầy nhỏ?</h2> <p>Vạn Lộc có mảng lá hồng rõ, dễ tạo điểm nhấn nếu quầy màu gỗ sáng và gần cửa sổ có rèm. Tên cây gợi lời chúc công việc đủ đầy, khách quen ngày một đông.</p> <p>Thịnh Vượng có những đốm màu đan xen trên từng lá. Nếu người nhận thích bình thủy sinh, hãy hỏi xem có chỗ thay nước gần quầy không. Có thể tặng kèm lời chúc cho tiệm ngày một vững vàng và giữ được niềm vui của ngày đầu mở cửa.</p> <h2>Thống nhất thời điểm giao</h2> <p>Hỏi trước giờ nhận thuận tiện, tên người nhận và cách liên lạc khi tới cửa. Xác nhận hình dáng chậu, nội dung thiệp và chi phí gói quà trước khi đặt. Tránh hẹn đúng lúc cắt băng hoặc đón đoàn khách đầu tiên.</p> <p>Sau buổi lễ, nhắc người nhận tháo giấy kín quanh đáy và đưa cây về vị trí có ánh sáng phù hợp với từng loại.</p>",
-      "image": "news/images/guides/cay-phat-loc-thuyen.jpg",
+      "image": "news/images/article/chon-cay-mung-khai-truong-theo-loi-chuc/chon-cay-mung-khai-truong-theo-loi-chuc-ba1c544c7a-original.jpg",
       "category": 8,
       "products": [
         26,
         37,
         22
-      ]
+      ],
+      "image_alt": "Phát Lộc Thuyền thắt nơ đỏ cạnh chậu Vạn Lộc trên quầy khai trương"
     }
   },
   {
@@ -1528,14 +1588,15 @@
       "special": false,
       "publish_date": "2026-01-03T02:00:00Z",
       "content": "<p>Trước khi trồng cây ăn quả trên ban công, hãy ghi giờ nắng, đo chỗ đặt chậu và tính đường thoát nước. Sau đó mới chọn giống cây.</p> <h2>Theo vệt nắng trong một ngày</h2> <p>Chọn đúng điểm định đặt cây, thay vì nhìn độ sáng chung của cả căn hộ. Đánh dấu lúc nắng bắt đầu chạm vào vị trí đó và lúc bóng tòa nhà đối diện che mất. Ghi thêm khoảng thời gian nắng chỉ chiếu vào lan can hoặc phần trên của tán.</p> <p>Một góc rất sáng nhưng chỉ có nắng trực tiếp trong thời gian ngắn sẽ khác với sân thượng thoáng. Khi hỏi người bán về giống cây, đưa cả khoảng giờ thực tế và ảnh chụp vào buổi trưa. Nếu nắng quá ít cho giống bạn thích, cân nhắc vị trí khác trước khi mua.</p> <h2>Tính cả chậu, nước và đường đi</h2> <p>Chậu lớn sau khi tưới có thể nặng hơn nhiều so với lúc còn trống. Hỏi ban quản lý hoặc đơn vị phụ trách công trình về vị trí và tải trọng cho phép trước khi đưa chậu lớn lên cao. Giữ cây phía trong lan can, tránh kê chênh trên bờ tường.</p> <p>Đặt một chiếc thùng rỗng có bề ngang gần bằng chậu dự kiến xuống sàn. Thử mở cửa, đi tới phễu thoát và đưa bình tưới vòng quanh thùng. Nếu phải nhấc thùng mỗi lần vệ sinh, bạn sẽ cần một cách bố trí khác.</p> <h2>Ba câu hỏi khi xem cây</h2> <h3>Tán sẽ vươn về đâu?</h3> <p>Với Khế Chua, hãy hỏi chiều dài cành ngang và khả năng giữ tán trong diện tích đang có. Với Chanh Ngón Tay, tính khoảng lùi cho những nhánh có gai, đặc biệt ở đoạn thường đi qua để phơi đồ.</p> <h3>Đây là cây giống nào?</h3> <p>Tên thương mại có thể khác nhau giữa các vườn. Với cây ghi Siro - Kim Quýt, nên hỏi rõ nguồn giống, hình dạng lá và ảnh quả của cây mẹ nếu bạn quan tâm đặc biệt đến loại quả.</p> <h3>Cây đang ở giai đoạn nào?</h3> <p>Xác nhận cây đang ra chồi, có nụ hay đã từng mang quả. Ảnh chụp một đợt quả trước chỉ giúp hình dung dáng cây. Khả năng ra quả còn tùy giống và điều kiện trồng.</p> <h2>Thử đường nước trước khi chuyển cây</h2> <p>Tưới thử một chậu nhỏ tại vị trí đã chọn. Quan sát nước có chảy ra ngoài ban công, đọng dưới chân chậu hay vướng rác ở lỗ thoát. Xử lý những điểm ấy trước khi mang bầu cây lớn về.</p>",
-      "image": "news/images/guides/cay-chanh-ngon-tay.jpg",
+      "image": "news/images/article/truoc-khi-trong-cay-an-qua-tren-ban-cong/truoc-khi-trong-cay-an-qua-tren-ban-cong-4353ed4f0a-original.jpg",
       "category": 6,
       "products": [
         78,
         76,
         79
       ],
-      "seo_title": "Trồng cây ăn quả trên ban công – Những điều cần chuẩn bị"
+      "seo_title": "Trồng cây ăn quả trên ban công – Những điều cần chuẩn bị",
+      "image_alt": "Cây chanh trồng chậu đất nung trong góc ban công nhiều nắng"
     }
   },
   {
@@ -1549,14 +1610,15 @@
       "special": false,
       "publish_date": "2026-01-04T02:00:00Z",
       "content": "<p>Một góc treo đẹp cần đủ sáng cho cây, đủ khoảng trống cho dây rủ và vừa tầm để tưới. Hãy bắt đầu bằng cách kéo thử rèm cửa.</p> <h2>Đo khoảng trống khi cửa đang mở</h2> <p>Kéo rèm sang cả hai bên rồi mở cửa theo cách bạn vẫn làm mỗi sáng. Dùng một đoạn dây mềm để hình dung chiều dài từ đáy chậu xuống ngọn thấp nhất. Thử đứng ở bàn gần đó và nhìn xem đoạn dây có cắt ngang tầm mắt hay chạm vào tay nắm.</p> <p>Tính cả chiều cao của móc, dây treo và thân chậu. Một chậu vừa với khoảng trống khi mới mua có thể chạm vào lưng ghế sau vài đợt ra lá. Hãy dành sẵn một phía để hướng những dây dài.</p> <h2>Chọn cây theo nắng thực tế</h2> <ul> <li>Cửa sổ sáng dịu, có khoảng trống rộng bên dưới phù hợp với Cỏ Lan Chi. Lá cong tỏa ra nhiều phía và cây con có thể buông thành chuỗi.</li> <li>Nếu thích khung tròn, thử dẫn Lan Cẩm Cù Hoa Vàng trên vòng đỡ ở nơi nhiều sáng gián tiếp. Chừa chỗ cho dây mới mọc qua vòng.</li> <li>Thường Xuân hợp với góc sáng mát. Giữ dây trên khung riêng nếu bạn muốn bảo vệ mặt tường phía sau.</li> <li>Nơi có nắng và thoáng gió có thể dành cho Triệu Chuông. Đặt sao cho hoa nhìn thấy từ trong nhà và tránh điểm mưa xối.</li> </ul> <h2>Thử thao tác tưới trước khi treo</h2> <p>Chỉ dùng điểm treo đã được xác nhận phù hợp với trọng lượng của cả cây và chậu sau khi tưới. Nếu chưa có điểm neo phù hợp, một kệ vững ở phía trong cửa sổ vẫn cho phép bạn bố trí cây rủ.</p> <p>Thử nhấc một chậu trống xuống, đưa đến bồn rửa rồi đặt lại. Nếu cần vươn quá xa hoặc phải nghiêng chậu qua thiết bị điện, chọn chỗ khác. Với chậu có đĩa liền, kiểm tra cả cách đổ nước dư.</p> <h2>Chỉnh dây theo hướng sinh hoạt</h2> <p>Hằng tuần, mở hết rèm và nhìn từng ngọn. Dẫn những dây bắt đầu vướng sang phía còn trống, giữ kẹp đủ lỏng để thân không bị ép. Khi tưới, kiểm tra mặt đất dưới tán thay vì chỉ quan sát lá từ bên dưới. Một vị trí dễ chạm tới sẽ giúp việc này trở thành thói quen. Thử hạ chậu xuống một lần nữa sau khi dây đã dài để chọn hướng gỡ thuận tay.</p>",
-      "image": "news/images/guides/cay-thuong-xuan.jpg",
+      "image": "news/images/article/tao-mot-goc-xanh-voi-chau-treo-ben-cua-so/tao-mot-goc-xanh-voi-chau-treo-ben-cua-so-1690d7e1d3-original.jpg",
       "category": 9,
       "products": [
         68,
         67,
         72,
         32
-      ]
+      ],
+      "image_alt": "Chậu Cỏ Lan Chi và Thường Xuân treo bên khung cửa có rèm mỏng"
     }
   },
   {
@@ -1570,12 +1632,13 @@
       "special": false,
       "publish_date": "2026-01-05T02:00:00Z",
       "content": "<p>Khi dây Trầu Bà Vàng dài ra, hãy nhìn khoảng cách giữa các lá mới trước khi cắt. Bạn có thể để dây rủ, dẫn lên giá hoặc tỉa gọn.</p> <h2>Dây đang lớn hay đang tìm sáng?</h2> <p>Đặt đoạn ngọn cạnh một đoạn thân cũ nằm gần gốc. Quan sát ba chiếc lá mới đã mở hết. Nếu chúng có kích thước tương đương lá cũ và các đốt vẫn gần nhau, có thể cây chỉ đang phát triển theo chiều dài tự nhiên.</p> <p>Nếu khoảng thân trống ngày càng dài trong khi lá nhỏ dần và tất cả ngọn đều hướng về cửa, hãy xem lại vị trí. Một chiếc kệ trông sáng từ ngoài phòng vẫn có thể rất tối ở tầng sát dưới mặt bàn.</p> <h2>Đưa phần gốc ra nơi sáng hơn</h2> <p>Nhiều người để phần dây rủ trước cửa sổ nhưng lại giấu bình ở sâu trong hộc. Thử kéo cả bình ra mép kệ có ánh sáng dịu, bảo đảm đáy nằm trọn trên mặt phẳng. Tách những dây đang chồng lên nhau để lá gần gốc cũng nhận sáng.</p> <p>Quan sát phần thân mọc thêm sau khi đổi chỗ. Khoảng cách giữa các đốt cũ sẽ không tự ngắn lại. Nếu thích dáng đầy từ miệng bình, bạn có thể rút ngắn một dây trước rồi chờ xem chồi bên phát triển thế nào.</p> <h2>Tìm đúng điểm cắt</h2> <ul> <li>Lần từ ngọn về gốc để tìm đốt, tức điểm một chiếc lá nối với thân. Ở đó có thể có một mấu rễ nhỏ.</li> <li>Chọn đốt khỏe nằm ngay dưới chiều dài bạn muốn giữ. Dùng kéo sạch cắt phần dây phía trên đốt này.</li> <li>Nếu muốn giâm đoạn vừa cắt, giữ lại ít nhất một đốt trên đoạn giâm. Cho đốt tiếp xúc với nước sạch và để lá ở phía trên.</li> </ul> <p>Một chiếc lá rời chỉ có cuống sẽ thiếu phần đốt cần thiết để phát triển thành dây mới. Kiểm tra lại đoạn thân trước khi bỏ phần cắt thừa.</p> <h2>Chọn hướng cho dây sau khi tỉa</h2> <p>Với bình thủy sinh trên bàn, bạn có thể dẫn một dây về phía sau kệ rồi cho rủ xuống cạnh trống. Dùng kẹp rộng, chừa chỗ cho thân lớn lên. Nếu đặt cạnh cửa, thử kéo rèm hết hành trình để chắc rằng ngọn không bị cuốn vào.</p> <p>Mỗi lần thay nước, kiểm tra luôn các điểm cố định dây và gỡ lá già rơi vào bình. Lần tỉa kế tiếp hãy dựa vào khoảng trống thực sự còn lại trên kệ.</p>",
-      "image": "news/images/guides/cay-trau-ba-vang.jpg",
+      "image": "news/images/article/cham-day-trau-ba-vang-khi-canh-vuon-dai/cham-day-trau-ba-vang-khi-canh-vuon-dai-38cf77c495-original.jpg",
       "category": 7,
       "products": [
         33
       ],
-      "seo_title": "Cách tỉa và dẫn dây Trầu Bà Vàng khi cành vươn dài"
+      "seo_title": "Cách tỉa và dẫn dây Trầu Bà Vàng khi cành vươn dài",
+      "image_alt": "Bàn tay đặt kẹp dẫn dây Trầu Bà Vàng dọc theo cạnh kệ gỗ"
     }
   },
   {
@@ -1589,7 +1652,7 @@
       "special": false,
       "publish_date": "2026-01-06T02:00:00Z",
       "content": "<p>Chuẩn bị quà cây cho ngày hội văn phòng dễ hơn khi chốt trước kích thước hộp, cách mang về và nơi người nhận có thể đặt cây.</p> <h2>Bắt đầu từ hành trình của món quà</h2> <p>Hãy thử hình dung một người nhận quà ngay sau giờ làm. Họ còn cầm túi máy tính, phải xuống thang máy và có thể đi xe khá xa. Một chậu nhỏ có đáy chắc, hộp đứng vững và quai dễ cầm sẽ thuận tiện hơn một chậu có nhiều phụ kiện rời.</p> <p>Lập danh sách số người đã xác nhận tham dự, số quà dự phòng và những phần cần gửi riêng. Hỏi người phụ trách địa điểm về chỗ nhận hàng và khoảng thời gian có thể bày quà trước lúc đón khách.</p> <h2>Chọn một nhóm cây có nhu cầu ánh sáng phù hợp</h2> <p>Nếu người nhận có bệ cửa sổ sáng ở nhà, bạn có thể chuẩn bị vài kiểu cây nhỏ để họ tự chọn. Xương Rồng Asterias có dáng tròn dẹt, còn Xương Rồng Mủ Đục có các cạnh nổi rõ. Hãy hỏi mẫu thực tế và chọn hộp có khoảng hở quanh thân.</p> <p>Sen Thạch Bích hợp với người thích ngắm cành phân nhánh. Sen Sỏi Trắng có lá tròn phủ phấn, cần cố định chậu để lá không cọ vào nắp. Sen Đá Bông Hồng Đen có sắc lá thay đổi nên hãy so kích thước và tình trạng cây trước khi yêu cầu cả lô đồng màu.</p> <p>Nếu nhiều người chỉ có bàn sâu trong phòng, hãy hỏi thêm lựa chọn cây lá phù hợp với nguồn sáng của họ hoặc gợi ý mang chậu về nhà.</p> <h2>Tính ngân sách trên mỗi phần hoàn chỉnh</h2> <p>Ghi riêng giá cây, chậu, hộp, thiệp và phí vận chuyển. Hỏi rõ số lượng tối thiểu nếu có chính sách theo lô. Trước khi chốt, đề nghị xem một phần quà đã đóng gói và xác nhận phương án thay thế khi một mẫu không đủ số lượng.</p> <p>Dùng chính phần mẫu để thử mở nắp và lấy cây ra. Người nhận cần cầm được vào thành chậu mà không phải kéo thân cây.</p> <h2>Sắp bàn trao quà</h2> <p>Xếp cây theo từng kiểu dáng, đặt ảnh hoặc thẻ tên ở đầu hàng và chừa lối để khách nhấc hộp. Trên thiệp, ghi vị trí đón sáng và cách kiểm tra đất trước khi tưới. Nếu phải giữ quà qua đêm, mở hộp cho cây thông thoáng và kiểm tra lại trước khi bàn giao.</p>",
-      "image": "news/images/guides/cay-xuong-rong-asterias.jpg",
+      "image": "news/images/article/goi-y-qua-tang-nho-cho-ngay-hoi-van-phong/goi-y-qua-tang-nho-cho-ngay-hoi-van-phong-41791d8705-original.jpg",
       "category": 10,
       "products": [
         39,
@@ -1597,7 +1660,8 @@
         49,
         38,
         43
-      ]
+      ],
+      "image_alt": "Những chậu sen đá và xương rồng gói trong hộp giấy nâu thắt nơ xanh"
     }
   },
   {
@@ -1611,7 +1675,7 @@
       "special": false,
       "publish_date": "2026-01-07T02:00:00Z",
       "content": "<p>Bạn có thể dùng màu gợi nhắc ngũ hành để chọn chậu và phối lá. Hãy bắt đầu bằng những cây sống được ở góc định bày.</p> <h2>Từ một màu yêu thích đến một góc cây</h2> <p>Trong cách phối màu ngũ hành quen thuộc, xanh lá thường gợi Mộc, đỏ hoặc hồng gợi Hỏa, vàng nâu gợi Thổ, trắng bạc gợi Kim và đen hoặc xanh sẫm gợi Thủy. Các cách diễn giải có thể khác nhau giữa từng gia đình.</p> <p>Hãy dùng những liên tưởng ấy như một gợi ý thẩm mỹ. Nếu thích một sắc màu khó tìm trên lá, bạn có thể đưa màu đó vào chậu, đĩa lót hay tấm thiệp. Như vậy vẫn chọn được cây phù hợp với ánh sáng của căn phòng.</p> <h2>Thử ba cách phối trên chính chiếc bàn của bạn</h2> <h3>Xanh và hồng cho góc có ánh sáng dịu</h3> <p>Đuôi Công Hồng có mảng màu khá lớn ở giữa lá. Đặt cạnh chậu trơn màu xanh sẫm hoặc nền gỗ nhạt để mắt dễ nhận ra hình dạng từng phiến. Nếu bàn đã có nhiều vật màu đỏ, chỉ cần một bụi nhỏ làm điểm nhấn.</p> <h3>Trắng bạc trên nền gỗ</h3> <p>Ngọc Ngân có các mảng sáng khá rộng, trong khi Ngân Hậu tạo những vệt dài theo chiều lá. Hãy đặt thử một tờ giấy trắng và một mảnh bìa nâu sau chậu. Chọn nền làm đường viền lá hiện rõ hơn khi nhìn từ chỗ bạn thường ngồi.</p> <h3>Lặp đường nét thay vì lặp màu</h3> <p>Gân sáng của Bạch Mã Hoàng Tử tạo các đường chéo rõ. Đặt cách đó một khoảng là những vân cong mềm của Đuôi Công Xanh. Giữ hai chậu cùng tông để mắt nhận ra sự khác nhau của đường gân.</p> <h2>Kiểm tra lại khi ánh sáng thay đổi</h2> <p>Xem góc cây cả lúc bật đèn phòng và khi có ánh sáng ngoài trời. Đèn vàng có thể khiến phần bạc trông ấm hơn, trong khi ánh sáng bên cửa sổ làm lộ những vệt hồng nhỏ.</p> <p>Nếu một chậu bị che sáng bởi chậu kia, hãy tách chúng ra và dùng cùng màu đĩa lót để giữ sự liên kết. Khi tặng cây, bạn có thể kể lý do chọn màu gắn với người nhận. Một kỷ niệm riêng thường ý nghĩa hơn lời hứa rằng màu lá sẽ thay đổi vận may.</p>",
-      "image": "news/images/guides/cay-duoi-cong-hong.jpg",
+      "image": "news/images/article/phoi-mau-la-theo-so-thich-va-bieu-tuong-ngu-hanh/phoi-mau-la-theo-so-thich-va-bieu-tuong-ngu-hanh-2b19f40ec6-original.jpg",
       "category": 8,
       "products": [
         35,
@@ -1619,7 +1683,8 @@
         52,
         61,
         27
-      ]
+      ],
+      "image_alt": "Đuôi Công Hồng, Đuôi Công Xanh và Ngọc Ngân đặt cạnh nhau trên tủ gỗ"
     }
   },
   {
@@ -1633,7 +1698,7 @@
       "special": false,
       "publish_date": "2026-01-08T02:00:00Z",
       "content": "<p>Một chậu cây lớn cần chỗ cho cả tán lá, lối đi và người chăm. Dùng thước, băng giấy và một chiếc ghế để thử góc phòng trước khi mua.</p> <h2>Đánh dấu phần sàn thực sự dùng được</h2> <p>Dọn góc định đặt cây rồi mở hết cánh cửa, kéo rèm và thử đẩy ghế ra như lúc đứng dậy. Phần sàn còn trống sau những thao tác ấy mới là nơi có thể kê chậu lâu dài. Dùng băng giấy dễ bóc đánh dấu hai cạnh vuông góc của khoảng trống.</p> <p>Đo chiều rộng sát chân tường và chiều sâu tính từ mép đồ nội thất gần nhất. Nếu có nẹp chân tường hoặc ổ cắm nhô ra, trừ phần đó trước khi hỏi kích thước chậu. Nhớ tính cả đĩa hứng nước.</p> <h2>Đo thêm một lần ở ngang vai</h2> <p>Đặt một chiếc ghế vào giữa vùng đã đánh dấu. Nhờ một người đứng cạnh ghế, giơ hai tay mô phỏng chiều ngang của tán. Bạn thử đi từ cửa tới bàn và ngồi xuống. Nếu đầu lá tưởng tượng đã chạm vai, hãy chọn dáng khác.</p> <p>Cau Hawai có tàu lá cong nên cần chỗ ở hai bên. Bàng Singapore thường tạo mảng lá dọc thân, trong khi Trầu bà Lá Xẻ có thể đưa cuống dài về phía cửa sổ. Một chiếc chậu có đáy nhỏ vẫn có thể mang bộ tán rất rộng.</p> <h2>So chiều cao với đèn và rèm</h2> <p>Đo từ sàn đến vật thấp nhất phía trên chậu. Với Phát Tài Núi, hãy hỏi chiều cao đến ngọn cao nhất, tính cả đế. Với Đại Phú Gia, hỏi thêm chiều ngang của lá đang xòe về phía lối đi.</p> <p>Nếu góc phòng vừa đủ cho cây hiện tại, thử hình dung thêm một lá mới ở phía nhận sáng. Bạn còn kéo được rèm và với tới tay nắm cửa không?</p> <h2>Kiểm tra đường đưa cây vào nhà</h2> <ul> <li>Đo cửa thang máy, đoạn hành lang hẹp nhất và góc rẽ trước cửa phòng.</li> <li>Chụp góc đặt từ cửa và từ chỗ ngồi thường dùng. Ghi chú hướng cửa sổ trên ảnh.</li> <li>Xác định chỗ có thể tưới và cách lấy nước dư ra khỏi chậu trang trí.</li> </ul> <p>Khi gửi ảnh cho cửa hàng, đính kèm ba số đo của góc đặt và hỏi ảnh toàn cây cạnh một vật có kích thước quen thuộc. Bạn sẽ dễ so hai mẫu khác dáng hơn nhiều.</p>",
-      "image": "news/images/guides/cay-bang-singapore.jpg",
+      "image": "news/images/article/do-goc-phong-truoc-khi-chon-mot-chau-cay-lon/do-goc-phong-truoc-khi-chon-mot-chau-cay-lon-0e7ebe7b75-original.jpg",
       "category": 6,
       "products": [
         60,
@@ -1642,7 +1707,8 @@
         65,
         66
       ],
-      "seo_title": "Cách đo góc phòng để chọn cây cảnh cỡ lớn"
+      "seo_title": "Cách đo góc phòng để chọn cây cảnh cỡ lớn",
+      "image_alt": "Thước dây trải trên sàn giữa ghế gỗ và chậu Bàng Singapore"
     }
   },
   {
@@ -1656,14 +1722,15 @@
       "special": false,
       "publish_date": "2026-01-09T02:00:00Z",
       "content": "<p>Muốn có một dải hoa nhỏ dọc lối vào, hãy thử xếp chậu theo nắng và chiều cao trước. Giữ đủ chỗ mở cổng, tưới cây và đi lại.</p> <h2>Đánh dấu đường đi vào giờ bận nhất</h2> <p>Một lối vào trông rộng khi không có ai qua lại có thể vừa đủ cho người dắt xe vào buổi sáng. Mở cổng hết cỡ, đặt thử thùng hàng thường nhận ở cửa và đi từ ngoài đường tới bậc thềm. Chỉ dùng phần mép còn lại để bố trí hoa.</p> <p>Sau một trận mưa, nhìn xem nước từ mái rơi xuống đâu và chảy về phía nào. Khoanh vùng thường bị đọng nước. Bạn có thể chừa đoạn đó làm lối bước vào bồn thay vì cố nối kín cả dải hoa.</p> <h2>Thử hai cặp màu trên nền sân</h2> <h3>Vàng và tím trên nền tường sáng</h3> <p>Đặt một cụm Cúc Mặt Trời phía trước, lùi Xác Pháo Tím về phía sau. Các bông vàng trải ngang sẽ làm nổi những ngồng tím hướng lên. Đứng từ đầu ngõ nhìn vào để kiểm tra hàng trước có che mất phần hoa phía sau không.</p> <h3>Cam đỏ và tím nhạt cạnh bậc cửa</h3> <p>Dùng Mào Gà Lửa làm điểm nhấn ở một đoạn có nắng. Kéo vài chậu Cẩm Tú Mai thấp dần về phía bậc thềm. Hoa nhỏ của Cẩm Tú Mai dễ ngắm ở khoảng gần, nơi bạn thường dừng lại lấy chìa khóa.</p> <h2>Xếp theo cụm rồi lùi lại quan sát</h2> <p>Giữ cây trong chậu và thử xếp ba nhóm cách nhau một khoảng. Chụp từ cổng rồi chụp ngược từ cửa nhà. Nếu cả dải trông quá đều, đổi chiều dài một nhóm hoặc để lộ một mảng lá xanh giữa hai cụm màu.</p> <p>Đo theo tán khi cây lớn. Khoảng đất trống giữa hai chậu mới trồng còn giúp đưa tay vào tỉa hoa, kiểm tra đất và nhặt lá rụng.</p> <h2>Giữ đường viền gọn sau đợt nở</h2> <p>Tưới sát gốc, kiểm tra riêng các chậu cạnh gạch nóng và các chậu dưới mái. Tỉa phần hoa tàn theo từng nhóm nhỏ để các đoạn khác vẫn còn nụ. Nếu cành thường xuyên chìa ra lối đi, lùi cả chậu vào trong thay vì phải cắt cùng một phía mỗi tuần.</p> <p>Khi đã ưng bố cục, chụp ảnh từ cổng làm mốc cho lần thay hoa sau. Ghi chú cả vị trí nào có nắng lâu nhất trên tấm ảnh đó.</p>",
-      "image": "news/images/guides/cay-cam-tu-mai.jpg",
+      "image": "news/images/article/bo-tri-mot-dai-hoa-nho-doc-loi-vao/bo-tri-mot-dai-hoa-nho-doc-loi-vao-d942a2d529-original.jpg",
       "category": 9,
       "products": [
         56,
         51,
         53,
         57
-      ]
+      ],
+      "image_alt": "Lối vào sân có viền hoa vàng, Mào Gà đỏ và cụm hoa tím"
     }
   },
   {
@@ -1677,7 +1744,7 @@
       "special": false,
       "publish_date": "2026-01-10T02:00:00Z",
       "content": "<p>Sen đá phủ kín miệng chậu chưa chắc đã cần thay. Hãy xem rễ, tốc độ khô của đất và độ vững của cây trước khi quyết định.</p> <h2>Phân biệt tán rộng với bầu rễ chật</h2> <p>Ở Sen Thái và Sen Thược Dược, vòng lá ngoài thường xòe ngang. Lá có thể vượt qua miệng chậu trong khi phần rễ bên dưới vẫn còn chỗ. Đừng dùng riêng đường kính tán để chọn chậu mới.</p> <p>Với Sen Kim Cương Trắng hoặc Sen Hoa Hồng Xoắn, lá ôm sát nhau làm bạn khó nhìn mặt đất. Hãy soi qua khe sát thành chậu. Đặt cả chậu lên bàn phẳng rồi xem cây đứng vững hay dễ lật khi chạm nhẹ vào cạnh chậu.</p> <h2>Ba dấu hiệu đáng kiểm tra</h2> <ul> <li>Rễ mọc thành búi dày ở lỗ đáy. Một vài đầu rễ nhô ra có thể chỉ là rễ đang đi theo đường ẩm.</li> <li>Nước chạy ngay xuống đáy nhưng giữa bầu vẫn khô, hoặc đất đóng thành khối lâu khô dù chỗ đặt có gió.</li> <li>Thân nghiêng làm cả chậu mất thăng bằng. Nếu phần ngọn chỉ vươn về phía cửa, cần xem lại ánh sáng trước.</li> </ul> <p>Khi thấy nhiều dấu hiệu cùng lúc, chờ giá thể tương đối khô rồi đỡ cả bầu ra xem. Với chậu nhựa mềm, bóp nhẹ hai bên thành để đất tách ra. Tránh kéo cây bằng lá.</p> <h2>Chọn chậu mới theo bộ rễ</h2> <p>Nếu rễ đã ôm kín bầu, chọn chậu rộng thêm vừa đủ để chèn một lớp giá thể xung quanh. Nếu chỉ có đất bị nén, bạn có thể vệ sinh và dùng lại chiếc chậu cũ có lỗ thoát. Một chậu quá rộng chứa nhiều đất ẩm ở phần rễ chưa vươn tới.</p> <p>Chẳng hạn, một cây Sen Đá Rubi có tán đẹp nhưng lớp đất bên dưới sỏi vẫn ướt lâu sẽ cần được xem lại hỗn hợp trồng. Chuyển nguyên khối đất ấy vào một chiếc chậu lớn chưa giải quyết được nguyên nhân.</p> <h2>Làm gì sau khi chuyển chậu?</h2> <p>Đặt cây ở độ cao cũ, giữ các lá sát gốc trên mặt đất. Gõ nhẹ thành chậu để hạt giá thể lọt vào khe, tránh ấn mạnh lên tâm cây. Để cây ở nơi sáng dịu và thoáng trong lúc ổn định.</p> <p>Nếu rễ bị tổn thương trong lúc gỡ, để vết thương khô trước khi tưới. Ở lần tưới đầu, quan sát đường nước thoát và kiểm tra lại độ vững của cây sau khi chậu ráo.</p>",
-      "image": "news/images/guides/cay-sen-thai.jpg",
+      "image": "news/images/article/khi-nao-nen-thay-chau-cho-sen-da/khi-nao-nen-thay-chau-cho-sen-da-69ba833d6d-original.jpg",
       "category": 7,
       "products": [
         40,
@@ -1686,7 +1753,8 @@
         46,
         45
       ],
-      "seo_title": "Thay chậu cho sen đá – Dấu hiệu và cách chọn chậu"
+      "seo_title": "Thay chậu cho sen đá – Dấu hiệu và cách chọn chậu",
+      "image_alt": "Hai tay đỡ bầu rễ sen đá bên chậu đất nung mới và giá thể"
     }
   },
   {
@@ -1700,13 +1768,14 @@
       "special": true,
       "publish_date": "2026-01-11T02:00:00Z",
       "content": "<p>Hạnh Phúc gợi lời chúc sum vầy, Vạn Lộc gợi mong ước đủ đầy. Chọn quà tân gia bắt đầu từ nơi gia chủ sẽ đặt cây mỗi ngày.</p> <h2>Nhắc đến một khoảnh khắc trong căn nhà mới</h2> <p>Hãy nghĩ tới lời chủ nhà từng kể khi sửa nhà. Có người mong đủ chỗ cho bữa cơm cuối tuần. Có người dành nhiều thời gian chọn góc làm việc đầu tiên của riêng mình. Chi tiết đó giúp bạn chọn cả dáng cây lẫn câu chúc đi kèm.</p> <p>Tên cây là một cách gửi gắm tình cảm trong văn hóa tặng quà. Bạn hoàn toàn có thể chọn theo sở thích màu lá của gia chủ, kể cả khi ý nghĩa thường được nhắc đến của cây khác với lời chúc bạn định viết.</p> <h2>Khi nào chọn Hạnh Phúc?</h2> <p>Các nhánh nhỏ và tán lá xanh của Hạnh Phúc gợi hình ảnh nhiều thành viên cùng quây quần. Một góc sáng cạnh ghế đọc sách hoặc chiếc đôn bên phòng khách có thể là nơi phù hợp nếu còn đủ khoảng cho tán xòe.</p> <p>Hãy hỏi người nhận muốn đặt chậu trên đôn hay dưới sàn. Gửi cửa hàng chiều cao của chiếc đôn để chọn cây vừa tầm. Bạn có thể ghi trên thiệp lời chúc “Mong căn phòng này luôn có thêm một chiếc ghế cho người thân ghé chơi”.</p> <h2>Khi nào chọn Vạn Lộc?</h2> <p>Màu hồng xen xanh nổi bật ngay trên một chậu để bàn. Tên Vạn Lộc thường được dùng để gửi lời chúc đủ đầy khi bắt đầu một chặng mới. Cây hợp làm điểm màu cạnh cửa sổ có rèm, ở chỗ người nhận dễ đưa tay kiểm tra đất.</p> <p>Nếu gia chủ chuộng tông xanh thuần và chỉ còn một khoảng kệ thấp, Trường Sinh với những lá tròn là lựa chọn khác. Có thể gửi lời chúc cho những thói quen nhỏ được duy trì thật lâu ở nhà mới.</p> <h2>Trao quà sao cho người nhận dễ chăm</h2> <ul> <li>Chọn đĩa hứng vừa đáy và thử xem có thể nhấc chậu ra dễ dàng không.</li> <li>Tháo lớp giấy bọc kín đáy trước khi tưới. Nếu vừa tưới tại cửa hàng, ghi lại để gia chủ biết.</li> <li>Viết một gợi ý về ánh sáng ở mặt sau thiệp và để người nhận tự chọn vị trí cuối cùng.</li> </ul> <p>Nếu ngày tân gia còn nhiều đồ đạc, bạn có thể hẹn mang cây tới sau khi góc đặt đã được dọn xong.</p>",
-      "image": "news/images/guides/cay-hanh-phuc.jpg",
+      "image": "news/images/article/y-nghia-cua-cay-hanh-phuc-va-van-loc-khi-tang-tan-gia/y-nghia-cua-cay-hanh-phuc-va-van-loc-khi-tang-tan-gia-3ed7dd5a35-original.jpg",
       "category": 8,
       "products": [
         31,
         22,
         23
-      ]
+      ],
+      "image_alt": "Chủ nhà nhận chậu Vạn Lộc lá hồng thắt nơ làm quà tân gia"
     }
   },
   {
@@ -1720,11 +1789,12 @@
       "special": true,
       "publish_date": "2026-01-12T02:00:00Z",
       "content": "<p>Để Vạn Lộc giữ sắc hồng bên cửa sổ, hãy nhìn vệt nắng buổi trưa, kiểm tra ẩm dưới tán và theo dõi màu của lá mới mở.</p> <h2>Bắt đầu từ chiếc lá quay về phía kính</h2> <p>Hai mặt của một chậu Vạn Lộc đôi khi có màu khác nhau. Những lá gần cửa nhận nhiều sáng hơn, còn lá sát tường nằm dưới bóng của cả bụi. Ngay trên một cây, tỷ lệ hồng và xanh cũng thay đổi từ lá này sang lá khác.</p> <p>Chọn hai lá đã mở hoàn toàn, một ở phía cửa và một ở phía phòng. Chụp cả chậu dưới ánh sáng ban ngày, tắt bộ lọc màu trên điện thoại. Tấm ảnh này sẽ giúp bạn so sánh với lứa lá tiếp theo một cách công bằng hơn.</p> <h2>Tìm chỗ có ánh sáng dịu</h2> <h3>Nếu cửa sổ có nắng buổi sáng</h3> <p>Quan sát lúc nắng vừa vào phòng và lúc bạn rời bàn đi ăn trưa. Một vị trí nhận nắng nhẹ đầu ngày có thể bị che kín khi kéo rèm. Thử đặt cây ở mép rèm để phần lớn thời gian lá vẫn nhận ánh sáng tán xạ.</p> <h3>Nếu kính nóng lên vào buổi chiều</h3> <p>Khi vệt nắng đi qua chậu, kiểm tra xem có lá nào tì sát kính. Lùi cây vào trong hoặc kéo rèm mỏng. Nếu có mảng khô nhạt ở phía cửa, ghi lại vị trí thay vì cắt ngay cả lá còn xanh.</p> <h2>Kiểm tra bầu trước khi tưới</h2> <p>Dưới tán rộng, phần đất gần gốc có thể khô chậm hơn vành ngoài. Dùng ngón tay hoặc que gỗ sạch thử ở hai điểm. Đợi lớp mặt se lại rồi tưới chậm quanh gốc, cho nước thừa thoát qua đáy.</p> <p>Với chậu bọc sứ, thử nhấc phần chậu nhựa ra sau khi tưới. Nước còn đọng trong vỏ là dấu hiệu bạn cần để chậu ráo lâu hơn. Lau mặt lá bằng khăn mềm ẩm, đỡ mặt dưới để cuống không bị gập.</p> <h2>Đánh giá bằng một đợt lá mới</h2> <p>Sau khi đổi vị trí, giữ cách chăm tương đối ổn định. Đợi một lá mở hẳn rồi chụp lại cùng góc cũ. So cả độ chắc của lá, khoảng cách giữa các cuống và hướng tán nghiêng.</p> <p>Nếu cây vẫn ra lá khỏe, hãy giữ chỗ đặt hiện tại dù chiếc lá mới có ít màu hồng hơn lá bên cạnh. Khi cần chọn thêm một chậu đồng màu, ảnh chụp cả bụi dưới ánh sáng tự nhiên là thông tin hữu ích để gửi cho cửa hàng.</p>",
-      "image": "news/images/guides/cay-van-loc.jpg",
+      "image": "news/images/article/cach-giu-la-van-loc-tuoi-mau-ben-cua-so/cach-giu-la-van-loc-tuoi-mau-ben-cua-so-29a9d48e7e-original.jpg",
       "category": 7,
       "products": [
         22
-      ]
+      ],
+      "image_alt": "Chậu Vạn Lộc lá hồng xen xanh đón ánh sáng qua rèm cửa"
     }
   },
   {
@@ -1738,7 +1808,7 @@
       "special": true,
       "publish_date": "2026-01-13T02:00:00Z",
       "content": "<p>Chọn cây đầu tiên theo thói quen của bạn. Lưỡi Hổ, Trường Sinh, Cỏ Lan Chi và Trầu Bà Vàng phù hợp với bốn cách chăm khác nhau.</p> <h2>Hay đi vắng, thử bắt đầu với Lưỡi Hổ</h2> <p>Nếu thường rời nhà vào cuối tuần, hãy tìm vị trí sáng dịu mà bạn có thể kiểm tra nhanh trước khi đi. Lá Lưỡi Hổ dày và mọc thẳng, thuận tiện cho một khoảng bàn hẹp. Chọn chậu có lỗ thoát và nhấc thử khi đất còn khô để nhớ trọng lượng.</p> <p>Sai lầm dễ gặp là tưới thật nhiều trước chuyến đi dù đất vẫn ẩm. Hãy thử đất ở gần đáy bằng que gỗ. Nếu còn ẩm, bạn có thể chờ đến lần kiểm tra tiếp theo.</p> <h2>Thích một chậu thấp, chọn Trường Sinh</h2> <p>Bên cạnh chồng sách hoặc ở góc bàn ăn có ánh sáng gián tiếp, một bụi Trường Sinh với lá tròn sẽ ít che tầm nhìn. Cầm chậu ngang mắt để xem bụi có nhiều nhánh từ gốc và phần bên dưới còn thông thoáng không.</p> <p>Khi tưới, tách nhẹ tán và rót xuống đất. Dùng một chiếc đĩa có thể lấy ra rửa dễ dàng. Việc đổ nước sau mỗi lần tưới sẽ đơn giản hơn nhiều nếu bạn không phải dọn cả bàn.</p> <h2>Muốn thấy cây con, dành chỗ cho Cỏ Lan Chi</h2> <p>Các dải lá cong xuống nên kệ bên cửa sổ có khoảng trống phía trước là một vị trí đáng thử. Cây trưởng thành có thể đưa những cây con ra xa bụi mẹ trên ngồng dài.</p> <p>Khi một cây con bắt đầu có rễ, kê thêm chậu nhỏ bên cạnh và cho gốc tiếp xúc với đất ẩm. Bạn sẽ quan sát được lúc cây dần đứng vững trước khi tách khỏi bụi mẹ.</p> <h2>Muốn quan sát rễ, thử Trầu Bà Vàng</h2> <p>Bình thủy sinh giúp bạn nhìn rõ mực nước và các rễ mới. Chọn bình có miệng đủ rộng để lấy cây ra vệ sinh. Giữ lá trên mặt nước, rửa bình khi xuất hiện cặn và chừa một cạnh bàn cho dây vươn dài.</p> <p>Trước khi mang cây về, hãy đặt thử một chiếc cốc ở vị trí dự định. Quan sát ánh sáng ở đó sáng và chiều, thử với tay nhấc cốc lên, rồi chọn một trong bốn cây theo việc bạn thấy dễ duy trì nhất.</p>",
-      "image": "news/images/guides/cay-truong-sinh.jpg",
+      "image": "news/images/article/bon-loai-cay-de-bat-dau-cho-nguoi-moi-trong/bon-loai-cay-de-bat-dau-cho-nguoi-moi-trong-6ed676aa4e-original.jpg",
       "category": 6,
       "products": [
         23,
@@ -1746,7 +1816,8 @@
         33,
         32
       ],
-      "seo_description": "So sánh Lưỡi Hổ, Trường Sinh, Cỏ Lan Chi và Trầu Bà Vàng theo chỗ đặt, thói quen tưới và thời gian chăm cây của người mới trồng."
+      "seo_description": "So sánh Lưỡi Hổ, Trường Sinh, Cỏ Lan Chi và Trầu Bà Vàng theo chỗ đặt, thói quen tưới và thời gian chăm cây của người mới trồng.",
+      "image_alt": "Lưỡi Hổ, Trường Sinh, Cỏ Lan Chi và Trầu Bà Vàng trên kệ cửa sổ"
     }
   },
   {
@@ -1760,14 +1831,15 @@
       "special": true,
       "publish_date": "2026-01-14T02:00:00Z",
       "content": "<p>Chọn cây văn phòng bằng cách xem ánh sáng tại chỗ đặt, đo lối đi và thống nhất người chăm. Bốn kiểu tán dưới đây phù hợp với bốn góc khác nhau.</p> <h2>Đi một vòng văn phòng vào hai thời điểm</h2> <p>Buổi sáng, quan sát bàn gần cửa sổ trước khi kéo rèm. Buổi chiều, trở lại lúc mọi người đang làm việc bình thường. Nếu rèm thường đóng để tránh chói màn hình, hãy tính ánh sáng thực tế sau khi kéo rèm.</p> <p>Đặt một tờ giấy trắng ở vị trí ngang tán dự kiến. Vệt nắng có rìa rõ cho thấy nắng đang chiếu trực tiếp. Ánh sáng dịu trải đều phù hợp với nhiều cây lá trong nhà. Với góc sâu chỉ có đèn trần thông thường, nên thử một vị trí gần cửa hơn.</p> <h2>Ghép dáng cây với công việc ở từng góc</h2> <h3>Quầy tiếp tân và phòng họp</h3> <p>Bạch Mã Hoàng Tử có cuống sáng, đường gân rõ và tán dễ quan sát khi nhìn từ ghế. Chọn chậu vừa tầm để hai người ngồi đối diện vẫn thấy nhau. Nếu dùng bình thủy sinh, tìm chỗ đặt cân bằng, xa ổ điện và giấy tờ.</p> <p>Đại Đế Vương có lá lớn, hợp đặt làm điểm nhìn ở cuối bàn họp. Hãy kéo chiếc ghế cuối cùng ra hết cỡ rồi mới đo khoảng trống còn lại cho tán lá.</p> <h3>Tủ thấp và khu chờ</h3> <p>Thiết Mộc Lan tạo các tầng lá trên thân đứng, dễ đặt cạnh tủ hồ sơ nếu có ánh sáng tự nhiên. Mở thử cả hai cánh tủ để xem đầu lá có bị kẹp không.</p> <p>Cau Phú Quý có tàu lá cong và nhiều khe sáng, có thể phân chia nhẹ khu chờ với dãy bàn. Đo bề ngang ở tầm vai người đi qua, tránh để lá chạm mặt khách hoặc vướng đường đẩy xe.</p> <h2>Chốt cách chăm trước ngày giao</h2> <p>Chọn một người kiểm tra chính và một người thay khi nghỉ. Dán thẻ nhỏ vào mặt sau của chậu, ghi ngày kiểm tra gần nhất và tình trạng đất. Nếu đất còn ẩm, hãy ghi nhận để đồng nghiệp biết cây đã được xem.</p> <p>Sau tuần đầu, hỏi người ngồi gần nhất hai việc. Họ có phải né lá khi kéo ghế và có thấy gió điều hòa thổi liên tục vào tán không? Dịch chậu sớm sẽ dễ hơn khi cây đã quen chỗ và tán lớn thêm.</p>",
-      "image": "news/images/guides/cay-bach-ma-hoang-tu.jpg",
+      "image": "news/images/article/chon-cay-van-phong-theo-anh-sang-va-dien-tich/chon-cay-van-phong-theo-anh-sang-va-dien-tich-ef5c058668-original.jpg",
       "category": 9,
       "products": [
         61,
         58,
         62,
         63
-      ]
+      ],
+      "image_alt": "Cau Phú Quý và Bạch Mã Hoàng Tử đặt cạnh bàn làm việc có ánh sáng tự nhiên"
     }
   },
   {
@@ -1781,11 +1853,12 @@
       "special": true,
       "publish_date": "2026-01-15T02:00:00Z",
       "content": "<p>Muốn tưới Lưỡi Hổ đúng lúc, hãy kiểm tra đất bên dưới lớp sỏi. Chỉ tưới khi bầu đã khô và nước có đường thoát khỏi đáy chậu.</p> <h2>Vì sao hai chậu giống nhau lại khô khác ngày?</h2> <p>Thử đặt một chậu bên cửa sổ có nắng sớm và một chậu ở bàn làm việc phía trong. Chậu ngoài cửa nhận nhiều ánh sáng và gió hơn. Chậu trên bàn lại có thể nằm lọt trong một chiếc vỏ gốm kín. Sau cùng một lần tưới, tốc độ khô của hai bầu đất sẽ khác nhau.</p> <p>Lưỡi Hổ tích nước trong lá dày. Khi bề mặt chậu vừa chuyển màu nhạt, phần đất sát rễ vẫn có thể giữ nhiều nước. Bởi vậy, hãy dùng ngày cố định trong tuần để nhắc mình kiểm tra, rồi quyết định tưới từng chậu sau.</p> <h2>Thử đất bằng que gỗ và trọng lượng chậu</h2> <ol> <li>Gạt vài viên sỏi ở sát thành chậu. Chọn điểm cách cụm lá để hạn chế chạm vào phần thân ngầm.</li> <li>Đưa một que gỗ sạch xuống gần đáy bầu. Nếu gặp vật cản cứng, đổi điểm thử thay vì ấn mạnh.</li> <li>Rút que ra và nhìn phần đầu. Đất ẩm bám vào que hoặc vệt ướt rõ là lý do để chờ thêm.</li> <li>Nhấc nhẹ chậu. Sau vài lần so sánh, bạn sẽ nhớ được cảm giác của bầu vừa tưới và bầu đã khô.</li> </ol> <p>Với giá thể nhiều hạt thô, que gỗ có thể rút ra khá sạch dù chậu còn nặng. Khi hai dấu hiệu chưa khớp, kiểm tra thêm ở phía đối diện.</p> <h2>Tưới sao cho nước ra được khỏi chậu</h2> <p>Đưa chậu trồng ra khỏi vỏ trang trí và đặt lên bồn rửa. Rót chậm quanh gốc, tránh chỗ các bẹ lá ôm nhau. Khi thấy nước chảy qua lỗ đáy, dừng lại và chờ chậu ráo. Đổ bỏ nước trong đĩa trước khi đặt cây về chỗ cũ.</p> <p>Nếu nước vừa rót đã chạy dọc thành chậu mà giữa bầu còn khô, chia lượng nước thành vài lượt nhỏ. Đợi mặt đất thấm rồi mới rót tiếp.</p> <h2>Khi lá mềm mà đất vẫn ướt</h2> <p>Tạm dừng tưới, nhấc chậu khỏi phần nước đọng và kiểm tra lỗ thoát. Một lá già ngả màu chưa đủ để kết luận rễ bị úng. Nếu gốc mềm, có mùi lạ hoặc nhiều lá cùng đổ, hãy nhờ nhà vườn kiểm tra bầu rễ.</p> <p>Lần kiểm tra tới, bạn chỉ cần ghi lại ba điều trên điện thoại gồm vị trí chậu, độ ẩm ở đầu que và lần tưới gần nhất.</p>",
-      "image": "news/images/guides/cay-luoi-ho.jpg",
+      "image": "news/images/article/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re-c3e8685f97-original.jpg",
       "category": 7,
       "products": [
         28
-      ]
+      ],
+      "image_alt": "Bàn tay dùng que gỗ kiểm tra độ ẩm sát thành chậu Lưỡi Hổ"
     }
   },
   {
@@ -1799,14 +1872,15 @@
       "special": false,
       "publish_date": "2025-12-27T02:00:00Z",
       "content": "<p>Tường phẳng, hàng rào và giàn trên cao cần những kiểu dây leo khác nhau. Hãy xem cây bám bằng cách nào trước khi chọn màu hoa.</p> <h2>Giữ nguyên mặt tường hay phủ xanh lâu dài?</h2> <p>Dùng tay kiểm tra xem lớp sơn có bong, bề mặt có vụn vữa hay có khe cần sửa không. Nếu đây là tường nhà thuê hoặc cần sơn lại định kỳ, hãy ưu tiên khung rời đặt phía trước. Khi cần bảo trì, bạn có thể tiếp cận phía sau mà ít phải gỡ dây.</p> <p>Tắc Kè Thái tạo thành mảng lá nhỏ bám sát bề mặt. Dạng này phù hợp với khoảng tường dành riêng cho cây. Rễ bám có thể để lại dấu khi gỡ. Xác định trước giới hạn quanh cửa sổ, rãnh nước và các khe thông gió.</p> <h2>Có khung ngang, hãy nghĩ đến tầm nhìn</h2> <p>Ở hàng rào ngang tầm mắt, Hồng Thiên Hương cho phép bạn ngắm chùm hoa ở khoảng gần. Dẫn các cành khỏe theo hình quạt và dùng dây mềm buộc lỏng vào khung. Để khoảng hở giữa các cành cho ánh sáng lọt xuống phần dưới.</p> <p>Lan Tỏi có thể tạo mảng hoa tím nhạt dần theo tuổi từng bông. Nếu dẫn lên cổng, chọn phía trụ cố định và dành riêng một thanh dẫn qua phía trên. Đừng để ngọn mới quấn quanh chốt, bản lề hay phần cánh di chuyển.</p> <h2>Với giàn cao, nhìn từ dưới lên</h2> <p>Móng Cọp Vàng có chùm hoa buông dài nên cần khoảng trống phía dưới. Đứng ở vị trí thường ngồi ngoài hiên rồi nhìn lên. Chọn vùng có thể ngắm hoa mà vẫn để lối đi thông thoáng.</p> <p>Tán trưởng thành nặng hơn nhiều so với dây non trong chậu. Hãy kiểm tra khả năng chịu lực của giàn với người thi công trước khi chọn dây lớn. Dành một đường tiếp cận để có thể tỉa và kiểm tra các điểm tựa về sau.</p> <h2>Tháng đầu nên theo dõi điều gì?</h2> <ul> <li>Ngọn non đang hướng tới phần giàn trống hay quấn vào một dây khác?</li> <li>Các vòng buộc còn khoảng cho thân phát triển hay đã để lại vết hằn?</li> <li>Mưa có tới được bầu đất ở chân tường hay nước bị mái hắt ra ngoài?</li> </ul> <p>Chỉnh vài ngọn mỗi lần tưới sẽ nhẹ công hơn gỡ cả mảng dây đã đan chặt. Khi tán chạm ranh giới đã định, hướng ngọn trở lại phần còn thưa.</p>",
-      "image": "news/images/guides/cay-tac-ke-thai.jpg",
+      "image": "news/images/article/chon-day-leo-cho-tuong-va-gian-hoa/chon-day-leo-cho-tuong-va-gian-hoa-c8089096c6-original.jpg",
       "category": 9,
       "products": [
         70,
         69,
         71,
         74
-      ]
+      ],
+      "image_alt": "Giàn hoa Lan Tỏi tím cạnh bức tường phủ Tắc Kè Thái"
     }
   },
   {
@@ -1820,7 +1894,7 @@
       "special": false,
       "publish_date": "2025-12-28T02:00:00Z",
       "content": "<p>Một sân nhỏ vẫn có thể có tầng cao, tầng giữa và đường viền thấp. Bắt đầu từ tầm mắt ở cửa nhà rồi thử bố trí bằng chậu rời.</p> <h2>Chọn một hướng nhìn chính</h2> <p>Đứng ở nơi bạn thường ngắm sân nhất, chẳng hạn cửa phòng khách hoặc bàn uống trà. Chụp một tấm ảnh ngang tầm mắt và đánh dấu ba vùng muốn giữ thoáng, muốn che bớt và muốn thu hút ánh nhìn.</p> <p>Nếu có lối xe hoặc cánh cổng mở vào sân, đi hết đường đó trước khi kê cây. Dùng vài chiếc chậu trống đánh dấu phần mép mà tán lá có thể vươn tới. Cách thử này đặc biệt hữu ích ở góc rẽ, nơi một nhánh thấp cũng đủ làm vướng người đi.</p> <h2>Tầng cao tạo khung</h2> <p>Với sân rộng, một cây Đào Tiên có thân rõ có thể tạo khung cho cả khoảng sân. Dự tính tán khi trưởng thành và tránh đặt ghế ngay dưới chỗ sau này có thể mang quả. Quan sát bóng cây vào buổi chiều để biết khu vực nào phía dưới còn nhận nắng.</p> <p>Nếu sân rất hẹp, thử dùng Si Bonsai trên một đôn vững để tạo điểm nhìn cao. Giữ nền phía sau tương đối trống để thấy đường thân và các khoảng hở giữa cành.</p> <h2>Tầng giữa nối các khoảng trống</h2> <p>Bụi Lá Dứa có lá dài rủ thành vòm, phù hợp để chuyển từ gốc cây cao xuống vùng thấp hơn. Lùi tâm bụi vào trong để phần đầu lá vẫn nằm ngoài lối đi.</p> <p>Ở nơi có nhiều nắng, vài chậu Hoa Bách Nhật tạo những chấm tím hồng phía trên tầng lá. Thử đặt thành một cụm nhỏ rồi lùi lại cửa. Nếu hoa che khuất dáng thân bạn muốn nhìn, dịch cả cụm sang bên cạnh.</p> <h2>Tầng thấp dẫn mắt dọc lối đi</h2> <p>Dùng Diệu Kỷ Đỏ tại một hoặc hai đoạn mép bồn để nhắc lại sắc hồng. Giữa hai đoạn, chừa chỗ cho chân bước tới kiểm tra vòi nước hoặc nhặt lá rụng. Khoảng trống cũng giúp từng nhóm cây có đường viền riêng.</p> <p>Giữ các chậu ở vị trí thử qua vài lần tưới. Chụp lại từ đúng chỗ ban đầu vào buổi sáng và chiều. Khi các tán đều nhận đủ sáng, bạn vẫn đi lại thuận tiện và có thể chạm tới từng gốc, hãy tính chuyện trồng cố định.</p>",
-      "image": "news/images/guides/cay-hoa-bach-nhat.jpg",
+      "image": "news/images/article/chia-tang-cay-cho-khoang-san-truoc-nha/chia-tang-cay-cho-khoang-san-truoc-nha-7592a885c2-original.jpg",
       "category": 6,
       "products": [
         75,
@@ -1828,7 +1902,8 @@
         54,
         55,
         77
-      ]
+      ],
+      "image_alt": "Sân nhà có cây tán cao, bụi Lá Dứa và viền cây lá đỏ thấp"
     }
   },
   {
@@ -1842,7 +1917,7 @@
       "special": false,
       "publish_date": "2025-12-29T02:00:00Z",
       "content": "<p>Chọn cây tặng người mới đi làm bằng cách ước lượng chỗ trống trên bàn, giờ có nắng và cách họ muốn chăm cây giữa những ngày bận rộn.</p> <h2>Một câu hỏi tự nhiên trước ngày tặng</h2> <p>Thay vì hỏi thẳng người nhận thích cây nào, thử hỏi góc làm việc mới có gì thú vị. Câu trả lời về chiếc bàn dùng chung, ô cửa sổ nhìn ra phố hoặc dãy tủ ngay trên màn hình sẽ cho bạn vài manh mối.</p> <p>Nếu người nhận hay đổi bàn, ưu tiên chậu dễ mang bằng một tay, có đĩa lót vừa khít. Với bàn cố định, có thể chọn theo khoảng ngang giữa màn hình và mép bàn. Kiểm tra quy định của văn phòng về cây cá nhân trước khi mang quà tới.</p> <h2>Chọn theo điều họ thích ngắm</h2> <h3>Một mảng màu cạnh cửa sổ</h3> <p>Trạng Nguyên nổi bật nhờ tầng lá bắc đỏ. Hãy hỏi ảnh của cây đang có nếu bạn muốn tặng đúng lúc màu đỏ rõ nhất. Đặt chậu ở đầu bàn có ánh sáng dịu, tránh luồng gió lạnh trực tiếp.</p> <p>Bướm Đêm dành cho người thích quan sát thay đổi nhỏ trong ngày. Lá tím có thể khép vào chiều tối. Ghi điều này lên thiệp để người nhận không lo lắng khi nhìn cây trước giờ tan làm.</p> <h3>Dáng lá xanh cho bàn rộng</h3> <p>Lan Quân Tử có lá dài xếp thành hai hàng. Chọn hướng đặt sao cho hai đầu lá không chạm vào màn hình. Với Huy Hoàng, hãy để khoảng trống quanh cả chậu vì phiến lá xòe về nhiều phía.</p> <p>Nếu bàn nhận nắng sớm và người nhận thường đi công tác, có thể cân nhắc Nha Đam trồng đất. Chọn vị trí ít va chạm, cách chỗ tay thường với lấy điện thoại hay sổ ghi chép.</p> <h2>Chuẩn bị một tấm thẻ chăm cây</h2> <p>Chỉ cần ghi tên cây, vị trí gợi ý và dấu hiệu cần kiểm tra trước khi tưới. Nếu tặng mẫu trồng nước, thay dòng tưới bằng lời nhắc kiểm tra mực nước và giữ lá trên miệng bình.</p> <p>Hãy để một dòng cho lời nhắn của riêng bạn. Chẳng hạn “Mong mỗi sáng đến bàn làm việc, bạn đều thấy một điều mới đáng để tò mò”. Nếu bàn còn ngổn ngang trong tuần đầu, hẹn tặng sau khi người nhận đã sắp xếp xong.</p>",
-      "image": "news/images/guides/cay-buom-dem.jpg",
+      "image": "news/images/article/chon-cay-de-ban-tang-nguoi-ban-moi-di-lam/chon-cay-de-ban-tang-nguoi-ban-moi-di-lam-afd2760e7b-original.jpg",
       "category": 8,
       "products": [
         73,
@@ -1850,7 +1925,8 @@
         29,
         30,
         34
-      ]
+      ],
+      "image_alt": "Chậu Bướm Đêm lá tím thắt nơ cạnh sổ và máy tính trên bàn làm việc"
     }
   }
 ]
