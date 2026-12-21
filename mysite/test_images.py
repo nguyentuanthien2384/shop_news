@@ -3,6 +3,7 @@ from contextlib import closing
 from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from django.conf import settings
@@ -16,6 +17,7 @@ from PIL import Image
 from news.models import Article, Category as Topic
 from shop.models import Category, Product
 
+from . import images
 from .images import photo_info, variant, versions_ready
 
 
@@ -76,6 +78,20 @@ class ImageTests(TestCase):
         self.assertEqual(photo_info(plant)["alt"], plant.name)
         self.assertTrue(versions_ready(plant.image))
 
+    def test_image_metadata_is_shared_and_alt_stays_current(self):
+        plant = self.plant(image=upload(800, 650), image_alt="Cây treo")
+        with patch.object(images, "get_image_dimensions", wraps=images.get_image_dimensions) as sizes:
+            page = self.client.get(plant.get_absolute_url())
+            self.assertContains(page, 'alt="Cây treo"')
+            self.assertEqual(sizes.call_count, 1)
+            sizes.reset_mock()
+            plant.image_alt = "Lá xanh bên cửa sổ"
+            plant.save(update_fields=["image_alt"])
+            page = self.client.get(plant.get_absolute_url())
+            self.assertContains(page, 'property="og:image:alt" content="Lá xanh bên cửa sổ"')
+            self.assertContains(page, 'alt="Lá xanh bên cửa sổ"')
+            sizes.assert_not_called()
+
     def test_article_orientation_and_original_fallback(self):
         topic = Topic.objects.create(name="Đất", is_homepage=True, status="published")
         post = Article.objects.create(
@@ -87,6 +103,10 @@ class ImageTests(TestCase):
         self.assertEqual(list(info["sources"]), [240, 640, 1200])
         self.assertIn("/news/images/article/khi-nao-thay-dat/", info["url"])
         self.assertTrue(info["share"].endswith("-share.jpg"))
+        post.image.storage.delete(variant(post.image, "240.webp"))
+        self.assertEqual(list(photo_info(post)["sources"]), [640, 1200])
+        post.image.storage.delete(variant(post.image, "share.jpg"))
+        self.assertEqual(photo_info(post)["share"], info["url"])
         post.image.storage.delete(variant(post.image, "full.webp"))
         self.assertEqual(photo_info(post)["url"], post.image.url)
         post.image.storage.delete(post.image.name)

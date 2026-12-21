@@ -255,14 +255,28 @@ test('featured products open at the top and Back restores the category without j
 test('featured categories, product search and catalog filters', async ({ page, isMobile }) => {
     await page.goto('/');
     await fits(page);
+    const hero = page.locator('.garden-hero img');
+    await hero.evaluate(img => img.decode());
+    expect(await hero.evaluate(img => img.currentSrc)).toContain(isMobile ? 'garden-720.webp' : 'garden-1440.webp');
+    await expect(page.locator('.plant-guides .story img').first()).not.toHaveAttribute('srcset', /-full\.webp/);
     const tabs = page.locator('.featured-tabs a');
+    await expect(page.locator('#featured-products .plant')).toHaveCount(8);
+    await expect(page.locator('.product-grid')).toHaveCount(1);
+    const tabPath = await tabs.nth(1).getAttribute('href');
+    const response = page.waitForResponse(r => new URL(r.url()).pathname === tabPath);
     await tabs.nth(1).click();
+    const fragment = await response;
+    expect(fragment.request().headers()['hx-target']).toBe('featured-products');
+    expect(await fragment.text()).not.toContain('<header');
     await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL('/');
+    await expectPageMetadata(page, 'WebSite');
     await expect(page.locator('.product-grid:visible')).toHaveCount(1);
     await page.getByLabel('Tìm sản phẩm').fill('Vạn');
     await expect(page.locator('#product-suggestions')).toContainText('Cây Vạn Lộc');
     await page.getByLabel('Tìm sản phẩm').press('Enter');
     await expect(page.locator('#catalog')).toContainText('Cây Vạn Lộc');
+    await expect(page.locator('#catalog .product-grid img').first()).toHaveAttribute('fetchpriority', 'high');
     await page.getByLabel('Tìm sản phẩm').fill('');
     await expect(page.locator('.catalog-tools')).toContainText('58 sản phẩm');
     await expect(page.locator('.filter-open')).toBeVisible({ visible: isMobile });
@@ -828,6 +842,14 @@ test('category, article pagination and contact validation', async ({ page }) => 
 
 test.describe('Django fallback', () => {
     test.use({ javaScriptEnabled: false });
+    test('featured categories link to the full catalog without JavaScript', async ({ page }) => {
+        await page.goto('/');
+        const link = page.locator('.featured-tabs a').nth(1);
+        const url = await link.getAttribute('href');
+        await link.click();
+        await expect(page).toHaveURL(url);
+        await expect(page.locator('#catalog .product-grid')).toBeVisible();
+    });
     test('ordinary forms still add and remove products', async ({ page }) => {
         await page.goto('/san-pham/cay-van-loc/');
         await page.locator('.buy-form input[type=number]').fill('2');

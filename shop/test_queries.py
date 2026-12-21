@@ -20,10 +20,10 @@ class QueryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return len(queries)
 
-    def test_homepages_query_all_categories_together(self):
-        for model, url, attr, limit in [
-            (Category, reverse("shop:index"), "product_filter", SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX),
-            (Topic, reverse("index"), "article_filter", 4),
+    def test_homepage_query_count_does_not_grow_with_the_number_of_categories(self):
+        for model, url, limit in [
+            (Category, reverse("shop:index"), SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX),
+            (Topic, reverse("index"), 4),
         ]:
             with self.subTest(url=url):
                 visible = model.objects.filter(is_homepage=True)
@@ -34,8 +34,18 @@ class QueryTests(TestCase):
                 one = self.count_queries(url)
                 model.objects.filter(pk__in=others).update(is_homepage=True)
                 self.assertEqual(self.count_queries(url), one)
-                for category in self.client.get(url).context["items_category"]:
-                    items = getattr(category, attr)
+                page = self.client.get(url)
+                for category in page.context["items_category"]:
+                    if model is Category:
+                        tab = self.client.get(category.get_absolute_url(), headers={
+                            "HX-Request": "true", "HX-Target": "featured-products",
+                        })
+                        items = tab.context["featured_items"]
+                        self.assertEqual(tab.context["featured_category"], category)
+                        self.assertNotContains(tab, "<head>")
+                        self.assertTrue(all(item.special for item in items))
+                    else:
+                        items = category.article_filter
                     self.assertLessEqual(len(items), limit)
                     for item in items:
                         self.assertEqual(item.category_id, category.pk)
