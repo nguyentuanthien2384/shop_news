@@ -134,6 +134,13 @@ Khi sửa giao diện, dùng Node.js 22 trở lên và chạy `npm ci` ở thư 
 
 Để kiểm thử trình duyệt, chuẩn bị môi trường Python như hướng dẫn ở trên rồi chạy `npx playwright install chromium` và `npm test`. Bộ kiểm thử tự mở máy chủ ở cổng 8029 và kiểm tra đường dẫn SQLite tạm trước khi nạp dữ liệu mẫu. Email chỉ in ra console và các nguồn tin trực tuyến được tắt. Có thể đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` trỏ tới tệp thực thi Chromium có sẵn.
 
+## Trải nghiệm trên máy tính và điện thoại
+
+- Cửa hàng mặc định xếp theo **Mới nhất** (sản phẩm được thêm gần đây trước). Khách có thể xếp theo giá thực bán, gỡ riêng từ khóa, khoảng giá hoặc phương pháp trồng. Khi gỡ một tiêu chí, danh sách về trang đầu và giữ các lựa chọn còn lại. Thẻ cây chỉ hiển thị điểm và số đánh giá công khai.
+- Trên điện thoại, khi cuộn khỏi nút mua chính, thanh mua nhanh dùng chung số lượng với biểu mẫu sản phẩm. Ảnh phóng to chỉ được mở khi bấm nút kính lúp. Giỏ hàng và thanh toán dùng cùng một phần tổng tiền. Danh sách cây trong bước thanh toán có thể thu gọn.
+- Mốc miễn phí giao hàng nằm trong `FREE_SHIPPING_FROM` tại `shop/define.py` và được so với tổng tiền sau giảm giá. Dự án chưa có bảng phí vận chuyển. Với đơn dưới mốc này, giao diện thông báo chưa gồm phí vận chuyển và số tiền lưu trong đơn vẫn là tiền sản phẩm sau giảm giá.
+- Cẩm nang ước tính thời gian đọc theo 200 từ/phút. Dùng tiêu đề cấp 2 trong trình soạn thảo để bài có từ ba mục tự hiện mục lục. Liên kết tư vấn từ trang sản phẩm dùng `?cay=<slug>` để điền sẵn lời nhắn và hiển thị cây đang hỏi.
+
 ## Cách chuyển trang và cập nhật giỏ hàng
 
 Trang chủ dựng tối đa 8 cây của một tab nổi bật. Chọn tab khác để HTMX lấy riêng lưới cây từ URL danh mục. Trình duyệt lưu slug danh mục và vị trí cuộn trong lịch sử. Khi quay lại, Django đọc lại giá, tồn kho và danh mục đang được phép hiển thị. Khi tắt JavaScript, liên kết mở trang danh mục đầy đủ.
