@@ -2,7 +2,7 @@
 <header class="site-header" x-data>
     <div class="utility">
         <div class="wrap flex items-center justify-center md:justify-between">
-            <span class="inline-flex items-center gap-2">{% icon "truck" 17 %} Miễn phí giao hàng cho đơn từ {{ free_shipping_from|format_currency_vietnam }}</span>
+            <span class="inline-flex items-center gap-2">{% icon "truck" 17 %} Miễn phí giao hàng từ {{ free_shipping_from|format_currency_vietnam }} sau giảm giá</span>
             <div class="hidden items-center gap-6 md:flex">
                 <a href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 14 %} {{ store.phone }}</a>
                 <a href="{% url 'shop:check_order' %}">{% icon "package" 16 %} Tra cứu đơn hàng</a>

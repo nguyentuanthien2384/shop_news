@@ -32,7 +32,7 @@
                 {% icon "package-check" 23 %}
                 <div>
                     <h3>Gửi cây đến tận tay</h3>
-                    <p>Chúng mình kiểm tra lá, đất và chậu trước khi gói cây. Thời gian giao dự kiến trong vòng 3 ngày kể từ lúc đặt. Đơn từ {{ free_shipping_from|format_currency_vietnam }} được miễn phí giao hàng.</p>
+                    <p>Chúng mình kiểm tra lá, đất và chậu trước khi gói cây. Dự kiến giao trong vòng {{ delivery_days }} ngày kể từ lúc đặt. Phí giao hàng {{ standard_shipping_fee|format_currency_vietnam }}, miễn phí cho đơn từ {{ free_shipping_from|format_currency_vietnam }} sau giảm giá.</p>
                     <a class="text-link" href="{% url 'shop:check_order' %}">Tra cứu đơn hàng {% icon "arrow-right" 16 %}</a>
                 </div>
             </li>

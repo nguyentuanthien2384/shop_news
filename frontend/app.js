@@ -396,6 +396,18 @@ function requestFailed({detail: {xhr, requestConfig, target}}) {
 document.addEventListener('htmx:responseError', requestFailed);
 document.addEventListener('htmx:sendError', requestFailed);
 
+document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-copy-order]')) return;
+    const code = document.querySelector('#order-code');
+    try {
+        await navigator.clipboard.writeText(code.textContent);
+        notify('Đã sao chép mã đơn hàng.');
+    } catch {
+        window.getSelection().selectAllChildren(code);
+        notify('Mã đơn hàng đã được chọn. Bạn có thể sao chép thủ công.');
+    }
+});
+
 // The canonical cart page and the drawer use the same fragment and quantity controls.
 function openCart() {
     const drawer = document.querySelector('#cart-drawer');

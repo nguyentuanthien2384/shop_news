@@ -21,6 +21,7 @@
             <details class="recipient">
                 <summary>Thông tin người nhận</summary>
                 <p class="mt-2">{{ order.name }} · {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
+                {% if order.note %}<p>Ghi chú · {{ order.note|linebreaksbr }}</p>{% endif %}
             </details>
         </article>
     {% empty %}

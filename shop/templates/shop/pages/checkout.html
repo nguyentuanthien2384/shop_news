@@ -2,13 +2,27 @@
 {% load ui %}
 {% load format_currency_vietnam l10n %}
 {% block content %}
+{% include "shop/pages/share/checkout-steps.html" with step=2 %}
 <div class="page-heading"><h1>Thanh toán</h1></div>
 <form method="post" action="{% url 'shop:checkout' %}" class="two-col checkout-form" hx-disabled-elt="find button">
     {% csrf_token %}
+    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
     <input type="hidden" name="expected_total" value="{{ totals.total|unlocalize }}">
     <section class="panel">
         <h2>Thông tin người nhận</h2>
         {% include "shop/elements/fields.html" %}
+        <div class="order-method">
+            {% icon "truck" 22 %}
+            <div><h3>Giao hàng tiêu chuẩn</h3>
+                <p>Dự kiến trong vòng {{ delivery_days }} ngày kể từ khi đặt.</p>
+            </div>
+        </div>
+        <div class="order-method">
+            {% icon "package-check" 22 %}
+            <div><h3>Thanh toán khi nhận hàng (COD)</h3>
+                <p>Thanh toán trực tiếp cho nhân viên giao hàng khi nhận cây.</p>
+            </div>
+        </div>
     </section>
     <aside class="summary">
         <details open x-data x-init="$el.open = !matchMedia('(max-width: 899px)').matches">
@@ -22,10 +36,11 @@
                 </div>
             {% endfor %}
         </details>
-        {% include "shop/pages/share/totals.html" with show_shipping=True %}
+        {% include "shop/pages/share/totals.html" %}
     </aside>
     <div class="place-order">
-        <p class="muted">Kiểm tra thông tin người nhận và tổng tiền trước khi đặt hàng.</p>
+        <div class="mobile-due">Tổng thanh toán <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
+        <p class="muted">Bạn sẽ trả tiền khi nhận cây. Hãy kiểm tra địa chỉ và tổng tiền trước khi đặt.</p>
         <button type="submit" class="btn w-full">Đặt hàng {% icon "arrow-right" 18 %}</button>
     </div>
 </form>

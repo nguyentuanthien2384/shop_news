@@ -1,20 +1,36 @@
 {% load ui format_currency_vietnam %}
-{% if totals.coupon_code and not totals.coupon_error %}
-    <div class="flex justify-between gap-3 mb-2 text-sm">
-        Tạm tính <span>{{ totals.subtotal|format_currency_vietnam }}</span>
-    </div>
-    <div class="flex justify-between gap-3 mb-4 text-sm text-leaf">
-        <span>Mã {{ totals.coupon_code }}</span>
-        <strong>−{{ totals.discount|format_currency_vietnam }}</strong>
-    </div>
-{% endif %}
-<div class="total">Tổng tiền <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
-{% if show_shipping %}
-    <p class="shipping-note">{% icon "truck" 19 %}
-        {% if totals.shipping_remaining %}
-            <span>Mua thêm <strong>{{ totals.shipping_remaining|format_currency_vietnam }}</strong> để được miễn phí giao hàng. Tổng tiền chưa bao gồm phí giao hàng.</span>
-        {% else %}
-            <strong>Đơn hàng được miễn phí giao hàng.</strong>
-        {% endif %}
-    </p>
-{% endif %}
+<div class="bill">
+    <div class="bill-line">Tạm tính <span>{{ totals.subtotal|format_currency_vietnam }}</span></div>
+    {% if totals.coupon_code and not totals.coupon_error %}
+        <div class="bill-line text-leaf">
+            <span>Mã {{ totals.coupon_code }}</span>
+            <strong>−{{ totals.discount|format_currency_vietnam }}</strong>
+        </div>
+        <div class="bill-line">Sau giảm giá <span>{{ totals.after_discount|format_currency_vietnam }}</span></div>
+    {% endif %}
+    {% if totals.shipping_fee != None %}
+        <div class="bill-line">Phí vận chuyển
+            {% if totals.shipping_fee %}<span>{{ totals.shipping_fee|format_currency_vietnam }}</span>
+            {% else %}<strong class="text-leaf">Miễn phí</strong>{% endif %}
+        </div>
+    {% endif %}
+    <div class="total">{% if totals.status == "cancel" %}Giá trị đơn đã hủy{% else %}Tổng thanh toán{% endif %} <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
+    {% if totals.payment_method %}
+        <p class="payment-label">{% icon "package-check" 18 %} {{ totals.get_payment_method_display }}</p>
+    {% endif %}
+    {% if totals.coupon_increases_total %}
+        <p class="coupon-warning" role="alert">Áp mã làm mất ưu đãi giao hàng và tăng tổng thanh toán. Bạn có thể gỡ mã trong giỏ để trả ít hơn.</p>
+    {% endif %}
+    {% if show_progress %}
+        <div class="shipping-progress">
+            <p class="shipping-note">{% icon "truck" 19 %}
+                {% if totals.shipping_remaining %}
+                    <span>Còn thiếu <strong>{{ totals.shipping_remaining|format_currency_vietnam }}</strong> để được miễn phí giao hàng{% if totals.discount %} sau giảm giá{% endif %}.</span>
+                {% else %}
+                    <strong>Đơn hàng được miễn phí giao hàng.</strong>
+                {% endif %}
+            </p>
+            <progress value="{{ totals.shipping_progress }}" max="100" aria-label="Tiến độ miễn phí giao hàng"></progress>
+        </div>
+    {% endif %}
+</div>

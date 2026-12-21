@@ -1,0 +1,5 @@
+<ol class="checkout-steps" aria-label="Tiến trình mua hàng">
+    <li {% if step == 1 %}aria-current="step"{% else %}class="done"{% endif %}><span>1</span> Giỏ hàng</li>
+    <li {% if step == 2 %}aria-current="step"{% elif step == 3 %}class="done"{% endif %}><span>2</span> Thanh toán</li>
+    <li {% if step == 3 %}aria-current="step"{% endif %}><span>3</span> Hoàn tất</li>
+</ol>

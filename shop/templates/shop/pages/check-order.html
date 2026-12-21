@@ -18,14 +18,19 @@
             <p>Ngày đặt hàng {{ item_order.created|date:"d/m/Y" }}</p>
             {% if show_recipient %}
                 <p>{{ item_order.name }} · {{ item_order.phone }}<br>{{ item_order.address|linebreaksbr }}</p>
+                {% if item_order.note %}<p>Ghi chú · {{ item_order.note|linebreaksbr }}</p>{% endif %}
                 {% include "shop/pages/share/totals.html" with totals=item_order %}
             {% endif %}
-            <ol class="track">
-                <li class="done">{% icon "clock-3" %} Chờ Xác Nhận</li>
-                <li {% if item_order.status != 'order' %}class="done"{% endif %}>{% icon "check" %} Đã Xác Nhận</li>
-                <li {% if item_order.status != 'order' and item_order.status != 'confirm' %}class="done"{% endif %}>{% icon "truck" %} Đang Giao Hàng</li>
-                <li {% if item_order.status == 'finish' %}class="done"{% endif %}>{% icon "house" %} Giao Thành Công</li>
-            </ol>
+            {% if item_order.status == "cancel" %}
+                <p><strong class="order-status cancel">Đã hủy</strong></p>
+            {% else %}
+                <ol class="track">
+                    <li class="done">{% icon "clock-3" %} Chờ xác nhận</li>
+                    <li {% if item_order.status != 'order' %}class="done"{% endif %}>{% icon "check" %} Đã xác nhận</li>
+                    <li {% if item_order.status == 'delivery' or item_order.status == 'finish' %}class="done"{% endif %}>{% icon "truck" %} Đang giao hàng</li>
+                    <li {% if item_order.status == 'finish' %}class="done"{% endif %}>{% icon "house" %} Giao thành công</li>
+                </ol>
+            {% endif %}
         </article>
     {% endif %}
 </section>

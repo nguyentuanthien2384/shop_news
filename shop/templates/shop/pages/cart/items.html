@@ -1,5 +1,8 @@
 {% load ui %}
 {% load static format_currency_vietnam %}
+{% if cart_removed %}
+    <p class="message warning" role="alert">Một số sản phẩm đã ngừng bán và được gỡ khỏi giỏ. Vui lòng kiểm tra lại đơn hàng.</p>
+{% endif %}
 {% if items_product_cart %}
     <div class="cart-layout">
         <div class="cart-list">
@@ -19,9 +22,9 @@
                           hx-disabled-elt="find fieldset" hx-push-url="false" hx-sync="#cart-content:queue all">
                         {% csrf_token %}
                         <input type="hidden" name="productId" value="{{ item.product.pk }}">
-                        <fieldset>
+                        <fieldset aria-label="Số lượng {{ item.product.name }}">
                             <div class="stepper">
-                                <button name="action" value="decrease" aria-label="Giảm">{% icon "minus" 16 %}</button>
+                                <button name="action" value="decrease" aria-label="Giảm" {% if item.quantity == 1 %}disabled{% endif %}>{% icon "minus" 16 %}</button>
                                 <span>{{ item.quantity }}</span>
                                 <button name="action" value="increase" aria-label="Tăng" {% if item.quantity >= item.product.quantity_limit %}disabled{% endif %}>{% icon "plus" 16 %}</button>
                             </div>
@@ -43,13 +46,13 @@
                     <button class="text-link">Áp dụng</button>
                 {% endif %}
             </form>
-            {% include "shop/pages/share/totals.html" with show_shipping=True %}
+            {% include "shop/pages/share/totals.html" with show_progress=True %}
             {% if insufficient_stock %}
                 <p class="error-message">Vui lòng giảm số lượng hoặc xóa sản phẩm hết hàng.</p>
             {% elif totals.coupon_error %}
                 <p class="error-message" role="alert">{{ totals.coupon_error }} Gỡ mã để tiếp tục.</p>
             {% else %}
-                <a class="btn w-full" href="{% url 'shop:checkout' %}">Tiến hành đặt hàng {% icon "arrow-right" 18 %}</a>
+                <a class="btn w-full checkout-link" href="{% url 'shop:checkout' %}">Tiến hành thanh toán {% icon "arrow-right" 18 %}</a>
             {% endif %}
             <a class="text-link mt-4" href="{% url 'shop:shop' %}">Tiếp tục mua sắm</a>
         </aside>
