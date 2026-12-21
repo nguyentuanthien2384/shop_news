@@ -68,7 +68,7 @@ Bước tạo quản trị viên là tùy chọn. Chỉ cần lệnh cuối đ�
 - Thông tin mẫu của Nopiko gồm địa chỉ Đường Thảo Điền, phường An Khánh, TP. Hồ Chí Minh, số `028 0000 6868`, email `chao@nopiko.example` và giờ mở cửa 08:00–18:00 hằng ngày. Số điện thoại và email chỉ dùng để minh họa. Hãy thay bằng thông tin thật trước khi công khai website.
 - Bản đồ và liên kết chỉ đường dùng địa chỉ cửa hàng. Thư xác nhận liên hệ, đặt hàng và đặt lại mật khẩu lấy chữ ký từ cùng mục **Thông tin cửa hàng**. Nếu để trống email, chân trang hiện **Gửi lời nhắn**. Nếu để trống giờ mở cửa, trang Liên hệ đề nghị gọi trước. Cấu hình gửi thư và địa chỉ nhận bản sao `ADMIN_EMAIL_RECEIVE` được quản lý riêng.
 - Vào [bài viết](http://127.0.0.1:8000/admin/news/article/) và chọn **Cây liên quan**. Mỗi bài có thể gắn với nhiều sản phẩm. Chi tiết cây hiển thị tối đa 3 bài mới nhất đã đến ngày đăng. Bài viết, sản phẩm và danh mục tương ứng phải ở trạng thái **Published**.
-- Khi cập nhật bản mẫu cũ còn 4 chuyên mục tin tổng hợp, chạy `python manage.py migrate` rồi `python manage.py init_demo --guides` một lần trong môi trường dự án. Lệnh kiểm tra dữ liệu, sao lưu, chuyển chuyên mục cũ sang nháp, nạp 5 chuyên mục cùng 18 bài và chuẩn hóa tên danh mục cây. Giá, tồn kho, đơn hàng và tài khoản được giữ nguyên. Bản cài mới tự nạp cẩm nang qua `init_demo`. Nếu dùng Docker với volume ảnh cũ, cần chép thêm thư mục `media/news/images/guides` vào `/app/media/news/images/` của container trước khi chuyển mẫu.
+- Khi cập nhật bản mẫu cũ còn 4 chuyên mục tin tổng hợp, chạy `python manage.py migrate` rồi `python manage.py init_demo --guides` một lần trong môi trường dự án. Lệnh kiểm tra dữ liệu, sao lưu, chuyển chuyên mục cũ sang nháp, nạp 5 chuyên mục cùng 18 bài và chuẩn hóa tên danh mục cây. Giá, tồn kho, đơn hàng và tài khoản được giữ nguyên. Bản cài mới tự nạp cẩm nang qua `init_demo`. Với volume Docker cũ, [bổ sung ảnh mẫu](#ảnh-sản-phẩm-và-bìa-cẩm-nang) trước khi chuyển.
 
 ### Đường dẫn và slug
 
@@ -95,6 +95,27 @@ Trong Django Admin, để trống **Slug** để tạo từ tên hoặc nhập c
 Bản cài mới dùng dữ liệu trong [demo.json](fixtures/demo.json). Với bản mẫu cũ đã có 58 cây và 18 bài Cẩm nang, chạy `python manage.py migrate` rồi `python manage.py update_demo_content` để xem số mục dự kiến thay đổi. Lệnh `python manage.py update_demo_content --apply` sao lưu trước khi ghi và giữ nguyên slug, giá, tồn kho, ảnh, các ô giới thiệu và SEO đã nhập. Lệnh dừng nếu tên, slug, nội dung hoặc liên kết khác bộ mẫu được hỗ trợ. Khi đó, hãy đối chiếu và biên tập các mục cần thiết trong Admin.
 
 Trước khi bán, xác nhận tên thương mại, giống cây, ảnh và kiểu trồng với nhà vườn. Có thể tra cứu hướng dẫn của RHS về [Lưỡi Hổ](https://www.rhs.org.uk/plants/sansevieria), [cây mọng nước](https://www.rhs.org.uk/plants/types/cacti-succulents/houseplants/growing-guide), [Trầu Bà](https://www.rhs.org.uk/plants/epipremnum/growing-guide) và [bố trí cây trên ban công](https://www.rhs.org.uk/garden-design/roof-gardens-balconies) khi cập nhật Cẩm nang.
+
+### Ảnh sản phẩm và bìa Cẩm nang
+
+Trong Admin, chọn một ảnh gốc và nhập **Mô tả hình ảnh** bằng tiếng Việt. Chẳng hạn, “Cây Vạn Lộc lá hồng xen xanh trong chậu trắng đặt trên nền cỏ”. Để trống để dùng tên sản phẩm hoặc bài viết. Khi thay ảnh, nhớ kiểm tra lại mô tả.
+
+- **Sản phẩm** nên có ảnh vuông rõ cả cây và chậu, cạnh từ 1.000 px. 40 sản phẩm giữ ảnh cũ. 18 sản phẩm có nhãn **Ảnh minh họa** dùng ảnh tạo bằng ImageGen. Thay bằng ảnh thật của cửa hàng trước khi bán. Khi tải ảnh mới lên, nhãn tự biến mất.
+- **Bài viết** nên dùng bìa ngang 1.200 × 750 px, chủ thể ở giữa để vẫn rõ khi cắt ảnh chia sẻ. Xem [36 tệp ảnh mới và các câu lệnh tạo ảnh](docs/image-prompts.md).
+- Django lưu ảnh gốc theo slug, thêm mã riêng mỗi lần thay ảnh. Pillow tự xoay theo EXIF và tạo WebP cho ảnh nhỏ, thẻ và trang chi tiết. Các mức chiều rộng là 160, 480, 1.000 px cho cây và 240, 640, 1.200 px cho bài. Ảnh nhỏ giữ độ phân giải hiện có. GIF dùng khung đầu tiên.
+- Trang chi tiết dùng WebP cho dữ liệu có cấu trúc và JPEG cho Open Graph, Twitter. Ảnh chia sẻ có kích thước 1.200 × 630 px khi nguồn đủ lớn. Thay ảnh không đổi slug hay URL trang.
+
+Bản cài mới tự tạo các kích thước qua `init_demo`. Với volume Docker cũ, chép các tệp gốc còn thiếu được liệt kê trong [demo.json](fixtures/demo.json) từ `media/shop/images/product/` và `media/news/images/article/` vào đúng thư mục tương ứng dưới `/app/media/`. Giữ các tệp và quyền ghi của người dùng `shopnews` trong volume.
+
+Với dữ liệu đã có, chạy lần lượt trong môi trường Django của dự án.
+
+```sh
+python manage.py migrate
+python manage.py optimize_images
+python manage.py optimize_images --apply
+```
+
+Lệnh kiểm tra chỉ đọc dữ liệu công khai. Khi có thay đổi, `--apply` sao lưu cơ sở dữ liệu và nén các ảnh gốc cần xử lý vào `backups/`. Lệnh chỉ chuyển ảnh mẫu cũ khi mã, slug, đường dẫn và nội dung tệp còn khớp. Ảnh tự tải lên được giữ nguyên và được tạo thêm các bản còn thiếu. Có thể chạy lại sau khi khôi phục ảnh gốc. Nếu thiếu cả ảnh hiển thị và ảnh gốc, trang dùng ảnh dự phòng.
 
 ### SEO và chia sẻ liên kết
 
@@ -213,7 +234,7 @@ Dự án dùng tài khoản, nhóm và quyền có sẵn của Django. Trình kh
 
 Lần chạy đầu tạo `.venv/`, `.local-key` và `db.sqlite3`. Lệnh `init_demo` chỉ nạp mẫu nếu các bảng ứng dụng còn trống. Tài khoản quản trị do bạn tự tạo trên từng máy. Khi cần làm lại từ đầu, clone hoặc giải nén sang một thư mục mới.
 
-Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu và ảnh tải lên mới. Kho mã đã chứa 92 ảnh mẫu trong `media/`. Nếu sửa hoặc xóa ảnh mẫu qua quản trị, Git vẫn ghi nhận thay đổi ở các tệp này. Hãy sao lưu cả cơ sở dữ liệu và `media/` trước khi thay đổi.
+Git bỏ qua `.env`, khóa cục bộ, cơ sở dữ liệu, ảnh tải lên mới và các bản ảnh tự tạo. Kho mã đã chứa ảnh gốc của bộ mẫu trong `media/`. Nếu sửa hoặc xóa ảnh mẫu qua quản trị, Git vẫn ghi nhận thay đổi ở các tệp này. Hãy sao lưu cả cơ sở dữ liệu và `media/` trước khi thay đổi.
 
 **Không nhập tệp SQL cũ vào bản này.** Lịch sử migration Shop trong bản SQL khác với mã nguồn. Dữ liệu ứng dụng đã chuyển sang `fixtures/demo.json`. Dùng cơ sở dữ liệu mới cho lần cài đầu.
 
@@ -226,6 +247,7 @@ Các lệnh Django của dự án tự tạo bản sao trước khi thay đổi 
 | `migrate` có migration cần áp dụng, chỉ định ứng dụng hoặc quay về phiên bản cũ | `before-migrate-…` |
 | `loaddata` với một hoặc nhiều tệp | Một bản `before-loaddata-…` trước khi nạp tệp đầu tiên |
 | `init_demo` | Dùng cùng bước sao lưu của `loaddata`. Nếu đã có dữ liệu, lệnh bỏ qua cả nạp mẫu và sao lưu. |
+| `optimize_images --apply` | Sao lưu cơ sở dữ liệu và tạo riêng tệp ZIP chứa ảnh gốc sắp xử lý. |
 | `python manage.py backup_db` | Bản `manual-…` theo yêu cầu |
 
 Trên Windows có thể tạo bản sao thủ công từ thư mục dự án bằng `.venv\Scripts\python.exe manage.py backup_db`. Lệnh in đường dẫn sau khi lưu thành công. Tên tệp chứa ngày giờ Việt Nam và một chuỗi riêng để phân biệt các lần chạy gần nhau. Khi sao lưu thất bại, Django dừng trước khi thực hiện thao tác. Nếu thấy tệp `.partial` sau khi máy tắt đột ngột, hãy dùng bản đã hoàn tất trước đó.
@@ -234,7 +256,7 @@ SQLite lưu tệp `.sqlite3` trong thư mục `backups/` cạnh cơ sở dữ li
 
 **Nếu nạp nhầm dữ liệu**, hãy tạm dừng ghi, sao lưu trạng thái hiện tại rồi chọn bản `before-loaddata-…` ngay trước sự cố. Kiểm tra trên bản sao riêng trước khi phục hồi. Ưu tiên lấy lại những bản ghi cần thiết để tránh làm mất đơn hàng phát sinh sau đó. Chạy lại `loaddata demo` sẽ nạp lại dữ liệu mẫu.
 
-Git và Docker build bỏ qua thư mục sao lưu. Các bản sao chứa dữ liệu riêng tư, được giữ lại cho tới khi bạn dọn dẹp và không bao gồm `media/` hay `.env`. Hãy giữ thêm một bản ở nơi an toàn ngoài máy, đặc biệt trước khi xóa thư mục dự án hoặc volume Docker.
+Git và Docker build bỏ qua thư mục sao lưu. Các bản sao chứa dữ liệu riêng tư và được giữ lại cho tới khi bạn dọn dẹp. Bản sao cơ sở dữ liệu không bao gồm `media/` hay `.env`. Tệp ZIP của `optimize_images` chỉ chứa các ảnh gốc trong lần xử lý đó. Hãy giữ thêm một bản ở nơi an toàn ngoài máy, đặc biệt trước khi xóa thư mục dự án hoặc volume Docker.
 
 ### Tùy chọn MySQL hoặc MariaDB
 

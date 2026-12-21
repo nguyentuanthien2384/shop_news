@@ -84,6 +84,8 @@ Create a code under **Coupons** in Django Admin. Choose a percentage or a fixed 
 
 For an existing, unedited 58-product and 18-guide demo, run `python manage.py migrate` and `python manage.py update_demo_content` to preview the content update. Add `--apply` to the second command to back up the database and update the sample copy and guide links. Fresh installs already include the revised [fixture](fixtures/demo.json).
 
+New admin uploads and fresh demo installs generate WebP sizes and JPEG sharing images with Pillow. On an existing site, run `python manage.py optimize_images` after migrating to preview missing sizes and matching legacy images. Add `--apply` to back up the database and affected originals before applying the changes. See the [image guide](README.vi.md#ảnh-sản-phẩm-và-bìa-cẩm-nang) for existing media volumes. Replace the 18 labeled product illustrations with photos of actual stock before selling.
+
 ![Plant guides with featured articles and topic navigation](docs/screenshots/news.jpg)
 
 ### Frontend development

@@ -64,6 +64,7 @@ erDiagram
         text summary
         text content
         string image
+        string image_alt "optional"
     }
     shop_plantingmethod {
         int id PK
@@ -177,6 +178,7 @@ erDiagram
         datetime publish_date
         text content
         string image
+        string image_alt "optional"
     }
     news_feed {
         int id PK
