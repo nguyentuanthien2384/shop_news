@@ -1,9 +1,10 @@
 from uuid import uuid4
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, prefetch_related_objects
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -21,10 +22,13 @@ from shop.define import (
 )
 from shop.forms import CheckoutForm, ContactForm, is_customer
 from shop.helpers import generate_order_code, numeric
-from shop.models import CustomerProfile, Order, OrderItem
+from shop.models import CustomerProfile, Order, OrderItem, PaymentAttempt, Product
+from shop.payments.config import local_sandbox, payment_choices, payment_profile
+from shop.payments.service import create_transfer
 from shop.stock import InsufficientStock, deduct_stock
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
 from shop.views.catalog import products
+from shop.views.payments import can_view, open_gateway, owned_order, payment_context
 
 
 def checkout_token(request, lines, totals):
@@ -47,6 +51,8 @@ def place_order(order, lines):
     order.code = generate_order_code()
     order.quantity = sum(line["quantity"] for line in lines)
     order.save(actor=order.customer)
+    if order.payment_method == Order.BANK:
+        create_transfer(order)
     # Trừ kho có điều kiện để hai đơn cùng lúc không thể mua quá số lượng còn lại.
     for line in sorted(lines, key=lambda row: row["product"].pk):
         deduct_stock(order, line["product"], line["quantity"])
@@ -67,11 +73,25 @@ def place_order(order, lines):
     )
 
 
+def checkout_receipt(request):
+    # Mỗi tab giữ biên nhận của chính đơn đó khi khách đặt thêm đơn khác.
+    query = {"t": "order"}
+    if local_sandbox() and request.session.get("last_order"):
+        query["code"] = request.session["last_order"]
+    return redirect(reverse("shop:success", query=query))
+
+
 @never_cache
 def checkout(request):
+    demo = local_sandbox()
+    sample_checkout = demo and request.method == "GET" and request.GET.get("mau") == "1"
+    if sample_checkout and not request.session.get("cart"):
+        sample = Product.objects.filter(slug="cay-van-loc", status="published").first()
+        if sample:
+            request.session["cart"] = {str(sample.pk): 1}
     lines = cart_lines(request)
     if request.POST.get("checkout_token") and request.POST["checkout_token"] == request.session.get("last_checkout"):
-        return redirect(reverse("shop:success") + "?t=order")
+        return checkout_receipt(request)
     if not lines or request.session.get("cart_removed"):
         return redirect("shop:cart")
     if any(line["insufficient_stock"] for line in lines):
@@ -81,18 +101,27 @@ def checkout(request):
     if totals["coupon_error"]:
         return redirect("shop:cart")
     initial = {}
+    if sample_checkout:
+        initial.update(name="Nguyễn An", email="an@example.invalid", phone="0912345678", address="Hà Nội")
     if request.method == "GET" and is_customer(request.user):
         initial["email"] = request.user.email
         profile = CustomerProfile.objects.filter(user=request.user).first()
         if profile:
             initial.update(name=profile.name, phone=profile.phone, address=profile.address)
     form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial)
+    choices = payment_choices(totals["total"])
+    method = request.POST.get("payment_method", Order.COD)
+    # Biểu mẫu cũ chỉ hỗ trợ COD. Không tự đổi sang COD khi cổng đã chọn vừa bị tắt.
+    if len(choices) == 1 and method not in dict(Order.PAYMENT_METHODS):
+        method = Order.COD
     token = checkout_token(request, lines, totals)
     if request.method == "POST":
         if request.POST.get("expected_total") != str(totals["total"]):
             form.add_error(None, "Tổng tiền đã thay đổi. Vui lòng kiểm tra lại trước khi đặt hàng.")
         elif request.POST.get("checkout_token") != token:
             form.add_error(None, "Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại sản phẩm và phí giao hàng.")
+        elif method not in dict(choices):
+            form.add_error(None, "Phương thức thanh toán không khả dụng. Vui lòng chọn lại.")
     if form.is_valid():
         order = form.save(commit=False)
         if is_customer(request.user):
@@ -100,7 +129,8 @@ def checkout(request):
         order.coupon_code = totals["coupon_code"]
         order.discount = totals["discount"]
         order.shipping_fee = totals["shipping_fee"]
-        order.payment_method = Order.COD
+        order.payment_method = method
+        order.payment_profile = payment_profile(method)
         order.checkout_token = token
         order.total = totals["total"]
         try:
@@ -121,18 +151,23 @@ def checkout(request):
         request.session.pop("cart", None)
         request.session.pop("coupon_code", None)
         request.session["last_order"] = order.code
+        if order.online_payment or demo:
+            recent = request.session.get("online_orders", [])
+            request.session["online_orders"] = [*recent[-9:], order.code]
         if not created:
-            return redirect(reverse("shop:success") + "?t=order")
-        link = request.build_absolute_uri(reverse("shop:check_order"))
+            return checkout_receipt(request)
+        link = request.build_absolute_uri(reverse("shop:check_order", query={"code": order.code}))
         if not send_mail(
             NOTIFY_EMAIL_SUBJECT_ORDER, mail_content_order(order, lines, link), order.email
         ):
             messages.warning(
                 request, "Đơn đã được lưu. Chưa gửi được email, vui lòng lưu lại mã đơn."
             )
-        else:
+        elif not demo:
             messages.success(request, "Đã gửi email xác nhận đơn hàng.")
-        return redirect(reverse("shop:success") + "?t=order")
+        if method in (Order.VNPAY, Order.ZALOPAY):
+            return open_gateway(request, order)
+        return checkout_receipt(request)
     return render(
         request,
         APP_PATH_PAGES + "checkout.html",
@@ -140,6 +175,10 @@ def checkout(request):
             "title_page": "Thanh Toán Đơn Hàng",
             "items_product_checkout": lines,
             "checkout_token": token,
+            "payment_choices": choices,
+            "payment_method": method,
+            "sandbox": settings.PAYMENT_MODE == "sandbox" and len(choices) > 1,
+            "local_sandbox": demo,
             "totals": totals,
             "form": form,
         },
@@ -149,10 +188,17 @@ def checkout(request):
 @never_cache
 def success(request):
     is_contact = request.GET.get("t") == "contact"
-    code = None if is_contact else request.session.get("last_order")
-    order = Order.objects.filter(code=code).first() if code else None
+    code = None if is_contact else request.GET.get("code") or request.session.get("last_order")
+    order = owned_order(request, code) if code else None
     if not is_contact and not order:
         return redirect("shop:cart")
+    payment = payment_context(order, poll=True)
+    if order and not order.paid_at and order.status != "cancel":
+        prefetch_related_objects([order], PaymentAttempt.status_prefetch())
+    can_cancel_order = (
+        local_sandbox() and order and not order.paid_at and order.status in ("order", "confirm")
+        and (order.payment_method == Order.COD or payment.get("payment_state") in ("retry", "expired"))
+    )
     return render(
         request,
         APP_PATH_PAGES + "success.html",
@@ -161,6 +207,10 @@ def success(request):
             "notify": NOTIFY_CONTACT_SUCCESS if is_contact else NOTIFY_ORDER_SUCCESS,
             "order_code": code,
             "order": order,
+            "local_sandbox": local_sandbox(),
+            "outcome": order.payment_outcome if order else "",
+            "can_cancel_order": can_cancel_order,
+            **payment,
         },
     )
 
@@ -204,19 +254,19 @@ def order_history(request):
     orders = (
         Order.objects.filter(customer=request.user)
         .order_by("-created", "-pk")
-        .prefetch_related(Prefetch("orderitem_set", queryset=lines))
+        .prefetch_related(Prefetch("orderitem_set", queryset=lines), PaymentAttempt.status_prefetch())
     )
     page = Paginator(orders, 5).get_page(request.GET.get("page"))
     return render(
         request,
         APP_PATH_PAGES + "account/order_history.html",
-        {"title_page": "Lịch sử mua hàng", "orders": page},
+        {"title_page": "Lịch sử mua hàng", "orders": page, "local_sandbox": local_sandbox()},
     )
 
 
 @never_cache
 def check_order(request):
-    order_code = request.session.get("last_order", "")
+    order_code = request.GET.get("code", request.session.get("last_order", ""))[:10]
     error, order = None, None
     if request.method == "POST":
         order_code = request.POST.get("code", "").strip().upper()
@@ -227,6 +277,11 @@ def check_order(request):
                 order = Order.objects.filter(code=order_code).first()
             if order is None:
                 error = NOTIFY_ORDER_CHECK_NOT_EXIST
+    show_recipient = order and can_view(request, order)
+    if show_recipient and local_sandbox() and order.awaiting_payment:
+        payment_context(order, poll=True)
+    if show_recipient and not order.paid_at and order.status != "cancel":
+        prefetch_related_objects([order], PaymentAttempt.status_prefetch())
     return render(
         request,
         APP_PATH_PAGES + "check-order.html",
@@ -235,9 +290,6 @@ def check_order(request):
             "order_code": order_code,
             "error_message": error,
             "item_order": order,
-            "show_recipient": order and (
-                order.code == request.session.get("last_order")
-                or (request.user.is_authenticated and order.customer_id == request.user.pk)
-            ),
+            "show_recipient": show_recipient,
         },
     )

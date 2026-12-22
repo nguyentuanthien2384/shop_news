@@ -76,7 +76,10 @@ def mail_content_order(order, lines, link_order_check):
         subtotal=format_currency_vietnam(order.subtotal),
         coupon_details=coupon_details,
         shipping=format_currency_vietnam(order.shipping_fee) if order.shipping_fee else "Miễn phí",
-        payment=escape(order.get_payment_method_display()),
+        payment=escape(order.get_payment_method_display() + (
+            " · Chờ thanh toán. Thư xác nhận đặt hàng này không phải biên lai thanh toán."
+            if order.online_payment else ""
+        )),
         days=DELIVERY_DAYS,
         total_order=format_currency_vietnam(order.total),
         order_items=items,

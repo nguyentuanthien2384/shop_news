@@ -17,7 +17,7 @@ from .admin_forms import OrderAdminForm, StockForm
 from .define import ADMIN_SRC_CSS, ADMIN_SRC_JS
 from .helpers import format_currency_vietnam
 from .models import (
-    Category, Contact, Coupon, CustomerProfile, Order, OrderItem, PlantingMethod, Product,
+    Category, Contact, Coupon, CustomerProfile, Order, OrderItem, PaymentAttempt, PlantingMethod, Product,
     Review, SiteSettings, StockMovement,
 )
 from .stock import change_stock
@@ -226,11 +226,12 @@ class OrderAdmin(admin.ModelAdmin):
     readonly_fields = (
         "customer", "code", "name", "email", "phone", "created", "updated", "completed_at", "cancelled_at",
         "quantity", "coupon_code", "subtotal_formatted", "discount_formatted", "shipping_formatted",
-        "total_formatted", "payment_method", "note", "address", "history",
+        "total_formatted", "payment_method", "payment_state", "paid_at", "note", "address", "history",
     )
     fieldsets = (
         ("Thông tin đơn hàng", {
-            "fields": (("code", "status"), ("created", "updated"), ("completed_at", "cancelled_at"), "payment_method"),
+            "fields": (("code", "status"), ("created", "updated"), ("completed_at", "cancelled_at"),
+                       "payment_method", ("payment_state", "paid_at")),
         }),
         ("Người nhận", {"fields": ("customer", ("name", "phone"), "email", "address", "note")}),
         ("Chi phí", {"fields": (
@@ -241,7 +242,7 @@ class OrderAdmin(admin.ModelAdmin):
         ("Lịch sử xử lý", {"fields": ("history",)}),
     )
     list_display = ("code", "status_badge", "recipient", "order_amount", "placed_at", "payment")
-    list_filter = ("status", OrderPeriodFilter, "payment_method")
+    list_filter = ("status", OrderPeriodFilter, "payment_method", ("paid_at", admin.EmptyFieldListFilter))
     search_fields = ("code", "name", "phone", "email")
     search_help_text = "Tìm theo mã đơn, tên, điện thoại hoặc email"
     ordering = ("-created", "-pk")
@@ -256,16 +257,19 @@ class OrderAdmin(admin.ModelAdmin):
         return False
 
     def get_queryset(self, request):
-        queryset = super().get_queryset(request)
+        reviews = PaymentAttempt.objects.filter(order_id=models.OuterRef("pk")).exclude(review_reason="")
+        queryset = super().get_queryset(request).annotate(needs_review=models.Exists(reviews))
         # Django Admin chạy trang lưu đơn trong transaction.atomic.
         if request.method == "POST" and request.resolver_match and request.resolver_match.url_name == "shop_order_change":
             return queryset.select_for_update()
-        return queryset
+        return queryset.prefetch_related(PaymentAttempt.status_prefetch())
 
     def save_model(self, request, obj, form, change):
         obj.save(actor=request.user, update_fields=("status", "admin_note", "cancel_reason"))
         if "status" in form.changed_data and obj.status == "cancel" and obj.shipping_fee is None:
             self.message_user(request, "Đơn cũ chưa ghi nhận trừ kho. Hãy đối chiếu số lượng thực tế.", messages.WARNING)
+        if "status" in form.changed_data and obj.status == "cancel" and obj.paid_at:
+            self.message_user(request, "Đơn đã thu tiền. Hãy kiểm tra và hoàn tiền tại cổng thanh toán.", messages.WARNING)
 
     @admin.display(description="Người nhận", ordering="name")
     def recipient(self, obj):
@@ -281,7 +285,16 @@ class OrderAdmin(admin.ModelAdmin):
 
     @admin.display(description="Thanh toán", ordering="payment_method")
     def payment(self, obj):
-        return "COD" if obj.payment_method == Order.COD else obj.get_payment_method_display() or None
+        if not obj.online_payment:
+            return f"COD · {self.payment_state(obj)}" if obj.payment_method == Order.COD else None
+        return format_html("{}<br><small>{}</small>", obj.get_payment_method_display(), self.payment_state(obj))
+
+    @admin.display(description="Trạng thái thanh toán", ordering="paid_at")
+    def payment_state(self, obj):
+        suffix = " (thử nghiệm)" if obj.payment_profile.startswith("sandbox:") else ""
+        if getattr(obj, "needs_review", False) and obj.payment_outcome != "review":
+            suffix += " · Cần đối soát"
+        return obj.payment_status + suffix
 
     @admin.display(description="Trạng thái", ordering="status")
     def status_badge(self, obj):
@@ -318,6 +331,18 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(PaymentAttempt)
+class PaymentAttemptAdmin(ReadOnlyAdmin):
+    list_display = ("reference", "order", "method", "status", "amount", "transaction_id", "created")
+    list_filter = ("status", "method")
+    search_fields = ("reference", "transaction_id", "order__code")
+    list_select_related = ("order",)
+    fields = ("order", "method", "amount", "status", "reference", "transaction_id",
+              "created", "expires_at", "review_reason")
+    ordering = ("-created",)
+    show_facets = admin.ShowFacets.NEVER
 
 
 @admin.register(StockMovement)

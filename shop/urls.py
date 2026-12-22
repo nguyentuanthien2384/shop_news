@@ -1,8 +1,9 @@
+from django.conf import settings
 from django.urls import path, re_path
 
 from mysite.redirects import old_page
 
-from .views import accounts, cart, catalog, orders
+from .views import accounts, cart, catalog, orders, payments
 
 app_name = "shop"
 
@@ -10,12 +11,25 @@ urlpatterns = [
     path("", catalog.index, name="index"),
     path("san-pham/<slug:product_slug>/", catalog.product, name="product"),
     path("cua-hang/<slug:category_slug>/", catalog.category, name="category"),
+    path("thanh-toan/vnpay/return/", payments.vnpay_return, name="vnpay_return"),
+    path("thanh-toan/vnpay/ipn/", payments.vnpay_ipn, name="vnpay_ipn"),
+    path("thanh-toan/zalopay/return/", payments.zalopay_return, name="zalopay_return"),
+    path("thanh-toan/zalopay/callback/", payments.zalopay_callback, name="zalopay_callback"),
+    path("thanh-toan/sepay/webhook/", payments.sepay_webhook, name="sepay_webhook"),
+    path("thanh-toan/<slug:code>/tiep-tuc/", payments.retry, name="retry_payment"),
+    path("thanh-toan/<slug:code>/trang-thai/", payments.status, name="payment_status"),
     path(
         "dat-lai-mat-khau/<uidb64>/<token>/",
         accounts.CustomerPasswordResetConfirmView.as_view(),
         name="password_reset_confirm",
     ),
 ]
+
+if settings.DEVELOPMENT:
+    # Các view kiểm tra chế độ sandbox và địa chỉ loopback cho từng yêu cầu.
+    from .views.sandbox import cancel_order, sepay_transfer
+    urlpatterns.append(path("thanh-toan/sepay/thu/<slug:code>/", sepay_transfer, name="sepay_transfer"))
+    urlpatterns.append(path("don-hang/<slug:code>/huy/", cancel_order, name="cancel_order"))
 
 # Khai báo mỗi trang một lần cho cả đường dẫn chính và chuyển hướng từ .html.
 pages = [

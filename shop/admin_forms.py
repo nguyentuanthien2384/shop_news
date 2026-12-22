@@ -12,11 +12,16 @@ class OrderAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         current = self.instance.status
-        allowed = (current, *Order.NEXT_STATUS[current])
+        allowed = (current, *self.instance.next_statuses(current))
         if "status" in self.fields:
             self.fields["status"].widget.choices = [
                 (key, name) for key, name in self.fields["status"].choices if key in allowed
             ]
+            if current == "delivery" and "returned" in allowed:
+                self.fields["status"].help_text = (
+                    "Chọn Giao thành công khi đã thu đủ tiền COD. "
+                    "Chỉ chọn Giao thất bại khi đã nhận lại hàng để hoàn kho."
+                )
         if "cancel_reason" in self.fields:
             reason = self.fields["cancel_reason"]
             reason.disabled = "cancel" not in allowed or current == "cancel"

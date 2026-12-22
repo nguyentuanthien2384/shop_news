@@ -101,7 +101,7 @@ body.dashboard #content { width: auto; max-width: 1220px; }
 .store-badge.confirm { background: #e4f2ff; color: #1c4f89; }
 .store-badge.delivery { background: #f1eaff; color: #5b3893; }
 .store-badge.finish, .store-badge.available { background: #e2f5e7; color: #175532; }
-.store-badge.cancel, .store-badge.empty { background: #ffe9e6; color: #952b20; }
+.store-badge.cancel, .store-badge.returned, .store-badge.empty { background: #ffe9e6; color: #952b20; }
 .stock-tools { margin: 0 0 16px; padding: 14px; background: var(--darkened-bg); border-radius: 8px; }
 .stock-tools .button { background: #20573c; color: white; padding: 10px 14px; }
 .stock-page { max-width: 1100px; align-items: start; }
