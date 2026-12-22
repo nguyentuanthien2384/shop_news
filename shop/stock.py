@@ -16,11 +16,17 @@ class InsufficientStock(Exception):
 def record_order_movement(order, product_id, quantity, actor):
     # Đọc tồn sau khi UPDATE đã khóa dòng, tránh dùng tồn cũ lúc khách xem giỏ.
     after = Product.objects.values_list("stock", flat=True).get(pk=product_id)
+    if quantity < 0:
+        movement_type, note = StockMovement.SALE, ""
+    elif order.status == "returned":
+        movement_type, note = StockMovement.RETURN, order.admin_note
+    else:
+        movement_type, note = StockMovement.CANCEL, order.cancel_reason
     StockMovement.objects.create(
         order=order, product_id=product_id, quantity=quantity,
-        movement_type=StockMovement.SALE if quantity < 0 else StockMovement.CANCEL,
+        movement_type=movement_type,
         stock_before=after - quantity, stock_after=after, created_by=actor,
-        note=order.cancel_reason if quantity > 0 else "",
+        note=note,
     )
 
 

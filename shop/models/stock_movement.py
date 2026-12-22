@@ -6,10 +6,11 @@ class StockMovement(models.Model):
     RECEIVE = "receive"
     SALE = "sale"
     CANCEL = "cancel"
+    RETURN = "return"
     ADJUST = "adjust"
     TYPES = (
         (RECEIVE, "Nhập hàng"), (SALE, "Đặt hàng"),
-        (CANCEL, "Hủy đơn"), (ADJUST, "Kiểm kê"),
+        (CANCEL, "Hủy đơn"), (RETURN, "Nhận lại hàng COD"), (ADJUST, "Kiểm kê"),
     )
 
     product = models.ForeignKey("shop.Product", on_delete=models.PROTECT, verbose_name="Sản phẩm")

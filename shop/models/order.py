@@ -12,11 +12,20 @@ from .product import Product
 
 class Order(models.Model):
     COD = "cod"
-    PAYMENT_METHODS = ((COD, "Thanh toán khi nhận hàng (COD)"),)
+    BANK = "bank"
+    VNPAY = "vnpay"
+    ZALOPAY = "zalopay"
+    PAYMENT_METHODS = (
+        (COD, "Thanh toán khi nhận hàng (COD)"),
+        (BANK, "Chuyển khoản ngân hàng (VietQR)"),
+        (VNPAY, "VNPAY"),
+        (ZALOPAY, "ZaloPay"),
+    )
     NEXT_STATUS = {
         "order": ("confirm", "cancel"),
         "confirm": ("delivery", "cancel"),
         "delivery": ("finish",),
+        "returned": (),
         "finish": (),
         "cancel": (),
     }
@@ -40,6 +49,8 @@ class Order(models.Model):
     cancel_reason = models.CharField("Lý do hủy", max_length=500, blank=True)
     # Các đơn trước khi áp dụng chính sách giao hàng không có dữ liệu này.
     payment_method = models.CharField("Thanh toán", max_length=12, choices=PAYMENT_METHODS, blank=True)
+    payment_profile = models.CharField(max_length=100, blank=True, editable=False)
+    paid_at = models.DateTimeField("Đã thanh toán lúc", null=True, editable=False)
     shipping_fee = models.DecimalField("Phí vận chuyển", max_digits=15, decimal_places=0, null=True)
     quantity = models.IntegerField("Số lượng", default=0)
     coupon_code = models.CharField("Mã giảm giá", max_length=32, blank=True)
@@ -73,17 +84,69 @@ class Order(models.Model):
     def status_label(self):
         return self.get_status_display()
 
+    @property
+    def online_payment(self):
+        return self.payment_method in (self.BANK, self.VNPAY, self.ZALOPAY)
+
+    @property
+    def awaiting_payment(self):
+        return self.online_payment and not self.paid_at and self.status not in ("cancel", "finish", "returned")
+
+    @property
+    def payment_outcome(self):
+        if self.paid_at:
+            return "confirmed"
+        if self.status == "cancel":
+            return "cancelled"
+        if self.status == "returned":
+            return "failed"
+        if self.pk and self.payment_method:
+            attempts = self.payments.all()
+            if any(attempt.status == "review" for attempt in attempts):
+                return "review"
+            latest = max(attempts, key=lambda attempt: attempt.pk, default=None)
+            if latest and latest.status in ("failed", "cancelled", "expired"):
+                return latest.status
+            if latest and latest.status == "pending" and latest.expires_at and latest.expires_at <= now():
+                return "checking"
+        if self.online_payment:
+            return "pending"
+        return "cod" if self.payment_method == self.COD else "unknown"
+
+    @property
+    def payment_status(self):
+        if self.status == "cancel":
+            return "Đã thu tiền · Cần kiểm tra hoàn tiền" if self.paid_at else "Đã hủy · Chưa thu tiền"
+        return {
+            "confirmed": "Đã thanh toán",
+            "cancelled": "Đã hủy giao dịch",
+            "failed": "Chưa thu được tiền COD" if self.payment_method == self.COD else "Thanh toán thất bại",
+            "review": "Cần đối soát",
+            "checking": "Đang xác minh kết quả",
+            "expired": "Phiên hết hạn, chưa xác nhận thanh toán",
+            "pending": "Chờ thanh toán",
+            "cod": "Thu khi giao hàng",
+            "unknown": "Chưa ghi nhận",
+        }[self.payment_outcome]
+
+    def next_statuses(self, previous):
+        if previous == "delivery" and self.payment_method == self.COD and not self.paid_at:
+            return (*self.NEXT_STATUS[previous], "returned")
+        return self.NEXT_STATUS[previous]
+
     def check_transition(self, previous):
         if previous == self.status:
             return
         if previous == "cancel":
             raise ValidationError("Đơn đã hủy không thể mở lại.")
-        if self.status not in self.NEXT_STATUS[previous]:
+        if self.status not in self.next_statuses(previous):
             if self.status == "cancel":
                 raise ValidationError("Chỉ có thể hủy đơn đang chờ xác nhận hoặc đã xác nhận.")
             raise ValidationError("Hãy xử lý đơn theo đúng thứ tự xác nhận, giao hàng và hoàn tất.")
         if self.status == "cancel" and not self.cancel_reason.strip():
             raise ValidationError("Vui lòng nhập lý do hủy đơn.")
+        if self.status in ("delivery", "finish") and self.online_payment and not self.paid_at:
+            raise ValidationError("Chỉ giao hàng sau khi đã nhận được thanh toán trực tuyến.")
 
     def clean(self):
         super().clean()
@@ -107,9 +170,14 @@ class Order(models.Model):
                 raise ValidationError("Đơn mới phải ở trạng thái chờ xác nhận.")
         else:
             saved = Order.objects.select_for_update().only(
-                "status", "completed_at", "cancelled_at", "cancel_reason"
+                "status", "completed_at", "cancelled_at", "cancel_reason",
+                "payment_method", "payment_profile", "paid_at",
             ).get(pk=self.pk)
             previous = saved.status
+            # Không để một bản lưu cũ ghi đè kết quả vừa nhận từ cổng thanh toán.
+            self.payment_method = saved.payment_method
+            self.payment_profile = saved.payment_profile
+            self.paid_at = saved.paid_at
             self.check_transition(previous)
             # Một bản lưu cũ gửi lại cùng trạng thái không được xóa mốc đã chốt.
             self.completed_at = saved.completed_at
@@ -120,8 +188,10 @@ class Order(models.Model):
         changed = previous != self.status
         if changed and self.status == "finish":
             self.completed_at = now()
+            if self.payment_method == self.COD:
+                self.paid_at = self.completed_at
             if fields is not None:
-                kwargs["update_fields"].add("completed_at")
+                kwargs["update_fields"].update(("completed_at", "paid_at"))
         if changed and self.status == "cancel":
             self.cancelled_at = now()
             if fields is not None:
@@ -130,11 +200,15 @@ class Order(models.Model):
         super().save(*args, **kwargs)
         if not changed:
             return
+        if self.status == "cancel":
+            self.payments.filter(status="pending").update(
+                status="cancelled", active=None, next_check=None, payment_url="",
+            )
         self.status_history.create(
             old_status=previous, new_status=self.status, changed_by=actor,
             note=self.cancel_reason if self.status == "cancel" else self.admin_note,
         )
-        if self.status in ("finish", "cancel"):
+        if self.status in ("finish", "cancel", "returned"):
             for item in self.orderitem_set.order_by("product_id"):
                 if self.status == "finish":
                     Product.objects.filter(pk=item.product_id).update(total_sold=F("total_sold") + item.quantity)

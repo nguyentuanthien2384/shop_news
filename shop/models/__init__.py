@@ -6,6 +6,7 @@ from .favorite import Favorite
 from .order import Order
 from .order_item import OrderItem
 from .order_status_history import OrderStatusHistory
+from .payment_attempt import PaymentAttempt
 from .stock_movement import StockMovement
 from .planting_method import PlantingMethod
 from .product import Product
@@ -14,6 +15,6 @@ from .site_settings import SiteSettings
 
 __all__ = [
     "Category", "Product", "PlantingMethod", "Contact", "Order", "OrderItem",
-    "OrderStatusHistory", "StockMovement",
+    "OrderStatusHistory", "PaymentAttempt", "StockMovement",
     "CustomerProfile", "Favorite", "Review", "Coupon", "SiteSettings",
 ]
