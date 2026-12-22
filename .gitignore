@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 .local-key
+.sandbox/
 *.sqlite3*
 backups/
 __pycache__/

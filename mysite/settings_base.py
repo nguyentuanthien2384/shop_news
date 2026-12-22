@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", interpolate=False)
+LOCAL_PAYMENT_SANDBOX = False
 
 DATA_DIR = Path(os.getenv("DJANGO_DATA_DIR") or BASE_DIR)
 DEVELOPMENT = os.getenv("DJANGO_DEBUG", "1") == "1"
@@ -82,6 +83,24 @@ ADMIN_EMAIL_RECEIVE = os.getenv("ADMIN_EMAIL_RECEIVE", "")
 EMAIL_TIMEOUT = 6
 LIVE_RSS = os.getenv("LIVE_RSS", "0") == "1"
 LIVE_PRICES = os.getenv("LIVE_PRICES", "0") == "1"
+
+# Chỉ bật từng phương thức khi đã có đủ thông tin của môi trường đang chạy.
+PAYMENT_MODE = os.getenv("PAYMENT_MODE", "").strip()
+PAYMENT_BASE_URL = os.getenv("PAYMENT_BASE_URL", "").strip().rstrip("/")
+VNPAY_TMN_CODE = os.getenv("VNPAY_TMN_CODE", "").strip()
+VNPAY_SECRET_KEY = os.getenv("VNPAY_SECRET_KEY", "").strip()
+VNPAY_URL = os.getenv("VNPAY_URL", "").strip()
+VNPAY_QUERY_URL = os.getenv("VNPAY_QUERY_URL", "").strip()
+ZALOPAY_APPID = os.getenv("ZALOPAY_APPID", "").strip()
+ZALOPAY_KEY1 = os.getenv("ZALOPAY_KEY1", "").strip()
+ZALOPAY_KEY2 = os.getenv("ZALOPAY_KEY2", "").strip()
+ZALOPAY_DOMAIN = os.getenv("ZALOPAY_DOMAIN", "").strip().rstrip("/")
+SEPAY_PREFIX = "SEPAY_LIVE_" if PAYMENT_MODE == "live" else "SEPAY_"
+SEPAY_API_KEY = os.getenv(SEPAY_PREFIX + "API_KEY", "").strip()
+SEPAY_BANK_ID = os.getenv(SEPAY_PREFIX + "BANK_ID", "").strip()
+SEPAY_ACCOUNT_NUMBER = os.getenv(SEPAY_PREFIX + "ACCOUNT_NUMBER", "").strip()
+SEPAY_ACCOUNT_NAME = os.getenv(SEPAY_PREFIX + "ACCOUNT_NAME", "").strip()
+SEPAY_VIRTUAL_ACCOUNT = os.getenv(SEPAY_PREFIX + "VIRTUAL_ACCOUNT", "").strip()
 
 DB_ENGINE = os.getenv("DB_ENGINE", "sqlite")
 if DB_ENGINE == "mysql":

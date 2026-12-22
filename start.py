@@ -21,8 +21,12 @@ def main():
     parser = argparse.ArgumentParser(description="Chạy Nopiko trên máy cá nhân")
     parser.add_argument("--setup", action="store_true", help="Chỉ cài đặt và tạo dữ liệu mẫu")
     parser.add_argument("--admin", action="store_true", help="Tạo tài khoản quản trị")
+    parser.add_argument("--sandbox", action="store_true", help=argparse.SUPPRESS)  # Tương thích lệnh cũ.
     parser.add_argument("--port", type=int, default=8000, help="Cổng HTTP cục bộ")
     args = parser.parse_args()
+    os.environ["SHOPNEWS_PORT"] = str(args.port)
+    if args.sandbox:
+        os.environ["DJANGO_SETTINGS_MODULE"] = "mysite.settings_sandbox"
     os.chdir(BASE)
     env = BASE / ".venv"
     python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -49,7 +53,7 @@ def main():
         return
     run("manage.py", "init_demo")
     if not args.setup:
-        base = f"http://127.0.0.1:{args.port}/"
+        base = f"http://localhost:{args.port}/"
         print(f"Cửa hàng  {base}\nCẩm nang  {base}cam-nang/\nQuản trị  {base}admin/", flush=True)
         run("manage.py", "runserver", f"127.0.0.1:{args.port}", "--noreload")
 
