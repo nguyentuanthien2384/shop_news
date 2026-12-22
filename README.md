@@ -42,7 +42,7 @@ Use Python 3.12 for local development. The launcher sets up `.venv`, installs [d
 python3.12 start.py
 ```
 
-Open [the store on port 8000](http://127.0.0.1:8000/). To create a local administrator, run `TAO-ADMIN.bat` on Windows or `python3.12 start.py --admin` on macOS or Linux.
+Open [the store on port 8000](http://localhost:8000/). To create a local administrator, run `TAO-ADMIN.bat` on Windows or `python3.12 start.py --admin` on macOS or Linux.
 
 Use **Thông tin cửa hàng** in Django Admin to update the store name, logo, phone, public email, address and opening hours. The store, guides and admin share the same name, logo and tab icon. Leave the logo blank to use the [Nopiko mark](static/ui/nopiko.svg). When the public email is blank, the footer links to the contact form.
 
@@ -57,11 +57,11 @@ Select **Cây liên quan** on each article to link it to plants in both directio
 3. Open the shopping bag and choose **Tiến hành thanh toán**. Use fictional contact details and an email such as `demo@example.invalid` when testing locally. Save the order code for **Đơn hàng**.
 4. To try customer features, register at **Đăng ký** and sign in before placing an order. Select your username to save delivery details, **Đơn mua** to view orders or the heart on a product to save it.
 
-Checkout records orders without collecting online payments. Guest orders remain accessible by code. A matching email address never links a guest order to an account.
+Checkout defaults to cash on delivery. With sandbox credentials in `.env.sandbox`, the [local checkout](http://localhost:8000/thanh-toan/?mau=1) also offers VietQR through SePay Test Mode, VNPAY Sandbox and ZaloPay Sandbox. Test orders share the store database. See the [payment setup guide](docs/payments.md). Only the checkout session or the account that placed the order can resume a payment. A matching email address never links a guest order to an account.
 
 Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Đánh giá sản phẩm** to exclude it from the public list and average.
 
-Use [Django Admin](http://127.0.0.1:8000/admin/) to open a filtered list from the dashboard. Under **Đơn hàng**, move each COD order through **Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công**. Only completion increases the sold count. Cancellation requires a reason and is available before dispatch. It restores previously deducted stock once. Check older orders without deduction records manually. Monthly merchandise totals use the completion date and exclude delivery fees.
+Use [Django Admin](http://localhost:8000/admin/) to open a filtered list from the dashboard. Under **Đơn hàng**, move each COD order through **Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công**. Only completion increases the sold count. If COD delivery fails, select **Giao thất bại · Đã nhận lại hàng** once the store receives all items back. This restores tracked stock and closes the order as unpaid. Cancellation requires a reason and is available before dispatch. It restores previously deducted stock once. Check older orders without deduction records manually. Monthly merchandise totals use the completion date and exclude delivery fees.
 
 Under **Sản phẩm**, choose **Nhập hàng và kiểm kê**. Use **Kiểm kê** to record the actual available balance and **Nhập hàng** to add newly received units. Untracked products stay available until counted. Zero blocks checkout and 1–5 triggers a low-stock warning. Checkout deducts tracked stock in the order transaction. Stock history is read-only. See the [Vietnamese operations guide](README.vi.md#xử-lý-đơn-hàng-trong-django-admin) for staff permissions and handling older orders.
 

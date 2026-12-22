@@ -15,6 +15,7 @@ erDiagram
     shop_product ||--o{ shop_review : receives
     auth_user |o--o{ shop_order : places
     shop_order ||--o{ shop_orderitem : contains
+    shop_order ||--o{ shop_paymentattempt : tracks
     shop_product ||--o{ shop_orderitem : identifies
     shop_category ||--o{ shop_product : groups
     shop_product ||--o{ shop_product_planting_methods : supports
@@ -111,9 +112,25 @@ erDiagram
         int quantity
         string coupon_code
         decimal discount
+        decimal shipping_fee
+        string payment_method
+        string payment_profile
+        datetime paid_at
         decimal total
         string status
         datetime created
+    }
+    shop_paymentattempt {
+        int id PK
+        int order_id FK
+        string reference UK
+        string method
+        decimal amount
+        string transaction_id
+        string status
+        boolean active
+        datetime expires_at
+        datetime next_check
     }
     shop_orderitem {
         int id PK
@@ -129,6 +146,7 @@ erDiagram
 - A guest order has no customer ID. Deleting an account also clears that link. Matching an email address does not grant access to an order.
 - The session cart holds product IDs, quantities and an optional coupon code. Checkout reads current prices and validates the coupon. The order stores the code and amount saved so later coupon changes leave the order total intact.
 - Checkout deducts tracked stock and writes the order and items in one transaction. A null stock value disables tracking for that product. Order items keep the price at checkout and protect referenced products from deletion.
+- Each order can have one active payment attempt. A provider transaction ID can be confirmed once per payment method. A confirmed online payment records `paid_at` independently of shipping status. COD orders record this time on delivery completion.
 - Each customer and product pair is unique in both `shop_favorite` and `shop_review`. Only visible ratings contribute to the product average.
 - This diagram shows the user fields used by the shop. Django also manages passwords, sessions, groups, permissions and admin logs.
 

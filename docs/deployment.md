@@ -27,6 +27,7 @@ Open `.env.production` in an editor. Keep it out of Git and shared logs.
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Credentials required by your SMTP provider |
 | `DEFAULT_FROM_EMAIL` | A sender address accepted by that provider |
 | `ADMIN_EMAIL_RECEIVE` | Optional copy of contact and order emails |
+| `PAYMENT_MODE` | Leave empty for cash on delivery. See [online payment setup and reconciliation](payments.md) before enabling live payments. |
 
 Generate a key privately with `python3 -c "import secrets; print(secrets.token_urlsafe(64))"` or a password manager. Use single quotes around values containing dollar signs in the [Compose environment file](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/). Check the shell for existing environment variables that might override the file.
 
