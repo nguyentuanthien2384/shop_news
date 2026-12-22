@@ -17,12 +17,6 @@
                 <p>Dự kiến trong vòng {{ delivery_days }} ngày kể từ khi đặt.</p>
             </div>
         </div>
-        <div class="order-method">
-            {% icon "package-check" 22 %}
-            <div><h3>Thanh toán khi nhận hàng (COD)</h3>
-                <p>Thanh toán trực tiếp cho nhân viên giao hàng khi nhận cây.</p>
-            </div>
-        </div>
     </section>
     <aside class="summary">
         <details open x-data x-init="$el.open = !matchMedia('(max-width: 899px)').matches">
@@ -39,8 +33,40 @@
         {% include "shop/pages/share/totals.html" %}
     </aside>
     <div class="place-order">
+        <fieldset class="order-method payment-options">
+            <legend>Phương thức thanh toán</legend>
+            {% for key, label in payment_choices %}
+                <label>
+                    <input type="radio" name="payment_method" value="{{ key }}" required {% if payment_method == key %}checked{% endif %}>
+                    <span>
+                        <strong>{{ label }}</strong>
+                        <small>{% if key == "cod" %}Trả tiền cho nhân viên giao hàng khi nhận cây.
+                        {% elif key == "bank" and local_sandbox %}Tạo VietQR và chuyển khoản thử qua SePay Test Mode.
+                        {% elif key == "bank" %}Quét mã QR bằng ứng dụng ngân hàng sau khi đặt hàng.
+                        {% elif local_sandbox %}Mở cổng thử nghiệm của {{ label }} sau khi đặt hàng.
+                        {% else %}Bạn sẽ được chuyển đến {{ label }} để thanh toán.{% endif %}</small>
+                    </span>
+                    {% if key == "cod" %}{% icon "package-check" %}
+                    {% elif key == "bank" %}{% icon "qr-code" %}
+                    {% elif key == "vnpay" %}{% icon "credit-card" %}
+                    {% else %}{% icon "wallet" %}{% endif %}
+                </label>
+                {% if local_sandbox and key == "vnpay" or local_sandbox and key == "zalopay" %}
+                    <div class="sandbox-card">
+                        <strong>{% if key == "vnpay" %}Thẻ nội địa · NCB{% else %}Thẻ ATM nội địa · ZaloPay{% endif %}</strong>
+                        <div>
+                            <span id="test-card-{{ key }}">{% if key == "vnpay" %}9704198526191432198{% else %}9704540000000062{% endif %}</span>
+                            <button type="button" class="text-link" data-copy-order="test-card-{{ key }}" data-copy-label="số thẻ thử" x-data x-cloak>Sao chép số thẻ</button>
+                        </div>
+                        <p>NGUYEN VAN A · Phát hành {% if key == "vnpay" %}07/15{% else %}10/18{% endif %}</p>
+                        <p>OTP thử <strong>123456</strong></p>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            {% if sandbox %}<strong class="coupon-warning">Chế độ thử nghiệm. Không chuyển tiền thật.</strong>{% endif %}
+        </fieldset>
         <div class="mobile-due">Tổng thanh toán <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
-        <p class="muted">Bạn sẽ trả tiền khi nhận cây. Hãy kiểm tra địa chỉ và tổng tiền trước khi đặt.</p>
+        <p class="muted">Hãy kiểm tra địa chỉ và tổng tiền trước khi đặt.</p>
         <button type="submit" class="btn w-full">Đặt hàng {% icon "arrow-right" 18 %}</button>
     </div>
 </form>

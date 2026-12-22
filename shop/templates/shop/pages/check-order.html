@@ -21,8 +21,8 @@
                 {% if item_order.note %}<p>Ghi chú · {{ item_order.note|linebreaksbr }}</p>{% endif %}
                 {% include "shop/pages/share/totals.html" with totals=item_order %}
             {% endif %}
-            {% if item_order.status == "cancel" %}
-                <p><strong class="order-status cancel">Đã hủy</strong></p>
+            {% if item_order.status == "cancel" or item_order.status == "returned" %}
+                <p><strong class="order-status {{ item_order.status }}">{{ item_order.status_label }}</strong></p>
             {% else %}
                 <ol class="track">
                     <li class="done">{% icon "clock-3" %} Chờ xác nhận</li>

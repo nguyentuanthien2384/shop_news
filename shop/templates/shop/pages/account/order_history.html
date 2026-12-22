@@ -6,6 +6,14 @@
 <section class="mx-auto max-w-3xl space-y-6">
     {% for order in orders %}
         <article class="panel">
+            {% if local_sandbox and order.awaiting_payment %}
+                {% with outcome=order.payment_outcome %}
+                {% if outcome == "pending" or outcome == "checking" or outcome == "expired" %}
+                    <span hidden hx-get="{% url 'shop:payment_status' order.code %}?history={{ outcome }}"
+                          hx-trigger="load, every 15s" hx-swap="none" hx-push-url="false"></span>
+                {% endif %}
+                {% endwith %}
+            {% endif %}
             <div class="flex flex-wrap justify-between gap-3 mb-5">
                 <strong>Đơn hàng {{ order.code }}</strong>
                 <span>{{ order.created|date:"d/m/Y H:i" }}</span>

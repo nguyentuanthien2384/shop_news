@@ -1,0 +1,53 @@
+{% load ui format_currency_vietnam %}
+<section class="online-payment">
+    {% if sandbox %}<p class="coupon-warning">Chế độ thử nghiệm. Không chuyển tiền thật.</p>{% endif %}
+    {% if payment_state == "transfer" %}
+        <h2>{% if local_sandbox %}VietQR · SePay Test Mode{% else %}Quét VietQR để thanh toán{% endif %}</h2>
+        <img src="{{ transfer.qr }}" referrerpolicy="no-referrer" width="270" height="320" alt="Mã VietQR để chuyển khoản">
+        <dl>
+            <div><dt>Ngân hàng</dt><dd>{{ transfer.bank }}</dd></div>
+            <div><dt>Số tài khoản</dt><dd>{{ transfer.number }}</dd></div>
+            <div><dt>Chủ tài khoản</dt><dd>{{ transfer.name }}</dd></div>
+            <div><dt>Số tiền</dt><dd>{{ order.total|format_currency_vietnam }}</dd></div>
+            <div><dt>Nội dung</dt><dd id="transfer-code">{{ transfer.reference }}</dd></div>
+        </dl>
+        <button class="text-link" type="button" data-copy-order="transfer-code" x-data x-cloak>Sao chép nội dung</button>
+        {% if local_sandbox %}
+            <p>Không quét mã bằng ứng dụng ngân hàng thật. Nút bên dưới tạo giao dịch thử tại SePay với đúng số tiền và nội dung trên mã QR.</p>
+            <form class="grid gap-3" method="post" action="{% url 'shop:sepay_transfer' order.code %}" hx-boost="false">
+                {% csrf_token %}
+                <input type="hidden" name="reference" value="{{ transfer.reference }}">
+                <button class="btn w-full" name="action" value="transfer">Chuyển khoản thử qua SePay</button>
+                <button class="text-link" name="action" value="cancel">Hủy giao dịch</button>
+            </form>
+        {% else %}<p>Giữ nguyên số tiền và nội dung chuyển khoản để hệ thống nhận diện đơn hàng.</p>{% endif %}
+    {% elif payment_state == "unavailable" %}
+        <p role="alert">Phương thức thanh toán đang tạm ngưng. Vui lòng liên hệ cửa hàng và cung cấp mã đơn.</p>
+    {% elif payment_state == "review" %}
+        <p role="alert">Cửa hàng cần đối soát giao dịch này. Vui lòng giữ biên lai và không thanh toán thêm.</p>
+    {% elif payment_state == "expired" %}
+        <p>Liên kết VNPAY cũ đã hết hạn. ShopNews chưa nhận được kết quả từ cổng thử.</p>
+        <p>Nếu đã thanh toán, hãy giữ biên nhận và chờ đối soát. Chỉ tạo phiên mới khi bạn chưa thanh toán.</p>
+        <form method="post" action="{% url 'shop:retry_payment' order.code %}" hx-boost="false">
+            {% csrf_token %}
+            <button class="btn w-full" name="expired_reference" value="{{ expired_reference }}">Tạo phiên VNPAY mới {% icon "arrow-right" 18 %}</button>
+        </form>
+    {% else %}
+        {% if payment_state == "checking" %}
+            <p>Đang chờ kết quả từ {{ order.get_payment_method_display }}. Nếu đã bị trừ tiền, bạn không cần thanh toán lại.</p>
+        {% elif payment_state == "resume" %}
+            <p>Phiên thanh toán có hiệu lực đến {{ expires_at|date:"H:i, d/m/Y" }}. Nếu bạn đã trả tiền, hãy chờ xác nhận.</p>
+        {% else %}
+            <p>Đơn đã được lưu. Bạn có thể thử thanh toán lại mà không cần đặt đơn mới.</p>
+        {% endif %}
+        <form method="post" action="{% url 'shop:retry_payment' order.code %}" hx-boost="false">
+            {% csrf_token %}
+            <button class="btn w-full">{% if payment_state == "checking" %}Kiểm tra giao dịch{% elif order.payment_method == "bank" %}Tạo mã VietQR mới{% else %}Thanh toán qua {{ order.get_payment_method_display }}{% endif %} {% icon "arrow-right" 18 %}</button>
+        </form>
+    {% endif %}
+    {% if payment_state == "checking" or payment_state == "resume" or payment_state == "transfer" or payment_state == "review" or payment_state == "expired" %}
+        <p role="status" class="muted" hx-get="{% url 'shop:payment_status' order.code %}?state={{ payment_state }}"
+           hx-trigger="every {% if payment_state == 'expired' %}15{% else %}5{% endif %}s" hx-swap="none" hx-push-url="false" x-data x-cloak>Trạng thái sẽ tự cập nhật khi có kết quả mới.</p>
+        <noscript><a class="text-link" href="{% url 'shop:success' %}?t=order&amp;code={{ order.code }}">Cập nhật trạng thái</a></noscript>
+    {% endif %}
+</section>

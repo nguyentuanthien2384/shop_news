@@ -14,9 +14,21 @@
             {% else %}<strong class="text-leaf">Miễn phí</strong>{% endif %}
         </div>
     {% endif %}
-    <div class="total">{% if totals.status == "cancel" %}Giá trị đơn đã hủy{% else %}Tổng thanh toán{% endif %} <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
+    <div class="total">{% if totals.status == "cancel" %}Giá trị đơn đã hủy{% elif totals.status == "returned" %}Giá trị đơn đã hoàn{% else %}Tổng thanh toán{% endif %} <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
     {% if totals.payment_method %}
-        <p class="payment-label">{% icon "package-check" 18 %} {{ totals.get_payment_method_display }}</p>
+        {% with state=totals.payment_outcome %}
+        <p class="payment-label {{ state }}">
+            {% if totals.status == "cancel" or state == "failed" or state == "cancelled" %}
+                {% icon "circle-x" 18 %}
+            {% elif totals.paid_at %}{% icon "circle-check" 18 %}
+            {% elif totals.online_payment %}{% icon "clock-3" 18 %}
+            {% else %}{% icon "package-check" 18 %}{% endif %}
+            <span>{{ totals.get_payment_method_display }} · <strong>{{ totals.payment_status }}</strong></span>
+        </p>
+        {% endwith %}
+        {% if totals.awaiting_payment and not receipt %}
+            <a class="text-link mt-2" href="{% url 'shop:success' %}?t=order&amp;code={{ totals.code }}">Xem thanh toán {% icon "arrow-right" 16 %}</a>
+        {% endif %}
     {% endif %}
     {% if totals.coupon_increases_total %}
         <p class="coupon-warning" role="alert">Áp mã làm mất ưu đãi giao hàng và tăng tổng thanh toán. Bạn có thể gỡ mã trong giỏ để trả ít hơn.</p>
