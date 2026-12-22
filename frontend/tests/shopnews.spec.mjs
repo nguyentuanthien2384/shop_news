@@ -431,6 +431,119 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     await expect(page.locator('.total')).toContainText('196.000đ');
 });
 
+async function paymentCheckout(page) {
+    await page.goto('/san-pham/cay-van-loc/');
+    await page.locator('.buy-form button[type=submit]').click();
+    await page.locator('#cart-drawer .checkout-link').click();
+    await page.getByLabel('Họ và tên').fill('Nguyễn An');
+    await page.getByLabel('Email', {exact: true}).fill('an@example.invalid');
+    await page.getByLabel('Số điện thoại').fill('0912345678');
+    await page.getByLabel('Địa chỉ giao hàng').fill('Hà Nội');
+    await expect(page.getByRole('radio')).toHaveCount(4);
+    await expect(page.getByRole('radio', {name: /COD/})).toBeChecked();
+    await fits(page);
+}
+
+test('VietQR payment updates after the authenticated SePay webhook', async ({page}) => {
+    await paymentCheckout(page);
+    await page.getByRole('radio', {name: /VietQR/}).check();
+    await page.getByRole('button', {name: 'Đặt hàng'}).click();
+    await expect(page.locator('.payment-label')).toContainText('Chờ thanh toán');
+    const reference = await page.locator('#transfer-code').innerText();
+    expect(reference).toMatch(/^NP\d{12}$/);
+    await expect(page.locator('.online-payment img')).toHaveAttribute('src', /amount=215000&des=NP/);
+    await expect(page.getByRole('button', {name: 'Chuyển khoản thử qua SePay'})).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Mô phỏng nhận tiền'})).toHaveCount(0);
+    await fits(page);
+    const result = await page.request.post('/thanh-toan/sepay/webhook/', {
+        headers: {Authorization: 'Apikey test-sepay'},
+        data: {transferType: 'in', accountNumber: 'SBSEPAY1234', transferAmount: 215000,
+            content: 'FT ' + reference, id: Date.now()},
+    });
+    expect(await result.json()).toEqual({success: true});
+    await expect(page.locator('.payment-label')).toContainText('Đã thanh toán', {timeout: 12000});
+    await expect(page.locator('.online-payment')).toHaveCount(0);
+});
+
+test('VietQR updates the order history when a different tab completes the payment', async ({page}) => {
+    await registerCustomer(page);
+    await page.goto('/thanh-toan/?mau=1');
+    await page.getByRole('radio', {name: /VietQR/}).check();
+    await page.getByRole('button', {name: 'Đặt hàng'}).click();
+    const reference = await page.locator('#transfer-code').innerText();
+    const code = await page.locator('#order-code').innerText();
+    const history = await page.context().newPage();
+    try {
+        await history.goto('/lich-su-mua-hang/');
+        await expect(history.locator('article .payment-label strong')).toHaveText('Chờ thanh toán');
+        const result = await page.request.post('/thanh-toan/sepay/webhook/', {
+            headers: {Authorization: 'Apikey test-sepay'},
+            data: {transferType: 'in', accountNumber: 'SBSEPAY1234', transferAmount: 215000,
+                content: reference, id: Date.now()},
+        });
+        expect(await result.json()).toEqual({success: true});
+        await expect(history.locator('article .payment-label strong')).toHaveText('Đã thanh toán', {timeout: 21000});
+        await expect(history).toHaveURL('/lich-su-mua-hang/');
+        await expect(history.locator('article')).toContainText(code);
+        await expect(history.locator('article .order-status')).toHaveText('Đã xác nhận');
+        await expect(history.getByText('Xem thanh toán')).toHaveCount(0);
+        await expect(page.locator('.receipt-status .order-status')).toHaveText('Đã xác nhận');
+    } finally {
+        await history.close();
+    }
+});
+
+test('VNPAY checkout uses a top-level redirect with the saved amount', async ({page}) => {
+    await page.route('https://sandbox.vnpayment.vn/**', route => route.fulfill({body: 'VNPAY sandbox'}));
+    await paymentCheckout(page);
+    await page.getByRole('radio', {name: /VNPAY/}).check();
+    await page.getByRole('button', {name: 'Đặt hàng'}).click();
+    await expect(page).toHaveURL(/^https:\/\/sandbox\.vnpayment\.vn\//);
+    const params = new URL(page.url()).searchParams;
+    expect(params.get('vnp_Amount')).toBe('21500000');
+    expect(params.get('vnp_TxnRef')).toMatch(/^PAY[a-f0-9]{24}$/);
+});
+
+test('localhost sandbox only offers official online gateways and their test cards', async ({page}) => {
+    await page.goto('/thanh-toan/?mau=1');
+    await expect(page.locator('.total')).toContainText('215.000đ');
+    await expect(page.getByLabel('Họ và tên')).toHaveValue('Nguyễn An');
+    await expect(page.locator('input[name=payment_method]')).toHaveCount(4);
+    await expect(page.locator('input[name=simulate]')).toHaveCount(0);
+    await expect(page.getByText('Mô phỏng trên máy')).toHaveCount(0);
+    const card = page.locator('.sandbox-card:visible');
+    for (const key of ['cod', 'vnpay', 'zalopay', 'bank']) {
+        await page.locator('input[name=payment_method][value=' + key + ']').check();
+        if (key === 'vnpay' || key === 'zalopay') {
+            await expect(card).toHaveCount(1);
+            await expect(card).toContainText(key === 'vnpay' ? '9704198526191432198' : '9704540000000062');
+            await card.getByRole('button', {name: 'Sao chép số thẻ'}).click();
+            await expect(page.locator('#notice')).toContainText('số thẻ thử');
+        } else {
+            await expect(card).toHaveCount(0);
+        }
+        await fits(page);
+    }
+});
+
+test('localhost sandbox accepts COD and lets the owner cancel an unpaid order', async ({page}) => {
+    await page.goto('/thanh-toan/?mau=1');
+    await expect(page.locator('input[value=cod]')).toBeChecked();
+    await page.getByRole('button', {name: 'Đặt hàng'}).click();
+    await expect(page.locator('.receipt-status .order-status')).toHaveText('Chờ xác nhận');
+    await expect(page.locator('.payment-label strong')).toHaveText('Thu khi giao hàng');
+    await expect(page.getByRole('button', {name: /Mô phỏng/})).toHaveCount(0);
+    const code = await page.locator('#order-code').innerText();
+    const old = await page.request.post('/thu-thanh-toan/' + code + '/', {form: {action: 'deliver'}});
+    expect(old.status()).toBe(404);
+    await page.locator('summary').filter({hasText: 'Hủy đơn hàng'}).click();
+    await page.getByRole('button', {name: 'Xác nhận hủy đơn'}).click();
+    await expect(page.locator('.receipt-status .order-status')).toHaveText('Đã hủy');
+    await expect(page.locator('.payment-label strong')).toHaveText('Đã hủy · Chưa thu tiền');
+    await expect(page.locator('.order-receipt form')).toHaveCount(0);
+    await fits(page);
+});
+
 async function registerCustomer(page) {
     const name = 'buyer' + Date.now();
     const password = 'Test-' + Date.now() + '-garden';

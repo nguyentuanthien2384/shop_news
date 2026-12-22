@@ -20,9 +20,25 @@ def main():
             DJANGO_DATA_DIR=data,
             DB_ENGINE="sqlite",
             MAIL_MODE="console",
+            PAYMENT_MODE="sandbox",
+            PAYMENT_BASE_URL="http://localhost:8029",
+            SEPAY_BANK_ID="MB",
+            SEPAY_ACCOUNT_NUMBER="SBSEPAY1234",
+            SEPAY_ACCOUNT_NAME="TEST SHOP",
+            SEPAY_VIRTUAL_ACCOUNT="",
+            SEPAY_API_KEY="test-sepay",
+            VNPAY_TMN_CODE="SHOP1234",
+            VNPAY_SECRET_KEY="test-vnpay",
+            VNPAY_URL="https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+            VNPAY_QUERY_URL="https://sandbox.vnpayment.vn/merchant_webapi/api/transaction",
+            ZALOPAY_APPID="1234",
+            ZALOPAY_KEY1="test-create",
+            ZALOPAY_KEY2="test-notify",
+            ZALOPAY_DOMAIN="https://sb-openapi.zalopay.vn",
             LIVE_PRICES="0",
             LIVE_RSS="0",
         )
+        settings.LOCAL_PAYMENT_SANDBOX = True
         django.setup()
         logging.getLogger("django.server").setLevel(logging.WARNING)
         db = settings.DATABASES["default"]
