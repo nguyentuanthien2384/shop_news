@@ -2,10 +2,30 @@ import Alpine from 'alpinejs';
 import Swiper from 'swiper';
 import { Navigation, A11y, Mousewheel } from 'swiper/modules';
 
+function priceDigits(value) {
+    const text = value.trim();
+    if (!text) return '';
+    const match = text.match(/^(\d+|\d{1,3}(?:\.\d{3}){1,3})\s*[đ₫]?$/i);
+    const digits = match?.[1].replaceAll('.', '');
+    return digits && digits.length <= 10 ? digits : null;
+}
+
+function displayPrice(value) {
+    const digits = priceDigits(value);
+    if (digits === null) return value;
+    return digits ? Number(digits).toLocaleString('vi-VN') + 'đ' : '';
+}
+
 Alpine.data('filters', () => ({
     mobile: matchMedia('(max-width: 899px)'),
+    displayPrice,
+    dirty: false,
+    low: '',
+    high: '',
+    error: '',
     init() {
         const panel = this.$el.querySelector('.filters');
+        this.error = panel.querySelector('#price-error').textContent;
         this.sync = () => {
             if (panel.matches(':modal')) panel.close();
             // Set the layout before scroll restoration, without focusing the first filter.
@@ -13,6 +33,92 @@ Alpine.data('filters', () => ({
         };
         this.sync();
         this.mobile.addEventListener('change', this.sync);
+    },
+    resetDraft() {
+        const form = this.$refs.form;
+        form.reset();
+        this.low = form.elements.minPrice.defaultValue;
+        this.high = form.elements.maxPrice.defaultValue;
+        this.error = '';
+        this.dirty = false;
+    },
+    editPrice(input) {
+        // Chọn phần số để người mua có thể gõ đè hoặc dán giá mới.
+        input.value = priceDigits(input.value) ?? input.value;
+        input.select();
+        return input.value;
+    },
+    matchesPrice(low, high) {
+        return priceDigits(this.low) === low && priceDigits(this.high) === high;
+    },
+    choosePrice(low, high) {
+        const clear = this.matchesPrice(low, high);
+        this.low = clear ? '' : displayPrice(low);
+        this.high = clear ? '' : displayPrice(high);
+        this.error = '';
+        this.dirty = true;
+        if (!this.mobile.matches) this.$nextTick(() => this.$refs.form.requestSubmit());
+    },
+    applyChoice(event) {
+        // Trên điện thoại, khách có thể chọn nhiều điều kiện trước khi đóng bảng lọc.
+        if (!this.mobile.matches && event.target.matches('[type=radio], [type=checkbox]')) {
+            this.$refs.form.requestSubmit();
+        }
+    },
+    filtersApplied(params) {
+        // Bảng lọc không bị thay thế. Ghi nhớ bộ lọc đã gửi để có thể hủy bản nháp trên điện thoại.
+        const form = this.$refs.form;
+        for (const input of form.querySelectorAll('[type=checkbox], [type=radio]')) {
+            input.defaultChecked = (params[input.name] || '') === input.value;
+        }
+        for (const name of ['minPrice', 'maxPrice']) {
+            form.elements[name].defaultValue = displayPrice(params[name] || '');
+        }
+        this.dirty = false;
+        if (this.$refs.panel.matches(':modal')) this.$refs.panel.close();
+    },
+    filtersCleared() {
+        // Form sắp xếp chứa các điều kiện còn lại do Django trả về sau khi bỏ lọc.
+        const sort = this.$root.querySelector('#sort-form');
+        const form = this.$refs.form;
+        const params = Object.fromEntries(new FormData(sort));
+        form.action = sort.getAttribute('action');
+        if (!params.keyword) form.elements.keyword?.remove();
+        this.filtersApplied(params);
+        this.resetDraft();
+    },
+    prepareFilters({ detail }) {
+        const { elt, parameters } = detail;
+        // Đổi danh mục sau khi nhập giá vẫn mang theo các lựa chọn chưa gửi.
+        if (this.dirty && elt.matches('.category-list a')) {
+            detail.path = elt.pathname;
+            for (const [name, value] of new FormData(this.$refs.form)) parameters[name] = value;
+        } else if (elt === this.$refs.form) {
+            detail.path = elt.getAttribute('action');
+        } else {
+            return;
+        }
+        if (!parameters.planting) delete parameters.planting;
+        for (const name of ['minPrice', 'maxPrice']) {
+            const value = priceDigits(parameters[name] || '');
+            if (!value) delete parameters[name];
+            else if (value !== parameters[name]) parameters[name] = value;
+        }
+    },
+    validatePrice(event) {
+        const low = priceDigits(this.low);
+        const high = priceDigits(this.high);
+        if (low === null || high === null) {
+            this.error = 'Vui lòng nhập số tiền từ 0 đến 9.999.999.999đ.';
+        } else if (low && high && Number(low) > Number(high)) {
+            this.error = 'Giá đến phải lớn hơn hoặc bằng giá từ.';
+        } else {
+            return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        this.$refs.prices.open = true;
+        this.$refs.form.elements[low === null ? 'minPrice' : 'maxPrice'].focus();
     },
     destroy() {
         this.mobile.removeEventListener('change', this.sync);
@@ -309,11 +415,33 @@ function notify(message, retry) {
     clearTimeout(timers.get(output));
     timers.set(output, setTimeout(() => { output.textContent = ''; }, retry ? 10000 : 3000));
 }
+// Giữ các nhóm đang mở khi đổi danh mục hoặc điều kiện lọc.
+document.addEventListener('htmx:beforeSwap', ({ detail: { target, shouldSwap } }) => {
+    if (!shouldSwap || !target.matches('#catalog, #main, #catalog-products')) return;
+    const catalog = target.closest('#catalog, #main');
+    if (!catalog?.querySelector('.filters')) return;
+    const scroll = window.scrollY;
+    const tagScroll = catalog.querySelector('.active-filters')?.scrollLeft;
+    const groups = [...catalog.querySelectorAll('.filters .filter-group')].map(group => group.open);
+    const expanded = catalog.querySelector('.more-categories')?.open;
+    target.addEventListener('htmx:afterSwap', () => {
+        catalog.querySelectorAll('.filters .filter-group').forEach((group, index) => {
+            if (groups[index] !== undefined) group.open = groups[index];
+        });
+        const more = catalog.querySelector('.more-categories');
+        if (expanded && more) more.open = true;
+        const tags = catalog.querySelector('.active-filters');
+        if (tags && tagScroll) tags.scrollLeft = tagScroll;
+        if (window.scrollY !== scroll) window.scrollTo(0, scroll);
+    }, { once: true });
+});
 document.addEventListener('htmx:afterSwap', e => {
     // HTMX provides the swapped element even on history restores, which omit detail.target.
     const node = e.detail.elt;
     // Dùng lại metadata của Django khi chuyển trang, quay lại hoặc lọc cửa hàng.
-    if (node === document.body || node.id === 'catalog') {
+    const pageSwap = node === document.body || node.matches('#main, #catalog')
+        || (node.id === 'catalog-products' && e.detail.target === node);
+    if (pageSwap) {
         const metadata = node.querySelector('template#page-seo');
         if (metadata) {
             document.title = metadata.dataset.title;
@@ -336,14 +464,14 @@ document.addEventListener('htmx:afterSwap', e => {
         const message = node.textContent.trim();
         node.textContent = '';
         notify(message);
-    } else if (node === document.body || node.id === 'catalog') {
+    } else if (pageSwap) {
         initSliders(node, history.state?.pageView?.positions);
         if (node === document.body) {
             initArticle();
             revealActiveTab();
         } else {
             const search = document.querySelector('.search-box input');
-            if (document.activeElement !== search) search.value = node.querySelector('[data-keyword]').dataset.keyword;
+            if (document.activeElement !== search) search.value = document.querySelector('#catalog-heading').dataset.keyword;
         }
     }
 });

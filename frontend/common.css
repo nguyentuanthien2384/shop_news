@@ -72,7 +72,8 @@
         position: fixed; z-index: 9; bottom: max(20px, env(safe-area-inset-bottom)); right: max(16px, (100vw - 1410px)/2);
     }
     body:has(dialog:modal) .back-top { display: none; }
-    :is(#catalog, #featured-products)[aria-busy] .product-grid { opacity: .55; }
+    #featured-products[aria-busy] .product-grid { opacity: .55; }
+    :is(#main, #catalog)[aria-busy] .catalog-tools { cursor: progress; }
     :is(.featured-tabs, .active-filters) a.htmx-request, .btn:disabled { cursor: wait; }
     .search-box :is(form.htmx-request, form:has(input.htmx-request))::after {
         content: ''; width: 16px; height: 16px; flex: none; border: 2px solid; border-right-color: transparent;
