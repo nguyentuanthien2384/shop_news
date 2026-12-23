@@ -1,0 +1,57 @@
+"""Đối soát VNPAY Sandbox trong lúc máy chủ Django trên máy cá nhân chạy."""
+
+import logging
+import re
+from threading import Thread
+from time import sleep
+
+from django.db import connections
+from django.utils import timezone
+
+from shop.models import Order, PaymentAttempt
+
+from .config import local_sandbox, payment_profile
+from .service import reconcile
+
+logger = logging.getLogger(__name__)
+
+
+def hide_callback_query(record):
+    """Giữ đường dẫn, mã HTTP và bỏ chuỗi chứa chữ ký khỏi log runserver."""
+    if isinstance(record.args, tuple) and record.args and isinstance(record.args[0], str):
+        line = re.sub(r"(/thanh-toan/vnpay/(?:ipn|return)/)\?\S+", r"\1", record.args[0])
+        record.args = (line, *record.args[1:])
+    return True
+
+
+def check_due():
+    profile = payment_profile(Order.VNPAY)
+    if not local_sandbox() or not profile:
+        return
+    due = PaymentAttempt.objects.select_related("order").filter(
+        method=Order.VNPAY, order__payment_profile=profile, order__payment_method=Order.VNPAY,
+        status__in=(PaymentAttempt.Status.PENDING, PaymentAttempt.Status.EXPIRED),
+        next_check__lte=timezone.now(), expires_at__isnull=False,
+    ).order_by("next_check")[:20]
+    for attempt in due:
+        # reconcile giành lượt kiểm tra bằng một UPDATE có điều kiện, kể cả khi
+        # khách đang xem trạng thái đơn trong tab khác.
+        reconcile(attempt, timezone.now())
+
+
+def _run():
+    while True:
+        try:
+            check_due()
+        except Exception as exc:
+            # Không ghi URL hay nội dung phản hồi của cổng vào nhật ký.
+            logger.warning("Lỗi đối soát VNPAY Sandbox (%s). Sẽ thử lại.", type(exc).__name__)
+        finally:
+            connections.close_all()
+        sleep(10)
+
+
+def start_worker():
+    if local_sandbox() and payment_profile(Order.VNPAY):
+        logging.getLogger("django.server").addFilter(hide_callback_query)
+        Thread(target=_run, name="vnpay-sandbox", daemon=True).start()

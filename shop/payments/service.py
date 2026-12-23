@@ -16,6 +16,7 @@ from .config import local_sandbox, payment_profile
 logger = logging.getLogger(__name__)
 Status = PaymentAttempt.Status
 PERIOD = timedelta(minutes=15)
+FIRST_VNPAY_CHECK = timedelta(minutes=1)
 INTERVAL = {Order.VNPAY: timedelta(minutes=5), Order.ZALOPAY: timedelta(minutes=1)}
 
 
@@ -62,8 +63,8 @@ def reserve(order_id, *, expired_reference=None):
     prefix = "PAY" if method == Order.VNPAY else timezone.localtime(now).strftime("%y%m%d_")
     next_check = (now + PERIOD if method == Order.VNPAY else now) + INTERVAL[method]
     if local_sandbox():
-        # localhost không nhận IPN trực tiếp.
-        next_check = now if method == Order.ZALOPAY else now + PERIOD
+        # Ưu tiên IPN và kết quả có chữ ký khi khách quay về.
+        next_check = now if method == Order.ZALOPAY else now + FIRST_VNPAY_CHECK
     attempt = order.payments.create(
         method=method, reference=prefix + secrets.token_hex(12), amount=order.total,
         created=now, expires_at=now + PERIOD,
@@ -72,11 +73,11 @@ def reserve(order_id, *, expired_reference=None):
     return attempt, True
 
 
-def close_attempt(attempt, status=Status.FAILED):
+def close_attempt(attempt, status=Status.FAILED, *, next_check=None):
     if attempt.status not in (Status.PENDING, Status.EXPIRED):
         return 0
     return PaymentAttempt.objects.filter(pk=attempt.pk, status=attempt.status).update(
-        status=status, active=None, next_check=None, payment_url="",
+        status=status, active=None, next_check=next_check, payment_url="",
     )
 
 
@@ -194,27 +195,44 @@ def settle(method, result):
     return "confirmed"
 
 
+def vnpay_next_check(attempt, now):
+    # Chừa ít nhất 5 phút giữa hai lần hỏi cùng giao dịch. Sau khi
+    # hết hạn, giãn dần các lượt tra cứu và dừng sau một ngày.
+    expiry = attempt.expires_at
+    if now < expiry:
+        following = now + timedelta(minutes=6)
+        if following < expiry and following + INTERVAL[Order.VNPAY] >= expiry:
+            return expiry
+        return following
+    deadline = expiry + timedelta(days=1)
+    if deadline - now <= INTERVAL[Order.VNPAY]:
+        return None
+    return min(deadline, now + max(PERIOD, now - expiry))
+
+
 def reconcile(attempt, now):
     """Nhận một lượt kiểm tra, tránh nhiều tiến trình truy vấn cùng một lúc."""
     sepay_test = local_sandbox() and attempt.method == Order.BANK
     if (not sepay_test and attempt.method not in INTERVAL) or not matches_profile(attempt.order):
         return
     local_vnpay = local_sandbox() and attempt.method == Order.VNPAY
-    if local_vnpay and attempt.expires_at and now < attempt.expires_at:
-        # Bao gồm cả các phiên cũ từng được hẹn truy vấn sau 15 giây.
-        PaymentAttempt.objects.filter(pk=attempt.pk, status=Status.PENDING, next_check__lte=now).update(
-            next_check=attempt.expires_at,
-        )
+    if attempt.status != Status.PENDING and not (local_vnpay and attempt.status == Status.EXPIRED):
         return
-    if local_sandbox():
-        delay = timedelta(seconds=60 if attempt.method == Order.VNPAY else 15)
+    due = PaymentAttempt.objects.filter(pk=attempt.pk, status=attempt.status, next_check__lte=now)
+    if local_vnpay:
+        if not attempt.expires_at:
+            return
+        first = min(attempt.created + FIRST_VNPAY_CHECK, attempt.expires_at)
+        if now < first:
+            due.update(next_check=first)
+            return
+        next_check = vnpay_next_check(attempt, now)
     else:
-        delay = INTERVAL[attempt.method]
-    claimed = PaymentAttempt.objects.filter(pk=attempt.pk, status=Status.PENDING, next_check__lte=now).update(
-        next_check=now + delay,
-    )
-    if not claimed:
+        next_check = now + (timedelta(seconds=15) if local_sandbox() else INTERVAL[attempt.method])
+    if not due.update(next_check=next_check):
         return
+    if attempt.status == Status.EXPIRED:
+        return recheck_expired_vnpay(attempt, now)
     try:
         if sepay_test:
             result = sepay_sandbox.transfer(attempt)
@@ -225,7 +243,7 @@ def reconcile(attempt, now):
         logger.warning("VNPAY querydr trả mã 99, vnp_RequestId=%s", exc.request_id)
         if local_vnpay and attempt.expires_at and now >= attempt.expires_at:
             # Không suy diễn thành công hay thất bại từ lỗi tra cứu 99.
-            if close_attempt(attempt, Status.EXPIRED):
+            if close_attempt(attempt, Status.EXPIRED, next_check=next_check):
                 return "expired"
             return
     except GatewayError:
@@ -233,13 +251,15 @@ def reconcile(attempt, now):
     else:
         if result and (result.success or result.failed or result.cancelled):
             return settle(attempt.method, result)
+    if next_check is None:
+        return review(attempt, "VNPAY chưa xác nhận kết quả sau một ngày kể từ khi hết hạn.")
     if now >= attempt.created + timedelta(hours=47):
         return review(attempt, "Chưa có kết quả cuối cùng sau 47 giờ.")
     return "pending"
 
 
 def recheck_expired_vnpay(attempt, now):
-    """Đối soát thủ công khi API sandbox hoạt động lại, không mở phiên mới."""
+    """Tra cứu lại khi API sandbox hoạt động lại, không mở phiên mới."""
     if (not local_sandbox() or attempt.method != Order.VNPAY or attempt.status != Status.EXPIRED
             or not attempt.expires_at or attempt.expires_at > now
             or not matches_profile(attempt.order)):

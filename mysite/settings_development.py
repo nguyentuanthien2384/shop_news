@@ -23,6 +23,8 @@ if (DEVELOPMENT and "test" not in sys.argv and PAYMENT_MODE in ("", "sandbox")
         and not PAYMENT_BASE_URL and _sandbox.is_file()):
     LOCAL_PAYMENT_SANDBOX = True
     PAYMENT_MODE = "sandbox"
+    # Tên miền riêng của cửa hàng thử. IPN vẫn dùng địa chỉ HTTPS công khai.
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, "shopnews-django.localhost"]
     if DB_ENGINE == "sqlite":
         # Đặt đơn, truy vấn trạng thái và nhận kết quả có thể ghi cùng lúc.
         # Xin quyền ghi ngay khi vào atomic, trước khi đọc đơn để cập nhật.

@@ -7,9 +7,10 @@ def local_payment_host(get_response):
     """Dùng cùng tên miền cho giỏ hàng và URL quay về từ cổng thanh toán."""
     base = settings.PAYMENT_BASE_URL
     port = base.rsplit(":", 1)[1]
+    aliases = {f"127.0.0.1:{port}", f"[::1]:{port}", f"shopnews-django.localhost:{port}"}
 
     def middleware(request):
-        if request.method in ("GET", "HEAD") and request.get_host() in (f"127.0.0.1:{port}", f"[::1]:{port}"):
+        if request.method in ("GET", "HEAD") and request.get_host().lower() in aliases:
             return redirect(base + request.get_full_path())
         return get_response(request)
 

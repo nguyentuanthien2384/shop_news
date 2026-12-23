@@ -123,7 +123,7 @@ def status(request, code):
 
 
 def confirm_local_vnpay(request, attempt, verified):
-    """Dành riêng cho sandbox chạy trên máy, nơi VNPAY không gọi được IPN."""
+    """Xác nhận bằng kết quả trả về có chữ ký, chỉ dùng trên localhost."""
     order = attempt.order
     if (not local_sandbox() or not settings.PAYMENT_BASE_URL.startswith("http://localhost:")
             or request.META.get("REMOTE_ADDR") not in ("127.0.0.1", "::1")
