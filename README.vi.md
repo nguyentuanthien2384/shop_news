@@ -198,6 +198,8 @@ Chạy riêng các bài kiểm thử tài khoản trên Windows bằng `.venv\Sc
 
 **Thử trên localhost** bằng [CHAY-WINDOWS.bat](CHAY-WINDOWS.bat). Mở [cửa hàng](http://localhost:8000/) hoặc [đơn mẫu 215.000đ](http://localhost:8000/thanh-toan/?mau=1). Khi đã có đủ khóa trong `.env.sandbox`, trang thanh toán tự bật VietQR qua SePay Test Mode, VNPAY Sandbox và ZaloPay Sandbox cùng với COD. Đơn thử được lưu chung với đơn của cửa hàng. Xem [hướng dẫn thanh toán](docs/payments.md).
 
+Nếu đóng tab VNPAY trước khi quay lại, máy chủ tự tra cứu giao dịch. Để nhận thông báo kể cả khi API tra cứu gặp lỗi, dùng [KET-NOI-VNPAY.bat](KET-NOI-VNPAY.bat) và [đăng ký IPN VNPAY Sandbox](docs/payments.md#ipn-vnpay-trên-localhost).
+
 Khách có thể đặt hàng trực tiếp hoặc đăng nhập để điền sẵn thông tin nhận hàng. Chọn **Tiến hành thanh toán**, kiểm tra số lượng, địa chỉ, ghi chú và phương thức thanh toán rồi bấm **Đặt hàng**. Cửa hàng mặc định thu tiền khi nhận cây (COD).
 
 Khách có thể mở **Xem thanh toán** từ lịch sử mua hàng hoặc kết quả tra cứu của chính mình. Nhân viên kiểm tra trạng thái đã thu tiền trước khi giao hàng. Quản trị viên tra cứu mã giao dịch và các trường hợp cần đối soát trong **Giao dịch thanh toán**.

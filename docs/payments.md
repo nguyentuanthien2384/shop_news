@@ -14,7 +14,7 @@ Chạy [CHAY-WINDOWS.bat](../CHAY-WINDOWS.bat) hoặc `python start.py`, rồi m
 | VietQR qua SePay | Đặt hàng, kiểm tra mã VietQR và chọn **Chuyển khoản thử qua SePay** để tạo giao dịch trong Test Mode. Không quét bằng ứng dụng ngân hàng thật. |
 | VNPAY và ZaloPay | Chọn phương thức và bấm **Đặt hàng** để mở cổng sandbox của nhà cung cấp. Chỉ dùng thông tin thử. |
 
-Các phương thức trực tuyến luôn dùng cổng sandbox chính thức của nhà cung cấp. Máy chủ chỉ lắng nghe trên máy cá nhân. Không cần đường hầm công khai cho webhook hoặc IPN. Khi khách mở lại trang đơn, Django truy vấn các phiên SePay, VNPAY và ZaloPay đang chờ nếu đã đến hạn.
+Các phương thức trực tuyến dùng cổng sandbox chính thức. Để thử thanh toán rồi quay lại ShopNews, chỉ cần chạy máy chủ trên máy cá nhân. Khi khách mở lại trang đơn, Django truy vấn các phiên SePay, VNPAY và ZaloPay đang chờ nếu đã đến hạn. Riêng VNPAY có thêm tra cứu nền và [tùy chọn nhận IPN khi đóng tab](#ipn-vnpay-trên-localhost).
 
 **Đơn thử được lưu trong cửa hàng mặc định** và có thể làm thay đổi tồn kho, báo cáo. Cửa hàng giữ nguyên tài khoản, giỏ hàng và cấu hình email trong `.env`. Dữ liệu thử cũ ở `.sandbox/db.sqlite3` vẫn nằm riêng. Nếu cần tạo quản trị viên, chạy `python start.py --admin`.
 
@@ -84,7 +84,19 @@ Lệnh `npm run test:sepay` tạo một đơn mẫu và một giao dịch Test M
 
 Khi dùng sandbox trên localhost, ShopNews xác nhận trực tiếp kết quả `00/00` có chữ ký VNPAY khi người mua quay về. Django kiểm tra phiên người đặt, tài khoản nhận, mã tham chiếu, nội dung đơn, số tiền và mã giao dịch. Cửa hàng chạy thật vẫn cần IPN hoặc kết quả tra cứu đã xác thực.
 
-Nếu đóng trình duyệt trước khi quay về, mở lại biên nhận sau 15 phút. ShopNews sẽ tra cứu phiên đã hết hạn. Khi [API tra cứu VNPAY trả mã lỗi chung `99`](https://sandbox.vnpayment.vn/apis/docs/truy-van-hoan-tien/querydr%26refund.html) mà không có dữ liệu giao dịch, ShopNews đóng liên kết cũ và dừng tra cứu tự động. Đơn giữ nguyên trạng thái. Nếu đã trả tiền, hãy giữ biên nhận để đối soát. Nếu chưa trả, chọn **Tạo phiên VNPAY mới** trên cùng đơn.
+#### IPN VNPAY trên localhost
+
+Để nhận kết quả khi đã đóng tab, đăng ký [URL IPN](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html) cho đúng mã website thử nghiệm. VNPAY gửi kết quả từ máy chủ của họ, nên địa chỉ IPN phải truy cập được từ Internet. Giữ nguyên Return URL trên `http://localhost:8000`.
+
+Trên máy thử, [shopnews-django.localhost:8000](http://shopnews-django.localhost:8000/) chuyển về cửa hàng tại `localhost:8000` để dùng chung giỏ hàng. Tên miền này chỉ dùng trên máy cá nhân. ShopNews đã đăng ký Merchant TEST với ô **Địa chỉ Website** là `shopnews-django.localhost` (không có giao thức hoặc cổng). Ô **IPN URL** dùng đường dẫn HTTPS đầy đủ của ngrok. Nếu đã đăng ký, dùng thư cấp tài khoản của đúng website. Nếu cần đổi IPN, cập nhật trên tài khoản hiện có hoặc nhờ bộ phận kỹ thuật VNPAY hỗ trợ.
+
+1. Mở [CHAY-WINDOWS.bat](../CHAY-WINDOWS.bat), sau đó mở [KET-NOI-VNPAY.bat](../KET-NOI-VNPAY.bat) một lần. Cần cài ngrok và cấu hình tài khoản ngrok trên máy. Giữ cả hai cửa sổ trong lúc thử.
+2. Sao chép toàn bộ URL HTTPS hiển thị, bao gồm `/thanh-toan/vnpay/ipn/` và dấu `/` cuối. Chỉ đường dẫn này được chuyển tiếp, với yêu cầu GET có chữ ký hợp lệ. Mở trực tiếp URL không có chữ ký sẽ nhận `RspCode=97`, điều đó không xác nhận VNPAY đã đăng ký IPN.
+3. Nếu được cấp tài khoản SIT, vào [VNPAY Sandbox SIT Testing](https://sandbox.vnpayment.vn/vnpaygw-sit-testing/ipn) và lưu IPN cho đúng `VNPAY_TMN_CODE`. Nếu không có quyền cập nhật, nhờ [kỹ thuật VNPAY](https://sandbox.vnpayment.vn/apis/contact/) gắn IPN cho mã đó. Chỉ khi cần tạo mã thử mới, dùng [mẫu đăng ký Merchant TEST](https://pay.vnpaytest.vn/dev-registration) có ô **IPN URL**. Khi đổi mã và khóa thử trong `.env.sandbox`, khởi động lại cả hai cửa sổ rồi tạo **đơn mới**.
+4. Thử bằng `npm run test:vnpay-ipn` sau khi đăng ký. Lệnh tạo một đơn NCB sandbox, chặn chuyển hướng về cửa hàng, đóng tab rồi kiểm tra trạng thái từ phiên khách khác. Nếu có kết quả, lệnh đối chiếu mã giao dịch trên biên nhận. Xem nhật ký máy chủ để phân biệt IPN và tra cứu nền.
+5. Dừng đường hầm bằng `Ctrl+C` khi thử xong. Lần sau mở lại, kiểm tra địa chỉ HTTPS còn khớp với cấu hình tại VNPAY.
+
+Khi không có IPN hay kết quả quay về, Django trên localhost tự tra cứu sau khoảng một phút ngay cả khi đã đóng mọi tab. Các lượt tiếp theo cách nhau ít nhất 5 phút. Nếu [API tra cứu trả mã `99`](https://sandbox.vnpayment.vn/apis/docs/truy-van-hoan-tien/querydr%26refund.html) mà thiếu dữ liệu giao dịch, ShopNews giữ đơn chưa xác nhận, đóng liên kết sau khi hết hạn và giãn dần các lượt tra cứu trong tối đa một ngày sau khi hết hạn. IPN hợp lệ đến muộn vẫn được xử lý. Nếu đã trả tiền, hãy giữ biên nhận để đối soát. Chỉ chọn **Tạo phiên VNPAY mới** khi chắc chắn chưa trả tiền.
 
 Để kiểm tra lại các phiên đã hết hạn khi API tra cứu hoạt động trở lại, chạy lệnh sau trong thư mục dự án trên Windows.
 
