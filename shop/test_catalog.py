@@ -1,0 +1,80 @@
+from urllib.parse import parse_qs, urlsplit
+
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Category, PlantingMethod, Product
+
+
+class CatalogFilterTests(TestCase):
+    fixtures = ["demo.json"]
+
+    def test_counts_follow_filters_but_not_the_current_category_or_page(self):
+        params = {
+            "minPrice": "70000", "maxPrice": "300000", "planting": "1",
+            "keyword": "Cây", "order": "-price", "inStock": "1",
+        }
+        listing = self.client.get(reverse("shop:shop"), {**params, "page": 2, "unused": "x"})
+        links = listing.context["category_links"]
+        self.assertEqual(sum(link["total"] for link in links), listing.context["product_count"])
+        self.assertGreater(listing.context["product_count"], len(listing.context["items_product"]))
+        for link in links:
+            with self.subTest(category=link["name"]):
+                query = parse_qs(urlsplit(link["url"]).query)
+                self.assertEqual(query, {key: [value] for key, value in params.items()})
+                page = self.client.get(link["url"])
+                self.assertEqual(page.context["product_count"], link["total"])
+                self.assertEqual(page.context["all_products_count"], listing.context["product_count"])
+                self.assertEqual(page.context["reset_url"], "/cua-hang/?order=-price")
+                self.assertEqual(parse_qs(urlsplit(page.context["all_products_url"]).query), query)
+
+    def test_availability_discounts_and_counts_use_live_published_products(self):
+        url = reverse("shop:shop")
+        params = {"onSale": "1", "inStock": "1"}
+        discounted = Product.objects.filter(price_sale__gt=0)
+        available, sold_out, hidden = discounted.order_by("pk")[:3]
+        discounted.update(stock=0)
+        Product.objects.filter(pk=available.pk).update(stock=None)
+        Product.objects.filter(pk=hidden.pk).update(stock=1, status="draft")
+        page = self.client.get(url, params)
+        self.assertEqual(list(page.context["items_product"]), [available])
+        self.assertEqual(page.context["all_products_count"], 1)
+        Product.objects.filter(pk=sold_out.pk).update(stock=1)
+        page = self.client.get(url, params, headers={"HX-Request": "true", "HX-Target": "catalog"})
+        self.assertEqual(page.context["all_products_count"], 2)
+        self.assertIn(sold_out, page.context["items_product"])
+        for key in params:
+            self.assertContains(self.client.get(url, {key: "1"}), "noindex, follow")
+
+    def test_more_categories_and_unpublished_options(self):
+        last = Category.objects.create(name="Cây ở ban công", status="published", ordering=100, is_homepage=False)
+        draft = Category.objects.create(name="Cây chưa đăng", is_homepage=False)
+        method = PlantingMethod.objects.create(name="Cách trồng thử")
+        Product.objects.filter(pk=22).update(category=draft)
+        page = self.client.get(last.get_absolute_url(), {"planting": method.pk})
+        self.assertContains(page, 'class="more-categories" open')
+        self.assertTrue(page.context["more_categories"][0]["current"])
+        self.assertEqual(page.context["product_count"], 0)
+        self.assertEqual(page.context["all_products_count"], 57)
+        self.assertNotContains(page, draft.name)
+        self.assertNotContains(page, method.name)
+        self.assertEqual(page.context["params"]["planting"], "")
+
+    def test_price_input_and_recovery(self):
+        url = reverse("shop:shop")
+        page = self.client.get(url, {"minPrice": "190.000", "maxPrice": "190000"})
+        self.assertIn(Product.objects.get(pk=22), page.context["items_product"])
+        self.assertEqual(page.context["params"]["minPrice"], "190000")
+        self.assertEqual(page.context["min_price"], "190.000đ")
+        self.assertEqual(page.context["max_price"], "190.000đ")
+        page = self.client.get(url, {"minPrice": "0đ", "maxPrice": "1.500.000 ₫"})
+        self.assertEqual(page.context["params"]["minPrice"], "0")
+        self.assertEqual(page.context["params"]["maxPrice"], "1500000")
+        self.assertEqual(page.context["min_price"], "0đ")
+        self.assertEqual(page.context["max_price"], "1.500.000đ")
+        for value in ("200.000", "200.00", "20.00đ", "-1", "10000000000"):
+            with self.subTest(value=value):
+                page = self.client.get(url, {"minPrice": value, "maxPrice": "100000", "keyword": "Vạn"})
+                self.assertContains(page, "Chưa lọc theo giá")
+                self.assertContains(page, "190.000đ")
+                self.assertEqual(page.context["filter_count"], 1)
