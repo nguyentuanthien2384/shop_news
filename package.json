@@ -5,6 +5,7 @@
     "build": "node frontend/build.mjs && tailwindcss -i frontend/app.css -o static/site.css --minify",
     "test": "playwright test",
     "test:vnpay": "playwright test --config=frontend/sandbox/playwright.config.mjs vnpay.spec.mjs",
+    "test:vnpay-ipn": "playwright test --config=frontend/sandbox/playwright.ipn.config.mjs",
     "test:zalopay": "playwright test --config=frontend/sandbox/playwright.config.mjs zalopay.spec.mjs",
     "test:payment-failures": "playwright test --config=frontend/sandbox/playwright.failure.config.mjs",
     "test:sepay": "playwright test --config=frontend/sandbox/playwright.config.mjs sepay.spec.mjs"

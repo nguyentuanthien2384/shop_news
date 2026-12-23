@@ -1,5 +1,6 @@
 import hmac
 import json
+import logging
 from datetime import datetime, timedelta, timezone as dt_timezone
 from io import StringIO
 from unittest.mock import patch
@@ -16,8 +17,9 @@ from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from .management.commands.vnpay_ipn_tunnel import forward_ipn
 from .models import Coupon, Order, PaymentAttempt, Product, StockMovement
-from .payments import sepay_sandbox, service, vnpay
+from .payments import local_vnpay, sepay_sandbox, service, vnpay
 from .payments.common import GatewayError
 from .test_helpers import checkout_data
 from .views.sandbox import cancel_order, sepay_transfer
@@ -311,7 +313,7 @@ class PaymentTests(TestCase):
         self.assertEqual((state["payment_status"], state["state"]), ("expired", "expired"))
         self.attempt.refresh_from_db()
         self.assertIsNone(self.attempt.active)
-        self.assertIsNone(self.attempt.next_check)
+        self.assertGreaterEqual(self.attempt.next_check, now + timedelta(minutes=15))
         self.assertFalse(self.attempt.payment_url)
         self.assert_unpaid()
         self.assertEqual(self.order.status, "order")
@@ -335,7 +337,7 @@ class PaymentTests(TestCase):
         self.assertEqual(self.order.payments.count(), 2)
         new = self.order.payments.get(active=True)
         self.assertNotEqual(new.reference, self.attempt.reference)
-        self.assertEqual(new.next_check, new.expires_at)
+        self.assertEqual(new.next_check, new.created + timedelta(minutes=1))
         self.assertEqual(self.order.payment_outcome, "pending")
         self.client.get(self.vnpay_return, self.vnpay(vnp_TxnRef=new.reference))
         self.attempt = new
@@ -870,6 +872,105 @@ class PaymentTests(TestCase):
             "vnp_TransactionNo": "1600", "vnp_TransactionType": "01", "vnp_TransactionStatus": "00",
             "vnp_OrderInfo": "Thanh toan", "vnp_PromotionCode": "", "vnp_PromotionAmount": "",
         }
+
+    def signed_query_reply(self, **overrides):
+        fields = {**self.vnpay_query_fields(), **overrides}
+        self.gateway_reply(**fields, vnp_SecureHash=mac("test-vnpay", "|".join(fields.values()), "sha512"))
+
+    @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
+    def test_vnpay_worker_retries_99_without_browser_and_settles_once(self):
+        self.place("vnpay")
+        self.gateway_reply(vnp_ResponseCode="99", vnp_Message="Unexpected error")
+        local_vnpay.check_due()
+        self.post.assert_not_called()
+        first = self.attempt.next_check
+        with patch("django.utils.timezone.now", return_value=first):
+            local_vnpay.check_due()
+            local_vnpay.check_due()
+        self.post.assert_called_once()
+        self.assert_unpaid()
+        self.attempt.refresh_from_db()
+        self.assertTrue(self.attempt.active)
+        self.assertGreater(self.attempt.next_check, first + timedelta(minutes=5))
+        self.assertLess(self.attempt.next_check, self.attempt.expires_at)
+        self.signed_query_reply()
+        with patch("django.utils.timezone.now", return_value=self.attempt.next_check):
+            local_vnpay.check_due()
+            local_vnpay.check_due()
+        self.assertEqual(self.post.call_count, 2)
+        self.assert_paid()
+        self.assertIsNone(self.attempt.next_check)
+        self.assertEqual(self.order.status, "confirm")
+        self.assertEqual(self.gateway.get(self.ipn, self.vnpay(vnp_TransactionNo="1600")).json()["RspCode"], "02")
+        self.assertEqual(self.order.status_history.filter(new_status="confirm").count(), 1)
+
+    @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
+    def test_vnpay_worker_only_accepts_signed_results_after_expiry(self):
+        self.expire_vnpay()
+        self.gateway_reply(**self.vnpay_query_fields(), vnp_SecureHash="bad")
+        with patch("django.utils.timezone.now", return_value=self.attempt.next_check):
+            local_vnpay.check_due()
+        self.assert_unpaid()
+        self.attempt.refresh_from_db()
+        self.assertEqual(self.attempt.status, "expired")
+        self.signed_query_reply()
+        with patch("django.utils.timezone.now", return_value=self.attempt.next_check):
+            local_vnpay.check_due()
+        self.assert_paid()
+        self.assertIsNone(self.attempt.next_check)
+
+    @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
+    def test_vnpay_worker_stops_after_bounded_retries_and_accepts_late_ipn(self):
+        self.expire_vnpay()
+        with patch("django.utils.timezone.now", return_value=self.attempt.expires_at + timedelta(days=1)):
+            local_vnpay.check_due()
+            local_vnpay.check_due()
+        self.assertEqual(self.post.call_count, 2)
+        self.assert_unpaid()
+        self.attempt.refresh_from_db()
+        self.assertIsNone(self.attempt.next_check)
+        self.assertEqual(self.attempt.status, "expired")
+        self.assertEqual(self.gateway.get(self.ipn, self.vnpay()).json()["RspCode"], "00")
+        self.assert_paid()
+
+    @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
+    def test_vnpay_ipn_bridge_only_forwards_valid_requests_to_local_ipn(self):
+        self.place("vnpay")
+        fields = self.vnpay()
+        with patch("shop.management.commands.vnpay_ipn_tunnel.requests.Session") as session:
+            for query in ("", urlencode({**fields, "vnp_Amount": "3"}), urlencode(fields) + "&vnp_Amount=3"):
+                self.assertEqual(forward_ipn(query)["RspCode"], "97")
+            session.assert_not_called()
+            client = session.return_value.__enter__.return_value
+            client.get.side_effect = lambda url, params, **kwargs: self.gateway.get(self.ipn, params)
+            self.assertEqual(forward_ipn(urlencode(fields))["RspCode"], "00")
+            self.assertFalse(client.trust_env)
+            client.get.assert_called_once_with("http://localhost:8000" + self.ipn, params=fields,
+                                               timeout=8, allow_redirects=False)
+            self.assert_paid()
+            self.assertEqual(forward_ipn(urlencode(fields))["RspCode"], "02")
+            client.get.side_effect = requests.Timeout()
+            self.assertEqual(forward_ipn(urlencode(fields))["RspCode"], "99")
+
+    def test_vnpay_sandbox_tools_disabled_outside_localhost(self):
+        self.place("vnpay")
+        self.order.payments.update(next_check=timezone.now())
+        with self.assertRaises(CommandError):
+            call_command("vnpay_ipn_tunnel")
+        self.assertEqual(forward_ipn(urlencode(self.vnpay()))["RspCode"], "97")
+        with patch("shop.payments.local_vnpay.Thread") as thread:
+            local_vnpay.start_worker()
+            thread.assert_not_called()
+        local_vnpay.check_due()
+        self.post.assert_not_called()
+
+    def test_local_vnpay_callback_log_keeps_path_without_signature(self):
+        for path in (self.ipn, self.vnpay_return):
+            record = logging.makeLogRecord({
+                "msg": "%s %s %s", "args": (f"GET {path}?vnp_SecureHash=test HTTP/1.1", 200, 42),
+            })
+            self.assertTrue(local_vnpay.hide_callback_query(record))
+            self.assertEqual(record.getMessage(), f"GET {path} HTTP/1.1 200 42")
 
     def test_querydr_request_matches_pay_time_and_documented_field_order(self):
         url = self.place("vnpay").url
