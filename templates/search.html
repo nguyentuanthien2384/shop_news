@@ -1,20 +1,27 @@
 {% load ui %}
 <div class="search-box" @click.outside="$el.querySelector('#product-suggestions')?.setAttribute('hidden', '')">
     {% if shop %}
-        <form action="{% url 'shop:shop' %}" method="get" role="search"
-              {% if params and not item_category %}
-                  hx-get="{% url 'shop:shop' %}" hx-target="#catalog" hx-swap="innerHTML show:none"
-                  hx-trigger="input delay:300ms, submit" hx-sync="this:replace"
+        <form action="{% if params %}{{ request.path }}{% else %}{% url 'shop:shop' %}{% endif %}" method="get" role="search"
+              {% if params %}
+                  hx-get="{{ request.path }}" hx-target="#catalog" hx-swap="innerHTML show:none"
+                  hx-trigger="input delay:300ms, submit" hx-sync="#catalog:replace"
                   hx-include="#sort-form [name]:not([name=keyword])" hx-replace-url="true"
               {% endif %}>
             <button aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
             <input type="search" name="keyword" value="{{ params.keyword }}" maxlength="100"
-                   autocomplete="off" aria-label="Tìm sản phẩm" placeholder="Tìm cây cảnh..."
-                   {% if not params or item_category %}
+                   autocomplete="off" aria-label="Tìm sản phẩm" placeholder="{% if params and item_category %}Tìm trong danh mục...{% else %}Tìm cây cảnh...{% endif %}"
+                   {% if not params %}
                        hx-get="{% url 'shop:shop' %}" aria-controls="product-suggestions" hx-target="#product-suggestions"
                        hx-trigger="input changed delay:300ms, retrySearch" hx-sync="this:replace"
                    {% endif %}>
             <button type="button" class="clear-search" aria-label="Xóa từ khóa" x-cloak>{% icon "x" 18 %}</button>
+            {% if params and not seo.htmx %}
+                <noscript>
+                    {% for name, value in params.items %}
+                        {% if name != 'keyword' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+                    {% endfor %}
+                </noscript>
+            {% endif %}
         </form>
         <div id="product-suggestions" aria-live="polite"></div>
     {% else %}

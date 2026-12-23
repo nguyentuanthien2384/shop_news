@@ -5,17 +5,14 @@ from mysite.public_cache import CATEGORIES, STORE, public_data
 from .cart import cart_lines, cart_totals
 from .define import (
     APP_VALUE_STATUS_ACTIVE, DELIVERY_DAYS, FREE_SHIPPING_FROM, SHIPPING_FEE,
-    SETTING_CATEGORY_TOTAL_ITEMS_MENU, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR,
+    SETTING_CATEGORY_TOTAL_ITEMS_MENU,
 )
 from .models import Category, SiteSettings
 
 
-def category_menu(request, limit):
-    if not hasattr(request, "_category_menu"):
-        count = max(SETTING_CATEGORY_TOTAL_ITEMS_MENU, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR)
-        categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering", "pk")
-        request._category_menu = public_data(CATEGORIES, lambda: list(categories[:count]))
-    return request._category_menu[:limit]
+def category_menu():
+    categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering", "pk")
+    return public_data(CATEGORIES, lambda: list(categories[:SETTING_CATEGORY_TOTAL_ITEMS_MENU]))
 
 
 def items_category_menu(request):
@@ -23,7 +20,7 @@ def items_category_menu(request):
         "free_shipping_from": FREE_SHIPPING_FROM,
         "standard_shipping_fee": SHIPPING_FEE,
         "delivery_days": DELIVERY_DAYS,
-        "items_category_menu": SimpleLazyObject(lambda: category_menu(request, SETTING_CATEGORY_TOTAL_ITEMS_MENU)),
+        "items_category_menu": SimpleLazyObject(category_menu),
         "store": SimpleLazyObject(lambda: public_data(STORE, SiteSettings.current, 1800)),
     }
 

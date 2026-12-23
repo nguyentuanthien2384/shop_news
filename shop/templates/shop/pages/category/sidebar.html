@@ -1,39 +1,94 @@
 {% load ui %}
-{% load query_to_string %}
-<dialog open class="filters" x-ref="panel" aria-label="Bộ lọc sản phẩm" @click.self="if (mobile.matches) $el.close()">
+<dialog open id="catalog-filters" class="filters" x-ref="panel" aria-labelledby="filter-title"
+        @htmx:config-request="prepareFilters($event)"
+        @click.self="if (mobile.matches) $el.close()" @close="if (mobile.matches) resetDraft()">
     <div class="filter-body">
+        <div class="filter-head">
+            <h2 id="filter-title">{% icon "sliders-horizontal" 20 %} Bộ lọc</h2>
+            {% if filter_count or price_error %}
+                <a id="filter-reset" class="text-link" href="{{ reset_url }}" {% include "shop/pages/category/clear.html" with clear_category=item_category %}>
+                    {% icon "rotate-ccw" 15 %} Đặt lại
+                </a>
+            {% else %}
+                <button type="button" id="filter-reset" class="text-link" x-cloak :disabled="!dirty" @click="resetDraft()">
+                    {% icon "rotate-ccw" 15 %} Đặt lại
+                </button>
+            {% endif %}
+            <button type="button" class="round close-filter" @click="$refs.panel.close()" aria-label="Đóng bộ lọc">{% icon "x" %}</button>
+        </div>
         <div role="status" class="drawer-status"></div>
-        <div class="flex justify-between items-center">
-            <h2>Bộ lọc</h2>
-            <a class="text-link" href="{{ request.path }}">Đặt lại</a>
-            <button class="round close-filter" @click="$refs.panel.close()" aria-label="Đóng bộ lọc">{% icon "x" %}</button>
-        </div>
-        <div class="filter-group">
-            <h3>Danh mục</h3>
-            <a href="{% url 'shop:shop' %}" {% if not item_category %}aria-current="page"{% endif %}>Tất cả sản phẩm</a>
-            {% for item in items_category %}
-                <a href="{{ item.get_absolute_url }}" {% if item.pk == item_category.pk %}aria-current="page"{% endif %}>{{ item.name }}</a>
-            {% endfor %}
-        </div>
-        <div class="filter-group">
-            <h3>Khoảng giá (đ)</h3>
-            <form action="{{ request.path }}" method="get" hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
-                <div class="flex gap-2">
-                    <input type="number" min="0" name="minPrice" placeholder="Từ" aria-label="Giá từ" value="{{ params.minPrice }}">
-                    <input type="number" min="0" name="maxPrice" placeholder="Đến" aria-label="Giá đến" value="{{ params.maxPrice }}">
+        <details open class="filter-group">
+            <summary>Danh mục {% icon "chevron-down" 17 %}</summary>
+            <nav id="filter-categories" class="category-list" aria-label="Danh mục sản phẩm"
+                 {% include "shop/pages/category/navigate.html" %}
+                 @click.capture="if (dirty && $event.target.closest('a')) validatePrice($event)">
+                <a href="{{ all_products_url }}" {% if not item_category %}aria-current="page"{% endif %}>
+                    {% icon "layout-grid" 17 %} Tất cả sản phẩm
+                    <span class="category-count">{{ all_products_count }}<span class="sr-only"> sản phẩm</span></span>
+                </a>
+                {% include "shop/pages/category/category-links.html" with links=category_links %}
+                {% if more_categories %}
+                    <details class="more-categories" {% if show_more_categories %}open{% endif %}>
+                        <summary class="text-link">
+                            <span>Xem thêm {{ more_categories|length }} danh mục</span><span>Thu gọn</span>
+                            {% icon "chevron-down" 15 %}
+                        </summary>
+                        {% include "shop/pages/category/category-links.html" with links=more_categories %}
+                    </details>
+                {% endif %}
+            </nav>
+        </details>
+        <form method="get" action="{{ request.path }}" x-ref="form"
+              hx-target="#catalog" hx-swap="none show:none" hx-push-url="true" hx-sync="#catalog:replace"
+              hx-select-oob="#catalog-products:innerHTML, #catalog-tools:innerHTML, #filter-categories:innerHTML, #filter-reset"
+              @htmx:after-request="if ($event.detail.successful) filtersApplied($event.detail.requestConfig.parameters)"
+              @input="dirty = true" @change="applyChoice($event)" @submit.capture="validatePrice($event)">
+            {% if params.keyword %}<input type="hidden" name="keyword" value="{{ params.keyword }}">{% endif %}
+            <input id="filter-order" type="hidden" name="order" value="{{ params.order }}" {% if params.order == 'newest' %}disabled{% endif %}>
+            <details class="filter-group" open x-ref="prices">
+                <summary>Khoảng giá (đ) {% icon "chevron-down" 17 %}</summary>
+                <div class="price-presets" x-cloak>
+                    {% for label, low, high in price_presets %}
+                        <button type="button" @click="choosePrice('{{ low }}', '{{ high }}')"
+                                :aria-pressed="matchesPrice('{{ low }}', '{{ high }}')">{{ label }}</button>
+                    {% endfor %}
                 </div>
-                {% if params.keyword %}<input type="hidden" name="keyword" value="{{ params.keyword }}">{% endif %}
-                <input type="hidden" name="order" value="{{ params.order }}">
-                {% if params.planting %}<input type="hidden" name="planting" value="{{ params.planting }}">{% endif %}
-                <button class="btn secondary w-full mt-3">Áp dụng</button>
-            </form>
-        </div>
-        <div class="filter-group" hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
-            <h3>Phương pháp trồng</h3>
-            <a href="{% querystring planting=None page=None %}" {% if not params.planting %}aria-current="true"{% endif %}>Tất cả</a>
-            {% for item in items_planting_methods %}
-                <a href="?{% query_to_string params 'planting' item.id %}" {% if params.planting == item.id|stringformat:'s' %}aria-current="true"{% endif %}>{{ item.name }}</a>
-            {% endfor %}
-        </div>
+                <div class="price-inputs">
+                    <input type="text" inputmode="numeric" name="minPrice" placeholder="Từ" aria-label="Giá từ"
+                           value="{{ min_price }}" x-model.fill="low" @input="error = ''" aria-describedby="price-error"
+                           @focus="low = editPrice($el)" @blur="low = displayPrice(low)">
+                    <span aria-hidden="true">–</span>
+                    <input type="text" inputmode="numeric" name="maxPrice" placeholder="Đến" aria-label="Giá đến"
+                           value="{{ max_price }}" x-model.fill="high" @input="error = ''" aria-describedby="price-error"
+                           @focus="high = editPrice($el)" @blur="high = displayPrice(high)">
+                </div>
+                <p class="filter-error" id="price-error" role="alert" x-text="error">{{ price_error }}</p>
+                <button class="btn apply-price" type="submit" x-cloak>Áp dụng</button>
+            </details>
+            {% if items_planting_methods %}
+                <details class="filter-group" open>
+                    <summary>Phương pháp trồng {% icon "chevron-down" 17 %}</summary>
+                    <div class="method-list" role="radiogroup" aria-label="Phương pháp trồng">
+                        <label>
+                            <input type="radio" name="planting" value="" {% if not params.planting %}checked{% endif %}>Tất cả
+                        </label>
+                        {% for method in items_planting_methods %}
+                            <label>
+                                <input type="radio" name="planting" value="{{ method.pk }}"
+                                       {% if params.planting == method.pk|stringformat:'s' %}checked{% endif %}>{{ method.name }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% endif %}
+            <details class="filter-group" open>
+                <summary>Tình trạng {% icon "chevron-down" 17 %}</summary>
+                <label><input type="checkbox" name="inStock" value="1" {% if params.inStock %}checked{% endif %}>Còn hàng</label>
+                <label><input type="checkbox" name="onSale" value="1" {% if params.onSale %}checked{% endif %}>Đang giảm giá</label>
+            </details>
+            <div class="filter-actions">
+                <button class="btn w-full" type="submit">Áp dụng bộ lọc</button>
+            </div>
+        </form>
     </div>
 </dialog>

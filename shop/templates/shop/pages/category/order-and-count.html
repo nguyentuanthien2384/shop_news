@@ -1,9 +1,12 @@
 <form id="sort-form" method="get" action="{{ request.path }}"
-      hx-target="#catalog" hx-swap="innerHTML show:none" hx-push-url="true">
+      hx-target="#catalog" hx-sync="#catalog:replace" hx-push-url="true"
+      hx-swap="none show:none"
+      hx-select-oob="#catalog-products:innerHTML, #catalog-count:innerHTML, #catalog-tags:innerHTML, #filter-categories:innerHTML, #filter-order, #filter-reset">
     {% for name, value in params.items %}
         {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
     {% endfor %}
-    <select id="sort-product" name="order" aria-label="Sắp xếp sản phẩm">
+    <select id="sort-product" name="order" aria-label="Sắp xếp sản phẩm"
+            @pointerdown="$el.dataset.pointer = ''" @keydown="delete $el.dataset.pointer" @blur="delete $el.dataset.pointer">
         <option value="newest" {% if params.order == 'newest' %}selected{% endif %}>Mới nhất</option>
         <option value="-price" {% if params.order == '-price' %}selected{% endif %}>Giá cao đến thấp</option>
         <option value="price" {% if params.order == 'price' %}selected{% endif %}>Giá thấp đến cao</option>

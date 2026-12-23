@@ -117,7 +117,7 @@ def page_seo(context):
     page = context.get("items_product") or context.get("items_article")
     number = page.number if page else 1
     params = context.get("params", {})
-    filtered = any(params.get(key) for key in ("keyword", "minPrice", "maxPrice", "planting"))
+    filtered = any(params.get(key) for key in ("keyword", "minPrice", "maxPrice", "planting", "inStock", "onSale"))
 
     heading = context.get("title_page", "Không tìm thấy trang")
     title = item.seo_title.strip() if item else ""

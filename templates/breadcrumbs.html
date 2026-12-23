@@ -1,5 +1,5 @@
 {% load ui %}
-<nav class="crumbs" aria-label="Đường dẫn">
+<nav id="breadcrumbs" class="crumbs" aria-label="Đường dẫn">
     {% for label, path in seo.breadcrumbs %}
         {% if path %}
             <a href="{{ path }}">{{ label }}</a>{% icon "chevron-right" 14 %}

@@ -20,7 +20,6 @@ from shop.define import (
     APP_PATH_PAGES,
     APP_VALUE_STATUS_ACTIVE,
     SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR,
-    SETTING_PLANTING_METHOD_TOTAL_ITEMS_SIDEBAR,
     SETTING_PRODUCT_TOTAL_ITEMS_HOT_INDEX,
     SETTING_PRODUCT_TOTAL_ITEMS_LATEST_INDEX,
     SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR,
@@ -33,7 +32,6 @@ from shop.define import (
 from shop.forms import ReviewForm, is_customer
 from shop.helpers import chunked, format_currency_vietnam, numeric
 from shop.models import Category, Favorite, PlantingMethod, Product
-from shop.my_context import category_menu
 
 
 def about(request):
@@ -49,9 +47,11 @@ def products():
     )
 
 
-def product_cards():
+def product_cards(items=None):
     visible = Q(reviews__is_visible=True)
-    return products().defer("content", "summary").annotate(
+    if items is None:
+        items = products()
+    return items.defer("content", "summary").annotate(
         card_rating=Avg("reviews__rating", filter=visible),
         card_reviews=Count("reviews", filter=visible),
     )
@@ -228,12 +228,20 @@ def product(request, product_slug):
     )
 
 
-def active_filters(path, params, methods):
+def filter_url(path, params, *remove):
+    # Chỉ chuyển các điều kiện hợp lệ, luôn bắt đầu lại ở trang đầu.
+    query = {
+        key: value for key, value in params.items()
+        if value and key not in remove and not (key == "order" and value == "newest")
+    }
+    return path + ("?" + urlencode(query) if query else "")
+
+
+def active_filters(path, params, method):
     tags = []
 
     def add(label, *remove):
-        rest = {k: v for k, v in params.items() if v and k not in remove}
-        tags.append((label, path + ("?" + urlencode(rest) if rest else "")))
+        tags.append((label, filter_url(path, params, *remove)))
 
     if params["keyword"]:
         add(f'“{params["keyword"]}”', "keyword")
@@ -244,10 +252,62 @@ def active_filters(path, params, methods):
         else:
             label = ("Từ " if low else "Đến ") + format_currency_vietnam(low or high)
         add(label, "minPrice", "maxPrice")
-    if params["planting"]:
-        method = next((m for m in methods if str(m.pk) == params["planting"]), None)
-        add(method.name if method else "Phương pháp trồng", "planting")
+    if method:
+        add(method.name, "planting")
+    if params["inStock"]:
+        add("Còn hàng", "inStock")
+    if params["onSale"]:
+        add("Đang giảm giá", "onSale")
     return tags
+
+
+def filter_price(value):
+    # Ô nhập giá dùng định dạng của cửa hàng, kể cả khi gửi form không có JS.
+    value = re.sub(r"\s*[đĐ₫]$", "", value)
+    if re.fullmatch(r"[0-9]{1,3}(\.[0-9]{3}){1,3}", value):
+        value = value.replace(".", "")
+    return numeric(value)
+
+
+def price_input(raw, amount):
+    # Giữ phần nhập chưa hợp lệ để người mua sửa trực tiếp.
+    return format_currency_vietnam(amount) if amount else raw[:14]
+
+
+def filtered_products(params):
+    items = products()
+    if params["minPrice"]:
+        items = items.filter(price_real__gte=params["minPrice"])
+    if params["maxPrice"]:
+        items = items.filter(price_real__lte=params["maxPrice"])
+    if params["planting"]:
+        items = items.filter(planting_methods__id=params["planting"])
+    if params["inStock"]:
+        items = items.exclude(stock=0)
+    if params["onSale"]:
+        items = items.filter(price_sale__gt=0)
+    if params["keyword"]:
+        items = items.filter(name__iregex=re.escape(params["keyword"]))
+    return items
+
+
+def category_links(items, params, current):
+    # Đếm trước khi giới hạn theo danh mục, không lấy số lượng từ cache menu.
+    categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).annotate(
+        total=Count("product", filter=Q(product__in=items)),
+    ).order_by("ordering", "pk")
+    links = [{
+        "name": category.name, "total": category.total, "current": category == current,
+        "url": filter_url(category.get_absolute_url(), params),
+    } for category in categories]
+    extra = links[SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR:]
+    return {
+        "all_products_url": filter_url(reverse("shop:shop"), params),
+        "all_products_count": sum(link["total"] for link in links),
+        "category_links": links[:SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR],
+        "more_categories": extra,
+        "show_more_categories": any(link["current"] for link in extra),
+    }
 
 
 @vary_on_headers("HX-Target", "HX-Request")
@@ -269,51 +329,42 @@ def category(request, category_slug=None):
             "favorite_ids": favorite_ids(request),
         })
 
+    methods = PlantingMethod.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by("ordering", "pk")
     sorting = {"newest": "-pk", "price": "price_real", "-price": "-price_real"}
     order = request.GET.get("order")
+    planting = request.GET.get("planting")
+    method = next((m for m in methods if str(m.pk) == planting), None) if planting else None
+    low = request.GET.get("minPrice", "").strip()
+    high = request.GET.get("maxPrice", "").strip()
     params = {
         "order": order if order in sorting else "newest",
-        "minPrice": numeric(request.GET.get("minPrice", "")),
-        "maxPrice": numeric(request.GET.get("maxPrice", "")),
-        "planting": numeric(request.GET.get("planting", "")),
+        "minPrice": filter_price(low),
+        "maxPrice": filter_price(high),
+        "planting": planting if method else "",
+        "inStock": "1" if request.GET.get("inStock") == "1" else "",
+        "onSale": "1" if request.GET.get("onSale") == "1" else "",
         "keyword": request.GET.get("keyword", "").strip()[:100],
     }
+    price_error = ""
+    if (low and not params["minPrice"]) or (high and not params["maxPrice"]):
+        price_error = "Vui lòng nhập số tiền từ 0 đến 9.999.999.999đ."
+    elif low and high and int(params["minPrice"]) > int(params["maxPrice"]):
+        price_error = "Giá đến phải lớn hơn hoặc bằng giá từ."
+    if price_error:
+        params["minPrice"] = params["maxPrice"] = ""
 
-    items_product = products().defer("content", "summary") if target == "product-suggestions" else product_cards()
-    items_product = items_product.order_by(sorting[params["order"]], "pk")
-
-    if item_category:
-        items_product = items_product.filter(category=item_category)
-
-    if params["minPrice"]:
-        items_product = items_product.filter(price_real__gte=params["minPrice"])
-
-    if params["maxPrice"]:
-        items_product = items_product.filter(price_real__lte=params["maxPrice"])
-
-    if params["planting"]:
-        items_product = items_product.filter(planting_methods__id=params["planting"])
-
-    if params["keyword"]:
-        items_product = items_product.filter(name__iregex=re.escape(params["keyword"]))
-
+    matches = filtered_products(params)
+    items = matches.filter(category=item_category) if item_category else matches
+    items = items.order_by(sorting[params["order"]], "pk")
     if target == "product-suggestions":
-        return render(
-            request,
-            APP_PATH_PAGES + "category/suggestions.html",
-            {
-                "items": items_product[:5] if params["keyword"] else [],
-                "keyword": params["keyword"],
-            },
-        )
+        return render(request, APP_PATH_PAGES + "category/suggestions.html", {
+            "items": items.defer("content", "summary")[:5] if params["keyword"] else [],
+            "keyword": params["keyword"],
+        })
 
-    paginator = Paginator(items_product, SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE)
+    paginator = Paginator(product_cards(items), SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE)
 
     items_product = listing_page(request, paginator)
-
-    items_planting_methods = PlantingMethod.objects.filter(status=APP_VALUE_STATUS_ACTIVE).order_by(
-        "ordering"
-    )[:SETTING_PLANTING_METHOD_TOTAL_ITEMS_SIDEBAR]
 
     items_product_latest = (
         products().defer("content", "summary").order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR]
@@ -321,6 +372,7 @@ def category(request, category_slug=None):
 
     items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
+    tags = active_filters(request.path, params, method)
     template = "category/results.html" if target == "catalog" else "category.html"
     return render(
         request,
@@ -335,9 +387,18 @@ def category(request, category_slug=None):
             "item_category": item_category,
             "items_product": items_product,
             "params": params,
-            "filter_tags": active_filters(request.path, params, items_planting_methods),
-            "items_category": category_menu(request, SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR),
-            "items_planting_methods": items_planting_methods,
+            "filter_tags": tags,
+            "filter_count": len(tags) + int(item_category is not None),
+            "reset_url": filter_url(reverse("shop:shop"), {"order": params["order"]}),
+            "price_error": price_error,
+            "price_presets": [
+                ("Đến 100 nghìn", "", "100000"), ("100 – 200 nghìn", "100000", "200000"),
+                ("200 – 300 nghìn", "200000", "300000"), ("Từ 300 nghìn", "300000", ""),
+            ],
+            "min_price": price_input(low, params["minPrice"]),
+            "max_price": price_input(high, params["maxPrice"]),
+            "items_planting_methods": methods,
+            **category_links(matches, params, item_category),
             "paginator": paginator,
             "items_product_latest": items_product_latest,
             "product_count": paginator.count,

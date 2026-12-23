@@ -1,0 +1,8 @@
+{% load ui %}
+{% for link in links %}
+    <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+        {{ link.name }}
+        {% if link.current %}{% icon "check" 17 %}{% endif %}
+        <span class="category-count">{{ link.total }}<span class="sr-only"> sản phẩm</span></span>
+    </a>
+{% endfor %}
