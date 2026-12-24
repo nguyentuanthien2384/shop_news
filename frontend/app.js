@@ -19,13 +19,18 @@ function displayPrice(value) {
 Alpine.data('filters', () => ({
     mobile: matchMedia('(max-width: 899px)'),
     displayPrice,
-    dirty: false,
+    choicesChanged: false,
+    appliedPrice: {},
     low: '',
     high: '',
     error: '',
     init() {
         const panel = this.$el.querySelector('.filters');
         this.error = panel.querySelector('#price-error').textContent;
+        const sort = this.$el.querySelector('#sort-form');
+        for (const name of ['minPrice', 'maxPrice']) {
+            this.appliedPrice[name] = sort.elements[name]?.value || '';
+        }
         this.sync = () => {
             if (panel.matches(':modal')) panel.close();
             // Set the layout before scroll restoration, without focusing the first filter.
@@ -40,7 +45,7 @@ Alpine.data('filters', () => ({
         this.low = form.elements.minPrice.defaultValue;
         this.high = form.elements.maxPrice.defaultValue;
         this.error = '';
-        this.dirty = false;
+        this.choicesChanged = false;
     },
     editPrice(input) {
         // Chọn phần số để người mua có thể gõ đè hoặc dán giá mới.
@@ -51,58 +56,46 @@ Alpine.data('filters', () => ({
     matchesPrice(low, high) {
         return priceDigits(this.low) === low && priceDigits(this.high) === high;
     },
+    get filtersChanged() {
+        return this.choicesChanged || !this.matchesPrice(this.appliedPrice.minPrice, this.appliedPrice.maxPrice);
+    },
     choosePrice(low, high) {
         const clear = this.matchesPrice(low, high);
         this.low = clear ? '' : displayPrice(low);
         this.high = clear ? '' : displayPrice(high);
         this.error = '';
-        this.dirty = true;
-        if (!this.mobile.matches) this.$nextTick(() => this.$refs.form.requestSubmit());
     },
-    applyChoice(event) {
-        // Trên điện thoại, khách có thể chọn nhiều điều kiện trước khi đóng bảng lọc.
-        if (!this.mobile.matches && event.target.matches('[type=radio], [type=checkbox]')) {
-            this.$refs.form.requestSubmit();
-        }
+    checkChoices() {
+        const choices = this.$refs.form.querySelectorAll('[type=checkbox], [type=radio]');
+        this.choicesChanged = [...choices].some(input => input.checked !== input.defaultChecked);
     },
-    filtersApplied(params) {
-        // Bảng lọc không bị thay thế. Ghi nhớ bộ lọc đã gửi để có thể hủy bản nháp trên điện thoại.
-        const form = this.$refs.form;
-        for (const input of form.querySelectorAll('[type=checkbox], [type=radio]')) {
-            input.defaultChecked = (params[input.name] || '') === input.value;
-        }
-        for (const name of ['minPrice', 'maxPrice']) {
-            form.elements[name].defaultValue = displayPrice(params[name] || '');
-        }
-        this.dirty = false;
-        if (this.$refs.panel.matches(':modal')) this.$refs.panel.close();
-    },
-    filtersCleared() {
-        // Form sắp xếp chứa các điều kiện còn lại do Django trả về sau khi bỏ lọc.
+    syncFilters() {
+        // Django đã cập nhật danh mục và các điều kiện trong biểu mẫu sắp xếp.
         const sort = this.$root.querySelector('#sort-form');
         const form = this.$refs.form;
         const params = Object.fromEntries(new FormData(sort));
         form.action = sort.getAttribute('action');
         if (!params.keyword) form.elements.keyword?.remove();
-        this.filtersApplied(params);
+        for (const input of form.querySelectorAll('[type=checkbox], [name=planting]')) {
+            input.defaultChecked = (params[input.name] || '') === input.value;
+        }
+        for (const name of ['minPrice', 'maxPrice']) {
+            this.appliedPrice[name] = params[name] || '';
+            form.elements[name].defaultValue = displayPrice(this.appliedPrice[name]);
+        }
         this.resetDraft();
+        if (this.$refs.panel.matches(':modal')) this.$refs.panel.close();
     },
     prepareFilters({ detail }) {
-        const { elt, parameters } = detail;
-        // Đổi danh mục sau khi nhập giá vẫn mang theo các lựa chọn chưa gửi.
-        if (this.dirty && elt.matches('.category-list a')) {
-            detail.path = elt.pathname;
-            for (const [name, value] of new FormData(this.$refs.form)) parameters[name] = value;
-        } else if (elt === this.$refs.form) {
-            detail.path = elt.getAttribute('action');
-        } else {
-            return;
-        }
-        if (!parameters.planting) delete parameters.planting;
+        const { elt, formData } = detail;
+        const category = elt.querySelector('[name=category]:checked');
+        detail.path = new URL(category.dataset.url, location.href).pathname;
+        formData.delete('category');
+        if (!formData.get('planting')) formData.delete('planting');
         for (const name of ['minPrice', 'maxPrice']) {
-            const value = priceDigits(parameters[name] || '');
-            if (!value) delete parameters[name];
-            else if (value !== parameters[name]) parameters[name] = value;
+            const value = priceDigits(formData.get(name) || '');
+            if (value) formData.set(name, value);
+            else formData.delete(name);
         }
     },
     validatePrice(event) {
@@ -223,6 +216,86 @@ document.addEventListener('click', e => {
 
 // Save each visit separately without caching the page or its prices.
 const tabSelector = '.chips, .news-links';
+function savePageView(tabs, details = {}) {
+    const pageView = { scroll: window.scrollY, tabsLeft: tabs?.scrollLeft, ...details };
+    history.replaceState({ ...history.state, pageView }, '');
+}
+
+function scrollToPageStart(selector) {
+    const start = document.querySelector(selector);
+    if (!start) return;
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const from = window.scrollY;
+    const distance = start.getBoundingClientRect().top - padding;
+    // Lưu điểm đến cho nút Tiến tới ngay cả khi người dùng quay lại giữa lúc cuộn.
+    savePageView(document.querySelector(tabSelector), { scroll: from + distance });
+    if (Math.abs(distance) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.scrollTo(0, from + distance);
+        return;
+    }
+
+    // Nhường quyền cuộn ngay khi người dùng thao tác hoặc chuyển sang trang khác.
+    const motion = new AbortController();
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate', 'htmx:beforeHistoryUpdate']) {
+        window.addEventListener(event, () => motion.abort(), { passive: true, signal: motion.signal });
+    }
+    const duration = Math.min(520, 260 + Math.abs(distance) * 0.19);
+    let started;
+    function step(now) {
+        if (motion.signal.aborted) return;
+        started ??= now;
+        const t = Math.min(1, (now - started) / duration);
+        const progress = t * t * (3 - 2 * t);
+        window.scrollTo(0, from + distance * progress);
+        if (t < 1) requestAnimationFrame(step);
+        else motion.abort();
+    }
+    requestAnimationFrame(step);
+    return new Promise(resolve => motion.signal.addEventListener('abort', resolve, { once: true }));
+}
+
+// Giữ nguyên các thẻ cũ trong lúc chuẩn bị ảnh cho trang hoặc danh mục mới.
+const outgoingProducts = new WeakMap();
+async function showProductGrid(previous, grid, pageStart) {
+    const stack = document.createElement('div');
+    stack.className = 'product-page-stack';
+    stack.setAttribute('aria-busy', 'true');
+    stack.inert = true;
+    if (pageStart) grid.hidden = true;
+    else grid.style.visibility = 'hidden';
+    grid.before(stack);
+    stack.append(previous.grid, grid);
+    // Trình duyệt có thể đã giới hạn vị trí cuộn khi trang cuối ngắn hơn.
+    if (window.scrollY !== previous.scroll) window.scrollTo(0, previous.scroll);
+
+    const photos = [...grid.querySelectorAll('img')];
+    // Khi đổi danh mục nổi bật, chỉ chờ ảnh trong màn hình và giữ tải lười cho các hàng bên dưới.
+    const needed = pageStart ? photos : photos.filter(img => {
+        const rect = img.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < innerHeight;
+    });
+    if (pageStart) for (const img of photos) img.loading = 'eager';
+    const ready = Promise.allSettled(needed.map(img => img.decode()));
+    // Ảnh lỗi hoặc tải quá lâu không được giữ người dùng ở trang cũ.
+    let timer;
+    const timeout = new Promise(resolve => { timer = setTimeout(resolve, 1500); });
+    await Promise.all([pageStart && scrollToPageStart(pageStart), Promise.race([ready, timeout])]);
+    clearTimeout(timer);
+    if (!stack.isConnected) return;
+    grid.hidden = false;
+    grid.style.visibility = '';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (const img of photos) {
+            if (!img.complete) {
+                img.addEventListener('load', () => img.animate([{ opacity: 0 }, { opacity: 1 }], 180), { once: true });
+            }
+        }
+        const fade = previous.grid.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out' });
+        await fade.finished.catch(() => {});
+    }
+    stack.replaceWith(grid);
+}
+
 document.addEventListener('htmx:beforeHistoryUpdate', e => {
     const lists = document.querySelectorAll('[data-slider]');
     const tabs = document.querySelector(tabSelector);
@@ -241,12 +314,11 @@ document.addEventListener('htmx:beforeHistoryUpdate', e => {
     const groups = Array.from(document.querySelectorAll('[data-slider="recommendations"] .swiper-slide'));
     const recommendations = groups.sort((a, b) => a.dataset.swiperSlideIndex - b.dataset.swiperSlideIndex)
         .flatMap(group => Array.from(group.querySelectorAll('.pick'), pick => pick.dataset.productId)).join(',');
-    const pageView = {
-        positions, recommendations, scroll: window.scrollY, tabsLeft: tabs?.scrollLeft,
+    savePageView(tabs, {
+        positions, recommendations,
         ticker: document.querySelector('.ticker')?.dataset.articleId,
-    };
-    pageView.category = document.querySelector('#featured-products .product-grid')?.dataset.category;
-    history.replaceState({ ...history.state, pageView }, '');
+        category: document.querySelector('.featured-tabs [aria-current]')?.dataset.category,
+    });
 });
 
 // HTMX replaces history.state before fetching the page on Back/Forward.
@@ -416,8 +488,19 @@ function notify(message, retry) {
     timers.set(output, setTimeout(() => { output.textContent = ''; }, retry ? 10000 : 3000));
 }
 // Giữ các nhóm đang mở khi đổi danh mục hoặc điều kiện lọc.
-document.addEventListener('htmx:beforeSwap', ({ detail: { target, shouldSwap } }) => {
-    if (!shouldSwap || !target.matches('#catalog, #main, #catalog-products')) return;
+document.addEventListener('htmx:beforeSwap', ({ detail: { target, shouldSwap, requestConfig } }) => {
+    if (!shouldSwap) return;
+    const pager = requestConfig.elt.closest('[data-page-start]');
+    if (pager || target.id === 'featured-products') {
+        let grid = pager ? pager.previousElementSibling : target.firstElementChild;
+        if (grid?.matches('.product-page-stack')) {
+            const incoming = grid.lastElementChild;
+            grid = incoming.hidden || incoming.style.visibility === 'hidden' ? grid.firstElementChild : incoming;
+        }
+        if (grid?.matches('.product-grid')) outgoingProducts.set(requestConfig, { grid, scroll: window.scrollY });
+        return;
+    }
+    if (!target.matches('#catalog, #main, #catalog-products')) return;
     const catalog = target.closest('#catalog, #main');
     if (!catalog?.querySelector('.filters')) return;
     const scroll = window.scrollY;
@@ -441,7 +524,7 @@ document.addEventListener('htmx:afterSwap', e => {
     // Dùng lại metadata của Django khi chuyển trang, quay lại hoặc lọc cửa hàng.
     const pageSwap = node === document.body || node.matches('#main, #catalog')
         || (node.id === 'catalog-products' && e.detail.target === node);
-    if (pageSwap) {
+    if (pageSwap || node.matches('.news-layout, #review-list')) {
         const metadata = node.querySelector('template#page-seo');
         if (metadata) {
             document.title = metadata.dataset.title;
@@ -489,7 +572,14 @@ document.addEventListener('htmx:beforeRequest', ({detail: {target, xhr}}) => {
     pending.set(target, xhr);
     target.setAttribute('aria-busy', 'true');
 });
-document.addEventListener('htmx:afterRequest', ({detail: {target, xhr, successful, requestConfig}}) => {
+document.addEventListener('htmx:afterRequest', async ({detail: {target, xhr, successful, requestConfig}}) => {
+    if (successful) {
+        const pager = requestConfig.elt.closest('[data-page-start]');
+        const previous = outgoingProducts.get(requestConfig);
+        const grid = previous && target.querySelector('.product-grid');
+        if (grid) await showProductGrid(previous, grid, pager?.dataset.pageStart);
+        else if (pager) scrollToPageStart(pager.dataset.pageStart);
+    }
     if (pending.get(target) === xhr) {
         pending.delete(target);
         target.removeAttribute('aria-busy');
