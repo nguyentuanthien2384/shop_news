@@ -3,11 +3,12 @@ import { checkOrder } from './order-status.mjs';
 
 test('VietQR tạo giao dịch SePay Test Mode và đối chiếu trên localhost', async ({ page, baseURL }) => {
     await page.goto('/thanh-toan/?mau=1');
-    await expect(page.getByText('Chế độ thử nghiệm. Không chuyển tiền thật.')).toBeVisible();
-    await page.locator('input[value="bank"]').check();
+    await expect(page.getByLabel('Họ và tên')).toHaveValue('Nguyễn An');
+    await page.getByRole('radio', { name: 'Chuyển khoản ngân hàng (VietQR)', exact: true }).check();
     await expect(page.locator('input[name="simulate"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Đặt hàng' }).click();
     await page.waitForURL(url => url.origin === baseURL && url.pathname === '/thong-bao/');
+    await expect(page.getByText('Chế độ thử nghiệm. Không chuyển tiền thật.')).toBeVisible();
     const code = await page.locator('#order-code').innerText();
     const cancelledReference = await page.locator('#transfer-code').innerText();
     await page.getByRole('button', { name: 'Hủy giao dịch' }).click();

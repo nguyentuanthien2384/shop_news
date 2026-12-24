@@ -46,9 +46,13 @@ def main():
             raise RuntimeError("Expected a temporary SQLite database.")
         call_command("migrate", interactive=False, verbosity=0)
         call_command("init_demo", verbosity=0)
-        from shop.models import Coupon, Product
+        from django.contrib.auth import get_user_model
+        from shop.models import Coupon, Product, Review
 
         Product.objects.filter(pk=24).update(stock=2)
+        for index in range(6):
+            reader = get_user_model().objects.create_user(f"reader{index}")
+            Review.objects.create(product_id=24, customer=reader, rating=5)
         Coupon.objects.create(code="XANH10", value=10)
         call_command("runserver", "127.0.0.1:8029", use_reloader=False)
 

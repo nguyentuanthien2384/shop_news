@@ -8,8 +8,8 @@ for (const method of ['vnpay', 'zalopay']) {
         const host = vnpay ? 'https://sandbox.vnpayment.vn' : 'https://qcgateway.zalopay.vn';
         const name = vnpay ? 'VNPAY' : 'ZaloPay';
         await page.goto('/thanh-toan/?mau=1');
-        await expect(page.getByText('Chế độ thử nghiệm. Không chuyển tiền thật.')).toBeVisible();
-        await page.locator(`input[value="${method}"]`).check();
+        await page.getByRole('radio', { name, exact: true }).check();
+        await expect(page.locator(`#test-card-${method}`)).toBeVisible();
         await page.getByRole('button', { name: 'Đặt hàng' }).click();
         await page.waitForURL(url => url.origin === host, { timeout: 30000 });
         const back = await page.waitForRequest(request => {

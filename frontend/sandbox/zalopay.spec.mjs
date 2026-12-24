@@ -7,8 +7,8 @@ test('ZaloPay Sandbox xác nhận đơn mẫu qua thẻ ATM trên localhost', as
     const gateway = 'https://qcgateway.zalopay.vn';
     const bank = 'https://qcsimulatorbankconnector.zalopay.vn';
     await page.goto('/thanh-toan/?mau=1');
-    await expect(page.getByText('Chế độ thử nghiệm. Không chuyển tiền thật.')).toBeVisible();
-    await page.locator('input[value="zalopay"]').check();
+    await page.getByRole('radio', { name: 'ZaloPay', exact: true }).check();
+    await expect(page.locator('#test-card-zalopay')).toBeVisible();
     await expect(page.locator('input[name="simulate"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Đặt hàng' }).click();
     await page.waitForURL(url => url.origin === gateway && url.pathname.startsWith('/pay/v2'));

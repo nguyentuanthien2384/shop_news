@@ -131,7 +131,7 @@ class PaymentTests(TestCase):
         self.add_cart()
         page = self.client.get(self.checkout)
         self.assertContains(page, 'name="payment_method"', count=4)
-        self.assertContains(page, "Không chuyển tiền thật")
+        self.assertNotContains(page, "Không chuyển tiền thật")
         for secret in ("test-vnpay", "test-create", "test-notify", "test-sepay", "SBSEPAY1234"):
             self.assertNotContains(page, secret)
         data = checkout_data(self.client, name="An", phone="0912345678", address="Hà Nội",
@@ -168,6 +168,7 @@ class PaymentTests(TestCase):
         self.add_cart()
         page = self.client.get(self.checkout)
         self.assertContains(page, 'name="payment_method"', count=4)
+        self.assertNotContains(page, "Không chuyển tiền thật")
         self.assertNotContains(page, 'value="Nguyễn An"')
         sample = self.client.get(self.checkout, {"mau": "1"})
         self.assertContains(sample, 'value="Nguyễn An"')

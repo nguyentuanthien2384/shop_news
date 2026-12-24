@@ -5,8 +5,8 @@ const onGateway = path => url => url.origin === gateway && url.pathname.endsWith
 
 export async function startVnpay(page) {
     await page.goto('/thanh-toan/?mau=1');
-    await expect(page.getByText('Chế độ thử nghiệm. Không chuyển tiền thật.')).toBeVisible();
-    await page.locator('input[value="vnpay"]').check();
+    await page.getByRole('radio', { name: 'VNPAY', exact: true }).check();
+    await expect(page.locator('#test-card-vnpay')).toBeVisible();
     await expect(page.locator('input[name="simulate"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Đặt hàng' }).click();
     await page.waitForURL(onGateway('/Transaction/PaymentMethod.html'));
