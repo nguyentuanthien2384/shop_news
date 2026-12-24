@@ -1,6 +1,5 @@
 from uuid import uuid4
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -177,7 +176,6 @@ def checkout(request):
             "checkout_token": token,
             "payment_choices": choices,
             "payment_method": method,
-            "sandbox": settings.PAYMENT_MODE == "sandbox" and len(choices) > 1,
             "local_sandbox": demo,
             "totals": totals,
             "form": form,
