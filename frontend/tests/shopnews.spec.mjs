@@ -208,6 +208,79 @@ test('returning from a product keeps each slider on the same group', async ({ pa
     }
 });
 
+test('featured tabs keep the current cards at full opacity until the new photos are ready', async ({ page }) => {
+    await page.goto('/');
+    await fits(page);
+    const tabs = page.locator('.featured-tabs');
+    const office = tabs.getByText('Cây văn phòng');
+    const featured = page.locator('#featured-products');
+    await tabs.evaluate(el => el.scrollIntoView({block: 'start'}));
+    await featured.locator('img').first().evaluate(img => img.decode());
+    const before = await page.evaluate(() => scrollY);
+    const original = await featured.locator('h3').first().innerText();
+    const response = Promise.withResolvers();
+    const photo = Promise.withResolvers();
+    const path = await office.getAttribute('href');
+    await page.route(path, async route => {
+        await response.promise;
+        await route.continue();
+    });
+    const imagePath = '**/cay-thiet-moc-lan/*-480.webp';
+    await page.route(imagePath, async route => {
+        await photo.promise;
+        await route.continue();
+    });
+    try {
+        const loading = page.waitForRequest(imagePath);
+        await office.click();
+        await expect(featured).toHaveAttribute('aria-busy', 'true');
+        expect(await featured.locator('.product-grid').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+        response.resolve();
+        await loading;
+        const visible = featured.locator('.product-grid:visible');
+        await expect(visible).toHaveCount(1);
+        expect(await visible.locator('h3').first().innerText()).toBe(original);
+        expect(await visible.locator('img').first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    } finally {
+        response.resolve();
+        photo.resolve();
+    }
+    await expect(featured.locator('h3').first()).toHaveText('Cây Thiết Mộc Lan');
+    await expect(featured.locator('.product-grid')).toHaveCount(1);
+    await expect(office).toHaveAttribute('aria-current', 'true');
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await expect(page).toHaveURL('/');
+});
+
+test('a late photo cannot restore a previous featured category', async ({ page }) => {
+    await page.goto('/');
+    await fits(page);
+    const tabs = page.locator('.featured-tabs');
+    const featured = page.locator('#featured-products');
+    await tabs.evaluate(el => el.scrollIntoView({block: 'start'}));
+    const before = await page.evaluate(() => scrollY);
+    const photo = Promise.withResolvers();
+    const path = '**/cay-thiet-moc-lan/*-480.webp';
+    await page.route(path, async route => {
+        await photo.promise;
+        await route.continue();
+    });
+    try {
+        const loading = page.waitForRequest(path);
+        await tabs.getByText('Cây văn phòng').click();
+        await loading;
+        await tabs.getByText('Cây ăn quả').click();
+        await expect(featured.locator('> .product-grid')).toHaveAttribute('data-category', 'cay-an-qua');
+    } finally {
+        photo.resolve();
+    }
+    await expect(featured).not.toHaveAttribute('aria-busy', 'true');
+    await expect(featured.locator('.product-grid')).toHaveCount(1);
+    await expect(featured).toContainText('Cây Siro - Kim Quýt');
+    await expect(tabs.locator('[aria-current]')).toHaveText('Cây ăn quả');
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+});
+
 test('featured products open at the top and Back restores the category without jumping', async ({ page }) => {
     await page.goto('/');
     await fits(page);
@@ -223,6 +296,8 @@ test('featured products open at the top and Back restores the category without j
     expect(await product.evaluate(img => img.currentSrc)).toMatch(/-480\.webp$/);
     const position = () => tabs.evaluate(el => [scrollY, el.scrollLeft]);
     const before = await position();
+    await expect(page.locator('#featured-products')).not.toHaveAttribute('aria-busy', 'true');
+    expect(await position()).toEqual(before);
     expect(before[0]).toBeGreaterThan(0);
 
     const [firstFrame] = await Promise.all([
@@ -282,7 +357,7 @@ test('featured categories, product search and catalog filters', async ({ page, i
     await expect(page.locator('.filter-open')).toBeVisible({ visible: isMobile });
     if (isMobile) await page.locator('.filter-open').click();
     await page.getByLabel('Giá đến').fill('300000');
-    await page.getByRole('button', {name: 'Áp dụng'}).click();
+    await page.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
     await expect(page).toHaveURL(/maxPrice=300000/);
     await page.locator('#sort-product').selectOption('price');
     await expect(page).toHaveURL(/order=price/);
@@ -292,12 +367,15 @@ test('featured categories, product search and catalog filters', async ({ page, i
     await fits(page);
 });
 
-test('catalog category links keep filters, search and sort but drop the page', async ({ page, isMobile }) => {
+test('catalog applies a category with filters, search and sort but drops the page', async ({ page, isMobile }) => {
     await page.goto('/cua-hang/?order=price&maxPrice=200000&keyword=Cây&page=2');
     if (isMobile) await page.locator('.filter-open').click();
-    const category = page.locator('.category-list a').filter({hasText: 'Cây văn phòng'});
+    const category = page.locator('.category-list label').filter({hasText: 'Cây văn phòng'});
     const count = await category.locator('.category-count').textContent();
     await category.click();
+    await expect(category.getByRole('radio')).toBeChecked();
+    await expect(page).toHaveURL(/page=2/);
+    await page.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
     await expect(page).toHaveURL('/cua-hang/cay-van-phong/?order=price&maxPrice=200000&keyword=C%C3%A2y');
     await expect(page.locator('.catalog-tools [role=status]')).toHaveText(count);
     await expect(page.locator('.crumbs')).toContainText('Cây văn phòng');
@@ -314,23 +392,57 @@ test('catalog category links keep filters, search and sort but drop the page', a
     await fits(page);
 });
 
-test('catalog keeps edited prices when switching categories before applying', async ({ page, isMobile }) => {
+test('catalog waits for Apply before sending the category and other draft filters', async ({ page, isMobile }) => {
     await page.goto('/cua-hang/?order=price&minPrice=300000');
-    if (isMobile) await page.locator('.filter-open').click();
+    const filters = page.locator('.filters');
+    const open = page.locator('.filter-open');
+    const apply = filters.getByRole('button', {name: 'Áp dụng bộ lọc'});
+    const requests = [];
+    page.on('request', request => {
+        if (new URL(request.url()).pathname.startsWith('/cua-hang/')) requests.push(request.url());
+    });
+    if (isMobile) await open.click();
+    const office = filters.getByRole('radio', {name: /Cây văn phòng/});
+    await office.check();
+    await expect(apply).toBeEnabled();
+    await filters.getByRole('radio', {name: /Tất cả sản phẩm/}).check();
+    await expect(apply).toBeDisabled();
     await page.getByLabel('Giá từ').fill('');
     await page.getByLabel('Giá đến').fill('200.000');
-    await page.locator('.category-list a').filter({hasText: 'Cây văn phòng'}).click();
-    await expect(page).toHaveURL('/cua-hang/cay-van-phong/?order=price&maxPrice=200000');
-    await expect(page.locator('.active-filters')).toContainText('Đến 200.000đ');
-    await expect(page.locator('.catalog-tools')).toBeVisible();
+    await page.getByLabel('Đất Nền').check();
+    await page.getByLabel('Còn hàng').check();
+    await office.check();
+    await expect(page).toHaveURL('/cua-hang/?order=price&minPrice=300000');
+    await expect(page.locator('.active-filters')).toContainText('Từ 300.000đ');
+    await expect(page.locator('h1')).toHaveText('Tất cả sản phẩm');
+    expect(requests).toHaveLength(0);
+    await apply.click();
+    await expect(page).toHaveURL('/cua-hang/cay-van-phong/?order=price&maxPrice=200000&planting=1&inStock=1');
+    expect(requests).toHaveLength(1);
+    await expect(page.locator('h1')).toHaveText('Cây văn phòng');
+    await expect(page.locator('.active-filters a:not(.text-link)')).toHaveCount(4);
+    if (isMobile) {
+        await open.click();
+        await filters.getByRole('radio', {name: /Tất cả sản phẩm/}).check();
+        await page.keyboard.press('Escape');
+        await open.click();
+    }
+    await expect(office).toBeChecked();
+    await expect(apply).toBeDisabled();
 });
 
-test('catalog validates prices and combines quick ranges with availability and sales', async ({ page, isMobile }) => {
+test('catalog validates prices and applies all filter groups together', async ({ page, isMobile }) => {
     await page.goto('/cua-hang/');
     const open = page.locator('.filter-open');
     const filters = page.locator('.filters');
-    const apply = filters.getByRole('button', {name: 'Áp dụng'});
+    const apply = filters.getByRole('button', {name: 'Áp dụng bộ lọc', exact: true});
     if (isMobile) await open.click();
+    await expect(filters.locator('button[type=submit]')).toHaveCount(1);
+    await expect(apply).toBeDisabled();
+    if (!isMobile) {
+        const status = await filters.locator('.filter-group').last().boundingBox();
+        expect((await apply.boundingBox()).y).toBeGreaterThanOrEqual(status.y + status.height);
+    }
     await page.getByLabel('Giá từ').fill('200.000');
     await page.getByLabel('Giá đến').fill('100.000');
     await apply.click();
@@ -341,32 +453,42 @@ test('catalog validates prices and combines quick ranges with availability and s
     await apply.click();
     await expect(page).toHaveURL('/cua-hang/?minPrice=200000&maxPrice=250000');
     if (isMobile) await open.click();
+    const requests = [];
+    page.on('request', request => {
+        if (new URL(request.url()).pathname === '/cua-hang/') requests.push(request.url());
+    });
     const preset = filters.getByRole('button', {name: '100 – 200 nghìn'});
     await preset.click();
-    if (!isMobile) await expect(page).toHaveURL(/minPrice=100000&maxPrice=200000/);
+    await expect(preset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL('/cua-hang/?minPrice=200000&maxPrice=250000');
+    const query = () => Object.fromEntries(new URL(page.url()).searchParams);
+    await filters.getByLabel('Đất Nền').check();
     await filters.getByLabel('Còn hàng').check();
-    if (!isMobile) await expect(page).toHaveURL(/inStock=1/);
     await filters.getByLabel('Đang giảm giá').check();
-    if (isMobile) {
-        await expect(page).toHaveURL('/cua-hang/?minPrice=200000&maxPrice=250000');
-        await expect(apply).toBeInViewport();
-        await apply.click();
-    }
-    await expect(page).toHaveURL(/onSale=1/);
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
-        minPrice: '100000', maxPrice: '200000', inStock: '1', onSale: '1',
+    await expect(page).toHaveURL('/cua-hang/?minPrice=200000&maxPrice=250000');
+    await expect(page.locator('.active-filters a')).toHaveCount(1);
+    if (isMobile) await expect(apply).toBeInViewport();
+    expect(requests).toHaveLength(0);
+    await apply.click();
+    await expect.poll(query).toEqual({
+        minPrice: '100000', maxPrice: '200000', planting: '1', inStock: '1', onSale: '1',
     });
-    await expect(page.locator('.active-filters a:not(.text-link)')).toHaveCount(3);
+    expect(requests).toHaveLength(1);
+    await expect(page.locator('.active-filters a:not(.text-link)')).toHaveCount(4);
     await expect(page.locator('.catalog-tools')).toBeInViewport();
     await expect(page.locator('.product-grid .plant')).not.toHaveCount(0);
     await expect(page.locator('.product-grid .plant:not(:has(.sale))')).toHaveCount(0);
     if (isMobile) {
         await open.click();
         await filters.getByLabel('Còn hàng').uncheck();
+        await filters.getByLabel('Thủy Sinh').check();
+        await filters.getByRole('button', {name: 'Từ 300 nghìn'}).click();
         await page.keyboard.press('Escape');
         await open.click();
         await expect(filters.getByLabel('Còn hàng')).toBeChecked();
     }
+    await expect(filters.getByLabel('Đất Nền')).toBeChecked();
+    await expect(apply).toBeDisabled();
     await expect(preset).toHaveAttribute('aria-pressed', 'true');
     await fits(page);
 });
@@ -383,31 +505,35 @@ test('catalog category and price changes keep the viewport steady', async ({ pag
         price: document.querySelector('.price-presets').getBoundingClientRect().top,
     }));
     await page.locator('.catalog-tools').evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - 120));
-    let before = await position();
     const gridTop = () => page.locator('#catalog .product-grid').evaluate(grid => grid.getBoundingClientRect().top);
-    const top = await gridTop();
+    const apply = filters.getByRole('button', {name: 'Áp dụng bộ lọc'});
     for (const name of ['Cây cảnh để bàn', 'Cây văn phòng', 'Sen đá & xương rồng', 'Tất cả sản phẩm']) {
+        const closed = isMobile ? await position() : null;
         await openFilters();
-        await filters.locator('.category-list a').filter({hasText: name}).click();
+        await filters.locator('.category-list label').filter({hasText: name}).click();
+        await apply.scrollIntoViewIfNeeded();
+        const before = closed ?? await position();
+        const top = await gridTop();
+        await apply.click();
         await expect(page.locator('h1')).toHaveText(name);
         await expect(page.locator('.htmx-settling')).toHaveCount(0);
         expect(await position()).toEqual(before);
         expect(await gridTop()).toBe(top);
         await expectPageMetadata(page, 'BreadcrumbList');
     }
-    if (!isMobile) await filters.locator('.price-presets').evaluate(el => el.scrollIntoView({block: 'center'}));
-    before = await position();
+    if (!isMobile) await filters.locator('.filter-actions').evaluate(el => el.scrollIntoView({block: 'end'}));
+    const before = await position();
     for (const [label, query] of [['Đến 100 nghìn', 'maxPrice=100000'], ['Từ 300 nghìn', 'minPrice=300000']]) {
         await openFilters();
         await filters.getByRole('button', {name: label}).click();
-        if (isMobile) await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
+        await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
         await expect(page).toHaveURL(new RegExp(query));
         await expect(page.locator('.htmx-settling')).toHaveCount(0);
         expect(await position()).toEqual(before);
     }
     await openFilters();
     await filters.getByLabel('Giá từ').fill('9.000.000');
-    await filters.getByRole('button', {name: 'Áp dụng'}).click();
+    await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
     await expect(page.locator('#catalog .empty')).toBeInViewport();
     await expect(page.locator('.htmx-settling')).toHaveCount(0);
     expect(await position()).toEqual(before);
@@ -477,7 +603,7 @@ test('catalog reset, clear all and removing individual filters keep the viewport
         await expect(filters.getByLabel('Tất cả', {exact: true})).toBeChecked();
         await expect(filters.getByRole('button', {name: 'Đặt lại'})).toBeDisabled();
         await filters.getByLabel('Còn hàng').check();
-        if (isMobile) await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
+        await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
         await expect(page).toHaveURL('/cua-hang/?order=price&inStock=1');
     }
 });
@@ -498,27 +624,28 @@ test('catalog planting and availability toggles stay in place', async ({ page, i
         stock: panel.querySelector('[name=inStock]').getBoundingClientRect().top,
     }));
     const before = await position();
-    for (const [label, query] of [
-        ['Đất Nền', 'planting=1'], ['Thủy Sinh', 'planting=2'],
-        ['Còn hàng', 'planting=2&inStock=1'], ['Đang giảm giá', 'planting=2&inStock=1&onSale=1'],
-        ['Còn hàng', 'planting=2&onSale=1'], ['Đang giảm giá', 'planting=2'], ['Tất cả', ''],
-    ]) {
+    const apply = filters.getByRole('button', {name: 'Áp dụng bộ lọc'});
+    for (const label of ['Đất Nền', 'Thủy Sinh', 'Còn hàng', 'Đang giảm giá', 'Còn hàng', 'Đang giảm giá', 'Tất cả']) {
         const choice = filters.getByLabel(label, {exact: true});
         await choice.click();
-        if (!isMobile) {
-            await expect(page).toHaveURL('/cua-hang/' + (query ? '?' + query : ''));
-            await expect(page.locator('.htmx-settling')).toHaveCount(0);
-            await expect(choice).toBeFocused();
-        }
+        await expect(page).toHaveURL('/cua-hang/');
+        await expect(apply).toBeEnabled({enabled: label !== 'Tất cả'});
+        if (!isMobile) await expect(choice).toBeFocused();
         expect(await position()).toEqual(before);
     }
-    if (isMobile) {
-        await filters.getByLabel('Đang giảm giá').check();
-        await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
-        await expect(page).toHaveURL('/cua-hang/?onSale=1');
-        await expect(filters).toBeHidden();
-        expect(await page.evaluate(() => scrollY)).toBe(before.scroll);
-    }
+    await filters.getByLabel('Thủy Sinh').check();
+    await filters.getByLabel('Đang giảm giá').check();
+    await apply.click();
+    await expect(page).toHaveURL('/cua-hang/?planting=2&onSale=1');
+    await expect(filters).toBeVisible({visible: !isMobile});
+    expect(await page.evaluate(() => scrollY)).toBe(before.scroll);
+    if (isMobile) await open.click();
+    await expect(apply).toBeDisabled();
+    await filters.getByLabel('Tất cả', {exact: true}).check();
+    await filters.getByLabel('Đang giảm giá').uncheck();
+    await expect(page).toHaveURL('/cua-hang/?planting=2&onSale=1');
+    await apply.click();
+    await expect(page).toHaveURL('/cua-hang/');
 });
 
 test('catalog price fields show VND and submit plain amounts', async ({page, isMobile}) => {
@@ -528,12 +655,24 @@ test('catalog price fields show VND and submit plain amounts', async ({page, isM
     const low = filters.getByLabel('Giá từ');
     const high = filters.getByLabel('Giá đến');
     const preset = filters.getByRole('button', {name: '200 – 300 nghìn'});
+    const apply = filters.getByRole('button', {name: 'Áp dụng bộ lọc'});
+    const requests = [];
+    page.on('request', request => {
+        if (new URL(request.url()).pathname === '/cua-hang/') requests.push(request.url());
+    });
     if (isMobile) await open.click();
+    await expect(apply).toBeDisabled();
+    await filters.getByRole('button', {name: 'Đến 100 nghìn'}).click();
     await preset.click();
     await expect(low).toHaveValue('200.000đ');
     await expect(high).toHaveValue('300.000đ');
-    if (isMobile) await filters.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
+    await expect(page.locator('#catalog-count')).toContainText('58 sản phẩm');
+    await expect(page.locator('.active-filters')).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+    await apply.click();
     await expect(page).toHaveURL('/cua-hang/?minPrice=200000&maxPrice=300000');
+    expect(requests).toHaveLength(1);
+    if (!isMobile) await expect(apply).toBeDisabled();
     await page.reload();
     if (isMobile) await open.click();
     await expect(low).toHaveValue('200.000đ');
@@ -542,10 +681,14 @@ test('catalog price fields show VND and submit plain amounts', async ({page, isM
     await preset.click();
     await expect(low).toHaveValue('');
     await expect(high).toHaveValue('');
-    if (!isMobile) await expect(page).toHaveURL('/cua-hang/');
+    await expect(page).toHaveURL('/cua-hang/?minPrice=200000&maxPrice=300000');
+    await apply.click();
+    await expect(page).toHaveURL('/cua-hang/');
+    if (isMobile) await open.click();
     await low.fill('125000');
     await high.fill('1.500.000đ');
-    await filters.getByRole('button', {name: 'Áp dụng'}).click();
+    await expect(page).toHaveURL('/cua-hang/');
+    await high.press('Enter');
     await expect(page).toHaveURL('/cua-hang/?minPrice=125000&maxPrice=1500000');
     if (isMobile) await open.click();
     await expect(low).toHaveValue('125.000đ');
@@ -578,8 +721,7 @@ test('catalog sorting stays steady when switching orders', async ({ page, isMobi
         expect(await position()).toEqual(before);
         if (!isMobile) await expect(page.locator('.category-list')).toBeHidden();
         await expect(page.locator('#filter-order')).toHaveValue(order);
-        const suffix = order === 'newest' ? '' : '?order=' + order;
-        await expect(page.locator('.category-list a').first()).toHaveAttribute('href', '/cua-hang/' + suffix);
+        await expect(page.locator('.category-list input:checked')).toHaveValue('cay-canh-de-ban');
         if (order === 'newest') {
             expect(await names()).toEqual(newest);
         } else {
@@ -599,9 +741,194 @@ test('catalog sorting stays steady when switching orders', async ({ page, isMobi
     }
 });
 
+async function changePage(page, link, number, start) {
+    await page.locator('.pagination').getByRole('link', {name: link, exact: true}).click();
+    await expect(page.locator('.pagination [aria-current]')).toHaveText(String(number));
+    await expect.poll(() => page.locator(start).evaluate(el => {
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        return Math.abs(el.getBoundingClientRect().top - padding);
+    }), {intervals: [50, 100]}).toBeLessThan(1);
+    await expect(page.locator('#shop-page [aria-busy="true"]')).toHaveCount(0);
+}
+
+test('pagination scrolls up smoothly unless reduced motion is enabled', async ({ page }) => {
+    await page.goto('/cua-hang/');
+    await fits(page);
+    for (const reduced of [false, true]) {
+        await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'});
+        await page.locator('.pagination').evaluate(el => el.scrollIntoView({block: 'center'}));
+        const [frames] = await Promise.all([
+            page.evaluate(() => new Promise(resolve => {
+                document.addEventListener('htmx:afterSwap', () => {
+                    const layout = document.querySelector('.catalog-layout');
+                    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+                    const positions = [];
+                    function sample() {
+                        positions.push(scrollY);
+                        if (Math.abs(layout.getBoundingClientRect().top - padding) < 1) resolve(positions);
+                        else requestAnimationFrame(sample);
+                    }
+                    requestAnimationFrame(sample);
+                }, {once: true});
+            })),
+            changePage(page, reduced ? 'Trang trước' : 'Trang sau', reduced ? 1 : 2, '.catalog-layout'),
+        ]);
+        if (reduced) expect(frames).toHaveLength(1);
+        else {
+            expect(new Set(frames).size).toBeGreaterThan(2);
+            expect(frames).toEqual([...frames].sort((a, b) => b - a));
+        }
+    }
+});
+
+test('Escape interrupts pagination scrolling without changing the selected page', async ({ page }) => {
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    await page.goto('/cua-hang/');
+    await fits(page);
+    const pager = page.locator('.pagination');
+    await pager.evaluate(el => el.scrollIntoView({block: 'center'}));
+    const before = await page.evaluate(() => scrollY);
+    await pager.getByLabel('Trang sau').click();
+    await expect(pager.locator('[aria-current]')).toHaveText('2');
+    await page.waitForFunction(y => scrollY < y, before);
+    await page.keyboard.press('Escape');
+    const stopped = await page.evaluate(() => scrollY);
+    const next = await page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(scrollY)))));
+    expect(next).toBe(stopped);
+    expect(await page.locator('.catalog-layout').evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(0);
+    await expect(page).toHaveURL('/cua-hang/?page=2');
+});
+
+test('product pagination keeps photos visible while the next page loads', async ({ page }) => {
+    await page.goto('/cua-hang/');
+    await fits(page);
+    const products = page.locator('#catalog-products');
+    const pager = products.locator('.pagination');
+    await pager.evaluate(el => el.scrollIntoView({block: 'center'}));
+    await products.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    const previous = await products.locator('h3').first().innerText();
+    const delayed = Promise.withResolvers();
+    const requested = Promise.withResolvers();
+    await page.route('**/media/shop/images/product/**', async route => {
+        requested.resolve();
+        await delayed.promise;
+        await route.continue();
+    });
+    try {
+        const before = await page.evaluate(() => scrollY);
+        const [first] = await Promise.all([
+            page.evaluate(() => new Promise(resolve => {
+                document.addEventListener('htmx:afterSwap', () => requestAnimationFrame(() => resolve(scrollY)), {once: true});
+            })),
+            pager.getByText('7', {exact: true}).click(),
+        ]);
+        expect(first).toBe(before);
+        await requested.promise;
+        await expect(pager.locator('[aria-current]')).toHaveText('7');
+        await page.waitForFunction(() => document.querySelector('.catalog-layout').getBoundingClientRect().top > 0);
+        const visible = products.locator('.product-grid:visible');
+        await expect(visible).toHaveCount(1);
+        expect(await visible.locator('h3').first().innerText()).toBe(previous);
+        expect(await visible.locator('img').evaluateAll(images => images.every(img => img.naturalWidth > 0))).toBe(true);
+    } finally {
+        delayed.resolve();
+    }
+    await expect(products.locator('.plant')).toHaveCount(4);
+    await expect(products.locator('h3').first()).not.toHaveText(previous);
+    expect(await products.locator('img').evaluateAll(images =>
+        images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+    await products.locator('.plant .add').first().click();
+    await expect(page.locator('#cart-drawer')).toBeVisible();
+});
+
+test('one stalled photo does not block product pagination', async ({ page }) => {
+    const delayed = Promise.withResolvers();
+    await page.route('**/media/shop/images/product/cay-si-bonsai/**', async route => {
+        await delayed.promise;
+        await route.continue();
+    });
+    await page.goto('/cua-hang/');
+    const products = page.locator('#catalog-products');
+    const photo = products.locator('img[src*="cay-si-bonsai"]');
+    try {
+        await changePage(page, '7', 7, '.catalog-layout');
+        await expect(products.locator('.plant')).toHaveCount(4);
+        expect(await photo.evaluate(img => img.complete)).toBe(false);
+        await changePage(page, '1', 1, '.catalog-layout');
+    } finally {
+        delayed.resolve();
+    }
+    await expect(photo).toHaveCount(0);
+    await expect(products.locator('.plant')).toHaveCount(9);
+});
+
+test('catalog pagination brings the toolbar and first row into view', async ({ page }) => {
+    await page.goto('/cua-hang/?order=price');
+    await fits(page);
+    const first = page.locator('#catalog .plant h3').first();
+    const name = await first.innerText();
+    await changePage(page, 'Trang sau', 2, '.catalog-layout');
+    await expect(first).not.toHaveText(name);
+    await expect(page.locator('#sort-product')).toHaveValue('price');
+    await changePage(page, '7', 7, '.catalog-layout');
+    await expect(page.locator('#catalog .plant')).toHaveCount(4);
+    await changePage(page, 'Trang trước', 6, '.catalog-layout');
+    await changePage(page, '1', 1, '.catalog-layout');
+    await expect(first).toHaveText(name);
+    await expect(page).toHaveURL('/cua-hang/?order=price');
+});
+
+test('article pagination scrolls to the start of the list', async ({ page }) => {
+    await page.goto('/cam-nang/tim-kiem/');
+    await fits(page);
+    await changePage(page, '2', 2, '.news-layout');
+    await expect(page).toHaveTitle(/Trang 2/);
+    await changePage(page, 'Trang trước', 1, '.news-layout');
+    await expect(page).toHaveURL('/cam-nang/tim-kiem/');
+});
+
+test('the last pagination click wins and Back restores the original position', async ({ page }) => {
+    await page.goto('/cua-hang/');
+    await fits(page);
+    const pager = page.locator('.pagination');
+    await pager.evaluate(el => el.scrollIntoView({block: 'center'}));
+    const before = await page.evaluate(() => scrollY);
+    // Hold the first response until the second click cancels it.
+    const slowPage = '/cua-hang/?page=2';
+    await page.route(slowPage, () => {});
+    const pending = page.waitForRequest(slowPage);
+    await pager.getByText('2', {exact: true}).click();
+    const request = await pending;
+    await changePage(page, '3', 3, '.catalog-layout');
+    expect(await request.response()).toBeNull();
+    const after = await page.evaluate(() => scrollY);
+    await backWithoutJump(page);
+    await expect(pager.locator('[aria-current]')).toHaveText('1');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
+    await page.goForward();
+    await expect(pager.locator('[aria-current]')).toHaveText('3');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(after);
+});
+
+test('review pagination keeps the draft and selected product quantity', async ({ page }) => {
+    await registerCustomer(page);
+    await page.goto('/san-pham/cay-trang-nguyen/');
+    await page.locator('.buy-form').getByLabel('Tăng').click();
+    const comment = page.getByLabel('Nhận xét');
+    await comment.fill('Đang viết');
+    await changePage(page, 'Trang sau', 2, '#review-list');
+    await expect(page.locator('#reviews article')).toHaveCount(1);
+    await expect(comment).toHaveValue('Đang viết');
+    await expect(page.getByRole('spinbutton', {name: 'Số lượng'})).toHaveValue('2');
+    await changePage(page, 'Trang trước', 1, '#review-list');
+    await expect(page.locator('#reviews article')).toHaveCount(5);
+    await expect(comment).toHaveValue('Đang viết');
+});
+
 test('catalog metadata follows pagination, filters and Back', async ({ page }) => {
     await page.goto('/cua-hang/');
-    await page.locator('.pagination').getByText('2', {exact:true}).click();
+    await changePage(page, '2', 2, '.catalog-layout');
     await expect(page).toHaveTitle(/Trang 2/);
     await expectPageMetadata(page, 'BreadcrumbList');
     // Live search replaces the current history entry, sorting pushes a new one.
@@ -620,8 +947,7 @@ test('Back from a product keeps the filtered catalog and scroll position', async
     await page.goto('/cua-hang/?keyword=Cây&minPrice=70000&maxPrice=300000&planting=1');
     await page.locator('#sort-product').selectOption('price');
     await expect(page).toHaveURL(/order=price/);
-    await page.locator('.pagination').getByText('2', {exact: true}).click();
-    await expect(page.locator('#catalog:not(.htmx-settling) .pagination [aria-current]')).toHaveText('2');
+    await changePage(page, '2', 2, '.catalog-layout');
     await fits(page);
     const links = page.locator('#catalog .plant h3 a');
     const products = await links.allTextContents();
@@ -816,6 +1142,7 @@ test('localhost sandbox only offers official online gateways and their test card
     await expect(page.locator('.total')).toContainText('215.000đ');
     await expect(page.getByLabel('Họ và tên')).toHaveValue('Nguyễn An');
     await expect(page.locator('input[name=payment_method]')).toHaveCount(4);
+    await expect(page.locator('.payment-options label small')).toHaveCount(0);
     await expect(page.locator('input[name=simulate]')).toHaveCount(0);
     await expect(page.getByText('Mô phỏng trên máy')).toHaveCount(0);
     const card = page.locator('.sandbox-card:visible');
@@ -880,8 +1207,7 @@ test('Back from a favorite keeps the page, product and scroll position', async (
     await page.getByLabel('Sản phẩm yêu thích', {exact: true}).click();
     // The outgoing catalog already shows 2 as its current page during the HTMX request.
     await expect(page).toHaveURL('/san-pham-yeu-thich/');
-    await page.locator('.pagination').getByRole('link', {name: '2', exact: true}).click();
-    await expect(page.locator('body:not(.htmx-settling) .pagination [aria-current]')).toHaveText('2');
+    await changePage(page, '2', 2, '.chips');
     await expect(page).toHaveURL('/san-pham-yeu-thich/?page=2');
     await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
     await fits(page);
@@ -1150,6 +1476,37 @@ async function checkRelatedStoryBack(page, story) {
     }
 }
 
+test('guide homepage puts the first picks in the slider and keeps all three lists distinct', async ({ page }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    await expect(page.locator('.lead-story .headline h2')).toHaveText([
+        /Ý nghĩa của cây Hạnh Phúc/, /Cách giữ lá Vạn Lộc/, /Bốn loại cây dễ bắt đầu/,
+    ]);
+    await expect(page.locator('.side-stories .headline h2')).toHaveText([
+        /Chọn cây văn phòng/, /Tưới cây Lưỡi Hổ/,
+    ]);
+    await expect(page.locator('.ticker span')).toHaveText('Khi nào nên thay chậu cho sen đá?');
+    const links = page.locator('.headlines .headline, .ticker, .recent-articles .pick');
+    const urls = await links.evaluateAll(items => items.map(item => item.href));
+    expect(urls).toHaveLength(11);
+    expect(new Set(urls).size).toBe(11);
+});
+
+test('guide topics show two stories and link to more only when available', async ({ page }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    const topics = page.locator('.topic');
+    await expect(topics).toHaveCount(5);
+    for (const topic of await topics.all()) await expect(topic.locator('.story')).toHaveCount(2);
+    await expect(topics.getByRole('link', {name: 'Xem thêm'})).toHaveCount(4);
+    const promotions = topics.filter({hasText: 'Khuyến mãi & sự kiện'});
+    await expect(promotions.getByRole('link', {name: 'Xem thêm'})).toHaveCount(0);
+    await expect(promotions.locator('h2 a')).toHaveAttribute('href', '/cam-nang/khuyen-mai-su-kien/');
+    await topics.filter({hasText: 'Kiến thức cây cảnh'}).getByRole('link', {name: 'Xem thêm'}).click();
+    await expect(page).toHaveURL('/cam-nang/kien-thuc-cay-canh/');
+    await expect(page.locator('.news-layout .story')).toHaveCount(4);
+});
+
 test('Back to the guide restores the ticker, story, headline and topic bar', async ({ page }) => {
     await page.goto('/cam-nang/');
     await fits(page);
@@ -1212,10 +1569,39 @@ test('Back restores the headline opened while the slider is moving', async ({ pa
     }
 });
 
+test('guide navigation and suggested plants fit the page', async ({ page, isMobile }) => {
+    await page.goto('/cam-nang/');
+    await fits(page);
+    await expect(page.locator('.news-title')).toBeVisible();
+    const topics = page.locator('.news-links');
+    await topics.getByText('Kiến thức cây cảnh').click();
+    await expect(page.locator('#breadcrumbs [aria-current]')).toHaveText('Kiến thức cây cảnh');
+    await expect(page.locator('.news-title')).toHaveCount(0);
+    await expect(page.locator('.news-aside')).not.toContainText('Chuyên mục');
+    const plants = page.locator('.suggested-plants .pick');
+    await expect(plants).toHaveCount(3);
+    await expect(plants.first().locator('.price')).toBeVisible();
+    await fits(page);
+    const content = await page.locator('.news-layout > div').boundingBox();
+    const aside = await page.locator('.news-aside').boundingBox();
+    if (isMobile) expect(aside.y).toBeGreaterThanOrEqual(content.y + content.height);
+    else expect(aside.x).toBeGreaterThanOrEqual(content.x + content.width);
+    const href = await plants.first().getAttribute('href');
+    await plants.first().click();
+    await expect(page).toHaveURL(href);
+    await expect(page.locator('.detail-copy h1')).toBeVisible();
+    await backWithoutJump(page);
+    await page.locator('.story h3 a').first().click();
+    await expect(page.locator('.article h1')).toBeVisible();
+    await expect(page.locator('.news-title')).toHaveCount(0);
+    await expect(topics.locator('[aria-current]')).toHaveText('Kiến thức cây cảnh');
+    await fits(page);
+});
+
 test('Back restores the recent articles in order at the same scroll position', async ({ page }) => {
     await page.goto('/cam-nang/');
     await fits(page);
-    const recent = page.locator('.news-aside .pick');
+    const recent = page.locator('.recent-articles .pick');
     const articles = await recent.allTextContents();
     for (const link of [recent.first().locator('img'), recent.last().locator('div')]) {
         await link.evaluate(el => el.scrollIntoView({block: 'center'}));
@@ -1239,6 +1625,7 @@ test('Back from a category article keeps the story and topic bar in place', asyn
     for (const name of ['Khuyến mãi & sự kiện', 'Chăm sóc cây']) {
         await topics.getByText(name, {exact: true}).click();
         await expect(page.locator('.news-layout h1')).toHaveText(name);
+        await expect(topics.locator('[aria-current]')).toBeInViewport({ratio: 0.99});
         await topics.evaluate(nav => nav.scrollLeft = nav.scrollWidth);
         const left = await topics.evaluate(nav => nav.scrollLeft);
         await checkRelatedStoryBack(page, page.locator('.news-layout .story').last());
@@ -1253,7 +1640,7 @@ test('category, article pagination and contact validation', async ({ page }) => 
     await expect(page.locator('.news-layout h1')).toContainText('Chăm sóc cây');
     await expect(page).toHaveURL('/cam-nang/cham-soc-cay/');
     await page.locator('.news-links').getByText('Tất cả bài viết').click();
-    await page.locator('.pagination').getByText('2', { exact: true }).click();
+    await changePage(page, '2', 2, '.news-layout');
     await expect(page).toHaveURL(/page=2/);
     await expect(page.locator('body')).not.toHaveClass(/htmx-settling/);
     const story = page.locator('.story-list .story').last();
@@ -1360,13 +1747,16 @@ test('article contents jump to the heading and preserve the article URL in SEO',
 });
 
 test('shop layouts fit phone, tablet and desktop widths', async ({ page, isMobile }) => {
-    for (const path of ['/', '/cua-hang/', '/san-pham/cay-van-loc/']) {
+    for (const path of [
+        '/', '/cua-hang/', '/san-pham/cay-van-loc/', '/cam-nang/', '/cam-nang/kien-thuc-cay-canh/',
+        '/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/',
+    ]) {
         await page.goto(path);
         for (const width of isMobile ? [320, 360, 375, 390, 430] : [768, 1024, 1366, 1440, 1920]) {
             await page.setViewportSize({width, height: 812});
             await fits(page);
             if (isMobile) {
-                const targets = page.locator('.actions .round, .plant .add, .favorite-button, .buy-form .stepper button');
+                const targets = page.locator('.actions .round, .plant .add, .favorite-button, .buy-form .stepper button, .news-links a');
                 expect(await targets.evaluateAll(elements => elements.every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44))).toBeTruthy();
             }
         }
@@ -1375,13 +1765,24 @@ test('shop layouts fit phone, tablet and desktop widths', async ({ page, isMobil
 
 test.describe('Django fallback', () => {
     test.use({ javaScriptEnabled: false });
-    test('catalog filters and category links work without JavaScript', async ({ page }) => {
+    test('pagination links preserve sorting without JavaScript', async ({ page }) => {
+        await page.goto('/cua-hang/?order=price');
+        const pager = page.locator('.pagination');
+        await pager.getByLabel('Trang sau').click();
+        await expect(page).toHaveURL('/cua-hang/?order=price&page=2');
+        await expect(pager.locator('[aria-current]')).toHaveText('2');
+        await pager.getByLabel('Trang trước').click();
+        await expect(page).toHaveURL('/cua-hang/?order=price');
+    });
+
+    test('catalog applies the category and other filters together without JavaScript', async ({ page }) => {
         await page.goto('/cua-hang/?order=-price');
         await page.getByLabel('Giá đến').fill('200.000');
         await page.getByLabel('Đất Nền').check();
         await page.getByLabel('Đang giảm giá').check();
+        await page.getByRole('radio', {name: /Cây văn phòng/}).check();
+        await expect(page).toHaveURL('/cua-hang/?order=-price');
         await page.getByRole('button', {name: 'Áp dụng bộ lọc'}).click();
-        await page.locator('.category-list').getByText('Cây văn phòng').click();
         await expect(page).toHaveURL('/cua-hang/cay-van-phong/?order=-price&maxPrice=200000&planting=1&onSale=1');
         await expect(page.locator('.catalog-tools')).toContainText('3 sản phẩm');
         await fits(page);

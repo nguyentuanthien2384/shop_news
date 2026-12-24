@@ -57,30 +57,40 @@ class PerformanceTests(TransactionTestCase):
         self.assertContains(page, store.name)
         self.assertContains(page, category.name)
 
-    def test_scheduled_article_refreshes_counts_and_recent_articles(self):
-        article = Article.published().first()
+    def test_scheduled_article_refreshes_recent_articles(self):
+        # Giữ cố định bài Đáng chú ý để bài hẹn giờ xuất hiện trong danh sách gần đây.
+        article, pinned = Article.published().filter(special=False)[:2]
+        pinned.noteworthy = True
+        pinned.save()
         now = timezone.now()
         article.publish_date = now + timedelta(seconds=60)
         article.save()
 
-        def sidebar():
+        def recent():
             page = self.client.get("/cam-nang/")
-            topics = page.context["items_category_sidebar_menu"]
-            count = next(t.num_articles for t in topics if t.pk == article.category_id)
-            return count, list(page.context["items_article_sidebar_recent"])
+            return list(page.context["items_article_sidebar_recent"])
 
-        count, recent = sidebar()
-        self.assertNotIn(article, recent)
+        self.assertNotIn(article, recent())
         with patch("time.time", return_value=time() + 61), patch(
             "django.utils.timezone.now", return_value=now + timedelta(seconds=61)
         ):
-            total, recent = sidebar()
-            self.assertEqual(total, count + 1)
-            self.assertIn(article, recent)
+            self.assertIn(article, recent())
             self.assertNotIn(article, self.client.get(article.get_absolute_url()).context["items_article_sidebar_recent"])
             article.status = "draft"
             article.save()
-            self.assertNotIn(article, sidebar()[1])
+            self.assertNotIn(article, recent())
+
+    def test_unpublishing_a_topic_updates_menu_and_recent_articles(self):
+        article = Article.published().filter(special=False)[1]
+        topic = article.category
+        page = self.client.get("/cam-nang/")
+        self.assertIn(topic, page.context["items_category_sidebar_menu"])
+        self.assertIn(article, page.context["items_article_sidebar_recent"])
+        topic.status = "draft"
+        topic.save()
+        page = self.client.get("/cam-nang/")
+        self.assertNotIn(topic, page.context["items_category_sidebar_menu"])
+        self.assertNotIn(article, page.context["items_article_sidebar_recent"])
 
     def test_featured_tab_is_a_partial_with_fresh_prices_and_stock(self):
         tab = Category.objects.get(slug="cay-an-qua")

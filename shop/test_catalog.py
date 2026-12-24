@@ -9,6 +9,18 @@ from .models import Category, PlantingMethod, Product
 class CatalogFilterTests(TestCase):
     fixtures = ["demo.json"]
 
+    def test_category_form_redirects_to_the_selected_listing_without_javascript(self):
+        shop = reverse("shop:shop")
+        office = reverse("shop:category", args=["cay-van-phong"])
+        page = self.client.get(shop, {
+            "category": "cay-van-phong", "order": "price", "maxPrice": "200.000đ", "inStock": "1", "page": 2,
+        })
+        self.assertRedirects(page, office + "?order=price&maxPrice=200000&inStock=1")
+        self.assertRedirects(self.client.get(office, {"category": "", "onSale": "1"}), shop + "?onSale=1")
+        invalid = self.client.get(shop, {"category": "cay-van-phong", "minPrice": "200", "maxPrice": "100"}, follow=True)
+        self.assertContains(invalid, "Chưa lọc theo giá")
+        self.assertEqual(self.client.get(shop, {"category": "missing-category"}).status_code, 404)
+
     def test_counts_follow_filters_but_not_the_current_category_or_page(self):
         params = {
             "minPrice": "70000", "maxPrice": "300000", "planting": "1",

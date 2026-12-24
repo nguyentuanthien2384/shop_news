@@ -4,6 +4,7 @@ from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from news.define import SETTING_ARTICLE_TOTAL_ITEMS_CATEGORY_INDEX
 from news.models import Category as Topic
 
 from .define import SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX
@@ -23,7 +24,7 @@ class QueryTests(TestCase):
     def test_homepage_query_count_does_not_grow_with_the_number_of_categories(self):
         for model, url, limit in [
             (Category, reverse("shop:index"), SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX),
-            (Topic, reverse("index"), 4),
+            (Topic, reverse("index"), SETTING_ARTICLE_TOTAL_ITEMS_CATEGORY_INDEX),
         ]:
             with self.subTest(url=url):
                 visible = model.objects.filter(is_homepage=True)
