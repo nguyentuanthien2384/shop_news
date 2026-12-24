@@ -90,6 +90,13 @@ Trong Django Admin, để trống **Slug** để tạo từ tên hoặc nhập c
 
 - **Sản phẩm** có tóm tắt ngắn đặt cạnh giá. Trong TinyMCE, dùng H3 cho các mục nhỏ dưới tiêu đề “Thông tin sản phẩm”. Ghi rõ đặc điểm nhận biết, chỗ đặt và cách chăm phù hợp với kiểu trồng. Giá và tồn kho lấy từ các trường riêng.
 - **Bài viết** bắt đầu bằng một đoạn văn trả lời câu hỏi chính. Đoạn đầu dùng cho thẻ xem trước và mô tả SEO mặc định. Dùng H2 cho từng phần, H3 khi cần chia nhỏ. Chọn **Cây liên quan** để tạo liên kết hai chiều theo slug. Mẫu trang đã hiển thị H1.
+- **Nổi bật** trên trang chính Cẩm nang lấy tối đa 5 bài đã đến ngày đăng. Trong [quản lý bài viết](http://localhost:8000/admin/news/article/), chọn **Nổi bật → Có** và đặt **Thứ tự**. Số nhỏ đứng trước, nếu bằng nhau thì ưu tiên bài mới hơn. Khi đủ 5 bài, 3 bài đầu vào khung ảnh lớn và 2 bài sau vào các ô nhỏ.
+- **Đáng chú ý** hiển thị một bài. Chọn **Đáng chú ý → Có** trong Admin để ưu tiên bài này. Nếu chọn nhiều bài, hệ thống dùng cùng cách sắp xếp với Nổi bật và bỏ qua các bài đã vào nhóm đó. Các vị trí trống của Nổi bật được bổ sung bằng bài mới, giữ riêng bài Đáng chú ý đã chọn. Nếu chưa chọn, thanh Đáng chú ý lấy bài mới nhất còn lại.
+- **Cây gợi ý** hiển thị tối đa 3 sản phẩm đang công khai và bỏ qua cây hết hàng. Trang chính Cẩm nang và Tất cả bài viết ưu tiên cây nổi bật, bán chạy. Trang chuyên mục và kết quả tìm kiếm chỉ lấy cây gắn với các bài phù hợp, ưu tiên bài mới. Chuyên mục có slug `khuyen-mai-su-kien` ưu tiên cây đang giảm giá.
+- **Trong từng bài viết**, khung gợi ý chọn cây khác cùng danh mục sản phẩm với những cây đã gắn ở ô **Cây liên quan**. Khung ưu tiên danh mục xuất hiện nhiều nhất, tên bắt đầu bằng hai từ chung của các cây trong bài và cây từng xuất hiện trong cùng chuyên mục. Nếu chưa gắn cây hoặc không có cây phù hợp, khung tự ẩn.
+- **Bài viết liên quan** hiển thị tối đa 4 bài khác, ưu tiên bài có chung cây, tiếp đến là chung danh mục sản phẩm, rồi cùng chuyên mục. Khi các bài có cùng mức độ khớp về cây, bài cùng chuyên mục đứng trước, sau đó mới xét ngày đăng từ mới đến cũ. Chỉ những cây và danh mục sản phẩm đang công khai mới được dùng để đối chiếu.
+- **Bài viết gần đây** hiển thị tối đa 5 bài mới nhất toàn Cẩm nang. Trang chính bỏ qua các bài trong **Nổi bật** và **Đáng chú ý**. Trang chuyên mục và tìm kiếm bỏ qua những bài trong danh sách ở trang hiện tại. Trang chi tiết bỏ qua bài đang đọc và các bài đã có trong **Bài viết liên quan**. Các khung tự ẩn khi không có bài phù hợp.
+- **Chuyên mục trên trang chính Cẩm nang** hiển thị tối đa 2 bài, ưu tiên bài chưa xuất hiện trong **Nổi bật**, **Đáng chú ý** hoặc **Bài viết gần đây**. Nếu còn thiếu, hệ thống bổ sung bài mới nhất cùng chuyên mục. Chuyên mục chưa có bài công khai sẽ tự ẩn. Liên kết **Xem thêm** chỉ xuất hiện khi có từ 3 bài công khai.
 - **Danh mục cây và chuyên mục** có ô giới thiệu ngay trong Admin. Đoạn này xuất hiện dưới H1 và làm mô tả SEO mặc định. Để trống nếu chưa có nội dung phù hợp.
 
 Bản cài mới dùng dữ liệu trong [demo.json](fixtures/demo.json). Với bản mẫu cũ đã có 58 cây và 18 bài Cẩm nang, chạy `python manage.py migrate` rồi `python manage.py update_demo_content` để xem số mục dự kiến thay đổi. Lệnh `python manage.py update_demo_content --apply` sao lưu trước khi ghi và giữ nguyên slug, giá, tồn kho, ảnh, các ô giới thiệu và SEO đã nhập. Lệnh dừng nếu tên, slug, nội dung hoặc liên kết khác bộ mẫu được hỗ trợ. Khi đó, hãy đối chiếu và biên tập các mục cần thiết trong Admin.
@@ -351,7 +358,7 @@ Lệnh cuối bật tự tải lại khi sửa mã. Khi kiểm thử với MySQL
 
 Trình khởi động cài `requirements-dev.txt`, bao gồm [Django Debug Toolbar](https://django-debug-toolbar.readthedocs.io/en/stable/installation.html). Để xem số truy vấn, đặt `DJANGO_DEBUG=1` và `DJANGO_DEBUG_TOOLBAR=1` trong `.env`, khởi động lại rồi mở trực tiếp trang cần đo tại `127.0.0.1`. Chọn mục **SQL**. Khi dùng xong, đặt lại `DJANGO_DEBUG_TOOLBAR=0` rồi khởi động lại. Thanh công cụ chỉ dành cho máy cá nhân.
 
-Với SQLite mẫu, khách chưa đăng nhập và giỏ trống, khi đo từng trang riêng với cache trống rồi mở lại ngay, số truy vấn lần lượt là 10 và 6 cho Trang chủ, 8 và 4 cho Cửa hàng, 10 và 4 cho Cẩm nang, 4 và 0 cho mỗi trang Giới thiệu và Liên hệ. Số thực tế thay đổi theo dữ liệu và những trang đã mở trước đó.
+Với SQLite mẫu, khách chưa đăng nhập và giỏ trống, khi đo từng trang riêng với cache trống rồi mở lại ngay, số truy vấn lần lượt là 9 và 6 cho Trang chủ, 8 và 5 cho Cửa hàng, 10 và 5 cho Cẩm nang, 3 và 0 cho mỗi trang Giới thiệu và Liên hệ. Số thực tế thay đổi theo dữ liệu và những trang đã mở trước đó.
 
 Trong `shop/admin.py`, `select_related("category")` lấy danh mục cùng sản phẩm. `prefetch_related("planting_methods")` lấy các phương pháp trồng cho cả danh sách trong một truy vấn. Xem `shop/test_queries.py` để biết cách đếm và kiểm tra truy vấn.
 
@@ -359,7 +366,7 @@ Trong `shop/admin.py`, `select_related("category")` lấy danh mục cùng sản
 
 Xem [kết quả đo và cách kiểm tra lại](docs/performance.md) trên bộ mẫu 58 sản phẩm và 18 bài Cẩm nang.
 
-Dự án dùng bộ nhớ đệm cục bộ của Django. Thông tin cửa hàng được giữ tối đa 30 phút, menu 15 phút và danh sách bài mới 5 phút. Khi lưu hoặc xóa trong Admin, Django xóa dữ liệu liên quan sau khi giao dịch thành công. Với bài hẹn giờ, cache chuyên mục và bài mới hết hạn chậm nhất vào giờ đăng. Giá, tồn kho, giỏ hàng và danh sách yêu thích luôn lấy theo yêu cầu hiện tại.
+Dự án dùng bộ nhớ đệm cục bộ của Django. Thông tin cửa hàng được giữ tối đa 30 phút, menu 15 phút và danh sách bài mới 5 phút. Khi lưu hoặc xóa trong Admin, Django xóa dữ liệu liên quan sau khi giao dịch thành công. Với bài hẹn giờ, cache danh sách bài mới hết hạn chậm nhất vào giờ đăng. Giá, tồn kho, giỏ hàng và danh sách yêu thích luôn lấy theo yêu cầu hiện tại.
 
 Thông tin về các kích thước ảnh được lưu tối đa 24 giờ. SEO và giao diện dùng chung kết quả đọc ảnh. ALT vẫn lấy từ bản ghi hiện tại. Nếu thay banner gốc trong `static/ui/`, chạy `python frontend/build_banners.py` trong môi trường dự án và giữ các bản WebP mới cùng mã nguồn.
 

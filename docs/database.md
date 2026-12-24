@@ -193,6 +193,7 @@ erDiagram
         string status
         int ordering
         boolean special
+        boolean noteworthy
         datetime publish_date
         text content
         string image

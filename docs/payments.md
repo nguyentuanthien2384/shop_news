@@ -137,7 +137,7 @@ Trên localhost, ShopNews dùng đích web HTTPS do cổng sandbox chuyển hư�
 1. Chạy `python manage.py migrate`. Dùng cơ sở dữ liệu thử riêng. Dự án tự sao lưu cơ sở dữ liệu hiện có trước khi chạy migration.
 2. Sao chép phần thanh toán từ [mẫu cấu hình](../.env.example) vào `.env`. Giữ `DJANGO_DEBUG=1` và đặt `PAYMENT_MODE=sandbox`. Dùng thông tin thử do từng nhà cung cấp cấp. Để trống khóa của kênh chưa dùng.
 3. Với VNPAY và ZaloPay, đặt `PAYMENT_BASE_URL` thành địa chỉ gốc HTTPS của cửa hàng, ví dụ `https://shop.example.com`. Thêm tên miền vào `DJANGO_ALLOWED_HOSTS`. Dùng cùng tên miền khi đặt hàng và khi quay về để giữ phiên. Chỉ cho dịch vụ ngoài truy cập các đường dẫn cần thiết khi thử cục bộ. Không công khai trang gỡ lỗi.
-4. Khởi động lại máy chủ. Mở giỏ hàng và chọn **Tiến hành thanh toán**. Kiểm tra cảnh báo thử nghiệm. Không chuyển tiền thật trong môi trường này.
+4. Khởi động lại máy chủ. Mở giỏ hàng và chọn **Tiến hành thanh toán**. Kiểm tra các phương thức thanh toán đã cấu hình. Không chuyển tiền thật trong môi trường này.
 
 Để chạy thử hoàn toàn trên máy với phản hồi mô phỏng và không cần khóa, dùng `python manage.py test shop.test_payments`. Bộ Playwright dùng cơ sở dữ liệu tạm riêng. Chạy `npm run build` rồi `npm test` sau khi cài các phụ thuộc giao diện và Chromium.
 
