@@ -10,5 +10,5 @@ class NewsConfig(AppConfig):
         from mysite.public_cache import RECENT, TOPICS, invalidate_on_change
         from .models import Article, Category
 
-        invalidate_on_change(Article, TOPICS, RECENT)
+        invalidate_on_change(Article, RECENT)
         invalidate_on_change(Category, TOPICS, RECENT)

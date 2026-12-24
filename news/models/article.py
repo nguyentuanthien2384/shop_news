@@ -21,6 +21,10 @@ class Article(ImagePage):
     )
     ordering = models.IntegerField("Thứ tự", default=0)
     special = CustomBooleanField("Nổi bật")
+    noteworthy = CustomBooleanField(
+        "Đáng chú ý", default=False,
+        help_text="Ưu tiên bài có thứ tự nhỏ hơn và chưa xuất hiện trong phần Nổi bật.",
+    )
     publish_date = models.DateTimeField("Ngày xuất bản")
     content = HTMLField("Nội dung")
     category = models.ForeignKey(Category, verbose_name="Chuyên mục", on_delete=models.CASCADE)

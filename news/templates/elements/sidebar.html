@@ -1,22 +1,24 @@
 {% load ui %}
 <aside class="news-aside">
-    <section>
-        <h3>Chuyên mục</h3>
-        {% for topic in items_category_sidebar_menu %}
-            <a class="topic-link" href="{{ topic.get_absolute_url }}" {% if item_category == topic or item_article.category == topic %}aria-current="page"{% endif %}>
-                {{ topic.name }} <span>{{ topic.num_articles }}</span>
-            </a>
-        {% endfor %}
-    </section>
-    <section>
-        <h3>Bài viết gần đây</h3>
-        {% for item in items_article_sidebar_recent %}
-            <a class="pick" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
-                {% photo item "small" decorative=True %}
-                <div>{{ item.name }}<small class="block mt-1 muted">{{ item.publish_date|date:"d/m/Y" }}</small></div>
-            </a>
-        {% endfor %}
-    </section>
+    {% if suggested_plants %}
+        <section class="suggested-plants">
+            <h3>Cây gợi ý</h3>
+            {% for item in suggested_plants %}
+                {% include "shop/pages/share/product-pick.html" %}
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if items_article_sidebar_recent %}
+        <section class="recent-articles">
+            <h3>Bài viết gần đây</h3>
+            {% for item in items_article_sidebar_recent %}
+                <a class="pick" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
+                    {% photo item "small" decorative=True %}
+                    <div>{{ item.name }}<small class="block mt-1 muted">{{ item.publish_date|date:"d/m/Y" }}</small></div>
+                </a>
+            {% endfor %}
+        </section>
+    {% endif %}
     <section class="rounded-2xl bg-mint p-6">
         <h3>Chọn cây cùng {{ store.name }}</h3>
         <p class="mb-4 text-sm">Cho chúng mình biết góc đặt cây đón nắng vào lúc nào để được gợi ý cây phù hợp.</p>

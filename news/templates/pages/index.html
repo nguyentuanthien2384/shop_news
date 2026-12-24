@@ -1,9 +1,8 @@
 {% extends "layout-sidebar.html" %}
 {% load ui %}
 {% block lead %}
-    <h1 class="sr-only">Cẩm nang cây cảnh</h1>
     {% include 'pages/index/trending.html' %}
-    {% with story=items_article_header_trending.0 %}
+    {% with story=noteworthy_article %}
         {% if story %}
             <a class="ticker" data-article-id="{{ story.pk }}" href="{{ story.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
                 <strong>{% icon "bookmark" 17 %} Đáng chú ý</strong>
@@ -17,7 +16,9 @@
         <section class="topic">
             <div class="section-head">
                 <h2><a href="{{ topic.get_absolute_url }}">{{ topic.name }}</a></h2>
-                <a class="text-link" href="{{ topic.get_absolute_url }}">Xem thêm {% icon "arrow-right" 17 %}</a>
+                {% if topic.has_more_articles %}
+                    <a class="text-link" href="{{ topic.get_absolute_url }}">Xem thêm {% icon "arrow-right" 17 %}</a>
+                {% endif %}
             </div>
             {% include "pages/share/stories.html" with stories=topic.article_filter layout=topic.layout %}
         </section>

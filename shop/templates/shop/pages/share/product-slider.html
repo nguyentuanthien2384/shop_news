@@ -1,4 +1,3 @@
-{% load ui %}
 {% if items %}
     <div class="pick-list" data-slider="{{ slider }}">
         <div class="section-head">
@@ -10,10 +9,7 @@
                 {% for group in items %}
                     <div class="swiper-slide">
                         {% for item in group %}
-                            <a class="pick" data-product-id="{{ item.pk }}" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
-                                {% photo item "small" decorative=True %}
-                                <div>{{ item.name }}{% include 'shop/pages/share/price.html' %}</div>
-                            </a>
+                            {% include "shop/pages/share/product-pick.html" %}
                         {% endfor %}
                     </div>
                 {% endfor %}

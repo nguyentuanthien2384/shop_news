@@ -2,5 +2,5 @@
 {% block content %}
     <h1 class="mb-7">{% if keyword %}Kết quả cho “{{ keyword }}”{% else %}Tất cả bài viết{% endif %}</h1>
     {% include 'pages/share/stories.html' with stories=items_article layout="list" %}
-    {% include "pagination.html" with page=items_article %}
+    {% include "pagination.html" with page=items_article page_target=".news-layout" %}
 {% endblock %}

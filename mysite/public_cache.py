@@ -21,11 +21,11 @@ def public_data(key, load, seconds=900):
         return data
 
     upcoming = None
-    if key in (TOPICS, RECENT):
+    if key == RECENT:
         from news.define import APP_VALUE_STATUS_ACTIVE
         from news.models import Article
 
-        # Số bài và danh sách mới nhất phải đổi ngay khi đến giờ đăng.
+        # Danh sách bài mới nhất phải đổi ngay khi đến giờ đăng.
         upcoming = Article.objects.filter(
             status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE,
             publish_date__gt=timezone.now(),

@@ -56,8 +56,6 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "news.my_context.items_category_sidebar_menu",
-                "news.my_context.items_article_sidebar_recent",
-                "news.my_context.items_article_header_trending",
                 "shop.my_context.items_category_menu",
                 "shop.my_context.item_cart_info",
             ],

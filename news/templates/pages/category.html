@@ -7,5 +7,5 @@
         {% endif %}
     </div>
     {% include 'pages/share/stories.html' with stories=items_article layout=item_category.layout %}
-    {% include "pagination.html" with page=items_article %}
+    {% include "pagination.html" with page=items_article page_target=".news-layout" %}
 {% endblock %}

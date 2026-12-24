@@ -21,8 +21,8 @@ class CategoryAdmin(SEOAdmin):
 class ArticleAdmin(SEOAdmin):
     filter_horizontal = ("products",)
     formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
-    list_display = ("name", "category", "status", "ordering", "special")
-    list_filter = ["status", "special", "category"]
+    list_display = ("name", "category", "status", "ordering", "special", "noteworthy")
+    list_filter = ["status", "special", "noteworthy", "category"]
     search_fields = ["name"]
 
     class Media:
