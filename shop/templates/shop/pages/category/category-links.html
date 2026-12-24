@@ -1,8 +1,7 @@
-{% load ui %}
 {% for link in links %}
-    <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+    <label>
+        <input type="radio" name="category" value="{{ link.slug }}" data-url="{{ link.url }}" {% if link.current %}checked{% endif %}>
         {{ link.name }}
-        {% if link.current %}{% icon "check" 17 %}{% endif %}
         <span class="category-count">{{ link.total }}<span class="sr-only"> sản phẩm</span></span>
-    </a>
+    </label>
 {% endfor %}

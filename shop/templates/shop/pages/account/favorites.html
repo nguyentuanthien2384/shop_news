@@ -7,7 +7,7 @@
     <div class="product-grid">
         {% include 'shop/pages/share/product-grid.html' with items=favorite_page %}
     </div>
-    {% include "pagination.html" with page=favorite_page %}
+    {% include "pagination.html" with page=favorite_page page_start=".chips" %}
 {% else %}
     <div class="empty">
         {% icon "heart" 42 %}

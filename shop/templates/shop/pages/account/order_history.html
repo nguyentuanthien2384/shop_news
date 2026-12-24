@@ -38,7 +38,7 @@
             <a href="{% url 'shop:shop' %}" class="btn">Khám phá cửa hàng</a>
         </div>
     {% endfor %}
-    {% include "pagination.html" with page=orders %}
+    {% include "pagination.html" with page=orders page_start=".chips" %}
     <p class="text-center">Đã mua hàng khi chưa đăng nhập?
         <a class="text-link" href="{% url 'shop:check_order' %}">Tra cứu bằng mã đơn hàng</a>
     </p>

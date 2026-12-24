@@ -297,7 +297,7 @@ def category_links(items, params, current):
         total=Count("product", filter=Q(product__in=items)),
     ).order_by("ordering", "pk")
     links = [{
-        "name": category.name, "total": category.total, "current": category == current,
+        "name": category.name, "slug": category.slug, "total": category.total, "current": category == current,
         "url": filter_url(category.get_absolute_url(), params),
     } for category in categories]
     extra = links[SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR:]
@@ -352,6 +352,16 @@ def category(request, category_slug=None):
         price_error = "Giá đến phải lớn hơn hoặc bằng giá từ."
     if price_error:
         params["minPrice"] = params["maxPrice"] = ""
+
+    # Không có JavaScript, trình duyệt gửi danh mục cùng các trường của biểu mẫu.
+    if "category" in request.GET:
+        slug = request.GET["category"]
+        path = reverse("shop:shop")
+        if slug:
+            path = get_object_or_404(Category, slug=slug, status=APP_VALUE_STATUS_ACTIVE).get_absolute_url()
+        if price_error:
+            params.update(minPrice=low, maxPrice=high)
+        return redirect(filter_url(path, params))
 
     matches = filtered_products(params)
     items = matches.filter(category=item_category) if item_category else matches

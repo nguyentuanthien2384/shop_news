@@ -33,7 +33,7 @@
             </div>
             {% include 'shop/pages/category/order-and-count.html' %}
         </div>
-        <div id="catalog-products" @htmx:after-swap.self="if ($event.detail.target === $el) filtersCleared()">
+        <div id="catalog-products" @htmx:after-swap.self="if ($event.detail.target === $el) syncFilters()">
             {% if not seo %}
                 {% page_seo as seo %}
                 {% include "seo/swap.html" %}

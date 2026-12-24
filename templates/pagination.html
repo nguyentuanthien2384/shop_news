@@ -1,7 +1,15 @@
 {% load ui %}
 {% if page.has_other_pages %}
-<nav class="pagination" aria-label="Phân trang"
-    {% if catalog %}hx-target="#catalog" hx-swap="innerHTML show:#catalog:top" hx-push-url="true"{% endif %}>
+<nav class="pagination" aria-label="Phân trang" hx-push-url="true"
+    {% if catalog %}
+        hx-target="#catalog" hx-sync="#catalog:replace"
+        hx-select-oob="#catalog-products:innerHTML, #catalog-count:innerHTML"
+        hx-swap="none settle:0ms show:none" data-page-start=".catalog-layout"
+    {% else %}
+        hx-sync="this:replace" hx-swap="innerHTML settle:0ms show:none"
+        data-page-start="{% firstof page_target page_start 'body' %}"
+        {% if page_target %}hx-target="{{ page_target }}" hx-select="#main > #page-seo, {{ page_target }} > *"{% endif %}
+    {% endif %}>
     {% if page.has_previous %}
         <a href="{% page_url page.previous_page_number %}" aria-label="Trang trước">{% icon "chevron-left" 18 %}</a>
     {% endif %}

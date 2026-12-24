@@ -14,17 +14,19 @@
     {% elif not user.is_authenticated %}
         <p><a class="text-link" href="{% url 'shop:login' %}?next={{ item.get_absolute_url|urlencode:'' }}">Đăng nhập để đánh giá sản phẩm</a></p>
     {% endif %}
-    {% for review in reviews %}
-        <article>
-            <div class="flex flex-wrap items-center gap-3">
-                <strong>{{ review.customer.username }}</strong>
-                <span class="text-leaf" role="img" aria-label="{{ review.get_rating_display }}">{% for star in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
-                <small class="muted">{{ review.updated|date:"d/m/Y" }}</small>
-            </div>
-            {% if review.comment %}<p class="mt-2">{{ review.comment|linebreaksbr }}</p>{% endif %}
-        </article>
-    {% empty %}
-        <p class="muted">Chưa có đánh giá nào cho sản phẩm này.</p>
-    {% endfor %}
-    {% include "pagination.html" with page=reviews %}
+    <div id="review-list" class="space-y-6">
+        {% for review in reviews %}
+            <article>
+                <div class="flex flex-wrap items-center gap-3">
+                    <strong>{{ review.customer.username }}</strong>
+                    <span class="text-leaf" role="img" aria-label="{{ review.get_rating_display }}">{% for star in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                    <small class="muted">{{ review.updated|date:"d/m/Y" }}</small>
+                </div>
+                {% if review.comment %}<p class="mt-2">{{ review.comment|linebreaksbr }}</p>{% endif %}
+            </article>
+        {% empty %}
+            <p class="muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+        {% endfor %}
+        {% include "pagination.html" with page=reviews page_target="#review-list" %}
+    </div>
 </section>

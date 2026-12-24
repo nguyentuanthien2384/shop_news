@@ -5,7 +5,7 @@
         <a class="text-link" href="{% url 'shop:shop' %}">Xem tất cả {% icon "arrow-right" 18 %}</a>
     </div>
     <div class="chips featured-tabs" hx-boost="false" aria-label="Danh mục nổi bật"
-         hx-target="#featured-products" hx-push-url="false" hx-swap="innerHTML show:none" hx-sync="this:replace">
+         hx-target="#featured-products" hx-push-url="false" hx-swap="innerHTML settle:0ms show:none" hx-sync="this:replace">
         {% for category in items_category %}
             <a href="{{ category.get_absolute_url }}" hx-get="{{ category.get_absolute_url }}" data-category="{{ category.slug }}"
                {% if category == featured_category %}aria-current="true"{% endif %}>{{ category.name }}</a>

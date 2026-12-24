@@ -1,7 +1,7 @@
 <form id="sort-form" method="get" action="{{ request.path }}"
       hx-target="#catalog" hx-sync="#catalog:replace" hx-push-url="true"
       hx-swap="none show:none"
-      hx-select-oob="#catalog-products:innerHTML, #catalog-count:innerHTML, #catalog-tags:innerHTML, #filter-categories:innerHTML, #filter-order, #filter-reset">
+      hx-select-oob="#catalog-products:innerHTML, #catalog-count:innerHTML, #catalog-tags:innerHTML, #filter-order, #filter-reset">
     {% for name, value in params.items %}
         {% if name != 'order' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
     {% endfor %}
