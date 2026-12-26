@@ -1,26 +1,48 @@
 from datetime import timedelta
 
 from django.contrib import admin
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from .define import LOW_STOCK_THRESHOLD
+from .models import Order, PaymentAttempt, SiteSettings
 
 
-STOCK_LEVELS = {
-    "empty": ("Hết hàng", Q(stock=0)),
-    "low": ("Sắp hết hàng", Q(stock__range=(1, LOW_STOCK_THRESHOLD))),
-    "available": ("Còn hàng", Q(stock__gt=LOW_STOCK_THRESHOLD)),
-    "unknown": ("Chưa theo dõi", Q(stock__isnull=True)),
-}
+def low_stock_threshold():
+    return SiteSettings.cached().low_stock_threshold
 
 
-def stock_level(stock):
+def stock_levels(threshold=None):
+    limit = low_stock_threshold() if threshold is None else threshold
+    return {
+        "empty": ("Hết hàng", Q(stock=0)),
+        "low": ("Sắp hết hàng", Q(stock__range=(1, limit))),
+        "available": ("Còn hàng", Q(stock__gt=limit)),
+        "unknown": ("Chưa theo dõi", Q(stock__isnull=True)),
+    }
+
+
+STOCK_LEVELS = stock_levels(LOW_STOCK_THRESHOLD)
+
+ONLINE_METHODS = (Order.BANK, Order.VNPAY, Order.ZALOPAY)
+REVIEW_ATTEMPT_Q = Q(status=PaymentAttempt.Status.REVIEW) | ~Q(review_reason="")
+AWAITING_PAYMENT_Q = Q(payment_method__in=ONLINE_METHODS, paid_at__isnull=True) & ~Q(
+    status__in=("cancel", "finish", "returned")
+)
+SANDBOX_ORDER_Q = Q(payment_profile__startswith="sandbox:")
+
+
+def order_needs_review_subquery():
+    return PaymentAttempt.objects.filter(REVIEW_ATTEMPT_Q, order_id=OuterRef("pk"))
+
+
+def stock_level(stock, threshold=None):
+    limit = low_stock_threshold() if threshold is None else threshold
     if stock is None:
         return "unknown"
     if stock == 0:
         return "empty"
-    return "low" if stock <= LOW_STOCK_THRESHOLD else "available"
+    return "low" if stock <= limit else "available"
 
 
 class StockFilter(admin.SimpleListFilter):
@@ -32,7 +54,8 @@ class StockFilter(admin.SimpleListFilter):
 
     def queryset(self, request, queryset):
         if self.value() in STOCK_LEVELS:
-            return queryset.filter(STOCK_LEVELS[self.value()][1])
+            levels = stock_levels(SiteSettings.for_request(request).low_stock_threshold)
+            return queryset.filter(levels[self.value()][1])
 
 
 class SaleFilter(admin.SimpleListFilter):
@@ -73,3 +96,131 @@ class OrderPeriodFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         if self.value():
             return queryset.filter(order_period(self.value()))
+
+
+class OrderPaymentFilter(admin.SimpleListFilter):
+    title = "Tình trạng thanh toán"
+    parameter_name = "payment_state"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("review", "Cần đối soát"),
+            ("awaiting", "Chờ thanh toán trực tuyến"),
+            ("paid", "Đã thanh toán"),
+            ("unpaid_cod", "COD chưa thu tiền"),
+            ("refund", "Đã hủy nhưng đã thu tiền"),
+        )
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        if value == "review":
+            return queryset.filter(Exists(order_needs_review_subquery()))
+        if value == "awaiting":
+            return queryset.filter(AWAITING_PAYMENT_Q)
+        if value == "paid":
+            return queryset.filter(paid_at__isnull=False)
+        if value == "unpaid_cod":
+            return queryset.filter(payment_method=Order.COD, paid_at__isnull=True).exclude(
+                status__in=("cancel", "returned")
+            )
+        if value == "refund":
+            return queryset.filter(status="cancel", paid_at__isnull=False)
+
+
+class OrderEnvironmentFilter(admin.SimpleListFilter):
+    title = "Môi trường"
+    parameter_name = "env"
+
+    def lookups(self, request, model_admin):
+        return (("live", "Đơn thực tế"), ("sandbox", "Đơn thử nghiệm"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "live":
+            return queryset.exclude(SANDBOX_ORDER_Q)
+        if self.value() == "sandbox":
+            return queryset.filter(SANDBOX_ORDER_Q)
+
+
+class PaymentReviewFilter(admin.SimpleListFilter):
+    title = "Đối soát"
+    parameter_name = "review"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Cần đối soát"), ("0", "Không cần đối soát"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "1":
+            return queryset.filter(REVIEW_ATTEMPT_Q)
+        if self.value() == "0":
+            return queryset.exclude(REVIEW_ATTEMPT_Q)
+
+
+class PaymentEnvironmentFilter(admin.SimpleListFilter):
+    title = "Môi trường"
+    parameter_name = "env"
+
+    def lookups(self, request, model_admin):
+        return (("live", "Thực tế"), ("sandbox", "Thử nghiệm"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "live":
+            return queryset.exclude(order__payment_profile__startswith="sandbox:")
+        if self.value() == "sandbox":
+            return queryset.filter(order__payment_profile__startswith="sandbox:")
+
+
+class IllustrationFilter(admin.SimpleListFilter):
+    title = "Loại ảnh"
+    parameter_name = "photo"
+
+    def lookups(self, request, model_admin):
+        return (("illustration", "Ảnh minh họa"), ("real", "Ảnh thật"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "illustration":
+            return queryset.filter(image__contains="-illustration-original.")
+        if self.value() == "real":
+            return queryset.exclude(image__contains="-illustration-original.")
+
+
+class CouponStatusFilter(admin.SimpleListFilter):
+    title = "Hiệu lực"
+    parameter_name = "validity"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("valid", "Đang có hiệu lực"),
+            ("expired", "Đã hết hạn"),
+            ("inactive", "Đang tắt"),
+        )
+
+    def queryset(self, request, queryset):
+        today = timezone.localdate()
+        if self.value() == "valid":
+            return queryset.filter(is_active=True).filter(
+                Q(expires_on__isnull=True) | Q(expires_on__gte=today)
+            )
+        if self.value() == "expired":
+            return queryset.filter(expires_on__lt=today)
+        if self.value() == "inactive":
+            return queryset.filter(is_active=False)
+
+
+class UserRoleFilter(admin.SimpleListFilter):
+    title = "Vai trò"
+    parameter_name = "role"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("superuser", "Quản trị viên"),
+            ("staff", "Nhân viên"),
+            ("customer", "Khách hàng"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "superuser":
+            return queryset.filter(is_superuser=True)
+        if self.value() == "staff":
+            return queryset.filter(is_staff=True, is_superuser=False)
+        if self.value() == "customer":
+            return queryset.filter(is_staff=False, is_superuser=False)

@@ -4,6 +4,13 @@ from .models import Order, StockMovement
 
 
 class OrderAdminForm(forms.ModelForm):
+    notify_customer = forms.BooleanField(
+        label="Gửi email thông báo trạng thái cho khách hàng",
+        required=False,
+        initial=False,
+        help_text="Chỉ gửi khi trạng thái đơn thay đổi. Không kèm ghi chú nội bộ hay lý do hủy.",
+    )
+
     class Meta:
         model = Order
         fields = ("status", "admin_note", "cancel_reason")
@@ -27,6 +34,8 @@ class OrderAdminForm(forms.ModelForm):
             reason.disabled = "cancel" not in allowed or current == "cancel"
             if not reason.disabled:
                 reason.help_text = "Bắt buộc khi chọn Đã hủy. Chỉ dùng nội bộ."
+        if "notify_customer" in self.fields and (not self.instance.next_statuses(current) or not self.instance.email):
+            self.fields["notify_customer"].disabled = True
 
     def clean_cancel_reason(self):
         reason = self.cleaned_data["cancel_reason"]

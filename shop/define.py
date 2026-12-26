@@ -60,3 +60,4 @@ NOTIFY_ORDER_CHECK_NOT_NULL = "Vui lòng nhập mã đơn!"
 
 NOTIFY_EMAIL_SUBJECT_CONTACT = "Xác nhận liên hệ"
 NOTIFY_EMAIL_SUBJECT_ORDER = "Xác nhận đặt hàng"
+NOTIFY_EMAIL_SUBJECT_ORDER_STATUS = "Cập nhật trạng thái đơn hàng"

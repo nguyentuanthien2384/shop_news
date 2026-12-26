@@ -7,7 +7,6 @@ from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
 from django.utils.html import escape
 
-from .define import DELIVERY_DAYS
 from .helpers import format_currency_vietnam
 from .models import SiteSettings
 
@@ -47,6 +46,15 @@ template_order_items = Template("""
     <li>$product - Số lượng: $quantity - Đơn giá: $price - Thành tiền: $total</li>
 """)
 
+template_order_status = Template("""
+    <p>Chào $name,</p>
+    <p>Đơn hàng <b>$order_code</b> của bạn vừa được cập nhật trạng thái:</p>
+    <p>Trạng thái hiện tại: <b>$status</b></p>
+    <p>Thanh toán: $payment_status</p>
+    <p>Tổng thanh toán: <b>$total_order</b></p>
+    <p>Bạn có thể kiểm tra chi tiết tại liên kết: <a href="$link_order_check">Kiểm tra đơn hàng</a></p>
+""")
+
 logger = logging.getLogger(__name__)
 
 
@@ -80,9 +88,20 @@ def mail_content_order(order, lines, link_order_check):
             " · Chờ thanh toán. Thư xác nhận đặt hàng này không phải biên lai thanh toán."
             if order.online_payment else ""
         )),
-        days=DELIVERY_DAYS,
+        days=SiteSettings.cached().delivery_days,
         total_order=format_currency_vietnam(order.total),
         order_items=items,
+        link_order_check=escape(link_order_check),
+    )
+
+
+def mail_content_order_status(order, link_order_check):
+    return template_order_status.substitute(
+        order_code=order.code,
+        name=escape(order.name),
+        status=escape(order.status_label),
+        payment_status=escape(order.payment_status),
+        total_order=format_currency_vietnam(order.total),
         link_order_check=escape(link_order_check),
     )
 

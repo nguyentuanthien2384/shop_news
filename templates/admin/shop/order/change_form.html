@@ -1,0 +1,16 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}
+    {{ block.super }}
+    {% if original %}
+        <div class="stock-tools">
+            <strong>Đơn {{ original.code }}</strong>
+            <a href="{% url 'admin:shop_order_print' original.pk %}" class="button" target="_blank" rel="noopener">In phiếu giao hàng</a>
+            {% if perms.shop.view_stockmovement %}
+                <a href="{% url 'admin:shop_stockmovement_changelist' %}?order__id__exact={{ original.pk }}">Biến động kho của đơn</a>
+            {% endif %}
+            {% if perms.shop.view_paymentattempt and original.online_payment %}
+                <a href="{% url 'admin:shop_paymentattempt_changelist' %}?order__id__exact={{ original.pk }}">Giao dịch thanh toán</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
