@@ -1,0 +1,16 @@
+{% load highlight ui %}
+{% if keyword %}
+    {% for item in items %}
+        <a href="{{ item.get_absolute_url }}">
+            {% photo item "small" css="size-10 rounded-lg object-cover" decorative=True %}
+            <span class="flex-1">{{ item.name|highlight:keyword }}</span>
+            <small class="muted">{{ item.category.name }}</small>
+        </a>
+    {% empty %}
+        <p>Không có bài viết phù hợp.</p>
+    {% endfor %}
+    {% if items %}
+        <a class="search-all-link" href="{% url 'search' %}?keyword={{ keyword|urlencode }}">Xem tất cả bài viết cho “{{ keyword }}” {% icon "arrow-right" 15 %}</a>
+    {% endif %}
+{% endif %}
+

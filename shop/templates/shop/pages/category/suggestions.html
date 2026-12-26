@@ -9,4 +9,7 @@
     {% empty %}
         <p>Không có sản phẩm phù hợp.</p>
     {% endfor %}
+    {% if items %}
+        <a class="search-all-link" href="{% url 'shop:shop' %}?keyword={{ keyword|urlencode }}">Xem tất cả kết quả cho “{{ keyword }}” {% icon "arrow-right" 15 %}</a>
+    {% endif %}
 {% endif %}

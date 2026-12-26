@@ -234,10 +234,17 @@ def feed(request, feed_slug):
     )
 
 
+@vary_on_headers("HX-Target", "HX-Request")
 def search(request):
     keyword = request.GET.get("keyword", "").strip()[:100]
 
     matches = Article.published().filter(name__iregex=re.escape(keyword))
+    target = request.headers.get("HX-Target") if request.headers.get("HX-Request") == "true" else None
+    if target == "article-suggestions":
+        return render(request, APP_PATH_PAGES + "share/suggestions.html", {
+            "items": matches.defer("content")[:5] if keyword else [],
+            "keyword": keyword,
+        })
     paginator = Paginator(matches, SETTING_ARTICLE_TOTAL_ITEMS_PER_PAGE)
     items_article = listing_page(request, paginator)
 

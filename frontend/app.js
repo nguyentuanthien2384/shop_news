@@ -178,40 +178,253 @@ function initArticle() {
     index.hidden = false;
 }
 
+function searchEls(box) {
+    return {
+        input: box.querySelector('input[name="keyword"]'),
+        panel: box.querySelector('.search-panel'),
+        keywords: box.querySelector('.search-keywords'),
+        results: box.querySelector('.search-results'),
+        catalogHint: box.querySelector('.search-catalog-hint'),
+    };
+}
+
+function syncSearchView(box) {
+    const { input, keywords, results, catalogHint } = searchEls(box);
+    const hasQuery = Boolean(input.value.trim());
+    if (keywords) keywords.hidden = hasQuery;
+    if (results) results.hidden = !hasQuery || (!results.firstElementChild && !box.dataset.liveCatalog);
+    if (catalogHint) catalogHint.hidden = !hasQuery;
+}
+
+function getSearchItems(box) {
+    const { panel, keywords, results } = searchEls(box);
+    if (!panel || panel.hidden) return [];
+    if (results && !results.hidden) return [...results.querySelectorAll('a')];
+    if (keywords && !keywords.hidden) return [...keywords.querySelectorAll('.search-chip')];
+    return [];
+}
+
+function clearActiveSearchItem(box) {
+    box.querySelectorAll('.is-active').forEach(el => el.classList.remove('is-active'));
+    box._activeIndex = -1;
+}
+
+function setActiveItem(box, index, { focus = true } = {}) {
+    const { input } = searchEls(box);
+    const items = getSearchItems(box);
+    clearActiveSearchItem(box);
+    if (!items.length || index < 0 || index >= items.length) {
+        if (focus) input.focus();
+        return;
+    }
+    const target = items[index];
+    box._activeIndex = index;
+    target.classList.add('is-active');
+    target.scrollIntoView({ block: 'nearest' });
+    if (focus) target.focus();
+}
+
+function openSearch(box) {
+    const { input, panel, results } = searchEls(box);
+    if (!panel) return;
+    if (!box.classList.contains('is-open')) {
+        box.classList.add('is-open');
+        panel.hidden = false;
+    }
+    syncSearchView(box);
+    if (input.value.trim() && results && !results.firstElementChild && !box.dataset.liveCatalog) {
+        window.htmx?.trigger(input, 'retrySearch');
+    }
+}
+
+function closeSearch(box, { focusInput = false } = {}) {
+    const { input, panel, results } = searchEls(box);
+    if (!panel) return;
+    box.classList.remove('is-open');
+    panel.hidden = true;
+    if (results) results.hidden = true;
+    clearActiveSearchItem(box);
+    if (focusInput) {
+        box._suppressFocus = true;
+        input.focus();
+        box._suppressFocus = false;
+    }
+}
+
 document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog:modal')) {
+        const box = document.querySelector('.search-box');
+        if (box) {
+            e.preventDefault();
+            const { input } = searchEls(box);
+            openSearch(box);
+            input.focus();
+            input.select();
+            return;
+        }
+    }
     if (e.key === 'Escape' && !document.querySelector('dialog:modal')) {
         const menu = e.target.closest('.site-header details[open]') || document.querySelector('.site-header details[open]');
         if (menu) {
             menu.open = false;
             menu.querySelector('summary').focus();
+            return;
         }
     }
     const box = e.target.closest('.search-box');
-    const results = box?.querySelector('#product-suggestions');
-    if (!results || results.hidden || !results.firstElementChild) return;
-    const input = box.querySelector('input');
-    const links = [...results.querySelectorAll('a')];
+    if (!box) return;
+    const { input } = searchEls(box);
     if (e.key === 'Escape') {
         e.preventDefault();
-        results.hidden = true;
-        input.focus();
-    } else if (links.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+        if (box.classList.contains('is-open')) closeSearch(box, { focusInput: true });
+        else if (e.target === input) input.blur();
+        return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!box.classList.contains('is-open')) openSearch(box);
+        const items = getSearchItems(box);
+        if (!items.length) return;
         e.preventDefault();
-        const next = links.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1);
-        (links[next] || input).focus();
+        const current = items.indexOf(e.target);
+        const delta = e.key === 'ArrowDown' ? 1 : -1;
+        let next;
+        if (current === -1) next = delta === 1 ? 0 : items.length - 1;
+        else {
+            next = current + delta;
+            if (next < 0 || next >= items.length) next = -1;
+        }
+        setActiveItem(box, next, { focus: true });
+        return;
+    }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.matches('.search-chip')) {
+        const items = getSearchItems(box);
+        const current = items.indexOf(e.target);
+        if (current === -1 || !items.length) return;
+        e.preventDefault();
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        setActiveItem(box, (current + delta + items.length) % items.length, { focus: true });
+        return;
+    }
+    if (e.key === 'Enter' && e.target === input) {
+        const items = getSearchItems(box);
+        const active = box._activeIndex >= 0 ? items[box._activeIndex] : null;
+        if (active) {
+            e.preventDefault();
+            active.click();
+        } else {
+            closeSearch(box);
+        }
+        return;
+    }
+    if (e.target.matches('.search-chip, .search-results a') && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+        input.focus();
     }
 });
-document.addEventListener('input', e => {
-    const results = e.target.closest('.search-box')?.querySelector('#product-suggestions');
-    if (results) results.hidden = !e.target.value.trim();
+
+document.addEventListener('focusin', e => {
+    const box = e.target.closest('.search-box');
+    if (!box) return;
+    if (e.target.matches('input[name="keyword"]')) {
+        if (!box._suppressFocus && !box.dataset.liveCatalog) openSearch(box);
+        return;
+    }
+    if (e.target.matches('.search-chip, .search-results a')) {
+        const items = getSearchItems(box);
+        const index = items.indexOf(e.target);
+        if (index !== -1) {
+            clearActiveSearchItem(box);
+            box._activeIndex = index;
+            e.target.classList.add('is-active');
+        }
+    }
 });
+
+document.addEventListener('pointerdown', e => {
+    const openBox = document.querySelector('.search-box.is-open');
+    if (openBox && !e.target.closest('.search-box')) closeSearch(openBox);
+});
+
+document.addEventListener('mousedown', e => {
+    if (e.target.closest('[data-search-move], [data-search-select], [data-search-close]')) {
+        e.preventDefault();
+    }
+});
+
+document.addEventListener('input', e => {
+    const box = e.target.closest('.search-box');
+    if (!box) return;
+    if (!box.dataset.liveCatalog) openSearch(box);
+    clearActiveSearchItem(box);
+    syncSearchView(box);
+});
+
 document.addEventListener('click', e => {
     const clear = e.target.closest('.clear-search');
-    if (!clear) return;
-    const input = clear.form.elements.keyword;
-    input.value = '';
-    input.focus();
-    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (clear) {
+        const input = clear.form.elements.keyword;
+        const box = clear.closest('.search-box');
+        input.value = '';
+        if (box) clearActiveSearchItem(box);
+        input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+    }
+    const box = e.target.closest('.search-box');
+    if (!box) return;
+    if (e.target.matches('input[name="keyword"]')) {
+        openSearch(box);
+        return;
+    }
+    const closeBtn = e.target.closest('[data-search-close]');
+    if (closeBtn) {
+        const { input } = searchEls(box);
+        closeSearch(box);
+        if (box.contains(document.activeElement) || document.activeElement === input) input.blur();
+        return;
+    }
+    const moveBtn = e.target.closest('[data-search-move]');
+    if (moveBtn) {
+        if (!box.classList.contains('is-open')) openSearch(box);
+        const items = getSearchItems(box);
+        if (!items.length) return;
+        const step = Number(moveBtn.dataset.searchMove);
+        const current = box._activeIndex ?? -1;
+        const next = current === -1 ? (step === 1 ? 0 : items.length - 1) : (current + step + items.length) % items.length;
+        setActiveItem(box, next, { focus: true });
+        return;
+    }
+    const selectBtn = e.target.closest('[data-search-select]');
+    if (selectBtn) {
+        const { input } = searchEls(box);
+        const items = getSearchItems(box);
+        const active = (box._activeIndex >= 0 ? items[box._activeIndex] : null) || box.querySelector('.is-active');
+        if (active) active.click();
+        else if (input.value.trim()) {
+            closeSearch(box);
+            input.form.requestSubmit();
+        } else if (items.length) {
+            items[0].click();
+        }
+        return;
+    }
+    const chip = e.target.closest('.search-chip');
+    if (chip) {
+        const { input } = searchEls(box);
+        input.value = chip.dataset.searchKeyword;
+        clearActiveSearchItem(box);
+        if (box.dataset.liveCatalog) {
+            closeSearch(box);
+            input.form.requestSubmit();
+        } else {
+            syncSearchView(box);
+            input.focus();
+            window.htmx?.trigger(input, 'retrySearch');
+        }
+        return;
+    }
+    if (e.target.closest('.search-results a')) {
+        closeSearch(box);
+    }
 });
 
 // Save each visit separately without caching the page or its prices.
@@ -536,7 +749,13 @@ document.addEventListener('htmx:afterSwap', e => {
             metadata.remove();
         }
     }
-    if (node.id === 'featured-products') {
+    if (node.id === 'product-suggestions' || node.id === 'article-suggestions') {
+        const box = node.closest('.search-box');
+        if (box) {
+            clearActiveSearchItem(box);
+            syncSearchView(box);
+        }
+    } else if (node.id === 'featured-products') {
         const slug = node.querySelector('.product-grid').dataset.category;
         document.querySelectorAll('.featured-tabs a').forEach(tab => {
             if (tab.dataset.category === slug) tab.setAttribute('aria-current', 'true');
@@ -550,6 +769,7 @@ document.addEventListener('htmx:afterSwap', e => {
     } else if (pageSwap) {
         initSliders(node, history.state?.pageView?.positions);
         if (node === document.body) {
+            document.querySelectorAll('.search-box.is-open').forEach(box => closeSearch(box));
             initArticle();
             revealActiveTab();
         } else {

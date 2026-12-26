@@ -1,34 +1,86 @@
 {% load ui %}
-<div class="search-box" @click.outside="$el.querySelector('#product-suggestions')?.setAttribute('hidden', '')">
-    {% if shop %}
-        <form action="{% if params %}{{ request.path }}{% else %}{% url 'shop:shop' %}{% endif %}" method="get" role="search"
-              {% if params %}
-                  hx-get="{{ request.path }}" hx-target="#catalog" hx-swap="innerHTML show:none"
-                  hx-trigger="input delay:300ms, submit" hx-sync="#catalog:replace"
-                  hx-include="#sort-form [name]:not([name=keyword])" hx-replace-url="true"
-              {% endif %}>
-            <button aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
-            <input type="search" name="keyword" value="{{ params.keyword }}" maxlength="100"
-                   autocomplete="off" aria-label="Tìm sản phẩm" placeholder="{% if params and item_category %}Tìm trong danh mục...{% else %}Tìm cây cảnh...{% endif %}"
-                   {% if not params %}
-                       hx-get="{% url 'shop:shop' %}" aria-controls="product-suggestions" hx-target="#product-suggestions"
-                       hx-trigger="input changed delay:300ms, retrySearch" hx-sync="this:replace"
-                   {% endif %}>
-            <button type="button" class="clear-search" aria-label="Xóa từ khóa" x-cloak>{% icon "x" 18 %}</button>
-            {% if params and not seo.htmx %}
-                <noscript>
-                    {% for name, value in params.items %}
-                        {% if name != 'keyword' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
-                    {% endfor %}
-                </noscript>
+<div class="search-slot">
+    <div class="search-backdrop" aria-hidden="true"></div>
+    <div class="search-box"{% if shop and params %} data-live-catalog="true"{% endif %}>
+        {% if shop %}
+            <form action="{% if params %}{{ request.path }}{% else %}{% url 'shop:shop' %}{% endif %}" method="get" role="search"
+                  {% if params %}
+                      hx-get="{{ request.path }}" hx-target="#catalog" hx-swap="innerHTML show:none"
+                      hx-trigger="input delay:300ms, submit" hx-sync="#catalog:replace"
+                      hx-include="#sort-form [name]:not([name=keyword])" hx-replace-url="true"
+                  {% endif %}>
+                <button type="submit" aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
+                <input type="search" name="keyword" value="{{ params.keyword }}" maxlength="100"
+                       autocomplete="off" aria-label="Tìm sản phẩm" placeholder="{% if params and item_category %}Tìm trong danh mục...{% else %}Tìm kiếm sản phẩm (ví dụ: Lưỡi Hổ, Cây Sen, Trầu Bà...){% endif %}"
+                       {% if not params %}
+                           hx-get="{% url 'shop:shop' %}" aria-controls="product-suggestions" hx-target="#product-suggestions"
+                           hx-trigger="input changed delay:300ms, retrySearch" hx-sync="this:replace"
+                       {% endif %}>
+                <button type="button" class="clear-search" aria-label="Xóa từ khóa">{% icon "x" 18 %}</button>
+                <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+                <button type="button" class="search-esc" data-search-close aria-label="Đóng tìm kiếm">ESC</button>
+                {% if params and not seo.htmx %}
+                    <noscript>
+                        {% for name, value in params.items %}
+                            {% if name != 'keyword' and value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+                        {% endfor %}
+                    </noscript>
+                {% endif %}
+            </form>
+        {% else %}
+            <form method="get" action="{% url 'search' %}" role="search">
+                <button type="submit" aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
+                <input type="search" name="keyword" value="{{ keyword }}" maxlength="100"
+                       autocomplete="off" aria-label="Tìm bài viết" placeholder="Tìm kiếm bài viết (ví dụ: Lưỡi Hổ, Sen đá, Tưới cây...)"
+                       hx-get="{% url 'search' %}" aria-controls="article-suggestions" hx-target="#article-suggestions"
+                       hx-trigger="input changed delay:300ms, retrySearch" hx-sync="this:replace">
+                <button type="button" class="clear-search" aria-label="Xóa từ khóa">{% icon "x" 18 %}</button>
+                <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+                <button type="button" class="search-esc" data-search-close aria-label="Đóng tìm kiếm">ESC</button>
+            </form>
+        {% endif %}
+        <div class="search-panel" hidden>
+            <div class="search-keywords">
+                <p class="search-section-title">Gợi ý từ khóa tìm kiếm</p>
+                <div class="search-chip-list">
+                    {% if shop %}
+                        <button type="button" class="search-chip" data-search-keyword="Lưỡi Hổ" style="--chip-accent:#2d7a4f">{% icon "leaf" 16 %} Lưỡi Hổ</button>
+                        <button type="button" class="search-chip" data-search-keyword="Cây Sen" style="--chip-accent:#c46a7d">{% icon "flower-2" 16 %} Cây Sen</button>
+                        <button type="button" class="search-chip" data-search-keyword="Trầu Bà" style="--chip-accent:#3a8a58">{% icon "sprout" 16 %} Trầu Bà</button>
+                        <button type="button" class="search-chip" data-search-keyword="Đuôi Công" style="--chip-accent:#7b5ea7">{% icon "sparkles" 16 %} Đuôi Công</button>
+                        <button type="button" class="search-chip" data-search-keyword="Vạn Lộc" style="--chip-accent:#cf7c2a">{% icon "sun" 16 %} Vạn Lộc</button>
+                        <button type="button" class="search-chip" data-search-keyword="Xương rồng" style="--chip-accent:#1f6f5b">{% icon "trees" 16 %} Xương rồng</button>
+                    {% else %}
+                        <button type="button" class="search-chip" data-search-keyword="Lưỡi Hổ" style="--chip-accent:#2d7a4f">{% icon "leaf" 16 %} Lưỡi Hổ</button>
+                        <button type="button" class="search-chip" data-search-keyword="Sen đá" style="--chip-accent:#c46a7d">{% icon "flower-2" 16 %} Sen đá</button>
+                        <button type="button" class="search-chip" data-search-keyword="Vạn Lộc" style="--chip-accent:#cf7c2a">{% icon "sun" 16 %} Vạn Lộc</button>
+                        <button type="button" class="search-chip" data-search-keyword="Trầu Bà" style="--chip-accent:#3a8a58">{% icon "sprout" 16 %} Trầu Bà</button>
+                        <button type="button" class="search-chip" data-search-keyword="Văn phòng" style="--chip-accent:#35699a">{% icon "book-open" 16 %} Văn phòng</button>
+                        <button type="button" class="search-chip" data-search-keyword="Ban công" style="--chip-accent:#1f6f5b">{% icon "house" 16 %} Ban công</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% if shop %}
+                {% if params %}
+                    <p class="search-catalog-hint" hidden>Đang lọc trực tiếp danh sách sản phẩm — nhấn Enter để xem ngay.</p>
+                {% else %}
+                    <div id="product-suggestions" class="search-results" aria-live="polite" hidden></div>
+                {% endif %}
+            {% else %}
+                <div id="article-suggestions" class="search-results" aria-live="polite" hidden></div>
             {% endif %}
-        </form>
-        <div id="product-suggestions" aria-live="polite"></div>
-    {% else %}
-        <form method="get" action="{% url 'search' %}" role="search">
-            <button aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
-            <input type="search" name="keyword" value="{{ keyword }}" maxlength="100" aria-label="Tìm bài viết" placeholder="Tìm bài viết...">
-            <button type="button" class="clear-search" aria-label="Xóa từ khóa" x-cloak>{% icon "x" 18 %}</button>
-        </form>
-    {% endif %}
+            <div class="search-footer">
+                <div class="search-hints">
+                    <span class="search-hint-group">
+                        <button type="button" class="search-hint-btn" data-search-move="-1" aria-label="Di chuyển lên"><kbd>{% icon "arrow-up" 13 %}</kbd></button>
+                        <button type="button" class="search-hint-btn" data-search-move="1" aria-label="Di chuyển xuống"><kbd>{% icon "arrow-down" 13 %}</kbd></button>
+                        <span class="search-hint-label">Di chuyển</span>
+                    </span>
+                    <button type="button" class="search-hint-btn" data-search-select aria-label="Chọn mục đang chọn"><kbd>{% icon "corner-down-left" 13 %}</kbd><span>Chọn</span></button>
+                    <button type="button" class="search-hint-btn" data-search-close aria-label="Đóng bằng phím ESC"><kbd>ESC</kbd><span>Đóng</span></button>
+                </div>
+                <span class="search-brand">{{ store.name }}</span>
+            </div>
+        </div>
+    </div>
 </div>
