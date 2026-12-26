@@ -1,0 +1,140 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Trang quản trị</a> › Trạng thái hệ thống
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="report-page">
+    <div class="report-grid">
+        <section class="module report-card">
+            <h2>Thanh toán trực tuyến</h2>
+            <dl class="system-list">
+                <div><dt>Chế độ</dt><dd><strong>{{ payment_mode }}</strong></dd></div>
+                {% for ch in channels %}
+                    <div>
+                        <dt>{{ ch.label }}</dt>
+                        <dd>
+                            {% if ch.active %}
+                                <span class="store-badge finish">Đang bật</span>
+                            {% else %}
+                                <span class="store-badge unknown">Chưa bật</span>
+                            {% endif %}
+                            <small>{{ ch.profile }}</small>
+                        </dd>
+                    </div>
+                {% endfor %}
+                <div>
+                    <dt>Giao dịch đang chờ</dt>
+                    <dd><a href="{% url 'admin:shop_paymentattempt_changelist' %}?status__exact=pending">{{ pending_attempts }} giao dịch</a></dd>
+                </div>
+                <div>
+                    <dt>Giao dịch cần đối soát</dt>
+                    <dd><a href="{% url 'admin:shop_paymentattempt_changelist' %}?review=1">{{ review_attempts }} giao dịch</a></dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="module report-card">
+            <h2>Email &amp; thông báo</h2>
+            <dl class="system-list">
+                <div><dt>Chế độ gửi</dt><dd><strong>{{ mail_mode }}</strong></dd></div>
+                <div><dt>Máy chủ SMTP</dt><dd>{{ email_host }}</dd></div>
+                <div><dt>Email gửi đi</dt><dd>{{ default_from_email }}</dd></div>
+                <div>
+                    <dt>Bản sao quản trị</dt>
+                    <dd>{% if admin_email_configured %}<span class="store-badge finish">Đã cấu hình</span>{% else %}<span class="store-badge unknown">Chưa đặt</span>{% endif %}</dd>
+                </div>
+            </dl>
+            <form method="post" class="system-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="test_email">
+                <label for="test-email">Gửi email kiểm tra tới</label>
+                <div class="system-form-row">
+                    <input id="test-email" type="email" name="email" value="{{ default_test_email }}" required placeholder="admin@example.com">
+                    <button type="submit" class="button default">Gửi thử</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="module report-card">
+            <h2>Cơ sở dữ liệu &amp; sao lưu</h2>
+            <dl class="system-list">
+                <div><dt>Hệ quản trị</dt><dd><strong>{{ db_vendor }}</strong></dd></div>
+                <div><dt>Thư mục sao lưu</dt><dd><code>{{ backup_dir }}</code></dd></div>
+                <div><dt>Số bản sao lưu</dt><dd>{{ backup_count }}</dd></div>
+                {% if latest_backup %}
+                    <div><dt>Bản gần nhất</dt><dd>{{ latest_backup.name }}</dd></div>
+                    <div><dt>Dung lượng · Thời gian</dt><dd>{{ latest_backup.size_kb }} KB · {{ latest_backup.modified|date:"d/m/Y H:i" }}</dd></div>
+                {% else %}
+                    <div><dt>Bản gần nhất</dt><dd>Chưa có bản sao lưu nào.</dd></div>
+                {% endif %}
+            </dl>
+            <form method="post" class="system-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="backup_db">
+                <button type="submit" class="button default">Tạo bản sao lưu ngay</button>
+            </form>
+        </section>
+
+        <section class="module report-card">
+            <h2>Hình ảnh &amp; tối ưu WebP</h2>
+            <dl class="system-list">
+                <div>
+                    <dt>Sản phẩm dùng ảnh minh họa</dt>
+                    <dd><a href="{% url 'admin:shop_product_changelist' %}?photo=illustration">{{ illustration_count }} sản phẩm</a></dd>
+                </div>
+                <div>
+                    <dt>Ảnh sản phẩm thiếu bản WebP</dt>
+                    <dd>
+                        {% if missing_product_webp %}
+                            <span class="store-badge low">{{ missing_product_webp }} sản phẩm</span>
+                        {% else %}
+                            <span class="store-badge finish">Đầy đủ</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Ảnh bài viết thiếu bản WebP</dt>
+                    <dd>
+                        {% if missing_article_webp %}
+                            <span class="store-badge low">{{ missing_article_webp }} bài viết</span>
+                        {% else %}
+                            <span class="store-badge finish">Đầy đủ</span>
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="module report-card">
+            <h2>Cache công khai &amp; môi trường</h2>
+            <dl class="system-list">
+                {% for item in cache_keys %}
+                    <div>
+                        <dt>{{ item.label }}</dt>
+                        <dd>
+                            {% if item.warm %}
+                                <span class="store-badge finish">Đang lưu</span>
+                            {% else %}
+                                <span class="store-badge unknown">Trống</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                {% endfor %}
+                <div><dt>Chế độ DEBUG</dt><dd>{% if debug_mode %}<span class="store-badge order">Bật</span>{% else %}<span class="store-badge finish">Tắt</span>{% endif %}</dd></div>
+                <div><dt>RSS trực tiếp</dt><dd>{% if live_rss %}Bật{% else %}Tắt (dữ liệu mẫu){% endif %}</dd></div>
+                <div><dt>Django · Python</dt><dd>{{ django_version }} · {{ python_version }}</dd></div>
+            </dl>
+            <form method="post" class="system-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="clear_cache">
+                <button type="submit" class="button default">Xóa cache công khai</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
+

@@ -10,9 +10,16 @@
                 <a href="{{ url }}" class="metric {{ key }}">
                     <span>{{ label }}</span>
                     <strong>{{ value }}</strong>
-                    {% if key == "sales" %}<small>Sau giảm giá, đã trừ phí giao hàng</small>{% endif %}
+                    {% if key == "sales" %}<small>Sau giảm giá, trừ phí giao · không tính đơn thử</small>{% endif %}
                 </a>
             {% endfor %}
+        </div>
+    {% endif %}
+    {% if user.is_superuser %}
+        <div class="stock-tools">
+            <strong>Quản trị nâng cao</strong>
+            <a href="{% url 'admin_store_reports' %}" class="button">Báo cáo kinh doanh</a>
+            <a href="{% url 'admin_store_system' %}" class="button">Trạng thái hệ thống</a>
         </div>
     {% endif %}
     {% store_sections app_list as sections %}

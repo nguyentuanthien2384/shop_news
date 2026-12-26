@@ -68,8 +68,9 @@ body.dashboard #content { width: auto; max-width: 1220px; }
 .metric span { font-weight: 500; }
 .metric strong { font-size: 24px; letter-spacing: -.03em; }
 .metric small { color: var(--body-quiet-color); }
-.metric.pending, .metric.low { border-top-color: #d3902c; }
-.metric.empty { border-top-color: #bd5140; }
+.metric.pending, .metric.low, .metric.contact { border-top-color: #d3902c; }
+.metric.awaiting { border-top-color: #2e6da4; }
+.metric.empty, .metric.review { border-top-color: #bd5140; }
 .metric.unknown { border-top-color: #84948c; }
 .metric.delivery { border-top-color: #8866c6; }
 .metric.sales strong { font-size: 19px; }
@@ -87,6 +88,8 @@ body.dashboard #content { width: auto; max-width: 1220px; }
 .store-entry a:first-child { font-weight: 500; color: var(--body-fg); }
 .store-entry a:hover { text-decoration: underline; }
 .stock-photo { display: block; border-radius: 8px; object-fit: cover; }
+.admin-preview { display: block; max-width: 240px; max-height: 240px; border-radius: 8px; object-fit: cover; border: 1px solid var(--hairline-color); }
+.admin-preview-note { margin: 8px 0 0; font-size: 12px; color: #854606; }
 .store-badge {
     display: inline-block;
     white-space: nowrap;
@@ -97,11 +100,11 @@ body.dashboard #content { width: auto; max-width: 1220px; }
     background: #eaf0ed;
     color: #37483f;
 }
-.store-badge.order, .store-badge.low { background: #fff2d9; color: #854606; }
+.store-badge.order, .store-badge.low, .store-badge.pending { background: #fff2d9; color: #854606; }
 .store-badge.confirm { background: #e4f2ff; color: #1c4f89; }
 .store-badge.delivery { background: #f1eaff; color: #5b3893; }
-.store-badge.finish, .store-badge.available { background: #e2f5e7; color: #175532; }
-.store-badge.cancel, .store-badge.returned, .store-badge.empty { background: #ffe9e6; color: #952b20; }
+.store-badge.finish, .store-badge.available, .store-badge.confirmed { background: #e2f5e7; color: #175532; }
+.store-badge.cancel, .store-badge.returned, .store-badge.empty, .store-badge.review, .store-badge.failed { background: #ffe9e6; color: #952b20; }
 .stock-tools { margin: 0 0 16px; padding: 14px; background: var(--darkened-bg); border-radius: 8px; }
 .stock-tools .button { background: #20573c; color: white; padding: 10px 14px; }
 .stock-page { max-width: 1100px; align-items: start; }
@@ -119,15 +122,75 @@ body.dashboard #content { width: auto; max-width: 1220px; }
 .order-timeline li p { margin: 6px 0 0; padding: 0; white-space: normal; }
 .model-order .field-history .readonly { overflow-wrap: anywhere; }
 .model-order .inline-group .tabular { overflow-x: auto; }
+/* Báo cáo & Trạng thái hệ thống */
+.report-page { max-width: 1220px; }
+.report-toolbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-pills a {
+    padding: 7px 14px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 18px;
+    color: var(--body-fg);
+    background: var(--body-bg);
+    font-weight: 500;
+    font-size: 13px;
+}
+.filter-pills a:hover { background: var(--darkened-bg); border-color: #40835d; }
+.filter-pills a.active { background: #174832; border-color: #174832; color: #fff; }
+.report-meta { margin: 0 0 18px; color: var(--body-quiet-color); }
+.report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.report-card {
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--body-bg);
+    margin-bottom: 0;
+}
+.report-card h2 {
+    background: #20573c;
+    color: #fff;
+    font-size: 14px;
+    text-transform: none;
+    padding: 12px 16px;
+}
+.report-table { overflow-x: auto; }
+.report-table table { width: 100%; border-collapse: collapse; }
+.report-table :is(th, td) { padding: 10px 14px; border-bottom: 1px solid var(--hairline-color); }
+.report-table tr:last-child td { border-bottom: 0; }
+.report-table .num { text-align: right; white-space: nowrap; }
+.report-table .bar-cell { width: 42%; min-width: 110px; }
+.report-bar-track { height: 10px; background: var(--darkened-bg); border-radius: 6px; overflow: hidden; }
+.report-bar-fill { height: 100%; background: #357953; border-radius: 6px; min-width: 3px; }
+.report-empty { padding: 16px; margin: 0; color: var(--body-quiet-color); }
+.system-list { margin: 0; padding: 4px 16px; }
+.system-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline-color);
+}
+.system-list > div:last-child { border-bottom: 0; }
+.system-list dt { font-weight: 500; color: var(--body-fg); }
+.system-list dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.system-list dd small { display: block; color: var(--body-quiet-color); margin-top: 2px; }
+.system-form { padding: 14px 16px; background: var(--darkened-bg); border-top: 1px solid var(--hairline-color); }
+.system-form label { display: block; margin-bottom: 6px; font-weight: 500; }
+.system-form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.system-form-row input[type=email] { flex: 1 1 200px; min-width: 0; }
+.system-form .button { background: #20573c; color: #fff; padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; }
 @media (max-width: 1160px) {
     .store-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-    .store-sections, .stock-page { grid-template-columns: minmax(0, 1fr); }
+    .store-sections, .stock-page, .report-grid { grid-template-columns: minmax(0, 1fr); }
     .store-overview { gap: 10px; }
     .store-overview .metric { padding: 12px; }
     .stock-form select { font-size: 14px; }
-    .stock-tools .button { min-height: 44px; box-sizing: border-box; }
+    .stock-tools .button, .system-form .button { min-height: 44px; box-sizing: border-box; }
+    .system-list > div { flex-direction: column; align-items: start; gap: 4px; }
+    .system-list dd { text-align: left; }
 }
 body {
     --header-bg: #276044;
@@ -137,35 +200,46 @@ body {
     --default-button-bg: #194731;
     --default-button-hover-bg: #123723;
 }
-:is(.model-order, .model-product, .model-stockmovement) #result_list tbody :is(th, td) { vertical-align: middle; }
-:is(.model-order, .model-product, .model-stockmovement) #result_list small { font-size: 12px; color: var(--body-quiet-color); }
+:is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-article, .model-contact, .model-review, .model-coupon, .model-customerprofile, .model-user) #result_list tbody :is(th, td) { vertical-align: middle; }
+:is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-article, .model-contact, .model-review, .model-coupon, .model-customerprofile, .model-user) #result_list small { font-size: 12px; color: var(--body-quiet-color); }
 .model-order #result_list :is(.field-recipient, .field-code),
 .model-stockmovement #result_list tbody :is(.field-created_by, .field-product) {
     white-space: normal;
     overflow-wrap: anywhere;
 }
 @media (max-width: 767px) {
-    :is(.model-order, .model-product, .model-stockmovement) #result_list { display: block; }
-    :is(.model-order, .model-product, .model-stockmovement) #result_list :is(thead, tbody) { display: block; }
-    :is(.model-order, .model-product, .model-stockmovement) #result_list thead tr { display: flex; flex-wrap: wrap; }
-    :is(.model-order, .model-product, .model-stockmovement) #result_list thead th { flex: auto; }
-    :is(.model-order, .model-product, .model-stockmovement) #result_list tbody tr {
+    :is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-contact, .model-review, .model-coupon, .model-article, .model-customerprofile, .model-user) #result_list { display: block; }
+    :is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-contact, .model-review, .model-coupon, .model-article, .model-customerprofile, .model-user) #result_list :is(thead, tbody) { display: block; }
+    :is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-contact, .model-review, .model-coupon, .model-article, .model-customerprofile, .model-user) #result_list thead tr { display: flex; flex-wrap: wrap; }
+    :is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-contact, .model-review, .model-coupon, .model-article, .model-customerprofile, .model-user) #result_list thead th { flex: auto; }
+    :is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-contact, .model-review, .model-coupon, .model-article, .model-customerprofile, .model-user) #result_list tbody tr {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         padding: 9px 6px;
         border-bottom: 1px solid var(--hairline-color);
     }
-    :is(.model-order, .model-product, .model-stockmovement) #result_list tbody :is(td, th) {
+    :is(.model-order, .model-product, .model-stockmovement, .model-paymentattempt, .model-contact, .model-review, .model-coupon, .model-article, .model-customerprofile, .model-user) #result_list tbody :is(td, th) {
         padding: 6px 4px;
         border: 0;
         white-space: normal;
+        overflow-wrap: anywhere;
     }
-    .model-stockmovement #result_list tbody :is(.field-movement_type, .field-order, .field-created_by),
-    .model-order #result_list tbody :is(.field-status_badge, .field-order_amount, .field-payment) { text-align: right; }
-    .model-stockmovement #result_list tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    /* Order (có cột checkbox action) */
+    .model-order #result_list tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .model-order #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-order #result_list .field-code { grid-area: 1 / 2; }
+    .model-order #result_list .field-status_badge { grid-area: 1 / 3; text-align: right; }
+    .model-order #result_list .field-recipient { grid-area: 2 / 2; }
+    .model-order #result_list .field-order_amount { grid-area: 2 / 3; text-align: right; }
+    .model-order #result_list .field-placed_at { grid-area: 3 / 2; }
+    .model-order #result_list .field-payment { grid-area: 3 / 3; text-align: right; }
     .model-order #result_list .field-placed_at br { display: none; }
     .model-order #result_list .field-placed_at small { margin-left: 6px; }
+    /* StockMovement */
+    .model-stockmovement #result_list tbody :is(.field-movement_type, .field-order, .field-created_by) { text-align: right; }
+    .model-stockmovement #result_list tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    /* Product */
     .model-product #result_list tbody tr { grid-template-columns: auto auto minmax(0, 1fr) auto; }
     .model-product #result_list tbody .field-display_image { grid-area: 1 / 2 / 3 / 3; }
     .model-product #result_list .field-name { grid-area: 1 / 3; overflow-wrap: anywhere; }
@@ -175,5 +249,73 @@ body {
     .model-product #result_list .field-total_sold::before { content: "Đã bán "; }
     .model-product #result_list .field-category_info { grid-area: 2 / 3; }
     .model-product #result_list .field-status { grid-area: 3 / 3; }
+    .model-product #result_list .field-engagement { grid-area: 4 / 3 / 5 / 5; }
     .model-product #result_list .field-availability .store-badge { padding: 4px 7px; font-size: 12px; }
+    /* PaymentAttempt */
+    .model-paymentattempt #result_list tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .model-paymentattempt #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-paymentattempt #result_list .field-reference { grid-area: 1 / 2; }
+    .model-paymentattempt #result_list .field-status_badge { grid-area: 1 / 3; text-align: right; }
+    .model-paymentattempt #result_list .field-order_link { grid-area: 2 / 2; }
+    .model-paymentattempt #result_list .field-amount_formatted { grid-area: 2 / 3; text-align: right; }
+    .model-paymentattempt #result_list .field-method { grid-area: 3 / 2; }
+    .model-paymentattempt #result_list .field-created_at { grid-area: 3 / 3; text-align: right; }
+    .model-paymentattempt #result_list .field-transaction_id { grid-area: 4 / 2 / 5 / 4; }
+    .model-paymentattempt #result_list .field-review_note { grid-area: 5 / 2 / 6 / 4; }
+    /* Article */
+    .model-article #result_list tbody tr { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+    .model-article #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-article #result_list .field-display_image { grid-area: 1 / 2 / 3 / 3; }
+    .model-article #result_list .field-name { grid-area: 1 / 3 / 2 / 5; }
+    .model-article #result_list .field-category { grid-area: 2 / 3; }
+    .model-article #result_list .field-visibility_badge { grid-area: 2 / 4; text-align: right; }
+    .model-article #result_list .field-published_at { grid-area: 3 / 3; }
+    .model-article #result_list .field-linked_plants { grid-area: 3 / 4; text-align: right; }
+    .model-article #result_list .field-ordering { grid-area: 4 / 3; }
+    .model-article #result_list .field-special { grid-area: 4 / 4; text-align: right; }
+    .model-article #result_list .field-noteworthy { grid-area: 5 / 3 / 6 / 5; }
+    /* Contact */
+    .model-contact #result_list tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .model-contact #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-contact #result_list .field-name { grid-area: 1 / 2; }
+    .model-contact #result_list .field-contacted_badge { grid-area: 1 / 3; text-align: right; }
+    .model-contact #result_list .field-contact_info { grid-area: 2 / 2; }
+    .model-contact #result_list .field-created_at { grid-area: 2 / 3; text-align: right; }
+    .model-contact #result_list .field-message_preview { grid-area: 3 / 2 / 4 / 4; }
+    .model-contact #result_list .field-reply_preview { grid-area: 4 / 2 / 5 / 4; }
+    /* Review */
+    .model-review #result_list tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .model-review #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-review #result_list .field-product { grid-area: 1 / 2; }
+    .model-review #result_list .field-rating_display { grid-area: 1 / 3; text-align: right; }
+    .model-review #result_list .field-customer { grid-area: 2 / 2; }
+    .model-review #result_list .field-verified_buyer { grid-area: 2 / 3; text-align: right; }
+    .model-review #result_list .field-comment_preview { grid-area: 3 / 2 / 4 / 4; }
+    .model-review #result_list .field-updated_at { grid-area: 4 / 2; }
+    .model-review #result_list .field-is_visible { grid-area: 4 / 3; text-align: right; }
+    /* Coupon */
+    .model-coupon #result_list tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .model-coupon #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-coupon #result_list .field-code { grid-area: 1 / 2; }
+    .model-coupon #result_list .field-validity_badge { grid-area: 1 / 3; text-align: right; }
+    .model-coupon #result_list .field-discount_display { grid-area: 2 / 2; }
+    .model-coupon #result_list .field-usage_summary { grid-area: 2 / 3; text-align: right; }
+    .model-coupon #result_list .field-minimum_display { grid-area: 3 / 2; }
+    .model-coupon #result_list .field-expires_on { grid-area: 3 / 3; text-align: right; }
+    /* CustomerProfile */
+    .model-customerprofile #result_list tbody tr { grid-template-columns: minmax(0, 1fr) auto; }
+    .model-customerprofile #result_list .field-user_link { grid-area: 1 / 1; }
+    .model-customerprofile #result_list .field-order_summary { grid-area: 1 / 2; text-align: right; }
+    .model-customerprofile #result_list .field-name { grid-area: 2 / 1; }
+    .model-customerprofile #result_list .field-favorite_count { grid-area: 2 / 2; text-align: right; }
+    .model-customerprofile #result_list .field-phone { grid-area: 3 / 1; }
+    .model-customerprofile #result_list .field-email { grid-area: 3 / 2; text-align: right; }
+    /* User */
+    .model-user #result_list tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .model-user #result_list .action-checkbox { grid-area: 1 / 1 / 3 / 2; }
+    .model-user #result_list .field-username { grid-area: 1 / 2; }
+    .model-user #result_list .field-role_badge { grid-area: 1 / 3; text-align: right; }
+    .model-user #result_list .field-email { grid-area: 2 / 2; }
+    .model-user #result_list .field-order_count { grid-area: 2 / 3; text-align: right; }
+    .model-user #result_list .field-is_active { grid-area: 3 / 3; text-align: right; }
 }
