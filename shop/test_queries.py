@@ -55,6 +55,9 @@ class QueryTests(TestCase):
     def test_admin_product_list_does_not_query_methods_per_row(self):
         self.client.force_login(get_user_model().objects.create_superuser("admin"))
         self.assertLessEqual(self.count_queries(reverse("admin:shop_product_changelist")), 10)
+        for name in ("admin:shop_review_changelist", "admin:shop_coupon_changelist", "admin:shop_customerprofile_changelist"):
+            with self.subTest(name=name):
+                self.assertLessEqual(self.count_queries(reverse(name)), 12)
 
     def test_cart_and_checkout_read_products_once_per_request(self):
         self.client.post(reverse("shop:add_to_cart"), {"id": 22, "quantity": 1})

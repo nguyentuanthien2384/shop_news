@@ -91,8 +91,25 @@ class StorePermissionsTests(TestCase):
         self.client.force_login(self.staff)
         index = self.client.get(reverse("admin:index"))
         self.assertContains(index, "Chờ xác nhận")
+        self.assertContains(index, "Chờ thanh toán")
+        self.assertContains(index, "Cần đối soát")
         self.assertContains(index, "Sắp hết hàng")
+        self.assertContains(index, "Liên hệ chưa phản hồi")
         self.assertNotContains(index, "Tiền hàng đã giao tháng này")
+        self.assertNotContains(index, "Báo cáo kinh doanh")
+        self.assertNotContains(index, "Trạng thái hệ thống")
+        for admin_url in (reverse("admin_store_reports"), reverse("admin_store_system")):
+            self.assertEqual(self.client.get(admin_url).status_code, 403)
+        self.assertEqual(self.client.post(reverse("admin_store_system"), {"action": "clear_cache"}).status_code, 403)
+        online = Order.objects.create(
+            code="ONL999", name="Bình", address="HCM", phone="0912345670", email="b@example.invalid",
+            quantity=1, total=190000, payment_method=Order.VNPAY,
+        )
+        detail = self.client.get(reverse("admin:shop_order_change", args=[online.pk]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertNotContains(detail, 'id="payments-group"')
+        self.assertNotContains(detail, "Giao dịch thanh toán")
+        self.assertEqual(self.client.get(reverse("admin:shop_paymentattempt_changelist")).status_code, 403)
         url = reverse("admin:shop_product_stock", args=[self.product.pk])
         self.assertEqual(self.client.get(url).status_code, 403)
         self.assertEqual(self.client.post(url, {"movement_type": "adjust", "quantity": 0, "note": "Đếm"}).status_code, 403)
@@ -114,8 +131,36 @@ class StorePermissionsTests(TestCase):
 
     def test_staff_cannot_manage_users_edit_products_delete_orders_or_use_customer_pages(self):
         self.client.force_login(self.staff)
+        # Nhân viên cửa hàng được phép in phiếu, xuất CSV, xác nhận đơn và đánh dấu đã liên hệ.
+        self.assertEqual(self.client.get(reverse("admin:shop_order_print", args=[self.order.pk])).status_code, 200)
+        csv_resp = self.client.post(
+            reverse("admin:shop_order_changelist"),
+            {"action": "export_csv", "_selected_action": [self.order.pk]},
+        )
+        self.assertEqual(csv_resp["Content-Type"], "text/csv; charset=utf-8")
+        self.client.post(
+            reverse("admin:shop_order_changelist"),
+            {"action": "confirm_selected", "_selected_action": [self.order.pk]},
+        )
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "confirm")
+        contact = Contact.objects.create(
+            name="Bình", email="b@example.invalid", phone="0911222333", message="Hỏi hàng", contacted=False,
+        )
+        self.client.post(
+            reverse("admin:shop_contact_changelist"),
+            {"action": "mark_contacted", "_selected_action": [contact.pk]},
+        )
+        contact.refresh_from_db()
+        self.assertTrue(contact.contacted)
+        # Nhân viên chưa cấp quyền không được in phiếu giao hàng.
+        unassigned = get_user_model().objects.create_user("unassigned", is_staff=True)
+        self.client.force_login(unassigned)
+        self.assertEqual(self.client.get(reverse("admin:shop_order_print", args=[self.order.pk])).status_code, 403)
+        self.client.force_login(self.staff)
         for url in [
             reverse("admin:auth_user_changelist"), reverse("admin:auth_group_changelist"),
+            reverse("admin:shop_coupon_changelist"), reverse("admin:shop_review_changelist"),
             reverse("admin:news_article_add"), reverse("admin:shop_product_add"),
             reverse("admin:shop_order_delete", args=[self.order.pk]),
             reverse("shop:order_history"), reverse("shop:favorites"), reverse("shop:profile"),
@@ -124,3 +169,9 @@ class StorePermissionsTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 403)
         url = reverse("admin:shop_product_change", args=[self.product.pk])
         self.assertEqual(self.client.post(url, {"price": "1"}).status_code, 403)
+        self.client.post(
+            reverse("admin:shop_product_changelist"),
+            {"action": "draft_selected", "_selected_action": [self.product.pk]},
+        )
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.status, "published")
