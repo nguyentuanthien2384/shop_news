@@ -1689,6 +1689,60 @@ test('search by keyboard and remove filters without losing the sort order', asyn
     await fits(page);
 });
 
+test('spotlight search palette supports chips, footer controls, ESC and news live suggestions', async ({ page }) => {
+    await page.goto('/');
+    const box = page.locator('.search-box');
+    const search = page.getByLabel('Tìm sản phẩm');
+
+    // Mở bằng Ctrl+K và kiểm tra bố cục giống ảnh mẫu
+    await page.keyboard.press('Control+k');
+    await expect(box).toHaveClass(/is-open/);
+    await expect(box.getByText('Gợi ý từ khóa tìm kiếm')).toBeVisible();
+    await expect(box.locator('.search-chip')).toHaveCount(6);
+    await expect(box.locator('.search-esc')).toBeVisible();
+    await expect(box.locator('.search-footer')).toContainText('Di chuyển');
+    await expect(box.locator('.search-footer')).toContainText('Chọn');
+    await expect(box.locator('.search-footer')).toContainText('ESC');
+    await expect(box.locator('.search-footer')).toContainText('Nopiko');
+    await fits(page);
+
+    // Điều hướng giữa các chip bằng mũi tên và chọn bằng Enter
+    await search.press('ArrowDown');
+    await expect(box.locator('.search-chip').first()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(box.locator('.search-chip').nth(1)).toBeFocused();
+    await box.getByRole('button', { name: 'Vạn Lộc' }).press('Enter');
+    await expect(search).toHaveValue('Vạn Lộc');
+    const suggestion = box.locator('#product-suggestions a').first();
+    await expect(suggestion).toContainText('Cây Vạn Lộc');
+
+    // Dùng nút Di chuyển xuống & Chọn ở thanh chân hộp
+    await box.getByRole('button', { name: 'Di chuyển xuống' }).click();
+    await expect(suggestion).toHaveClass(/is-active/);
+    await box.getByRole('button', { name: 'Chọn mục đang chọn' }).click();
+    await expect(page).toHaveURL('/san-pham/cay-van-loc/');
+    await expect(box).not.toHaveClass(/is-open/);
+
+    // Đóng bằng nút ESC góc trên phải
+    await search.click();
+    await expect(box).toHaveClass(/is-open/);
+    await box.locator('.search-esc').click();
+    await expect(box).not.toHaveClass(/is-open/);
+
+    // Cẩm nang: gợi ý trực tiếp bài viết + Escape
+    await page.goto('/cam-nang/');
+    const newsSearch = page.getByLabel('Tìm bài viết');
+    await newsSearch.fill('Lưỡi Hổ');
+    const articleResult = page.locator('#article-suggestions a').first();
+    await expect(articleResult).toContainText('Lưỡi Hổ');
+    await newsSearch.press('ArrowDown');
+    await expect(articleResult).toBeFocused();
+    await articleResult.press('Escape');
+    await expect(newsSearch).toBeFocused();
+    await expect(articleResult).toBeHidden();
+    await fits(page);
+});
+
 test('photo zoom, shared purchase quantity and checkout summary', async ({ page, isMobile }) => {
     await page.goto('/san-pham/cay-van-loc/');
     const photo = page.locator('#product-photo img');

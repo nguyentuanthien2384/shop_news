@@ -89,6 +89,7 @@ class CatalogFragmentTests(TestCase):
         response = self.client.get(url, {"keyword": "Vạn"}, headers=headers)
         self.assertContains(response, "/san-pham/cay-van-loc/")
         self.assertContains(response, 'class="highlight"')
+        self.assertContains(response, "Xem tất cả kết quả")
         self.assertNotContains(response, "<html")
         self.assertIn("HX-Target", response.headers["Vary"])
         self.assertFalse(self.client.get(url, headers=headers).content.strip())

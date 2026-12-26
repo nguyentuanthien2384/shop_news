@@ -4,7 +4,9 @@ from unittest.mock import patch
 import requests
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -25,6 +27,16 @@ class NewsTests(TestCase):
         )
         self.assertEqual(
             str(highlight("<a> & b", "b")), '&lt;a&gt; &amp; <span class="highlight">b</span>'
+        )
+        headers = {"HX-Request": "true", "HX-Target": "article-suggestions"}
+        live = self.client.get("/cam-nang/tim-kiem/", {"keyword": "Lưỡi Hổ"}, headers=headers)
+        self.assertContains(live, 'class="highlight"')
+        self.assertContains(live, "Xem tất cả bài viết")
+        self.assertNotContains(live, "<html")
+        self.assertIn("HX-Target", live.headers["Vary"])
+        self.assertFalse(self.client.get("/cam-nang/tim-kiem/", headers=headers).content.strip())
+        self.assertNotContains(
+            self.client.get("/cam-nang/tim-kiem/", {"keyword": "<script>"}, headers=headers), "<script>"
         )
 
     def test_recent_articles_skip_only_the_visible_page(self):
@@ -159,6 +171,64 @@ class NewsTests(TestCase):
         filtered = self.client.get(reverse("admin:news_article_changelist"), {"noteworthy__exact": "1"})
         self.assertEqual(list(filtered.context["cl"].result_list), [article])
         self.assertEqual(self.client.get("/cam-nang/").context["noteworthy_article"], article)
+
+    def test_admin_article_filters_counts_and_bulk_actions(self):
+        self.client.force_login(get_user_model().objects.create_superuser("editor"))
+        live = Article.published().first()
+        draft = Article.objects.exclude(pk=live.pk).first()
+        draft.status = "draft"
+        draft.save(update_fields=["status"])
+        scheduled = Article.published().exclude(pk=live.pk).first()
+        scheduled.publish_date = timezone.now() + timedelta(days=2)
+        scheduled.save(update_fields=["publish_date"])
+        hidden = Article.published().exclude(pk__in=[live.pk, scheduled.pk]).first()
+        hidden.category.status = "draft"
+        hidden.category.save(update_fields=["status"])
+        no_plant = Article.published().exclude(pk__in=[live.pk, scheduled.pk, hidden.pk]).first()
+        no_plant.products.clear()
+
+        url = reverse("admin:news_article_changelist")
+        with CaptureQueriesContext(connection) as queries:
+            changelist = self.client.get(url)
+        self.assertEqual(changelist.status_code, 200)
+        self.assertLessEqual(len(queries), 10)
+        self.assertContains(changelist, "Đang hiển thị")
+        self.assertContains(changelist, "Hẹn giờ đăng")
+        self.assertContains(changelist, "Chuyên mục nháp")
+        self.assertContains(changelist, "Bản nháp")
+        self.assertContains(changelist, "Chưa gắn")
+
+        self.assertIn(live, self.client.get(url, {"visibility": "live"}).context["cl"].result_list)
+        self.assertEqual(
+            list(self.client.get(url, {"visibility": "scheduled"}).context["cl"].result_list), [scheduled]
+        )
+        self.assertIn(hidden, self.client.get(url, {"visibility": "hidden_category"}).context["cl"].result_list)
+        self.assertEqual(list(self.client.get(url, {"visibility": "draft"}).context["cl"].result_list), [draft])
+        self.assertIn(no_plant, self.client.get(url, {"has_products": "no"}).context["cl"].result_list)
+        self.assertNotIn(no_plant, self.client.get(url, {"has_products": "yes"}).context["cl"].result_list)
+
+        # Kiểm tra bulk action cập nhật trạng thái và làm mới cache RECENT.
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(url, {"action": "publish_selected", "_selected_action": [draft.pk]})
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, "published")
+        cache.clear()
+        self.assertIn(live, self.client.get("/cam-nang/").context["items_article_sidebar_recent"] +
+                      self.client.get("/cam-nang/").context["items_article_special"] +
+                      [self.client.get("/cam-nang/").context["noteworthy_article"]])
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(url, {"action": "draft_selected", "_selected_action": [live.pk]})
+        live.refresh_from_db()
+        self.assertEqual(live.status, "draft")
+        self.assertNotContains(self.client.get("/cam-nang/"), live.get_absolute_url())
+
+        # Cột đếm trên CategoryAdmin (shop & news) và chế độ đọc trên FeedAdmin.
+        self.assertContains(self.client.get(reverse("admin:news_category_changelist")), "Bài viết (đăng / tổng)")
+        self.assertContains(self.client.get(reverse("admin:shop_category_changelist")), "Sản phẩm (đăng / tổng)")
+        feed_list = self.client.get(reverse("admin:news_feed_changelist"))
+        self.assertContains(feed_list, "Dữ liệu mẫu")
+        self.assertContains(feed_list, "vnexpress.net")
+        self.assertContains(self.client.get(reverse("admin:news_article_change", args=[live.pk])), 'class="admin-preview"')
 
     def test_back_keeps_the_ticker_only_while_available(self):
         article = Article.published().filter(special=False)[1]
