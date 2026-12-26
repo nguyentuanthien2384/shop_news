@@ -2,9 +2,14 @@
 
 from django.utils import timezone
 
-from .define import APP_VALUE_STATUS_ACTIVE, FREE_SHIPPING_FROM, MAX_QUANTITY, SHIPPING_FEE
+from .define import APP_VALUE_STATUS_ACTIVE, MAX_QUANTITY
 from .helpers import format_currency_vietnam
-from .models import Coupon, Product
+from .models import Coupon, Product, SiteSettings
+
+
+def shipping_policy():
+    store = SiteSettings.cached()
+    return store.shipping_fee, store.free_shipping_from
 
 
 def cart_lines(request):
@@ -59,9 +64,10 @@ def calculate_totals(lines, code):
             error = f"Mã áp dụng cho đơn từ {format_currency_vietnam(coupon.minimum_order)}."
         else:
             discount = coupon.discount_for(subtotal)
+    fee, free_from = shipping_policy()
     after_discount = subtotal - discount
-    remaining = max(0, FREE_SHIPPING_FROM - after_discount)
-    shipping_fee = SHIPPING_FEE if lines and remaining else 0
+    remaining = max(0, free_from - after_discount) if free_from > 0 else 0
+    shipping_fee = fee if lines and remaining else 0
     total = after_discount + shipping_fee
     return {
         "subtotal": subtotal,
@@ -72,8 +78,8 @@ def calculate_totals(lines, code):
         "after_discount": after_discount,
         "shipping_fee": shipping_fee,
         "shipping_remaining": remaining,
-        "shipping_progress": min(100, int(after_discount * 100 // FREE_SHIPPING_FROM)),
-        "coupon_increases_total": subtotal >= FREE_SHIPPING_FROM and total > subtotal,
+        "shipping_progress": 100 if free_from <= 0 else min(100, int(after_discount * 100 // free_from)),
+        "coupon_increases_total": free_from > 0 and subtotal >= free_from and total > subtotal,
     }
 
 

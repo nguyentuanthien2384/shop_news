@@ -41,7 +41,7 @@
         {% endif %}
         <ul class="perks">
             <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
-            <li>{% icon "truck" %} <span>Dự kiến giao trong {{ delivery_days }} ngày · Phí {{ standard_shipping_fee|format_currency_vietnam }}, miễn phí từ {{ free_shipping_from|format_currency_vietnam }} sau giảm giá</span></li>
+            <li>{% icon "truck" %} <span>Dự kiến giao trong {{ store.delivery_days }} ngày · {% if store.free_shipping_from %}Phí {{ store.shipping_fee|format_currency_vietnam }}, miễn phí từ {{ store.free_shipping_from|format_currency_vietnam }} sau giảm giá{% else %}Miễn phí giao hàng cho mọi đơn{% endif %}</span></li>
             <li>{% icon "headphones" %} <a class="text-link" href="{% url 'shop:contact' %}?cay={{ item.slug }}">Tư vấn về {{ item.name }} {% icon "arrow-right" 16 %}</a></li>
         </ul>
     </div>

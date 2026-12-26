@@ -47,7 +47,7 @@
                 </details>
             {% endif %}
             {% if order.status != 'cancel' and order.status != 'finish' and not order.awaiting_payment and outcome != "failed" %}
-                <p class="shipping-note">{% icon "truck" 18 %} Dự kiến giao trong vòng {{ delivery_days }} ngày từ ngày đặt.</p>
+                <p class="shipping-note">{% icon "truck" 18 %} Dự kiến giao trong vòng {{ store.delivery_days }} ngày từ ngày đặt.</p>
             {% endif %}
         </div>
         {% if local_sandbox %}

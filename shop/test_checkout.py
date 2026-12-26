@@ -1,5 +1,3 @@
-from unittest.mock import patch
-
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.exceptions import ValidationError
@@ -7,7 +5,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from .cart import calculate_totals
-from .models import Coupon, Order, Product, StockMovement
+from .models import Coupon, Order, Product, SiteSettings, StockMovement
 from .test_helpers import checkout_data
 
 
@@ -53,18 +51,18 @@ class CheckoutTests(TestCase):
 
     def test_fee_change_requires_confirmation_and_keeps_fields(self):
         data = checkout_data(self.client, **self.recipient)
-        with patch("shop.cart.SHIPPING_FEE", 30000):
-            response = self.client.post(self.url, data)
-            self.assertContains(response, "Tổng tiền đã thay đổi")
-            self.assertContains(response, "220.000đ")
-            self.assertEqual(response.context["form"]["note"].value(), data["note"])
-            self.assertFalse(Order.objects.exists())
-            self.assertEqual(self.stock.get().stock, 3)
-            data["expected_total"] = "220000"
-            response = self.client.post(self.url, data)
-            self.assertContains(response, "Giỏ hàng đã thay đổi")
-            data["checkout_token"] = response.context["checkout_token"]
-            self.client.post(self.url, data)
+        SiteSettings.objects.update(shipping_fee=30000)
+        response = self.client.post(self.url, data)
+        self.assertContains(response, "Tổng tiền đã thay đổi")
+        self.assertContains(response, "220.000đ")
+        self.assertEqual(response.context["form"]["note"].value(), data["note"])
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(self.stock.get().stock, 3)
+        data["expected_total"] = "220000"
+        response = self.client.post(self.url, data)
+        self.assertContains(response, "Giỏ hàng đã thay đổi")
+        data["checkout_token"] = response.context["checkout_token"]
+        self.client.post(self.url, data)
         self.assertEqual(Order.objects.get().shipping_fee, 30000)
 
     def test_old_tab_cannot_submit_a_different_cart_with_the_same_total(self):
@@ -109,9 +107,9 @@ class CheckoutTests(TestCase):
         self.assertEqual(StockMovement.objects.get().created_by, buyer)
         self.stock.update(price_real=450000, name="Tên sản phẩm mới")
         lookup = reverse("shop:check_order")
-        with patch("shop.cart.SHIPPING_FEE", 50000):
-            history = self.client.get(reverse("shop:order_history"))
-            tracking = self.client.post(lookup, {"code": order.code})
+        SiteSettings.objects.update(shipping_fee=50000)
+        history = self.client.get(reverse("shop:order_history"))
+        tracking = self.client.post(lookup, {"code": order.code})
         anonymous = Client().post(lookup, {"code": order.code})
         self.assertContains(history, line.product_name)
         self.assertNotContains(history, "Tên sản phẩm mới")

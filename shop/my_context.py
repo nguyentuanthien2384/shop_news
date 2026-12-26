@@ -1,10 +1,10 @@
 from django.utils.functional import SimpleLazyObject
 
-from mysite.public_cache import CATEGORIES, STORE, public_data
+from mysite.public_cache import CATEGORIES, public_data
 
 from .cart import cart_lines, cart_totals
 from .define import (
-    APP_VALUE_STATUS_ACTIVE, DELIVERY_DAYS, FREE_SHIPPING_FROM, SHIPPING_FEE,
+    APP_VALUE_STATUS_ACTIVE,
     SETTING_CATEGORY_TOTAL_ITEMS_MENU,
 )
 from .models import Category, SiteSettings
@@ -17,11 +17,8 @@ def category_menu():
 
 def items_category_menu(request):
     return {
-        "free_shipping_from": FREE_SHIPPING_FROM,
-        "standard_shipping_fee": SHIPPING_FEE,
-        "delivery_days": DELIVERY_DAYS,
         "items_category_menu": SimpleLazyObject(category_menu),
-        "store": SimpleLazyObject(lambda: public_data(STORE, SiteSettings.current, 1800)),
+        "store": SimpleLazyObject(lambda: SiteSettings.for_request(request)),
     }
 
 

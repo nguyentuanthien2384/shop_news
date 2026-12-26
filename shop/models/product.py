@@ -8,13 +8,13 @@ from shop.custom_field import CustomBooleanField
 from shop.define import (
     APP_VALUE_STATUS_CHOICES,
     APP_VALUE_STATUS_DEFAULT,
-    LOW_STOCK_THRESHOLD,
     MAX_QUANTITY,
     TABLE_PRODUCT_SHOW,
 )
 
 from .category import Category
 from .planting_method import PlantingMethod
+from .site_settings import SiteSettings
 
 
 class Product(ImagePage):
@@ -46,7 +46,7 @@ class Product(ImagePage):
 
     @property
     def low_stock(self):
-        return self.stock is not None and 0 < self.stock <= LOW_STOCK_THRESHOLD
+        return self.stock is not None and 0 < self.stock <= SiteSettings.cached().low_stock_threshold
 
     @property
     def quantity_limit(self):
