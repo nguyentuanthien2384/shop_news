@@ -1,3 +1,5 @@
-#id_special , #id_is_homepage {
+#id_special, #id_is_homepage, #id_noteworthy, #id_contacted {
     display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
 }
