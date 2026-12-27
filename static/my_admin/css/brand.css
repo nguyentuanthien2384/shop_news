@@ -319,3 +319,259 @@ body {
     .model-user #result_list .field-order_count { grid-area: 2 / 3; text-align: right; }
     .model-user #result_list .field-is_active { grid-area: 3 / 3; text-align: right; }
 }
+
+/* Bộ lọc trang danh sách quản trị */
+.icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#changelist-filter {
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--body-bg);
+    align-self: start;
+}
+#changelist-filter h2#changelist-filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #20573c;
+    color: #fff;
+    padding: 11px 14px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.filter-header-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+.filter-count {
+    font-style: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+}
+.filter-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.filter-reset-btn:hover,
+.filter-reset-btn:focus-visible {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff !important;
+}
+#changelist-filter details.admin-filter-group {
+    border-bottom: 1px solid var(--hairline-color);
+}
+#changelist-filter details.admin-filter-group:last-of-type {
+    border-bottom: 0;
+}
+#changelist-filter details > summary::before {
+    content: none !important;
+}
+#changelist-filter details > summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 14px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--body-fg);
+    cursor: pointer;
+    user-select: none;
+}
+#changelist-filter details > summary:hover {
+    background: var(--darkened-bg);
+}
+#changelist-filter details.is-filtered > summary .filter-group-title::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2f7a50;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+.filter-group-title {
+    min-width: 0;
+}
+.filter-group-active {
+    display: inline-block;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e2f2e7;
+    color: #174832;
+    font-size: 11px;
+    font-weight: 600;
+}
+#changelist-filter details[open] > summary .filter-group-active {
+    display: none;
+}
+#changelist-filter details > summary > .icon {
+    margin-left: auto;
+    color: var(--body-quiet-color);
+    transition: transform .18s ease;
+}
+#changelist-filter details:not([open]) > summary > .icon {
+    transform: rotate(-90deg);
+}
+#changelist-filter ul {
+    margin: 0;
+    padding: 0 10px 12px;
+    border: 0;
+    display: grid;
+    gap: 2px;
+}
+#changelist-filter li,
+#changelist-filter li.selected {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#changelist-filter li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--body-fg);
+    text-decoration: none;
+}
+#changelist-filter li a:hover,
+#changelist-filter li a:focus-visible {
+    background: var(--darkened-bg);
+    color: var(--link-fg);
+}
+#changelist-filter li.all-choice.selected a {
+    background: var(--darkened-bg);
+    color: var(--body-quiet-color);
+    font-weight: 500;
+}
+#changelist-filter li.selected:not(.all-choice) a {
+    background: #e2f2e7;
+    color: #174832;
+    font-weight: 600;
+}
+#changelist-filter li.selected:not(.all-choice) a::after {
+    content: "✓";
+    font-weight: 700;
+    font-size: 12px;
+    flex: none;
+}
+.admin-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    font-size: 12.5px;
+}
+.active-filters-label {
+    color: var(--body-quiet-color);
+    font-weight: 500;
+}
+.active-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e2f2e7;
+    color: #174832;
+    border: 1px solid #b8d9c4;
+    text-decoration: none;
+    font-weight: 500;
+}
+.active-filter-chip:hover,
+.active-filter-chip:focus-visible {
+    background: #d0ead8;
+    color: #123723;
+}
+.active-filter-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    color: #8c2f23;
+    font-weight: 600;
+    text-decoration: none;
+}
+.active-filter-reset:hover,
+.active-filter-reset:focus-visible {
+    text-decoration: underline;
+}
+@supports (color: light-dark(white, black)) {
+    .filter-group-active,
+    #changelist-filter li.selected:not(.all-choice) a,
+    .active-filter-chip {
+        background: light-dark(#e2f2e7, #173a28);
+        color: light-dark(#174832, #d7f2e0);
+    }
+    .active-filter-chip {
+        border-color: light-dark(#b8d9c4, #285d40);
+    }
+    .active-filter-chip:hover,
+    .active-filter-chip:focus-visible {
+        background: light-dark(#d0ead8, #204d35);
+        color: light-dark(#123723, #ecfaf1);
+    }
+    .active-filter-reset {
+        color: light-dark(#8c2f23, #f3a196);
+    }
+}
+@media (max-width: 767px) {
+    #changelist-filter {
+        width: 100%;
+        margin-top: 16px;
+    }
+    #changelist-filter li a {
+        min-height: 38px;
+        box-sizing: border-box;
+    }
+    .active-filter-reset {
+        margin-left: 0;
+    }
+}

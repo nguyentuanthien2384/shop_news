@@ -1,0 +1,20 @@
+{% load ui %}
+<details data-filter-title="{{ title }}" class="admin-filter-group{% if not choices.0.selected %} is-filtered{% endif %}" open>
+    <summary>
+        <span class="filter-group-title">{{ title }}</span>
+        {% if not choices.0.selected %}
+            {% for choice in choices %}
+                {% if choice.selected and not forloop.first %}<span class="filter-group-active">{{ choice.display }}</span>{% endif %}
+            {% endfor %}
+        {% endif %}
+        {% icon "chevron-down" 15 %}
+    </summary>
+    <ul>
+        {% for choice in choices %}
+            <li class="{% if choice.selected %}selected{% endif %}{% if forloop.first %} all-choice{% endif %}">
+                <a href="{{ choice.query_string|iriencode }}">{{ choice.display }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</details>
+

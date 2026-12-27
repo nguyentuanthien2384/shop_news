@@ -80,3 +80,20 @@ def store_sections(app_list):
     groups["Cửa hàng"].sort(key=lambda model: priority.get(model["object_name"], 4))
     return [(title, models) for title, models in groups.items() if models]
 
+
+@register.simple_tag
+def admin_filter_summary(cl):
+    active = []
+    for spec in cl.filter_specs:
+        choices = list(spec.choices(cl))
+        if not choices:
+            continue
+        reset_url = choices[0]["query_string"]
+        for choice in choices[1:]:
+            if choice.get("selected"):
+                active.append({
+                    "title": spec.title,
+                    "display": choice["display"],
+                    "remove_url": reset_url,
+                })
+    return active

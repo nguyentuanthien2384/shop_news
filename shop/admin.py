@@ -21,9 +21,13 @@ from mysite.admin import SEOAdmin, image_preview, short_datetime, thumbnail
 from mysite.forms import AdminImageField
 
 from .admin_filters import (
-    SANDBOX_ORDER_Q, STOCK_LEVELS, CouponStatusFilter, IllustrationFilter,
-    OrderEnvironmentFilter, OrderPaymentFilter, OrderPeriodFilter,
-    PaymentEnvironmentFilter, PaymentReviewFilter, SaleFilter, StockFilter, UserRoleFilter,
+    SANDBOX_ORDER_Q, STOCK_LEVELS, ContactStatusFilter, CouponPublicFilter,
+    CouponStatusFilter, CustomerPurchaseFilter, IllustrationFilter,
+    OrderCouponFilter, OrderEnvironmentFilter, OrderPaymentFilter,
+    OrderPaymentMethodFilter, OrderPeriodFilter, PaymentEnvironmentFilter,
+    PaymentReviewFilter, ProductGuideFilter, ProductSpecialFilter,
+    ReviewVisibilityFilter, SaleFilter, StockAlertStateFilter, StockFilter,
+    SubscriberStatusFilter, UserRoleFilter, VerifiedBuyerFilter,
     order_needs_review_subquery, stock_level,
 )
 from .admin_forms import OrderAdminForm, StockForm
@@ -117,7 +121,10 @@ class ProductAdmin(SEOAdmin):
         "engagement", "category_info", "status",
     )
     list_display_links = ("display_image", "name")
-    list_filter = [StockFilter, IllustrationFilter, "category", SaleFilter, "special", "status", "planting_methods"]
+    list_filter = [
+        StockFilter, "category", SaleFilter, ProductSpecialFilter,
+        ProductGuideFilter, IllustrationFilter, "status", "planting_methods",
+    ]
     search_fields = ["name", "slug"]
     list_per_page = 25
     show_facets = admin.ShowFacets.NEVER
@@ -282,7 +289,7 @@ class ReviewAdmin(admin.ModelAdmin):
         "updated_at", "is_visible",
     )
     list_editable = ("is_visible",)
-    list_filter = ("is_visible", "rating")
+    list_filter = (ReviewVisibilityFilter, VerifiedBuyerFilter, "rating")
     search_fields = ("product__name", "customer__username", "comment")
     list_select_related = ("product", "customer")
     readonly_fields = ("product", "customer", "rating", "comment", "updated")
@@ -339,7 +346,7 @@ class ContactAdmin(admin.ModelAdmin):
     readonly_fields = ("name", "email", "phone", "message", "created")
     fields = ("name", "email", "phone", "created", "contacted", "message", "message_admin")
     list_display = ("name", "contact_info", "message_preview", "contacted_badge", "created_at", "reply_preview")
-    list_filter = ["contacted", "created"]
+    list_filter = [ContactStatusFilter, "created"]
     search_fields = ["name", "phone", "email", "message", "message_admin"]
     search_help_text = "Tìm theo tên, điện thoại, email hoặc nội dung lời nhắn"
     ordering = ("contacted", "-created", "-pk")
@@ -391,7 +398,7 @@ class CouponAdmin(admin.ModelAdmin):
         "code", "discount_display", "minimum_display", "validity_badge",
         "expires_on", "usage_summary", "is_public", "is_active",
     )
-    list_filter = (CouponStatusFilter, "is_active", "discount_type")
+    list_filter = (CouponStatusFilter, CouponPublicFilter, "discount_type")
     search_fields = ("code",)
     ordering = ("-is_active", "expires_on", "code")
     list_per_page = 25
@@ -556,7 +563,10 @@ class OrderAdmin(admin.ModelAdmin):
         ("Lịch sử xử lý", {"fields": ("history",)}),
     )
     list_display = ("code", "status_badge", "recipient", "order_amount", "placed_at", "payment")
-    list_filter = ("status", OrderPeriodFilter, "payment_method", OrderPaymentFilter, OrderEnvironmentFilter)
+    list_filter = (
+        "status", OrderPeriodFilter, OrderPaymentFilter,
+        OrderPaymentMethodFilter, OrderCouponFilter, OrderEnvironmentFilter,
+    )
     search_fields = ("code", "name", "phone", "email", "coupon_code")
     search_help_text = "Tìm theo mã đơn, tên, điện thoại, email hoặc mã giảm giá"
     ordering = ("-created", "-pk")
@@ -838,6 +848,7 @@ class StockMovementAdmin(ReadOnlyAdmin):
 @admin.register(CustomerProfile)
 class CustomerProfileAdmin(ReadOnlyAdmin):
     list_display = ("user_link", "name", "phone", "email", "order_summary", "favorite_count")
+    list_filter = (CustomerPurchaseFilter,)
     search_fields = ("user__username", "name", "phone", "user__email", "address")
     list_select_related = ("user",)
     list_per_page = 25
@@ -983,7 +994,7 @@ admin.site.register(Order, OrderAdmin)
 @admin.register(Subscriber)
 class SubscriberAdmin(admin.ModelAdmin):
     list_display = ("email", "is_active", "created_at")
-    list_filter = ("is_active", "created")
+    list_filter = (SubscriberStatusFilter, "created")
     search_fields = ("email",)
     ordering = ("-created", "-pk")
     list_per_page = 25
@@ -1024,7 +1035,7 @@ class SubscriberAdmin(admin.ModelAdmin):
 @admin.register(StockAlert)
 class StockAlertAdmin(admin.ModelAdmin):
     list_display = ("product", "product_stock", "email", "notified_badge", "created_at")
-    list_filter = ("notified", "product__category", "created")
+    list_filter = (StockAlertStateFilter, "product__category", "created")
     search_fields = ("email", "product__name")
     list_select_related = ("product",)
     readonly_fields = ("product", "email", "created")

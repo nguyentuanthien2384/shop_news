@@ -527,3 +527,109 @@ class StorefrontGrowthTests(TestCase):
         self.assertIn("Đã có sự cố tạm thời", body)
         self.assertIn('name="robots" content="noindex"', body)
 
+    def test_admin_filter_ui_and_domain_filters(self):
+        self.client.force_login(self.superuser)
+
+        # OrderAdmin: no "Bởi ", active chips shown only when filtered, payment_method & coupon filters.
+        o_cod_coupon = Order.objects.create(
+            customer=self.buyer, code="FLTCOD", name="A", address="HCM",
+            phone="0912345678", email="a@example.invalid", quantity=1,
+            total=170000, discount=20000, coupon_code="XANH10", shipping_fee=0,
+            payment_method=Order.COD,
+        )
+        o_bank_plain = Order.objects.create(
+            customer=self.other, code="FLTBK1", name="B", address="HCM",
+            phone="0912345679", email="b@example.invalid", quantity=1,
+            total=190000, shipping_fee=0, payment_method=Order.BANK,
+        )
+        order_url = reverse("admin:shop_order_changelist")
+        unfiltered = self.client.get(order_url)
+        self.assertContains(unfiltered, 'class="admin-filter-group')
+        self.assertContains(unfiltered, 'data-filter-title="Trạng thái"')
+        self.assertNotContains(unfiltered, "Bởi Trạng thái")
+        self.assertNotContains(unfiltered, "&#10006;")
+        self.assertNotContains(unfiltered, 'class="admin-active-filters"')
+
+        filtered = self.client.get(order_url, {"payment_method": "cod", "coupon": "used"})
+        self.assertContains(filtered, 'class="admin-active-filters"')
+        self.assertContains(filtered, "Đang lọc (2):")
+        self.assertContains(filtered, "Đặt lại tất cả")
+        self.assertEqual(list(filtered.context["cl"].result_list), [o_cod_coupon])
+        plain_orders = set(self.client.get(order_url, {"coupon": "none"}).context["cl"].result_list)
+        self.assertIn(o_bank_plain, plain_orders)
+        self.assertNotIn(o_cod_coupon, plain_orders)
+
+        # ProductAdmin: has_guides & special filters.
+        article = Article.published().first()
+        article.products.add(self.product)
+        Product.objects.filter(pk=self.product.pk).update(special=True)
+        Product.objects.filter(pk=self.product_two.pk).update(special=False)
+        prod_url = reverse("admin:shop_product_changelist")
+        self.assertIn(self.product, self.client.get(prod_url, {"has_guides": "yes"}).context["cl"].queryset)
+        self.assertNotIn(self.product, self.client.get(prod_url, {"has_guides": "no"}).context["cl"].queryset)
+        self.assertIn(self.product, self.client.get(prod_url, {"special": "1"}).context["cl"].queryset)
+        self.assertIn(self.product_two, self.client.get(prod_url, {"special": "0"}).context["cl"].queryset)
+
+        # ReviewAdmin: verified & visible filters.
+        OrderItem.objects.create(order=o_cod_coupon, product=self.product, quantity=1, price=190000, total=190000)
+        for status in ("confirm", "delivery", "finish"):
+            o_cod_coupon.status = status
+            o_cod_coupon.save(actor=self.superuser, update_fields=["status"])
+        r_verified = Review.objects.create(product=self.product, customer=self.buyer, rating=5, is_visible=True)
+        r_hidden = Review.objects.create(product=self.product, customer=self.other, rating=2, is_visible=False)
+        review_url = reverse("admin:shop_review_changelist")
+        self.assertEqual(list(self.client.get(review_url, {"verified": "yes"}).context["cl"].result_list), [r_verified])
+        self.assertEqual(list(self.client.get(review_url, {"verified": "no"}).context["cl"].result_list), [r_hidden])
+        self.assertEqual(list(self.client.get(review_url, {"visible": "1"}).context["cl"].result_list), [r_verified])
+        self.assertEqual(list(self.client.get(review_url, {"visible": "0"}).context["cl"].result_list), [r_hidden])
+
+        # ContactAdmin: contacted__exact filter.
+        c_open = Contact.objects.create(name="Open", email="o@example.invalid", phone="0901", message="H", contacted=False)
+        c_done = Contact.objects.create(name="Done", email="d@example.invalid", phone="0902", message="H", contacted=True)
+        contact_url = reverse("admin:shop_contact_changelist")
+        self.assertEqual(list(self.client.get(contact_url, {"contacted__exact": "0"}).context["cl"].result_list), [c_open])
+        self.assertEqual(list(self.client.get(contact_url, {"contacted__exact": "1"}).context["cl"].result_list), [c_done])
+
+        # CouponAdmin: public filter.
+        cp_pub = Coupon.objects.create(code="PUBFLT", value=10, is_public=True)
+        cp_priv = Coupon.objects.create(code="PRVFLT", value=10, is_public=False)
+        coupon_url = reverse("admin:shop_coupon_changelist")
+        self.assertEqual(list(self.client.get(coupon_url, {"public": "1"}).context["cl"].result_list), [cp_pub])
+        self.assertEqual(list(self.client.get(coupon_url, {"public": "0"}).context["cl"].result_list), [cp_priv])
+
+        # StockAlertAdmin: state=ready / waiting / notified.
+        Product.objects.filter(pk=self.product.pk).update(stock=3)
+        Product.objects.filter(pk=self.product_two.pk).update(stock=0)
+        sa_ready = StockAlert.objects.create(product=self.product, email="r@example.invalid", notified=False)
+        sa_waiting = StockAlert.objects.create(product=self.product_two, email="w@example.invalid", notified=False)
+        sa_done = StockAlert.objects.create(product=self.product, email="d@example.invalid", notified=True)
+        sa_url = reverse("admin:shop_stockalert_changelist")
+        self.assertEqual(list(self.client.get(sa_url, {"state": "ready"}).context["cl"].result_list), [sa_ready])
+        self.assertEqual(list(self.client.get(sa_url, {"state": "waiting"}).context["cl"].result_list), [sa_waiting])
+        self.assertEqual(list(self.client.get(sa_url, {"state": "notified"}).context["cl"].result_list), [sa_done])
+
+        # CustomerProfileAdmin: orders=finished / ordered / none.
+        p_buyer = CustomerProfile.objects.create(user=self.buyer, name="Buyer", phone="0901", address="HCM")
+        p_other = CustomerProfile.objects.create(user=self.other, name="Other", phone="0902", address="HN")
+        nobody = get_user_model().objects.create_user("nobody")
+        p_none = CustomerProfile.objects.create(user=nobody, name="None", phone="0903", address="DN")
+        cp_url = reverse("admin:shop_customerprofile_changelist")
+        self.assertEqual(list(self.client.get(cp_url, {"orders": "finished"}).context["cl"].result_list), [p_buyer])
+        self.assertEqual(set(self.client.get(cp_url, {"orders": "ordered"}).context["cl"].result_list), {p_buyer, p_other})
+        self.assertEqual(list(self.client.get(cp_url, {"orders": "none"}).context["cl"].result_list), [p_none])
+
+        # SubscriberAdmin: active filter.
+        s_on = Subscriber.objects.create(email="on@example.invalid", is_active=True)
+        s_off = Subscriber.objects.create(email="off@example.invalid", is_active=False)
+        sub_url = reverse("admin:shop_subscriber_changelist")
+        self.assertEqual(list(self.client.get(sub_url, {"active": "1"}).context["cl"].result_list), [s_on])
+        self.assertEqual(list(self.client.get(sub_url, {"active": "0"}).context["cl"].result_list), [s_off])
+
+        # ArticleAdmin: special__exact & noteworthy__exact custom labels.
+        Article.objects.filter(pk=article.pk).update(special=True, noteworthy=True)
+        art_url = reverse("admin:news_article_changelist")
+        art_page = self.client.get(art_url, {"special__exact": "1", "noteworthy__exact": "1"})
+        self.assertContains(art_page, "Vị trí nổi bật")
+        self.assertContains(art_page, "Mục đáng chú ý")
+        self.assertIn(article, art_page.context["cl"].result_list)
+

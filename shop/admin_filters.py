@@ -224,3 +224,166 @@ class UserRoleFilter(admin.SimpleListFilter):
             return queryset.filter(is_staff=True, is_superuser=False)
         if self.value() == "customer":
             return queryset.filter(is_staff=False, is_superuser=False)
+
+
+class OrderPaymentMethodFilter(admin.SimpleListFilter):
+    title = "Phương thức thanh toán"
+    parameter_name = "payment_method"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("cod", "COD · Khi nhận hàng"),
+            ("bank", "Chuyển khoản (VietQR)"),
+            ("vnpay", "VNPAY"),
+            ("zalopay", "ZaloPay"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() in ("cod", "bank", "vnpay", "zalopay"):
+            return queryset.filter(payment_method=self.value())
+
+
+class OrderCouponFilter(admin.SimpleListFilter):
+    title = "Mã giảm giá"
+    parameter_name = "coupon"
+
+    def lookups(self, request, model_admin):
+        return (("used", "Có dùng mã"), ("none", "Không dùng mã"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "used":
+            return queryset.exclude(coupon_code="")
+        if self.value() == "none":
+            return queryset.filter(coupon_code="")
+
+
+class ProductSpecialFilter(admin.SimpleListFilter):
+    title = "Hiển thị nổi bật"
+    parameter_name = "special"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Sản phẩm nổi bật"), ("0", "Sản phẩm thường"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("1", "0"):
+            return queryset.filter(special=(self.value() == "1"))
+
+
+class ProductGuideFilter(admin.SimpleListFilter):
+    title = "Cẩm nang chăm cây"
+    parameter_name = "has_guides"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Đã gắn bài cẩm nang"), ("no", "Chưa gắn cẩm nang"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(articles__isnull=False).distinct()
+        if self.value() == "no":
+            return queryset.filter(articles__isnull=True)
+
+
+class ContactStatusFilter(admin.SimpleListFilter):
+    title = "Trạng thái phản hồi"
+    parameter_name = "contacted__exact"
+
+    def lookups(self, request, model_admin):
+        return (("0", "Chưa liên hệ"), ("1", "Đã liên hệ"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("0", "1"):
+            return queryset.filter(contacted=(self.value() == "1"))
+
+
+class ReviewVisibilityFilter(admin.SimpleListFilter):
+    title = "Hiển thị công khai"
+    parameter_name = "visible"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Đang hiển thị"), ("0", "Đang ẩn"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("1", "0"):
+            return queryset.filter(is_visible=(self.value() == "1"))
+
+
+class VerifiedBuyerFilter(admin.SimpleListFilter):
+    title = "Xác thực mua hàng"
+    parameter_name = "verified"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Đã mua tại cửa hàng"), ("no", "Chưa có đơn hoàn tất"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(has_purchased=True)
+        if self.value() == "no":
+            return queryset.filter(has_purchased=False)
+
+
+class CouponPublicFilter(admin.SimpleListFilter):
+    title = "Hiển thị ở giỏ hàng"
+    parameter_name = "public"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Gợi ý ở giỏ hàng"), ("0", "Mã riêng (nhập tay)"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("1", "0"):
+            return queryset.filter(is_public=(self.value() == "1"))
+
+
+class SubscriberStatusFilter(admin.SimpleListFilter):
+    title = "Trạng thái nhận tin"
+    parameter_name = "active"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Đang nhận tin"), ("0", "Đã tạm dừng"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("1", "0"):
+            return queryset.filter(is_active=(self.value() == "1"))
+
+
+class StockAlertStateFilter(admin.SimpleListFilter):
+    title = "Tình trạng xử lý"
+    parameter_name = "state"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("ready", "Đã có hàng lại · Chờ báo"),
+            ("waiting", "Sản phẩm vẫn hết hàng"),
+            ("notified", "Đã báo khách"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "ready":
+            return queryset.filter(
+                notified=False,
+                product__status="published",
+                product__category__status="published",
+            ).filter(Q(product__stock__isnull=True) | Q(product__stock__gt=0))
+        if self.value() == "waiting":
+            return queryset.filter(notified=False, product__stock=0)
+        if self.value() == "notified":
+            return queryset.filter(notified=True)
+
+
+class CustomerPurchaseFilter(admin.SimpleListFilter):
+    title = "Lịch sử mua hàng"
+    parameter_name = "orders"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("finished", "Đã có đơn hoàn tất"),
+            ("ordered", "Đã từng đặt đơn"),
+            ("none", "Chưa có đơn hàng"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "finished":
+            return queryset.filter(total_spent__gt=0)
+        if self.value() == "ordered":
+            return queryset.filter(order_count__gt=0)
+        if self.value() == "none":
+            return queryset.filter(order_count=0)

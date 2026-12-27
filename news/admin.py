@@ -57,6 +57,30 @@ class ArticleProductsFilter(admin.SimpleListFilter):
             return queryset.filter(products__isnull=True)
 
 
+class ArticleSpecialFilter(admin.SimpleListFilter):
+    title = "Vị trí nổi bật"
+    parameter_name = "special__exact"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Bài nổi bật"), ("0", "Bài thường"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("1", "0"):
+            return queryset.filter(special=(self.value() == "1"))
+
+
+class ArticleNoteworthyFilter(admin.SimpleListFilter):
+    title = "Mục đáng chú ý"
+    parameter_name = "noteworthy__exact"
+
+    def lookups(self, request, model_admin):
+        return (("1", "Bài đáng chú ý"), ("0", "Bài thường"))
+
+    def queryset(self, request, queryset):
+        if self.value() in ("1", "0"):
+            return queryset.filter(noteworthy=(self.value() == "1"))
+
+
 class CategoryAdmin(SEOAdmin):
     list_display = ("name", "article_count", "status", "is_homepage", "layout", "ordering")
     list_filter = ["is_homepage", "status", "layout"]
@@ -90,7 +114,10 @@ class ArticleAdmin(SEOAdmin):
         "linked_plants", "ordering", "special", "noteworthy",
     )
     list_display_links = ("display_image", "name")
-    list_filter = [ArticleVisibilityFilter, "special", "noteworthy", ArticleProductsFilter, "category"]
+    list_filter = [
+        ArticleVisibilityFilter, "category", ArticleProductsFilter,
+        ArticleSpecialFilter, ArticleNoteworthyFilter,
+    ]
     search_fields = ["name", "slug"]
     search_help_text = "Tìm theo tiêu đề hoặc đường dẫn bài viết"
     date_hierarchy = "publish_date"
