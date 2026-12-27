@@ -504,7 +504,6 @@ class OrderProcessingTests(TestCase):
         # Dashboard hiện liên kết quản trị nâng cao cho superuser
         index = self.client.get(reverse("admin:index"))
         self.assertContains(index, "Báo cáo kinh doanh")
-        self.assertContains(index, "Trạng thái hệ thống")
 
         # Báo cáo kinh doanh (live loại trừ sandbox, all gồm sandbox)
         reports_url = reverse("admin_store_reports")
@@ -518,40 +517,6 @@ class OrderProcessingTests(TestCase):
         self.assertContains(all_env, "645.000đ")
         for r in ("7", "90"):
             self.assertEqual(self.client.get(reports_url, {"range": r}).status_code, 200)
-
-        # Trạng thái hệ thống
-        system_url = reverse("admin_store_system")
-        sys_page = self.client.get(system_url)
-        self.assertEqual(sys_page.status_code, 200)
-        self.assertContains(sys_page, "Thanh toán trực tuyến")
-        self.assertContains(sys_page, "Email")
-        self.assertContains(sys_page, "Cơ sở dữ liệu")
-
-        # Xóa cache công khai
-        cache.set(STORE, SiteSettings.current(), 60)
-        cache.set(CATEGORIES, [], 60)
-        cache.set(TOPICS, [], 60)
-        cache.set(RECENT, [], 60)
-        self.client.post(system_url, {"action": "clear_cache"}, follow=True)
-        for key in (STORE, CATEGORIES, TOPICS, RECENT):
-            self.assertIsNone(cache.get(key))
-
-        # Gửi email thử (email sai báo lỗi, email đúng gửi 1 thư)
-        mail.outbox.clear()
-        self.assertContains(self.client.post(system_url, {"action": "test_email", "email": "not-an-email"}, follow=True), "không hợp lệ")
-        self.assertFalse(mail.outbox)
-        self.assertContains(
-            self.client.post(system_url, {"action": "test_email", "email": "ops@example.invalid"}, follow=True),
-            "Đã gửi email kiểm tra",
-        )
-        self.assertEqual(len(mail.outbox), 1)
-
-        # Sao lưu DB gọi backup_database an toàn
-        from pathlib import Path
-        with patch("shop.admin_views.backup_database", return_value=Path("/tmp/manual-test.sqlite3")) as mock_backup:
-            resp = self.client.post(system_url, {"action": "backup_db"}, follow=True)
-        mock_backup.assert_called_once()
-        self.assertContains(resp, "manual-test.sqlite3")
 
 
 class StockAdminTests(TestCase):

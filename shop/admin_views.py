@@ -1,32 +1,15 @@
-import sys
-from datetime import datetime, timedelta
-from io import StringIO
-from pathlib import Path
+from datetime import timedelta
 
-import django
-from django.conf import settings
-from django.contrib import admin, messages
-from django.core.cache import cache
-from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.management import CommandError
-from django.core.validators import validate_email
-from django.db import connection
+from django.contrib import admin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import Coalesce, TruncDate
-from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.shortcuts import render
 from django.utils import timezone
 
-from mysite.images import versions_ready
-from mysite.public_cache import CATEGORIES, RECENT, STORE, TOPICS
-from news.models import Article
-
-from .admin_filters import REVIEW_ATTEMPT_Q, SANDBOX_ORDER_Q
+from .admin_filters import SANDBOX_ORDER_Q
 from .helpers import format_currency_vietnam
-from .management.backups import backup_database
-from .models import Order, OrderItem, PaymentAttempt, Product, SiteSettings
-from .payments.config import local_sandbox, payment_profile
-from .send_mail import send_mail
+from .models import Order, OrderItem, Product
 
 REPORT_RANGES = (
     ("7", "7 ngày qua"),
@@ -39,17 +22,6 @@ REPORT_RANGES = (
 def _require_superuser(request):
     if not request.user.is_superuser:
         raise PermissionDenied
-
-
-def _backup_dir():
-    if connection.vendor == "sqlite":
-        name = connection.settings_dict["NAME"]
-        if connection.creation.is_in_memory_db(name):
-            return None
-        return Path(name).parent / "backups"
-    if connection.vendor == "mysql":
-        return settings.DATA_DIR / "backups"
-    return None
 
 
 def store_reports_view(request):
@@ -170,122 +142,4 @@ def store_reports_view(request):
         "top_favorites": top_favorites,
         "payment_rows": payment_rows,
         "coupon_rows": coupon_rows,
-    })
-
-
-def store_system_view(request):
-    _require_superuser(request)
-    if request.method == "POST":
-        action = request.POST.get("action")
-        if action == "clear_cache":
-            cache.delete_many((STORE, CATEGORIES, TOPICS, RECENT))
-            messages.success(request, "Đã xóa cache công khai.")
-        elif action == "test_email":
-            target = request.POST.get("email", "").strip()
-            try:
-                validate_email(target)
-            except ValidationError:
-                messages.error(request, "Địa chỉ email nhận thử không hợp lệ.")
-            else:
-                ok = send_mail(
-                    "Kiểm tra cấu hình email",
-                    "<p>Thư kiểm tra cấu hình email từ trang quản trị.</p>",
-                    target,
-                )
-                if ok:
-                    messages.success(request, f"Đã gửi email kiểm tra tới {target}.")
-                else:
-                    messages.warning(request, "Chưa gửi được email kiểm tra. Hãy kiểm tra cấu hình SMTP.")
-        elif action == "backup_db":
-            try:
-                path = backup_database("default", "manual", StringIO(), verbosity=0)
-            except CommandError as error:
-                messages.error(request, str(error))
-            else:
-                if path:
-                    messages.success(request, f"Đã tạo bản sao lưu: {path.name}")
-                else:
-                    messages.info(request, "Cơ sở dữ liệu hiện tại (bộ nhớ tạm) không cần tạo tệp sao lưu.")
-        else:
-            messages.warning(request, "Thao tác không hợp lệ.")
-        return redirect(reverse("admin_store_system"))
-
-    payment_mode = "sandbox (localhost)" if local_sandbox() else (settings.PAYMENT_MODE or "Chưa cấu hình")
-    channels = []
-    for method, label in Order.PAYMENT_METHODS:
-        if method == Order.COD:
-            channels.append({"label": label, "active": True, "profile": "Luôn bật"})
-        else:
-            profile = payment_profile(method)
-            channels.append({"label": label, "active": bool(profile), "profile": profile or "Chưa cấu hình"})
-
-    attempt_stats = PaymentAttempt.objects.aggregate(
-        pending=Count("pk", filter=Q(status=PaymentAttempt.Status.PENDING)),
-        review=Count("pk", filter=REVIEW_ATTEMPT_Q),
-    )
-
-    store = SiteSettings.current()
-    default_email = request.user.email or settings.ADMIN_EMAIL_RECEIVE or store.email
-
-    backup_dir = _backup_dir()
-    backup_count = 0
-    latest_backup = None
-    if backup_dir and backup_dir.is_dir():
-        files = sorted(
-            (p for p in backup_dir.iterdir() if p.is_file() and p.suffix in (".sqlite3", ".sql")),
-            key=lambda p: p.stat().st_mtime,
-            reverse=True,
-        )
-        backup_count = len(files)
-        if files:
-            newest = files[0]
-            stat = newest.stat()
-            modified = timezone.localtime(datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc))
-            latest_backup = {
-                "name": newest.name,
-                "size_kb": round(stat.st_size / 1024, 1),
-                "modified": modified,
-            }
-
-    illustration_count = Product.objects.filter(image__contains="-illustration-original.").count()
-    missing_product_webp = sum(
-        1 for product in Product.objects.exclude(image="").only("pk", "image")
-        if not versions_ready(product.image)
-    )
-    missing_article_webp = sum(
-        1 for article in Article.objects.exclude(image="").only("pk", "image")
-        if not versions_ready(article.image)
-    )
-
-    cache_keys = [
-        {"key": STORE, "label": "Thông tin cửa hàng", "warm": cache.get(STORE) is not None},
-        {"key": CATEGORIES, "label": "Menu danh mục sản phẩm", "warm": cache.get(CATEGORIES) is not None},
-        {"key": TOPICS, "label": "Menu chuyên mục cẩm nang", "warm": cache.get(TOPICS) is not None},
-        {"key": RECENT, "label": "Bài viết gần đây", "warm": cache.get(RECENT) is not None},
-    ]
-
-    return render(request, "admin/shop/system.html", {
-        **admin.site.each_context(request),
-        "title": "Trạng thái hệ thống",
-        "payment_mode": payment_mode,
-        "channels": channels,
-        "pending_attempts": attempt_stats["pending"] or 0,
-        "review_attempts": attempt_stats["review"] or 0,
-        "mail_mode": settings.MAIL_MODE,
-        "email_host": settings.EMAIL_HOST if settings.MAIL_MODE == "smtp" else "Console",
-        "default_from_email": settings.DEFAULT_FROM_EMAIL,
-        "admin_email_configured": bool(settings.ADMIN_EMAIL_RECEIVE),
-        "default_test_email": default_email,
-        "db_vendor": connection.vendor,
-        "backup_dir": str(backup_dir) if backup_dir else "Không áp dụng (in-memory)",
-        "backup_count": backup_count,
-        "latest_backup": latest_backup,
-        "illustration_count": illustration_count,
-        "missing_product_webp": missing_product_webp,
-        "missing_article_webp": missing_article_webp,
-        "cache_keys": cache_keys,
-        "debug_mode": settings.DEBUG,
-        "live_rss": settings.LIVE_RSS,
-        "django_version": django.get_version(),
-        "python_version": sys.version.split()[0],
     })

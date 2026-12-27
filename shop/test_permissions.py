@@ -97,10 +97,7 @@ class StorePermissionsTests(TestCase):
         self.assertContains(index, "Liên hệ chưa phản hồi")
         self.assertNotContains(index, "Tiền hàng đã giao tháng này")
         self.assertNotContains(index, "Báo cáo kinh doanh")
-        self.assertNotContains(index, "Trạng thái hệ thống")
-        for admin_url in (reverse("admin_store_reports"), reverse("admin_store_system")):
-            self.assertEqual(self.client.get(admin_url).status_code, 403)
-        self.assertEqual(self.client.post(reverse("admin_store_system"), {"action": "clear_cache"}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_store_reports")).status_code, 403)
         online = Order.objects.create(
             code="ONL999", name="Bình", address="HCM", phone="0912345670", email="b@example.invalid",
             quantity=1, total=190000, payment_method=Order.VNPAY,
