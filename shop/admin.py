@@ -34,7 +34,7 @@ from .define import (
 from .helpers import format_currency_vietnam
 from .models import (
     Category, Contact, Coupon, CustomerProfile, Favorite, Order, OrderItem, PaymentAttempt,
-    PlantingMethod, Product, Review, SiteSettings, StockMovement,
+    PlantingMethod, Product, Review, SiteSettings, StockAlert, StockMovement, Subscriber,
 )
 from .payments import service as payment_service
 from .payments.config import local_sandbox
@@ -64,6 +64,9 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         }),
         ("Chính sách giao hàng & tồn kho", {
             "fields": (("shipping_fee", "free_shipping_from"), ("delivery_days", "low_stock_threshold")),
+        }),
+        ("Kênh kết nối & thông báo ưu đãi", {
+            "fields": ("promo_text", "facebook_url", "zalo_url"),
         }),
     )
 
@@ -386,7 +389,7 @@ class ContactAdmin(admin.ModelAdmin):
 class CouponAdmin(admin.ModelAdmin):
     list_display = (
         "code", "discount_display", "minimum_display", "validity_badge",
-        "expires_on", "usage_summary", "is_active",
+        "expires_on", "usage_summary", "is_public", "is_active",
     )
     list_filter = (CouponStatusFilter, "is_active", "discount_type")
     search_fields = ("code",)
@@ -975,3 +978,108 @@ admin.site.register(Product, ProductAdmin)
 admin.site.register(PlantingMethod, PlantingMethodAdmin)
 admin.site.register(Contact, ContactAdmin)
 admin.site.register(Order, OrderAdmin)
+
+
+@admin.register(Subscriber)
+class SubscriberAdmin(admin.ModelAdmin):
+    list_display = ("email", "is_active", "created_at")
+    list_filter = ("is_active", "created")
+    search_fields = ("email",)
+    ordering = ("-created", "-pk")
+    list_per_page = 25
+    show_facets = admin.ShowFacets.NEVER
+    actions = ["activate_selected", "deactivate_selected", "export_csv"]
+
+    @admin.display(description="Ngày đăng ký", ordering="created")
+    def created_at(self, obj):
+        return short_datetime(obj.created)
+
+    @admin.action(description="Kích hoạt nhận tin cho mục đã chọn", permissions=["change"])
+    def activate_selected(self, request, queryset):
+        updated = queryset.exclude(is_active=True).update(is_active=True)
+        self.message_user(request, f"Đã kích hoạt {updated} email.", messages.SUCCESS if updated else messages.INFO)
+
+    @admin.action(description="Tạm dừng nhận tin cho mục đã chọn", permissions=["change"])
+    def deactivate_selected(self, request, queryset):
+        updated = queryset.exclude(is_active=False).update(is_active=False)
+        self.message_user(request, f"Đã tạm dừng {updated} email.", messages.SUCCESS if updated else messages.INFO)
+
+    @admin.action(description="Xuất danh sách nhận tin ra CSV", permissions=["view"])
+    def export_csv(self, request, queryset):
+        timestamp = timezone.localtime(timezone.now()).strftime("%Y%m%d-%H%M")
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="nhan-tin-{timestamp}.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["Email", "Trạng thái", "Ngày đăng ký"])
+        for item in queryset.order_by("-created", "-pk"):
+            writer.writerow([
+                csv_safe(item.email),
+                "Đang nhận tin" if item.is_active else "Tạm dừng",
+                timezone.localtime(item.created).strftime("%d/%m/%Y %H:%M"),
+            ])
+        return response
+
+
+@admin.register(StockAlert)
+class StockAlertAdmin(admin.ModelAdmin):
+    list_display = ("product", "product_stock", "email", "notified_badge", "created_at")
+    list_filter = ("notified", "product__category", "created")
+    search_fields = ("email", "product__name")
+    list_select_related = ("product",)
+    readonly_fields = ("product", "email", "created")
+    fields = ("product", "email", "notified", "created")
+    ordering = ("notified", "-created", "-pk")
+    list_per_page = 25
+    show_facets = admin.ShowFacets.NEVER
+    actions = ["mark_notified", "export_csv"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Tồn kho", ordering="product__stock")
+    def product_stock(self, obj):
+        stock = obj.product.stock
+        if stock == 0:
+            return format_html('<span class="store-badge empty">Hết hàng</span>')
+        if stock is None:
+            return format_html('<span class="store-badge unknown">Đang bán</span>')
+        return format_html('<span class="store-badge finish">Còn {}</span>', stock)
+
+    @admin.display(description="Trạng thái", ordering="notified")
+    def notified_badge(self, obj):
+        if obj.notified:
+            return format_html('<span class="store-badge finish">Đã báo khách</span>')
+        return format_html('<span class="store-badge order">Chưa báo</span>')
+
+    @admin.display(description="Ngày đăng ký", ordering="created")
+    def created_at(self, obj):
+        return short_datetime(obj.created)
+
+    @admin.action(description="Đánh dấu đã báo khách", permissions=["change"])
+    def mark_notified(self, request, queryset):
+        updated = queryset.exclude(notified=True).update(notified=True)
+        self.message_user(
+            request,
+            f"Đã đánh dấu báo khách {updated} đăng ký." if updated else "Các mục đã chọn đều đã được báo khách.",
+            messages.SUCCESS if updated else messages.INFO,
+        )
+
+    @admin.action(description="Xuất danh sách chờ có hàng ra CSV", permissions=["view"])
+    def export_csv(self, request, queryset):
+        timestamp = timezone.localtime(timezone.now()).strftime("%Y%m%d-%H%M")
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="cho-co-hang-{timestamp}.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["Sản phẩm", "Tồn kho", "Email", "Trạng thái", "Ngày đăng ký"])
+        for item in queryset.select_related("product").order_by("notified", "-created", "-pk"):
+            stock_label = "Đang bán" if item.product.stock is None else item.product.stock
+            writer.writerow([
+                csv_safe(item.product.name),
+                csv_safe(stock_label),
+                csv_safe(item.email),
+                "Đã báo khách" if item.notified else "Chưa báo",
+                timezone.localtime(item.created).strftime("%d/%m/%Y %H:%M"),
+            ])
+        return response

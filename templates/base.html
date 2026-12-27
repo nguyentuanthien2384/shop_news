@@ -45,6 +45,13 @@
             </dialog>
         {% endif %}
     {% endwith %}
+    {% if store.zalo_url or store.facebook_url %}
+        <nav class="quick-contact" aria-label="Kênh tư vấn nhanh">
+            {% if store.phone %}<a class="round qc-phone" href="tel:{{ store.phone|cut:' ' }}" aria-label="Gọi {{ store.phone }}" title="Gọi {{ store.phone }}">{% icon "phone" 19 %}</a>{% endif %}
+            {% if store.zalo_url %}<a class="round qc-zalo" href="{{ store.zalo_url }}" target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo" title="Nhắn Zalo">{% icon "message-circle" 20 %}</a>{% endif %}
+            {% if store.facebook_url %}<a class="round qc-fb" href="{{ store.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Trang Facebook" title="Trang Facebook">{% icon "external-link" 19 %}</a>{% endif %}
+        </nav>
+    {% endif %}
     <a class="round back-top" href="#top" aria-label="Về đầu trang" hx-boost="false"
        x-data="{ visible: false, last: 0 }" x-cloak x-show="visible"
        @scroll.window.throttle.150ms="visible = scrollY > innerHeight * 1.5 && (innerWidth >= 1200 || scrollY < last); last = scrollY">{% icon "arrow-up" 20 %}</a>

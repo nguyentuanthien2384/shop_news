@@ -1,0 +1,23 @@
+{% load ui %}
+{% if recently_viewed %}
+    <section class="section recent-viewed" aria-labelledby="recent-viewed-heading">
+        <div class="section-head">
+            <h2 id="recent-viewed-heading">Sản phẩm vừa xem</h2>
+            <a class="text-link" href="{% url 'shop:shop' %}">Xem cửa hàng {% icon "arrow-right" 17 %}</a>
+        </div>
+        <div class="recent-shelf">
+            {% for item in recently_viewed %}
+                <article class="recent-card">
+                    <a class="recent-thumb" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms" tabindex="-1" aria-hidden="true">
+                        {% photo item "small" %}
+                    </a>
+                    <div class="recent-meta">
+                        <h3><a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">{{ item.name }}</a></h3>
+                        {% include 'shop/pages/share/price.html' %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+

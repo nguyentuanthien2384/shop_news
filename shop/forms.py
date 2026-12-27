@@ -111,3 +111,11 @@ class CustomerRegistrationForm(UserCreationForm):
 class CustomerPasswordResetForm(PasswordResetForm):
     def get_users(self, email):
         return (user for user in super().get_users(email) if is_customer(user))
+
+
+class SubscriberForm(forms.Form):
+    email = forms.EmailField(label="Email", max_length=254)
+
+
+class StockAlertForm(forms.Form):
+    email = forms.EmailField(label="Email nhận thông báo", max_length=254)

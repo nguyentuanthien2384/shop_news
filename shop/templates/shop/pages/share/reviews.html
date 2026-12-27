@@ -1,3 +1,4 @@
+{% load ui %}
 <section id="reviews" class="section reading space-y-6">
     <h2>Đánh giá sản phẩm</h2>
     {% if review_form %}
@@ -19,6 +20,7 @@
             <article>
                 <div class="flex flex-wrap items-center gap-3">
                     <strong>{{ review.customer.username }}</strong>
+                    {% if review.has_purchased %}<span class="verified-badge">{% icon "badge-check" 14 %} Đã mua hàng</span>{% endif %}
                     <span class="text-leaf" role="img" aria-label="{{ review.get_rating_display }}">{% for star in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
                     <small class="muted">{{ review.updated|date:"d/m/Y" }}</small>
                 </div>

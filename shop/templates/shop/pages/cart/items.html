@@ -46,6 +46,32 @@
                     <button class="text-link">Áp dụng</button>
                 {% endif %}
             </form>
+            {% if suggested_coupons %}
+                <div class="coupon-picks" aria-label="Mã giảm giá gợi ý">
+                    <p class="coupon-picks-title">{% icon "tag" 14 %} Mã ưu đãi có sẵn</p>
+                    {% for pick in suggested_coupons %}
+                        <div class="coupon-pick{% if pick.applied %} is-applied{% endif %}">
+                            <div class="coupon-pick-info">
+                                <strong>{{ pick.coupon.code }}</strong>
+                                <span>{{ pick.label }}{% if pick.coupon.minimum_order %} · Đơn từ {{ pick.coupon.minimum_order|format_currency_vietnam }}{% endif %}</span>
+                            </div>
+                            {% if pick.applied %}
+                                <span class="coupon-state">Đang dùng</span>
+                            {% elif pick.eligible %}
+                                <form method="post" action="{% url 'shop:update_coupon' %}"
+                                      hx-post="{% url 'shop:update_coupon' %}" hx-target="#notice" hx-swap="innerHTML show:none"
+                                      hx-disabled-elt="find button" hx-push-url="false" hx-sync="#cart-content:queue all">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="code" value="{{ pick.coupon.code }}">
+                                    <button class="coupon-apply">Dùng mã</button>
+                                </form>
+                            {% else %}
+                                <span class="coupon-missing">Thêm {{ pick.missing|format_currency_vietnam }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
             {% include "shop/pages/share/totals.html" with show_progress=True %}
             {% if insufficient_stock %}
                 <p class="error-message">Vui lòng giảm số lượng hoặc xóa sản phẩm hết hàng.</p>

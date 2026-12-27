@@ -17,6 +17,11 @@ class Coupon(models.Model):
     minimum_order = models.PositiveIntegerField("Đơn tối thiểu", default=0)
     expires_on = models.DateField("Hết hạn ngày", null=True, blank=True)
     is_active = models.BooleanField("Đang áp dụng", default=True)
+    is_public = models.BooleanField(
+        "Gợi ý ở giỏ hàng",
+        default=False,
+        help_text="Hiển thị mã này trong danh sách gợi ý áp dụng nhanh tại giỏ hàng.",
+    )
 
     class Meta:
         verbose_name = verbose_name_plural = "Mã giảm giá"

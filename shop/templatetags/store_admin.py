@@ -69,7 +69,7 @@ def store_sections(app_list):
         for model in app["models"]:
             if app["app_label"] == "news":
                 section = "Cẩm nang"
-            elif model["object_name"] in ("Contact", "Review", "CustomerProfile"):
+            elif model["object_name"] in ("Contact", "Review", "CustomerProfile", "Subscriber", "StockAlert"):
                 section = "Chăm sóc khách hàng"
             elif app["app_label"] == "shop" and model["object_name"] != "SiteSettings":
                 section = "Cửa hàng"
@@ -79,3 +79,4 @@ def store_sections(app_list):
     priority = {"Order": 0, "PaymentAttempt": 1, "Product": 2, "StockMovement": 3}
     groups["Cửa hàng"].sort(key=lambda model: priority.get(model["object_name"], 4))
     return [(title, models) for title, models in groups.items() if models]
+

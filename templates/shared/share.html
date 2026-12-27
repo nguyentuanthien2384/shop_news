@@ -1,0 +1,9 @@
+{% load ui %}
+<div class="share-bar" aria-label="Chia sẻ">
+    <span class="share-label">Chia sẻ:</span>
+    <button type="button" class="share-btn" data-copy-link="{{ share_url }}">{% icon "link" 15 %} Sao chép liên kết</button>
+    <a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" target="_blank" rel="noopener noreferrer">{% icon "external-link" 15 %} Facebook</a>
+    <button type="button" class="share-btn" data-copy-link="{{ share_url }}" data-copy-notice="Đã sao chép liên kết để gửi qua Zalo.">{% icon "message-circle" 15 %} Zalo</button>
+    <button type="button" class="share-btn" data-native-share="{{ share_url }}" data-share-title="{{ share_title }}" hidden>{% icon "share-2" 15 %} Chia sẻ</button>
+</div>
+

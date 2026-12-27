@@ -100,6 +100,8 @@ def structured_data(context, seo):
         }
         if store.email:
             organization["email"] = store.email
+        if store.social_links:
+            organization["sameAs"] = store.social_links
         nodes.append(organization)
     if nodes:
         # Giữ JSON hợp lệ trong thẻ script kể cả khi tên có chứa </script>.

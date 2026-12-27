@@ -12,9 +12,12 @@ from .planting_method import PlantingMethod
 from .product import Product
 from .review import Review
 from .site_settings import SiteSettings
+from .stock_alert import StockAlert
+from .subscriber import Subscriber
 
 __all__ = [
     "Category", "Product", "PlantingMethod", "Contact", "Order", "OrderItem",
     "OrderStatusHistory", "PaymentAttempt", "StockMovement",
     "CustomerProfile", "Favorite", "Review", "Coupon", "SiteSettings",
+    "Subscriber", "StockAlert",
 ]

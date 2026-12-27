@@ -1,12 +1,14 @@
 import re
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, Exists, OuterRef, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
@@ -29,9 +31,43 @@ from shop.define import (
     SETTING_PRODUCT_TOTAL_ITEMS_RELATED,
     SETTING_PRODUCT_TOTAL_ITEMS_SPECIAL_INDEX,
 )
-from shop.forms import ReviewForm, is_customer
+from shop.forms import ReviewForm, StockAlertForm, SubscriberForm, is_customer
 from shop.helpers import chunked, format_currency_vietnam, numeric
-from shop.models import Category, Favorite, PlantingMethod, Product
+from shop.models import Category, Favorite, OrderItem, PlantingMethod, Product, StockAlert, Subscriber
+
+RECENTLY_VIEWED_LIMIT = 8
+RECENTLY_VIEWED_DISPLAY = 4
+
+
+def _valid_viewed_ids(raw):
+    if not isinstance(raw, list):
+        return []
+    ids = []
+    seen = set()
+    for value in raw:
+        if type(value) is int and value > 0 and value not in seen:
+            seen.add(value)
+            ids.append(value)
+    return ids
+
+
+def remember_viewed_product(request, product_id):
+    current = request.session.get("recently_viewed")
+    cleaned = _valid_viewed_ids(current)
+    updated = [product_id, *(pk for pk in cleaned if pk != product_id)][:RECENTLY_VIEWED_LIMIT]
+    if updated != current:
+        request.session["recently_viewed"] = updated
+
+
+def recently_viewed_products(request, exclude_id=None, limit=RECENTLY_VIEWED_DISPLAY):
+    raw = request.session.get("recently_viewed")
+    if not raw:
+        return []
+    ids = [pk for pk in _valid_viewed_ids(raw) if pk != exclude_id][:limit]
+    if not ids:
+        return []
+    available = products().defer("content", "summary").in_bulk(ids)
+    return [available[pk] for pk in ids if pk in available]
 
 
 def about(request):
@@ -166,6 +202,7 @@ def index(request):
             "items_category": items_category,
             "featured_category": selected,
             "featured_items": featured_products(selected) if selected else [],
+            "recently_viewed": recently_viewed_products(request),
         },
     )
 
@@ -201,9 +238,18 @@ def product(request, product_slug):
         raise PermissionDenied
 
     reviews = item_product.reviews.filter(is_visible=True)
+    purchased = OrderItem.objects.filter(
+        product_id=OuterRef("product_id"),
+        order__customer_id=OuterRef("customer_id"),
+        order__status="finish",
+    )
     review_page = Paginator(
-        reviews.select_related("customer").order_by("-updated", "-pk"), 5
+        reviews.select_related("customer").annotate(has_purchased=Exists(purchased)).order_by("-updated", "-pk"), 5
     ).get_page(request.GET.get("page"))
+
+    recently_viewed = recently_viewed_products(request, exclude_id=item_product.pk)
+    if request.method == "GET":
+        remember_viewed_product(request, item_product.pk)
 
     items_product_related = (
         product_cards()
@@ -221,11 +267,76 @@ def product(request, product_slug):
             "item_product": item_product,
             "guides": Article.published().defer("content").filter(products=item_product)[:3],
             "items_product_related": items_product_related,
+            "recently_viewed": recently_viewed,
             "review_form": review_form,
             "reviews": review_page,
             "average_rating": reviews.aggregate(average=Avg("rating"))["average"],
         },
     )
+
+
+@require_POST
+def subscribe(request):
+    form = SubscriberForm(request.POST)
+    if not form.is_valid():
+        message = "Vui lòng nhập địa chỉ email hợp lệ."
+        ok = False
+    else:
+        email = form.cleaned_data["email"].strip().lower()
+        subscriber, created = Subscriber.objects.get_or_create(
+            email=email, defaults={"is_active": True}
+        )
+        reactivated = False
+        if not created and not subscriber.is_active:
+            subscriber.is_active = True
+            subscriber.save(update_fields=["is_active"])
+            reactivated = True
+        message = (
+            "Cảm ơn bạn đã đăng ký nhận tin!"
+            if created or reactivated
+            else "Email này đã đăng ký nhận tin rồi."
+        )
+        ok = True
+
+    if request.headers.get("HX-Request") == "true":
+        return HttpResponse(message, headers={"HX-Trigger": "formReset"} if ok else {})
+
+    (messages.success if ok else messages.error)(request, message)
+    next_url = request.POST.get("next", "")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
+    return redirect("shop:index")
+
+
+@require_POST
+def stock_alert(request, product_slug):
+    item = get_object_or_404(products(), slug=product_slug)
+    if item.stock != 0:
+        message = f"{item.name} hiện đang có hàng, bạn có thể đặt mua ngay."
+        ok = True
+    else:
+        form = StockAlertForm(request.POST)
+        if not form.is_valid():
+            message = "Vui lòng nhập địa chỉ email hợp lệ."
+            ok = False
+        else:
+            email = form.cleaned_data["email"].strip().lower()
+            alert, created = StockAlert.objects.get_or_create(
+                product=item, email=email, defaults={"notified": False}
+            )
+            if not created and alert.notified:
+                alert.notified = False
+                alert.save(update_fields=["notified"])
+            message = f"Đã lưu email. Chúng mình sẽ báo ngay khi {item.name} có hàng lại."
+            ok = True
+
+    if request.headers.get("HX-Request") == "true":
+        return HttpResponse(message, headers={"HX-Trigger": "formReset"} if ok else {})
+
+    (messages.success if ok else messages.error)(request, message)
+    return redirect(item)
 
 
 def filter_url(path, params, *remove):

@@ -1,5 +1,6 @@
 """Phiên lưu ID, số lượng và mã giảm giá. Django tính lại số tiền từ dữ liệu hiện tại."""
 
+from django.db.models import Q
 from django.utils import timezone
 
 from .define import APP_VALUE_STATUS_ACTIVE, MAX_QUANTITY
@@ -81,6 +82,31 @@ def calculate_totals(lines, code):
         "shipping_progress": 100 if free_from <= 0 else min(100, int(after_discount * 100 // free_from)),
         "coupon_increases_total": free_from > 0 and subtotal >= free_from and total > subtotal,
     }
+
+
+def public_coupons(subtotal, applied_code=""):
+    today = timezone.localdate()
+    coupons = (
+        Coupon.objects.filter(is_active=True, is_public=True)
+        .filter(Q(expires_on__isnull=True) | Q(expires_on__gte=today))
+        .order_by("minimum_order", "-value", "code")[:4]
+    )
+    items = []
+    for coupon in coupons:
+        label = (
+            f"Giảm {coupon.value}%"
+            if coupon.discount_type == Coupon.PERCENT
+            else f"Giảm {format_currency_vietnam(coupon.value)}"
+        )
+        missing = max(0, coupon.minimum_order - subtotal)
+        items.append({
+            "coupon": coupon,
+            "applied": coupon.code == applied_code,
+            "eligible": missing == 0,
+            "missing": missing,
+            "label": label,
+        })
+    return items
 
 
 def cart_totals(request):

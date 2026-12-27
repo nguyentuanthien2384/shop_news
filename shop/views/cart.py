@@ -1,10 +1,12 @@
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
-from shop.cart import calculate_totals, cart_lines, cart_totals
+from shop.cart import calculate_totals, cart_lines, cart_totals, public_coupons
 from shop.define import APP_PATH_PAGES, MAX_QUANTITY
 from shop.helpers import numeric
 
@@ -13,11 +15,13 @@ from .catalog import products
 
 def cart_context(request):
     lines = cart_lines(request)
+    totals = cart_totals(request)
     return {
         "items_product_cart": lines,
         "cart_removed": request.session.pop("cart_removed", False),
         "insufficient_stock": any(line["insufficient_stock"] for line in lines),
-        "totals": cart_totals(request),
+        "totals": totals,
+        "suggested_coupons": public_coupons(totals["subtotal"], totals["coupon_code"]) if lines else [],
     }
 
 
@@ -68,6 +72,11 @@ def add_to_cart(request):
 
     saved[key] = saved.get(key, 0) + quantity
     request.session["cart"] = saved
+    if request.POST.get("buy_now") == "1":
+        checkout_url = reverse("shop:checkout")
+        if request.headers.get("HX-Request") == "true":
+            return HttpResponse(headers={"HX-Redirect": checkout_url})
+        return redirect("shop:checkout")
     return cart_response(request, f"Đã thêm {quantity} × {product.name} vào giỏ hàng.")
 
 

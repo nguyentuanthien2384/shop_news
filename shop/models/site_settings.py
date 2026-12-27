@@ -1,5 +1,6 @@
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models
 from django.templatetags.static import static
 
@@ -36,12 +37,52 @@ class SiteSettings(models.Model):
         default=LOW_STOCK_THRESHOLD,
         validators=[MinValueValidator(1), MaxValueValidator(999)],
     )
+    promo_text = models.CharField(
+        "Thông báo ưu đãi đầu trang",
+        max_length=140,
+        blank=True,
+        default="",
+        help_text="Để trống để hiển thị chính sách miễn phí giao hàng mặc định.",
+    )
+    facebook_url = models.URLField(
+        "Trang Facebook",
+        max_length=250,
+        blank=True,
+        default="",
+        help_text="Ví dụ: https://www.facebook.com/ten-cua-hang",
+    )
+    zalo_url = models.URLField(
+        "Liên kết Zalo",
+        max_length=250,
+        blank=True,
+        default="",
+        help_text="Ví dụ: https://zalo.me/02800006868",
+    )
 
     class Meta:
         verbose_name = verbose_name_plural = "Thông tin cửa hàng"
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        validator = URLValidator(schemes=["http", "https"])
+        errors = {}
+        for field in ("facebook_url", "zalo_url"):
+            value = (getattr(self, field) or "").strip()
+            setattr(self, field, value)
+            if value:
+                try:
+                    validator(value)
+                except ValidationError:
+                    errors[field] = "Liên kết phải bắt đầu bằng http:// hoặc https://."
+        if errors:
+            raise ValidationError(errors)
+
+    @property
+    def social_links(self):
+        return [url for url in (self.facebook_url, self.zalo_url) if url]
 
     @property
     def logo_url(self):
