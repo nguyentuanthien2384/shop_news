@@ -633,3 +633,38 @@ class StorefrontGrowthTests(TestCase):
         self.assertContains(art_page, "Mục đáng chú ý")
         self.assertIn(article, art_page.context["cl"].result_list)
 
+    def test_admin_header_user_tools(self):
+        login_page = self.client.get(reverse("admin:login"))
+        self.assertNotContains(login_page, 'class="admin-user-menu"')
+        self.assertContains(login_page, 'id="site-name"')
+        for symbol in ("#sun-moon", "#moon", "#sun"):
+            self.assertContains(login_page, f"icons.svg{symbol}")
+        self.assertNotContains(login_page, "#icon-moon")
+
+        admin_with_pw = get_user_model().objects.create_superuser("owner_pw", "owner@example.invalid", "MatKhauManh2026!")
+        self.client.force_login(admin_with_pw)
+        admin_home = self.client.get(reverse("admin:index"))
+        self.assertContains(admin_home, 'class="admin-user-menu"')
+        self.assertContains(admin_home, 'class="admin-user-trigger"')
+        self.assertContains(admin_home, 'class="admin-user-dropdown"')
+        self.assertContains(admin_home, "user_menu.js")
+        self.assertContains(admin_home, "owner@example.invalid")
+        self.assertContains(admin_home, "Quản trị viên")
+        self.assertContains(admin_home, "Xem cửa hàng")
+        self.assertContains(admin_home, "Báo cáo kinh doanh")
+        self.assertContains(admin_home, "Đổi mật khẩu")
+        self.assertContains(admin_home, "Đăng xuất")
+        self.assertNotContains(admin_home, "Xem trang web")
+        self.assertNotContains(admin_home, "Chào mừng bạn")
+        for symbol in ("#sun-moon", "#moon", "#sun"):
+            self.assertContains(admin_home, f"icons.svg{symbol}")
+        self.assertNotContains(admin_home, "#icon-moon")
+
+        self.client.force_login(self.staff)
+        staff_home = self.client.get(reverse("admin:index"))
+        self.assertContains(staff_home, "Nhân viên")
+        self.assertContains(staff_home, "Xem cửa hàng")
+        self.assertContains(staff_home, "Đăng xuất")
+        self.assertNotContains(staff_home, "Quản trị viên")
+        self.assertNotContains(staff_home, "Báo cáo kinh doanh")
+

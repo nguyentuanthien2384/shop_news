@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load static %}
+{% load static ui %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Quản trị {{ store.name }}{% endblock %}
 
@@ -11,10 +11,64 @@
     <link rel="stylesheet" href="{% static 'my_admin/css/brand.css' %}">
 {% endblock %}
 
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'my_admin/js/user_menu.js' %}" defer></script>
+{% endblock %}
+
 {% block branding %}
     <div id="site-name">
         {% include "brand.html" with brand_home="admin:index" brand_label="trang quản trị" %}
         <span>Quản trị</span>
     </div>
     {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+
+{% block usertools %}
+    {% if has_permission %}
+        <div id="user-tools" class="admin-user-bar">
+            {% include "admin/color_theme_toggle.html" %}
+            <details class="admin-user-menu">
+                <summary class="admin-user-trigger" aria-label="Tài khoản {% firstof user.get_short_name user.get_username %}">
+                    <span class="admin-user-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
+                    <strong class="admin-user-name">{% firstof user.get_short_name user.get_username %}</strong>
+                    {% icon "chevron-down" 15 %}
+                </summary>
+                <div class="admin-user-dropdown">
+                    <div class="admin-dropdown-head">
+                        <div class="admin-dropdown-identity">
+                            <strong>{% firstof user.get_full_name user.get_username %}</strong>
+                            <span class="admin-role-tag">{% if user.is_superuser %}Quản trị viên{% else %}Nhân viên{% endif %}</span>
+                        </div>
+                        {% if user.email %}<span class="admin-dropdown-email">{{ user.email }}</span>{% endif %}
+                    </div>
+                    <div class="admin-dropdown-group">
+                        {% if site_url %}
+                            <a class="admin-dropdown-item" href="{{ site_url }}" target="_blank" rel="noopener">
+                                {% icon "external-link" 16 %} <span>Xem cửa hàng</span>
+                            </a>
+                        {% endif %}
+                        {% if user.is_superuser %}
+                            <a class="admin-dropdown-item" href="{% url 'admin_store_reports' %}">
+                                {% icon "layout-grid" 16 %} <span>Báo cáo kinh doanh</span>
+                            </a>
+                        {% endif %}
+                        {% if user.has_usable_password %}
+                            <a class="admin-dropdown-item" href="{% url 'admin:password_change' %}">
+                                {% icon "shield-check" 16 %} <span>Đổi mật khẩu</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="admin-dropdown-group admin-dropdown-footer">
+                        <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="admin-dropdown-item admin-logout-item">
+                                {% icon "log-out" 16 %} <span>Đăng xuất</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </details>
+        </div>
+    {% endif %}
 {% endblock %}

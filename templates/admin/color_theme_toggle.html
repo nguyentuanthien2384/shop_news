@@ -1,0 +1,9 @@
+{% load static %}
+<button type="button" class="theme-toggle" title="Đổi giao diện sáng / tối">
+  <span class="visually-hidden theme-label-when-auto">Đổi giao diện (hiện tại: theo hệ thống)</span>
+  <span class="visually-hidden theme-label-when-light">Đổi giao diện (hiện tại: sáng)</span>
+  <span class="visually-hidden theme-label-when-dark">Đổi giao diện (hiện tại: tối)</span>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" class="icon theme-icon-when-auto"><use href="{% static 'ui/icons.svg' %}#sun-moon"></use></svg>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" class="icon theme-icon-when-dark"><use href="{% static 'ui/icons.svg' %}#moon"></use></svg>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" class="icon theme-icon-when-light"><use href="{% static 'ui/icons.svg' %}#sun"></use></svg>
+</button>
