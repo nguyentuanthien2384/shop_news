@@ -1694,9 +1694,12 @@ test('spotlight search palette supports chips, footer controls, ESC and news liv
     const box = page.locator('.search-box');
     const search = page.getByLabel('Tìm sản phẩm');
 
-    // Mở bằng Ctrl+K và kiểm tra bố cục giống ảnh mẫu
+    // Mở bằng Ctrl+K và kiểm tra bố cục giống ảnh mẫu + giữ cố định chiều cao slot (không giật header)
+    const slot = page.locator('.search-slot');
+    const slotHeightBefore = (await slot.boundingBox()).height;
     await page.keyboard.press('Control+k');
     await expect(box).toHaveClass(/is-open/);
+    expect((await slot.boundingBox()).height).toBe(slotHeightBefore);
     await expect(box.getByText('Gợi ý từ khóa tìm kiếm')).toBeVisible();
     await expect(box.locator('.search-chip')).toHaveCount(6);
     await expect(box.locator('.search-esc')).toBeVisible();
@@ -1706,7 +1709,13 @@ test('spotlight search palette supports chips, footer controls, ESC and news liv
     await expect(box.locator('.search-footer')).toContainText('Nopiko');
     await fits(page);
 
-    // Điều hướng giữa các chip bằng mũi tên và chọn bằng Enter
+    // Điều hướng giữa các chip bằng mũi tên và chọn bằng Enter (chỉ gửi 1 request HTMX)
+    const chipRequests = [];
+    page.on('request', req => {
+        if (req.url().includes('/cua-hang/?keyword=') && req.headers()['hx-target'] === 'product-suggestions') {
+            chipRequests.push(req.url());
+        }
+    });
     await search.press('ArrowDown');
     await expect(box.locator('.search-chip').first()).toBeFocused();
     await page.keyboard.press('ArrowRight');
@@ -1715,6 +1724,7 @@ test('spotlight search palette supports chips, footer controls, ESC and news liv
     await expect(search).toHaveValue('Vạn Lộc');
     const suggestion = box.locator('#product-suggestions a').first();
     await expect(suggestion).toContainText('Cây Vạn Lộc');
+    expect(chipRequests).toHaveLength(1);
 
     // Dùng nút Di chuyển xuống & Chọn ở thanh chân hộp
     await box.getByRole('button', { name: 'Di chuyển xuống' }).click();
@@ -1728,6 +1738,13 @@ test('spotlight search palette supports chips, footer controls, ESC and news liv
     await expect(box).toHaveClass(/is-open/);
     await box.locator('.search-esc').click();
     await expect(box).not.toHaveClass(/is-open/);
+
+    // Đóng bằng click vào nền mờ .search-backdrop (không xuyên click xuống trang)
+    await search.click();
+    await expect(box).toHaveClass(/is-open/);
+    await page.mouse.click(10, 500);
+    await expect(box).not.toHaveClass(/is-open/);
+    await expect(page).toHaveURL('/san-pham/cay-van-loc/');
 
     // Cẩm nang: gợi ý trực tiếp bài viết + Escape
     await page.goto('/cam-nang/');

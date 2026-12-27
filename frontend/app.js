@@ -184,15 +184,18 @@ function searchEls(box) {
         panel: box.querySelector('.search-panel'),
         keywords: box.querySelector('.search-keywords'),
         results: box.querySelector('.search-results'),
+        loading: box.querySelector('.search-loading'),
         catalogHint: box.querySelector('.search-catalog-hint'),
     };
 }
 
 function syncSearchView(box) {
-    const { input, keywords, results, catalogHint } = searchEls(box);
+    const { input, keywords, results, loading, catalogHint } = searchEls(box);
     const hasQuery = Boolean(input.value.trim());
+    const hasResults = Boolean(results?.firstElementChild);
     if (keywords) keywords.hidden = hasQuery;
-    if (results) results.hidden = !hasQuery || (!results.firstElementChild && !box.dataset.liveCatalog);
+    if (results) results.hidden = !hasQuery || !hasResults;
+    if (loading) loading.hidden = !hasQuery || hasResults || Boolean(box.dataset.liveCatalog);
     if (catalogHint) catalogHint.hidden = !hasQuery;
 }
 
@@ -232,7 +235,7 @@ function openSearch(box) {
         panel.hidden = false;
     }
     syncSearchView(box);
-    if (input.value.trim() && results && !results.firstElementChild && !box.dataset.liveCatalog) {
+    if (input.value.trim() && results && !results.firstElementChild && !results.hasAttribute('aria-busy') && !box.dataset.liveCatalog) {
         window.htmx?.trigger(input, 'retrySearch');
     }
 }
@@ -325,7 +328,7 @@ document.addEventListener('focusin', e => {
     const box = e.target.closest('.search-box');
     if (!box) return;
     if (e.target.matches('input[name="keyword"]')) {
-        if (!box._suppressFocus && !box.dataset.liveCatalog) openSearch(box);
+        if (!box._suppressFocus && !box._openingByPointer && !box.dataset.liveCatalog) openSearch(box);
         return;
     }
     if (e.target.matches('.search-chip, .search-results a')) {
@@ -341,8 +344,28 @@ document.addEventListener('focusin', e => {
 
 document.addEventListener('pointerdown', e => {
     const openBox = document.querySelector('.search-box.is-open');
-    if (openBox && !e.target.closest('.search-box')) closeSearch(openBox);
+    if (openBox && (e.target.matches('.search-backdrop') || !e.target.closest('.search-box'))) {
+        if (e.target.matches('.search-backdrop')) e.preventDefault();
+        closeSearch(openBox);
+        return;
+    }
+    const box = e.target.closest('.search-box');
+    if (box && !box.classList.contains('is-open') && e.target.closest('input[name="keyword"], button[type="submit"]')) {
+        box._openingByPointer = true;
+        box.classList.add('is-opening');
+    }
 });
+
+function clearOpeningState() {
+    document.querySelectorAll('.search-box.is-opening').forEach(box => {
+        queueMicrotask(() => {
+            box._openingByPointer = false;
+            box.classList.remove('is-opening');
+        });
+    });
+}
+window.addEventListener('pointerup', clearOpeningState);
+window.addEventListener('pointercancel', clearOpeningState);
 
 document.addEventListener('mousedown', e => {
     if (e.target.closest('[data-search-move], [data-search-select], [data-search-close]')) {
@@ -372,8 +395,21 @@ document.addEventListener('click', e => {
     const box = e.target.closest('.search-box');
     if (!box) return;
     if (e.target.matches('input[name="keyword"]')) {
+        box._openingByPointer = false;
+        box.classList.remove('is-opening');
         openSearch(box);
         return;
+    }
+    if (e.target.closest('button[type="submit"]') && !box.classList.contains('is-open')) {
+        const { input } = searchEls(box);
+        if (!input.value.trim()) {
+            e.preventDefault();
+            box._openingByPointer = false;
+            box.classList.remove('is-opening');
+            openSearch(box);
+            input.focus();
+            return;
+        }
     }
     const closeBtn = e.target.closest('[data-search-close]');
     if (closeBtn) {
@@ -409,15 +445,18 @@ document.addEventListener('click', e => {
     }
     const chip = e.target.closest('.search-chip');
     if (chip) {
-        const { input } = searchEls(box);
+        const { input, results } = searchEls(box);
         input.value = chip.dataset.searchKeyword;
         clearActiveSearchItem(box);
         if (box.dataset.liveCatalog) {
             closeSearch(box);
             input.form.requestSubmit();
         } else {
+            if (results) results.innerHTML = '';
             syncSearchView(box);
+            box._suppressFocus = true;
             input.focus();
+            box._suppressFocus = false;
             window.htmx?.trigger(input, 'retrySearch');
         }
         return;
