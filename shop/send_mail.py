@@ -55,6 +55,13 @@ template_order_status = Template("""
     <p>Bạn có thể kiểm tra chi tiết tại liên kết: <a href="$link_order_check">Kiểm tra đơn hàng</a></p>
 """)
 
+template_stock_alert = Template("""
+    <p>Chào bạn,</p>
+    <p>Sản phẩm <b>$product_name</b> mà bạn đã đăng ký chờ hiện đã có hàng trở lại.</p>
+    <p>Giá bán hiện tại: <b>$price</b></p>
+    <p><a href="$link_product">Xem sản phẩm và đặt mua</a></p>
+""")
+
 logger = logging.getLogger(__name__)
 
 
@@ -115,10 +122,18 @@ def mail_content_contact(contact):
     )
 
 
-def send_mail(subject, content, email):
+def mail_content_stock_alert(product, link_product):
+    return template_stock_alert.substitute(
+        product_name=escape(product.name),
+        price=format_currency_vietnam(product.price_real),
+        link_product=escape(link_product),
+    )
+
+
+def send_mail(subject, content, email, *, include_bcc=True):
     store = SiteSettings.current()
     signature = render_to_string("shop/emails/signature.html", {"store": store})
-    bcc = [settings.ADMIN_EMAIL_RECEIVE] if settings.ADMIN_EMAIL_RECEIVE else []
+    bcc = [settings.ADMIN_EMAIL_RECEIVE] if include_bcc and settings.ADMIN_EMAIL_RECEIVE else []
     message = EmailMessage(f"{store.name} - {subject}", content + signature, to=[email], bcc=bcc)
     message.content_subtype = "html"
     try:

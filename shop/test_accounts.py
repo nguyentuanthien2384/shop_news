@@ -164,3 +164,57 @@ class PasswordResetTests(TestCase):
                 self.assertContains(response, "Nếu email khớp")
                 self.assertNotContains(response, email)
         self.assertFalse(mail.outbox)
+
+
+class PasswordChangeTests(TestCase):
+    fixtures = ["demo.json"]
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.password = token_urlsafe()
+        cls.user = User.objects.create_user("khach_doi", "doi@example.invalid", cls.password)
+        cls.url = reverse("shop:password_change")
+
+    def test_access_control_and_noindex(self):
+        self.assertRedirects(self.client.get(self.url), reverse("shop:login") + "?next=" + self.url)
+        self.client.force_login(User.objects.create_user("staff_doi", is_staff=True))
+        denied = self.client.get(self.url)
+        self.assertEqual(denied.status_code, 403)
+        self.assertContains(denied, "Không có quyền truy cập", status_code=403)
+
+        self.client.force_login(self.user)
+        page = self.client.get(self.url)
+        self.assertContains(page, "Đổi mật khẩu")
+        self.assertContains(page, 'name="robots" content="noindex, follow"')
+
+    def test_invalid_and_valid_password_change_keeps_session(self):
+        self.client.force_login(self.user)
+        wrong = self.client.post(self.url, {
+            "old_password": "wrong-password",
+            "new_password1": "MatKhauMoi2026!",
+            "new_password2": "MatKhauMoi2026!",
+        })
+        self.assertIn("old_password", wrong.context["form"].errors)
+        self.assertNotContains(wrong, "MatKhauMoi2026!")
+
+        weak = self.client.post(self.url, {
+            "old_password": self.password,
+            "new_password1": "123",
+            "new_password2": "123",
+        })
+        self.assertIn("new_password2", weak.context["form"].errors)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.password))
+
+        new_password = token_urlsafe()
+        response = self.client.post(self.url, {
+            "old_password": self.password,
+            "new_password1": new_password,
+            "new_password2": new_password,
+        }, follow=True)
+        self.assertRedirects(response, reverse("shop:profile"))
+        self.assertContains(response, "Đã đổi mật khẩu thành công.")
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.user.pk))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(new_password))
+        self.assertFalse(self.user.check_password(self.password))

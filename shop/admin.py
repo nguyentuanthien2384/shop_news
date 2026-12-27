@@ -29,7 +29,7 @@ from .admin_filters import (
 from .admin_forms import OrderAdminForm, StockForm
 from .define import (
     ADMIN_SRC_CSS, ADMIN_SRC_JS, APP_VALUE_STATUS_ACTIVE, APP_VALUE_STATUS_DEFAULT,
-    NOTIFY_EMAIL_SUBJECT_ORDER_STATUS,
+    NOTIFY_EMAIL_SUBJECT_ORDER_STATUS, NOTIFY_EMAIL_SUBJECT_RESTOCK,
 )
 from .helpers import format_currency_vietnam
 from .models import (
@@ -38,7 +38,7 @@ from .models import (
 )
 from .payments import service as payment_service
 from .payments.config import local_sandbox
-from .send_mail import mail_content_order_status, send_mail
+from .send_mail import mail_content_order_status, mail_content_stock_alert, send_mail
 from .stock import change_stock
 
 
@@ -1032,10 +1032,49 @@ class StockAlertAdmin(admin.ModelAdmin):
     ordering = ("notified", "-created", "-pk")
     list_per_page = 25
     show_facets = admin.ShowFacets.NEVER
-    actions = ["mark_notified", "export_csv"]
+    actions = ["notify_restock", "mark_notified", "export_csv"]
 
     def has_add_permission(self, request):
         return False
+
+    @admin.action(description="Gửi email báo có hàng lại cho mục đã chọn", permissions=["change"])
+    def notify_restock(self, request, queryset):
+        sent_ids = []
+        skipped_notified = skipped_unavailable = failed = 0
+        for alert in queryset.select_related("product", "product__category").order_by("pk"):
+            if alert.notified:
+                skipped_notified += 1
+                continue
+            product = alert.product
+            if (
+                product.status != APP_VALUE_STATUS_ACTIVE
+                or product.category.status != APP_VALUE_STATUS_ACTIVE
+                or product.stock == 0
+            ):
+                skipped_unavailable += 1
+                continue
+            link = request.build_absolute_uri(product.get_absolute_url())
+            ok = send_mail(
+                NOTIFY_EMAIL_SUBJECT_RESTOCK,
+                mail_content_stock_alert(product, link),
+                alert.email,
+                include_bcc=False,
+            )
+            if ok:
+                sent_ids.append(alert.pk)
+            else:
+                failed += 1
+        if sent_ids:
+            StockAlert.objects.filter(pk__in=sent_ids).update(notified=True)
+        parts = [f"Đã gửi email báo có hàng cho {len(sent_ids)} đăng ký."]
+        if skipped_unavailable:
+            parts.append(f"Bỏ qua {skipped_unavailable} mục chưa có hàng hoặc chưa xuất bản.")
+        if skipped_notified:
+            parts.append(f"Bỏ qua {skipped_notified} mục đã báo trước đó.")
+        if failed:
+            parts.append(f"Không gửi được {failed} email (kiểm tra cấu hình SMTP).")
+        level = messages.WARNING if failed or (not sent_ids and (skipped_unavailable or skipped_notified)) else messages.SUCCESS
+        self.message_user(request, " ".join(parts), level)
 
     @admin.display(description="Tồn kho", ordering="product__stock")
     def product_stock(self, obj):

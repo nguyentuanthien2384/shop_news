@@ -34,6 +34,7 @@ from shop.define import (
 from shop.forms import ReviewForm, StockAlertForm, SubscriberForm, is_customer
 from shop.helpers import chunked, format_currency_vietnam, numeric
 from shop.models import Category, Favorite, OrderItem, PlantingMethod, Product, StockAlert, Subscriber
+from shop.rate_limit import RATE_LIMIT_MESSAGE, is_rate_limited
 
 RECENTLY_VIEWED_LIMIT = 8
 RECENTLY_VIEWED_DISPLAY = 4
@@ -284,6 +285,19 @@ def product(request, product_slug):
 
 @require_POST
 def subscribe(request):
+    if is_rate_limited(request, "subscribe", limit=10, window=600):
+        if request.headers.get("HX-Request") == "true":
+            return HttpResponse(
+                RATE_LIMIT_MESSAGE, content_type="text/plain; charset=utf-8", status=429
+            )
+        messages.warning(request, RATE_LIMIT_MESSAGE)
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            return redirect(next_url)
+        return redirect("shop:index")
+
     form = SubscriberForm(request.POST)
     if not form.is_valid():
         message = "Vui lòng nhập địa chỉ email hợp lệ."
@@ -319,6 +333,14 @@ def subscribe(request):
 
 @require_POST
 def stock_alert(request, product_slug):
+    if is_rate_limited(request, "stock_alert", limit=10, window=600):
+        if request.headers.get("HX-Request") == "true":
+            return HttpResponse(
+                RATE_LIMIT_MESSAGE, content_type="text/plain; charset=utf-8", status=429
+            )
+        messages.warning(request, RATE_LIMIT_MESSAGE)
+        return redirect("shop:product", product_slug=product_slug)
+
     item = get_object_or_404(products(), slug=product_slug)
     if item.stock != 0:
         message = f"{item.name} hiện đang có hàng, bạn có thể đặt mua ngay."

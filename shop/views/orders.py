@@ -26,6 +26,7 @@ from shop.helpers import generate_order_code, numeric
 from shop.models import CustomerProfile, Order, OrderItem, PaymentAttempt, Product
 from shop.payments import service as payment_service
 from shop.payments.config import local_sandbox, payment_choices, payment_profile
+from shop.rate_limit import RATE_LIMIT_MESSAGE, is_rate_limited
 from shop.payments.service import create_transfer
 from shop.stock import InsufficientStock, deduct_stock
 from shop.send_mail import mail_content_contact, mail_content_order, send_mail
@@ -227,7 +228,11 @@ def contact(request):
         if plant:
             initial["message"] = f"Mình cần tư vấn về {plant.name}. "
     form = ContactForm(request.POST if request.method == "POST" else None, initial=initial)
-    if form.is_valid():
+    limited = False
+    if request.method == "POST" and is_rate_limited(request, "contact", limit=6, window=600):
+        limited = True
+        form.add_error(None, RATE_LIMIT_MESSAGE)
+    elif form.is_valid():
         item = form.save(commit=False)
         item.contacted = False
         item.save()
@@ -242,7 +247,7 @@ def contact(request):
     response = render(request, APP_PATH_PAGES + "contact.html", {
         "title_page": "Liên hệ", "form": form, "consultation_plant": plant,
         "description": "Xem địa chỉ, giờ mở cửa và đường đến tiệm. Gọi điện hoặc gửi lời nhắn để được tư vấn chọn cây, chăm cây và hỗ trợ đơn hàng.",
-    })
+    }, status=429 if limited else 200)
     if form.errors:
         response["HX-Reswap"] = "innerHTML show:#loi-nhan:top"
     return response
@@ -345,9 +350,13 @@ def customer_cancel_order(request, code):
 def check_order(request):
     order_code = request.GET.get("code", request.session.get("last_order", ""))[:10]
     error, order = None, None
+    limited = False
     if request.method == "POST":
         order_code = request.POST.get("code", "").strip().upper()
-        if not order_code:
+        if is_rate_limited(request, "check_order", limit=30, window=300):
+            limited = True
+            error = RATE_LIMIT_MESSAGE
+        elif not order_code:
             error = NOTIFY_ORDER_CHECK_NOT_NULL
         else:
             if len(order_code) <= 10 and order_code.isascii() and order_code.isalnum():
@@ -369,4 +378,5 @@ def check_order(request):
             "item_order": order,
             "show_recipient": show_recipient,
         },
+        status=429 if limited else 200,
     )

@@ -2,4 +2,5 @@
     <a href="{% url 'shop:profile' %}" {% if current == "profile" %}aria-current="page"{% endif %}>Hồ sơ cá nhân</a>
     <a href="{% url 'shop:order_history' %}" {% if current == "order_history" %}aria-current="page"{% endif %}>Lịch sử mua hàng</a>
     <a href="{% url 'shop:favorites' %}" {% if current == "favorites" %}aria-current="page"{% endif %}>Sản phẩm yêu thích</a>
+    <a href="{% url 'shop:password_change' %}" {% if current == "password_change" %}aria-current="page"{% endif %}>Đổi mật khẩu</a>
 </nav>

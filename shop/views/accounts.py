@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import (
     LoginView,
     LogoutView,
@@ -43,6 +45,25 @@ def profile(request):
         request,
         "shop/pages/account/profile.html",
         {"title_page": "Hồ sơ cá nhân", "form": form, "submit_label": "Lưu thay đổi"},
+    )
+
+
+@sensitive_post_parameters("old_password", "new_password1", "new_password2")
+@never_cache
+@customer_required
+@require_http_methods(["GET", "POST"])
+def password_change(request):
+    form = PasswordChangeForm(request.user, request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        user = form.save()
+        update_session_auth_hash(request, user)
+        messages.success(request, "Đã đổi mật khẩu thành công.")
+        return redirect("shop:profile")
+
+    return render(
+        request,
+        "shop/pages/account/password_change.html",
+        {"title_page": "Đổi mật khẩu", "form": form, "submit_label": "Cập nhật mật khẩu"},
     )
 
 

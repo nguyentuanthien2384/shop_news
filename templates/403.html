@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page %}
+    <div class="empty">
+        {% icon "shield-check" 48 %}
+        <h1>Không có quyền truy cập</h1>
+        <p class="muted">Tài khoản hiện tại không có quyền mở trang này.</p>
+        <a class="btn" href="{% url 'shop:index' %}">Về trang chủ</a>
+    </div>
+{% endblock %}
+
