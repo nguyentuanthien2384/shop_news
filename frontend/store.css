@@ -123,6 +123,15 @@
     .contact-fields textarea { resize: vertical; min-height: 120px; }
     .contact-form .order-help { text-align: center; margin-top: 18px; }
     .contact-form .text-link { margin-left: 3px; }
+    .policy-page { border-top: 0; padding-top: 0; }
+    .policy-grid { display: grid; gap: 20px; }
+    .policy-grid h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin-bottom: 12px; }
+    .policy-grid p + p { margin-top: 10px; }
+    .policy-grid ul { list-style: disc; padding-left: 1.4em; margin-top: 10px; display: grid; gap: 6px; }
+    .policy-contact { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-line); font-size: 14px; }
+    .policy-contact > div { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .policy-contact dt { color: var(--color-muted); min-width: 92px; }
+    .policy-contact dd { color: var(--color-forest); font-weight: 500; }
 
     @media (max-width: 1050px) {
         .about-care { grid-template-columns: 42% 1fr; }

@@ -1183,7 +1183,7 @@ async function registerCustomer(page) {
     const password = 'Test-' + Date.now() + '-garden';
     await page.goto('/dang-ky/');
     await page.locator('[name=username]').fill(name);
-    await page.locator('[name=email]').fill(name + '@example.invalid');
+    await page.locator('.account [name=email]').fill(name + '@example.invalid');
     await page.locator('[name=password1]').fill(password);
     await page.locator('[name=password2]').fill(password);
     await page.locator('.account button').click();
@@ -1650,7 +1650,7 @@ test('category, article pagination and contact validation', async ({ page }) => 
     await expect(story.locator('.story-photo')).toBeInViewport();
     await page.locator('.site-footer').getByText('Liên hệ').click();
     await page.locator('input[name=name]').fill('Nguyễn An');
-    await page.locator('input[name=email]').fill('an@example.invalid');
+    await page.locator('#loi-nhan input[name=email]').fill('an@example.invalid');
     await page.locator('input[name=phone]').fill('123');
     await page.locator('textarea[name=message]').fill('Xin chào');
     await page.getByRole('button', { name: 'Gửi lời nhắn' }).click();
@@ -1894,5 +1894,55 @@ test.describe('Django fallback', () => {
         await expect(page.locator('.total')).toContainText('342.000đ');
         await page.getByLabel('Xóa', {exact:true}).click();
         await expect(page.locator('#cart-content')).toContainText('Giỏ hàng đang trống');
+        await expect(page.locator('.checkout-steps')).toBeHidden();
     });
+});
+
+test('buy now, share link, recently viewed, and newsletter signup', async ({ page }) => {
+    await page.goto('/gio-hang/');
+    await expect(page.locator('#cart-content')).toContainText('Giỏ hàng đang trống');
+    await expect(page.locator('.checkout-steps')).toBeHidden();
+    await fits(page);
+
+    await page.goto('/san-pham/cay-van-loc/');
+    await fits(page);
+    await expect(page.locator('.share-bar')).toBeVisible();
+    await page.locator('.share-bar [data-copy-link]').first().click();
+    await expect(page.locator('#notice')).toContainText('Đã sao chép liên kết.');
+
+    await page.goto('/san-pham/cay-nha-dam/');
+    const recent = page.locator('.recent-viewed');
+    await expect(recent).toBeVisible();
+    await expect(recent).toContainText('Cây Vạn Lộc');
+    await fits(page);
+
+    const newsletter = page.locator('.newsletter-form');
+    const email = `guest-${Date.now()}@example.invalid`;
+    await newsletter.locator('input[name="email"]').fill(email);
+    await newsletter.locator('button[type="submit"]').click();
+    await expect(page.locator('#notice')).toContainText('Cảm ơn bạn đã đăng ký nhận tin!');
+    await expect(newsletter.locator('input[name="email"]')).toHaveValue('');
+
+    await page.getByRole('button', { name: 'Mua ngay' }).click();
+    await expect(page).toHaveURL('/thanh-toan/');
+    await expect(page.locator('.checkout-item')).toContainText('Cây Nha Đam');
+    await expect(page.locator('.place-order a[href="/chinh-sach/"]')).toBeVisible();
+    await fits(page);
+});
+
+test('policy page and article newsletter signup', async ({ page }) => {
+    await page.goto('/chinh-sach/');
+    await expect(page.locator('h1')).toContainText('Chính sách giao hàng & đổi trả');
+    await fits(page);
+
+    await page.goto('/cam-nang/');
+    await page.locator('.headline').first().click();
+    await expect(page.locator('.guide-subscribe')).toBeVisible();
+    await expect(page.locator('.share-bar')).toBeVisible();
+    const form = page.locator('.guide-subscribe .newsletter-form');
+    await form.locator('input[name="email"]').fill(`reader-${Date.now()}@example.invalid`);
+    await form.locator('button[type="submit"]').click();
+    await expect(page.locator('#notice')).toContainText('Cảm ơn bạn đã đăng ký nhận tin!');
+    await expect(form.locator('input[name="email"]')).toHaveValue('');
+    await fits(page);
 });

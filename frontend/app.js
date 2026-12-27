@@ -715,8 +715,16 @@ function initSliders(root, positions = {}) {
         });
     });
 }
+function initShare(root = document) {
+    if (typeof navigator.share !== 'function') return;
+    root.querySelectorAll('[data-native-share]').forEach(btn => {
+        btn.hidden = false;
+    });
+}
+
 initSliders(document);
 initArticle();
+initShare(document);
 document.fonts.ready.then(revealActiveTab);
 document.addEventListener('htmx:beforeCleanupElement', e => {
     e.detail.elt.swiper?.destroy();
@@ -815,6 +823,7 @@ document.addEventListener('htmx:afterSwap', e => {
             const search = document.querySelector('.search-box input');
             if (document.activeElement !== search) search.value = document.querySelector('#catalog-heading').dataset.keyword;
         }
+        initShare(node);
     }
 });
 document.addEventListener('htmx:afterSettle', e => {
@@ -844,6 +853,9 @@ document.addEventListener('htmx:afterRequest', async ({detail: {target, xhr, suc
         target.removeAttribute('aria-busy');
     }
     if (!successful || requestConfig.verb !== 'post') return;
+    if (xhr.getResponseHeader('HX-Trigger') === 'formReset' && requestConfig.elt.matches('form[data-reset-on-success]')) {
+        requestConfig.elt.reset();
+    }
     const button = requestConfig.elt.querySelector('.favorite-button');
     if (button && !requestConfig.elt.querySelector('[name=favorite_page]')) {
         notify(button.getAttribute('aria-pressed') === 'true' ? 'Đã bỏ khỏi yêu thích.' : 'Đã lưu vào yêu thích.');
@@ -855,6 +867,10 @@ function requestFailed({detail: {xhr, requestConfig, target}}) {
         return notify('Mất kết nối khi đặt hàng. Hãy kiểm tra đơn hàng trước khi gửi lại.');
     }
     if (xhr.status === 404) return notify('Không tìm thấy nội dung này.');
+    if (xhr.status === 429) {
+        const plain = xhr.getResponseHeader('Content-Type')?.startsWith('text/plain');
+        return notify((plain && xhr.responseText.trim()) || 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.');
+    }
     // Never replay a purchase, quantity change or message after a network error.
     let retry;
     const source = requestConfig.elt;
@@ -873,7 +889,47 @@ function requestFailed({detail: {xhr, requestConfig, target}}) {
 document.addEventListener('htmx:responseError', requestFailed);
 document.addEventListener('htmx:sendError', requestFailed);
 
+async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {}
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    area.remove();
+    return ok;
+}
+
 document.addEventListener('click', async e => {
+    const nativeShare = e.target.closest('[data-native-share]');
+    if (nativeShare) {
+        try {
+            await navigator.share({
+                title: nativeShare.dataset.shareTitle || document.title,
+                url: nativeShare.dataset.nativeShare || location.href,
+            });
+        } catch (err) {
+            if (err?.name !== 'AbortError') notify('Không thể mở hộp thoại chia sẻ.');
+        }
+        return;
+    }
+    const copyLink = e.target.closest('[data-copy-link]');
+    if (copyLink) {
+        const url = copyLink.dataset.copyLink || location.href;
+        const ok = await copyText(url);
+        if (ok) notify(copyLink.dataset.copyNotice || 'Đã sao chép liên kết.');
+        else notify('Không thể sao chép liên kết. Bạn có thể chép trên thanh địa chỉ.');
+        return;
+    }
     const copy = e.target.closest('[data-copy-order]');
     if (!copy) return;
     const code = document.getElementById(copy.dataset.copyOrder);

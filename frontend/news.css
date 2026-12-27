@@ -75,6 +75,12 @@
     .article-index a:hover { text-decoration: underline; }
     .article h1 { margin: 16px 0; }
     .article-cover { width: 100%; max-height: 480px; object-fit: contain; border-radius: 16px; background: #f5f7f3; }
+    .guide-subscribe {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px;
+        max-width: 760px; margin: 28px auto 0; padding: 20px 22px; border-radius: 18px; background: var(--color-mint);
+    }
+    .guide-subscribe h3 { color: var(--color-forest); font-size: 17px; margin-bottom: 4px; }
+    .guide-subscribe p { font-size: 13px; color: #475c50; margin: 0; }
     .guide-plants .product-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,225px),1fr)); }
     .article .byline { margin-bottom: 26px; }
     @media (max-width: 1200px) {
