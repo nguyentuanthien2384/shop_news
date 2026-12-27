@@ -1,124 +1,246 @@
-# Nopiko
+<div align="center">
+  <img src="static/ui/nopiko.svg" alt="Nopiko" width="76" height="76" />
+  <h1>Nopiko — Cửa hàng Cây cảnh &amp; Cẩm nang Chăm cây</h1>
+  <p>
+    Ứng dụng web thương mại điện tử cây cảnh kết hợp cẩm nang chăm sóc thực vật,
+    xây dựng trên <strong>Django 5.2</strong>, <strong>Tailwind CSS 4</strong>, <strong>HTMX 2</strong> và <strong>Alpine.js</strong>.
+    Dùng chung một cơ sở dữ liệu và trang quản trị tùy biến cho cả <code>shop</code> và <code>news</code>.
+  </p>
 
-A Vietnamese plant store and care guide built with Django 5.2, Tailwind CSS 4, HTMX and Alpine.js. Customers can search the catalog, save plants, place an order and follow its progress. Staff use Django Admin to manage orders and contacts. Editors link plant guides to products in the same project.
+  <p>
+    <a href="https://github.com/nguyentuanthien2384/shop_news/actions/workflows/tests.yml"><img src="https://github.com/nguyentuanthien2384/shop_news/actions/workflows/tests.yml/badge.svg" alt="Django tests" /></a>
+    <img src="https://img.shields.io/badge/Python-3.12-174832?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
+    <img src="https://img.shields.io/badge/Django-5.2.20-174832?style=flat-square&logo=django&logoColor=white" alt="Django 5.2.20" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4.3-0f766e?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+    <img src="https://img.shields.io/badge/HTMX-2.0_+_Alpine.js-1e3a5f?style=flat-square" alt="HTMX 2 and Alpine.js" />
+    <img src="https://img.shields.io/badge/DB-SQLite_%7C_MySQL-334155?style=flat-square" alt="SQLite or MySQL" />
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
+  </p>
 
-[Tiếng Việt](README.vi.md) · [Database diagrams](docs/database.md) · [Deployment guide](docs/deployment.md) · [Test workflow](.github/workflows/tests.yml)
+  <p>
+    <a href="#-giao-diện-thực-tế">Giao diện</a> ·
+    <a href="#-tính-năng-nổi-bật">Tính năng</a> ·
+    <a href="#-bắt-đầu-nhanh">Bắt đầu nhanh</a> ·
+    <a href="#%EF%B8%8F-kiến-trúc--tuyến-url">Kiến trúc</a> ·
+    <a href="#%EF%B8%8F-cấu-hình--phát-triển">Cấu hình</a> ·
+    <a href="#-kiểm-thử--hiệu-năng">Kiểm thử</a> ·
+    <a href="#-tài-liệu-chuyên-sâu">Tài liệu</a>
+  </p>
+  <p>
+    <sub>
+      <a href="docs/database.md">Sơ đồ CSDL</a> ·
+      <a href="docs/payments.md">Hướng dẫn thanh toán</a> ·
+      <a href="docs/deployment.md">Triển khai HTTPS</a>
+    </sub>
+  </p>
+</div>
 
-![Nopiko storefront with four featured houseplants and prices in Vietnamese đồng](docs/screenshots/storefront.jpg)
+<br />
 
-## Try it with Docker
+![Trang chủ cửa hàng cây cảnh Nopiko](docs/screenshots/storefront.jpg)
 
-From the repository root, start Docker Desktop or Docker Engine with Compose and run the following command.
+---
 
-```sh
-docker compose up -d --build
-```
+## ✨ Giao diện thực tế
 
-Open the [store](http://127.0.0.1:8001/), [catalog](http://127.0.0.1:8001/cua-hang/) or [plant guides](http://127.0.0.1:8001/cam-nang/). The first start applies migrations and loads 58 products and 18 plant guides. Allow a few seconds for Django to start after the build.
+| Tìm kiếm Spotlight (`Ctrl+K`) | Chi tiết sản phẩm & Mua ngay |
+| :---: | :---: |
+| ![Hộp thoại tìm kiếm Spotlight hỗ trợ phím tắt mũi tên và ESC](docs/screenshots/search-spotlight.jpg) | ![Trang chi tiết Cây Vạn Lộc với nút Mua ngay và thanh chia sẻ nhanh](docs/screenshots/product.jpg) |
+| **Giỏ hàng & Mã giảm giá 1 chạm** | **Cẩm nang chăm cây gắn sản phẩm** |
+| ![Trang giỏ hàng hiển thị gợi ý mã giảm giá công khai và tiến độ miễn phí ship](docs/screenshots/cart.jpg) | ![Trang Cẩm nang chăm sóc cây cảnh với bài nổi bật và chuyên mục](docs/screenshots/news.jpg) |
+| **Tổng quan quản trị (Django Admin)** | **Quản lý đơn hàng & Chip bộ lọc** |
+| ![Bảng điều khiển tổng quan cửa hàng trong Django Admin Nopiko](docs/screenshots/admin-dashboard.jpg) | ![Danh sách đơn hàng với thanh bộ lọc chuyên biệt và chip đang lọc](docs/screenshots/admin-orders.jpg) |
 
-| Task | Command |
+<details>
+  <summary><b>📱 Xem giao diện Responsive trên điện thoại (Mobile UI)</b></summary>
+  <br />
+  <div align="center">
+    <table>
+      <tr>
+        <td align="center">
+          <img src="docs/screenshots/shop-mobile.jpg" alt="Cửa hàng trên điện thoại" width="240" /><br />
+          <sub><b>Cửa hàng &amp; Bộ lọc</b></sub>
+        </td>
+        <td align="center">
+          <img src="docs/screenshots/news-mobile.jpg" alt="Cẩm nang trên điện thoại" width="240" /><br />
+          <sub><b>Cẩm nang chăm cây</b></sub>
+        </td>
+        <td align="center">
+          <img src="docs/screenshots/navigation-mobile.jpg" alt="Tìm kiếm Spotlight trên điện thoại" width="240" /><br />
+          <sub><b>Tìm kiếm Spotlight (Mobile)</b></sub>
+        </td>
+      </tr>
+    </table>
+  </div>
+</details>
+
+---
+
+## 🌿 Tính năng nổi bật
+
+### 🛒 Trải nghiệm mua sắm & Tăng chuyển đổi
+- **Tìm kiếm Spotlight (`Ctrl+K` / `/`)**: gợi ý tức thì sản phẩm và bài cẩm nang qua HTMX, chip từ khóa nhanh, điều hướng bằng phím `↑` `↓`, `Enter` để mở và `Esc` để đóng.
+- **Danh mục & Bộ lọc thông minh**: lọc theo danh mục, mốc giá nhanh hoặc khoảng giá VND, phương pháp trồng, tình trạng còn hàng, đang giảm giá và sắp xếp theo mới nhất / giá thực bán. Hỗ trợ cập nhật từng phần bằng HTMX và hoạt động đầy đủ ngay cả khi tắt JavaScript.
+- **Trang chi tiết sản phẩm tối ưu chuyển đổi**: phóng to ảnh WebP, cảnh báo sắp hết hàng theo ngưỡng động, thanh mua nhanh cố định trên di động, hai nút **Thêm vào giỏ hàng** và **Mua ngay** (chuyển thẳng sang `/thanh-toan/`), đăng ký **Báo khi có hàng** khi tồn kho bằng `0`, thanh **Chia sẻ nhanh** (Sao chép liên kết, Facebook, Zalo, Web Share API), đánh giá gắn nhãn **Đã mua hàng** (*Verified Buyer*), cây liên quan và kệ **Sản phẩm vừa xem** theo phiên.
+- **Giỏ hàng trượt & Trang `/gio-hang/`**: đồng bộ số lượng và tổng tiền theo thời gian thực, thanh tiến độ miễn phí giao hàng, **gợi ý mã giảm giá công khai 1 chạm** (`Coupon.is_public`), cảnh báo nếu mã giảm làm mất ưu đãi miễn phí vận chuyển bất lợi hơn, và tự động ẩn thanh bước thanh toán khi giỏ hàng trống.
+- **Tài khoản & Tự phục vụ**: đăng ký, đăng nhập, quên mật khẩu, **đổi mật khẩu** (`/doi-mat-khau/`), lưu thông tin giao hàng, sản phẩm yêu thích, lịch sử đơn mua hỗ trợ **Mua lại 1 chạm** và **Tự hủy đơn** (khi đang *Chờ xác nhận* và chưa thanh toán). Trang `/kiem-tra-don-hang/` chỉ hiển thị địa chỉ người nhận cho đúng phiên hoặc tài khoản đã đặt đơn.
+
+### 📖 Cẩm nang chăm cây, Nội dung & SEO
+- **Liên kết hai chiều `shop` ↔ `news`**: dữ liệu mẫu gồm **58 sản phẩm** và **18 bài cẩm nang**; tự tính thời gian đọc (200 từ/phút), tạo mục lục từ tiêu đề `H2`, gợi ý cây liên quan và nút **Tư vấn** điền sẵn sản phẩm vào trang liên hệ (`?cay=<slug>`).
+- **Thu hút & giữ chân khách hàng**: thanh ưu đãi đầu trang dẫn tới `/cua-hang/?onSale=1`, biểu mẫu **Đăng ký nhận bản tin** ở chân trang và cuối bài viết, cụm nút liên hệ nhanh nổi (Gọi điện, Zalo, Facebook), liên kết mạng xã hội Facebook / Zalo / TikTok, và trang **Chính sách giao hàng & đổi trả** (`/chinh-sach/`) đọc động từ cấu hình cửa hàng.
+- **SEO & Tối ưu hình ảnh**: slug tiếng Việt chuẩn hóa kèm chuyển hướng `301`/`308` từ đường dẫn `.html` cũ; thẻ `canonical`, Open Graph `1200×630` JPEG, dữ liệu có cấu trúc JSON-LD (`Product`, `BlogPosting`, `BreadcrumbList`, `Organization.sameAs`), `/sitemap.xml` và `/robots.txt` theo môi trường. Pillow tự động xoay EXIF và xuất nhiều kích thước ảnh WebP.
+
+### 💳 Thanh toán đa kênh & An toàn giao dịch
+- **Bốn phương thức thanh toán**: **COD** (luôn bật), **VietQR (SePay)**, **VNPAY** và **ZaloPay** (hỗ trợ chạy thật hoặc kiểm thử qua `.env.sandbox` và đơn mẫu `/thanh-toan/?mau=1`).
+- **Toàn vẹn đơn hàng**: khóa xác nhận giỏ chống tạo đơn trùng, chốt cứng đơn giá / mã giảm / phí giao ngay trên từng đơn, hỗ trợ tự động truy vấn và đối soát giao dịch (`reconcile_payments`, webhook SePay, IPN VNPAY, callback ZaloPay).
+- **Bảo vệ biểu mẫu công khai**: giới hạn tần suất yêu cầu (*Rate Limiting* bằng Django cache, trả HTTP `429`) cho biểu mẫu liên hệ, tra cứu đơn, nhận tin và báo có hàng; kèm đầy đủ trang lỗi `403.html`, `404.html` và `500.html` độc lập.
+
+### 🛠️ Quản trị & Vận hành cửa hàng (Django Admin nâng cấp)
+- **Tổng quan & Báo cáo kinh doanh**: trang chủ Admin hiển thị các thẻ tác vụ trực tiếp; trang **Báo cáo kinh doanh** (`/admin/bao-cao/`) thống kê doanh thu tiền hàng 7/30/90 ngày & theo tháng (tính theo ngày giao thành công, không gồm phí giao hàng), top cây bán chạy / yêu thích, cơ cấu thanh toán và hiệu quả mã giảm giá.
+- **Cấu hình trực tiếp tại `SiteSettings` (*Thông tin cửa hàng*)**: chỉnh sửa tên thương hiệu, logo, hotline, email, địa chỉ, giờ mở cửa, **phí vận chuyển mặc định** (`25.000đ`), **mốc miễn phí giao hàng** (`300.000đ`), **số ngày giao dự kiến** (`3` ngày), **ngưỡng cảnh báo sắp hết hàng** (`5`), dòng ưu đãi đầu trang và liên kết Facebook / Zalo / TikTok mà không cần sửa mã nguồn. *(Các hằng số trong [`shop/define.py`](shop/define.py) chỉ đóng vai trò giá trị mặc định ban đầu.)*
+- **Quy trình đơn hàng & tồn kho chặt chẽ**: chuyển trạng thái COD một chiều (`Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công`), hỗ trợ **Giao thất bại · Đã nhận lại hàng** hoàn kho đúng một lần, **in phiếu giao hàng**, **xuất CSV**, công cụ **Nhập hàng & Kiểm kê** với nhật ký `StockMovement` chỉ đọc.
+- **Chăm sóc & Phân quyền**: thao tác **gửi email báo có hàng lại 1 chạm** ngay trong danh sách chờ hàng, xuất CSV người đăng ký nhận tin, phân quyền nhóm **Nhân viên cửa hàng** (`manage.py setup_shop_staff`).
+- **Giao diện Admin Nopiko**: thanh header tích hợp menu tài khoản sổ xuống, nút chuyển chế độ Sáng / Tối / Tự động (icon Lucide), bộ lọc chuyên biệt kèm **chip bộ lọc đang áp dụng**, và hiển thị responsive trên điện thoại.
+- **Sao lưu tự động**: các lệnh `migrate`, `loaddata`, `init_demo` và `optimize_images --apply` đều tự tạo bản sao cơ sở dữ liệu có kiểm tra toàn vẹn vào `backups/` trước khi thay đổi dữ liệu (hoặc chạy thủ công `manage.py backup_db`).
+
+---
+
+## 🧰 Công nghệ sử dụng
+
+| Tầng | Công nghệ & Thư viện chính |
 | --- | --- |
-| Follow startup logs or find a local reset email | `docker compose logs -f web` |
-| Create an account for [Django Admin](http://127.0.0.1:8001/admin/) | `docker compose exec web python manage.py createsuperuser` |
-| Run the test suite | `docker compose exec web python manage.py test` |
-| Rebuild after editing source files | `docker compose up -d --build` |
-| Stop the demo and keep its data | `docker compose down` |
+| **Backend** | `Python 3.12` · `Django 5.2.20` · `Pillow 13` · `django-tinymce 5` · `django-cleanup 9` |
+| **Frontend** | `Tailwind CSS 4.3` · `HTMX 2.0.11` · `Alpine.js 3.17` · `Swiper 14` · `Lucide Static` · `esbuild` |
+| **Cơ sở dữ liệu** | `SQLite` (mặc định, tự sao lưu & kiểm tra `PRAGMA integrity_check`) · tùy chọn `MySQL / MariaDB` |
+| **Kiểm thử & CI** | `Django TestCase` · `Playwright` (Desktop & Mobile E2E) · `GitHub Actions` |
+| **Triển khai** | `Docker Compose` · `Gunicorn` · `Caddy` (HTTPS tự động) |
 
-The Docker demo listens on the local machine. It has its own SQLite database, uploads, local key and session cookies. The Python launcher starts Django on port 8000 and keeps its SQLite file in the project directory. Both can run at the same time.
+---
 
-## Run with Python
+## 🚀 Bắt đầu nhanh
 
-Use Python 3.12 for local development. The launcher sets up `.venv`, installs [development dependencies](requirements-dev.txt), applies migrations and loads sample data only when the application tables are empty. The first setup needs Internet access.
+### 1. Chạy trên Windows (Phát triển cục bộ — cổng `8000`)
 
-**Windows** — double-click `CHAY-WINDOWS.bat` or use PowerShell.
+Nhấp đúp `CHAY-WINDOWS.bat` hoặc chạy trong PowerShell:
 
 ```powershell
 .\CHAY-WINDOWS.bat
 ```
 
-**macOS or Linux**
+Trình khởi động tự tạo môi trường `.venv`, cài gói từ [`requirements-dev.txt`](requirements-dev.txt), chạy `migrate`, tạo nhóm nhân viên và nạp dữ liệu mẫu khi bảng còn trống. Để tạo tài khoản quản trị:
+
+```powershell
+.\TAO-ADMIN.bat
+```
+
+### 2. Chạy trên macOS / Linux (cổng `8000`)
 
 ```sh
 python3.12 start.py
+python3.12 start.py --admin   # Tạo tài khoản quản trị Django Admin (tùy chọn)
 ```
 
-Open [the store on port 8000](http://localhost:8000/). To create a local administrator, run `TAO-ADMIN.bat` on Windows or `python3.12 start.py --admin` on macOS or Linux.
+Mở cửa hàng tại `http://localhost:8000/` và trang quản trị tại `http://localhost:8000/admin/`.
 
-Use **Thông tin cửa hàng** in Django Admin to update the store name, logo, phone, public email, address and opening hours. The store, guides and admin share the same name, logo and tab icon. Leave the logo blank to use the [Nopiko mark](static/ui/nopiko.svg). When the public email is blank, the footer links to the contact form.
+### 3. Chạy bằng Docker Compose (Độc lập — cổng `8001`)
 
-The demo uses `028 0000 6868` and `chao@nopiko.example` as placeholders. The map uses the store address. Contact confirmations, order confirmations and password resets include the public store details in their signatures. Configure the SMTP sender and administrative copies separately.
+```sh
+docker compose up -d --build
+```
 
-Select **Cây liên quan** on each article to link it to plants in both directions. For an existing demo with the four original news categories, run `python manage.py init_demo --guides` after migrating. This backs up the database and archives the old categories. See the [Vietnamese guide](README.vi.md#quản-lý-cửa-hàng-và-cẩm-nang) for Docker volumes.
-
-## Walk through an order
-
-1. Search for **Vạn Lộc**. The homepage shows suggestions as you type. On the catalog page, typing filters the product grid.
-2. Open **Cây Vạn Lộc**, select two plants and choose **Thêm vào giỏ hàng**. At the sample price, the cart shows **380.000đ**.
-3. Open the shopping bag and choose **Tiến hành thanh toán**. Use fictional contact details and an email such as `demo@example.invalid` when testing locally. Save the order code for **Đơn hàng**.
-4. To try customer features, register at **Đăng ký** and sign in before placing an order. Select your username to save delivery details, **Đơn mua** to view orders or the heart on a product to save it.
-
-Checkout defaults to cash on delivery. With sandbox credentials in `.env.sandbox`, the [local checkout](http://localhost:8000/thanh-toan/?mau=1) also offers VietQR through SePay Test Mode, VNPAY Sandbox and ZaloPay Sandbox. Test orders share the store database. See the [payment setup guide](docs/payments.md). Only the checkout session or the account that placed the order can resume a payment. A matching email address never links a guest order to an account.
-
-Signed-in customers can leave one rating from 1 to 5 stars per product, add an optional comment and edit their review on the product page. In Django Admin, hide a review under **Đánh giá sản phẩm** to exclude it from the public list and average.
-
-Use [Django Admin](http://localhost:8000/admin/) to open a filtered list from the dashboard. Under **Đơn hàng**, move each COD order through **Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công**. Only completion increases the sold count. If COD delivery fails, select **Giao thất bại · Đã nhận lại hàng** once the store receives all items back. This restores tracked stock and closes the order as unpaid. Cancellation requires a reason and is available before dispatch. It restores previously deducted stock once. Check older orders without deduction records manually. Monthly merchandise totals use the completion date and exclude delivery fees.
-
-Under **Sản phẩm**, choose **Nhập hàng và kiểm kê**. Use **Kiểm kê** to record the actual available balance and **Nhập hàng** to add newly received units. Untracked products stay available until counted. Zero blocks checkout and 1–5 triggers a low-stock warning. Checkout deducts tracked stock in the order transaction. Stock history is read-only. See the [Vietnamese operations guide](README.vi.md#xử-lý-đơn-hàng-trong-django-admin) for staff permissions and handling older orders.
-
-Checkout uses cash on delivery. The standard fee is 25,000 VND for discounted merchandise totals below 300,000 VND. Delivery is free at or above that threshold. Adjust the fee, threshold and estimated delivery time in [shop/define.py](shop/define.py). Run `python manage.py migrate` on existing installations. Previously saved orders keep their original totals.
-
-Create a code under **Mã giảm giá** in Django Admin. Choose a percentage or a fixed amount in VND, with an optional minimum order and expiry date. Guests and signed-in customers can apply one code in the cart or remove it before checkout. For example, a 10% code reduces 380,000đ to 342,000đ. Each order retains the code and discount amount even after the coupon changes.
-
-| Product details | Session cart |
+| Thao tác | Lệnh |
 | --- | --- |
-| ![Cây Vạn Lộc with a sale price and quantity selector](docs/screenshots/product.jpg) | ![Cart with two plants and a total of 380,000 VND](docs/screenshots/cart.jpg) |
+| Mở cửa hàng / Cẩm nang | `http://127.0.0.1:8001/` · `http://127.0.0.1:8001/cam-nang/` |
+| Tạo tài khoản quản trị | `docker compose exec web python manage.py createsuperuser` |
+| Xem nhật ký & email thử | `docker compose logs -f web` |
+| Chạy kiểm thử Django | `docker compose exec web python manage.py test` |
+| Dừng nhưng giữ dữ liệu | `docker compose down` |
 
-## How the application works
+> [!TIP]
+> Bản chạy Python (cổng `8000`) lưu dữ liệu trong `db.sqlite3` ngay tại thư mục dự án, còn bản Docker (cổng `8001`) dùng volume SQLite/media riêng biệt. Bạn có thể chạy song song cả hai môi trường mà không xung đột dữ liệu.
 
-| Area | Implementation |
+---
+
+## 🏗️ Kiến trúc & Tuyến URL
+
+```mermaid
+flowchart LR
+    B["Trình duyệt (Desktop / Mobile)"] -->|"HTMX 2 / Alpine.js / Tailwind 4"| U["Django URL Router"]
+    U --> S["shop (Cửa hàng, Giỏ, Đơn, Tài khoản)"]
+    U --> N["news (Cẩm nang chăm cây)"]
+    U --> A["Django Admin Nopiko & Báo cáo"]
+    S --> SEO["mysite/seo.py & sitemaps.py"]
+    N --> SEO
+    S --> P["Thanh toán (COD, SePay, VNPAY, ZaloPay)"]
+    S --> DB["SQLite / MySQL (+ Auto Backups)"]
+    N --> DB
+    A --> DB
+    DB --> IMG["Pillow (WebP đa cỡ & OG 1200x630)"]
+```
+
+### Cấu trúc thư mục chính
+
+```text
+ShopNews-Django/
+├── mysite/                # Cấu hình (base / dev / prod), URL gốc, SEO, cache & sitemap
+├── shop/                  # Ứng dụng cửa hàng: catalog, giỏ hàng, thanh toán, đơn, tài khoản, Admin
+├── news/                  # Ứng dụng Cẩm nang chăm cây liên kết hai chiều với sản phẩm
+├── templates/             # Layout chung, Spotlight search, menu, lỗi 403/404/500 & Admin override
+├── frontend/              # Mã nguồn Tailwind CSS 4, JS (esbuild), Playwright E2E & testserver
+├── static/                # Tài sản tĩnh đã build (site.css, site.js, fonts, Lucide sprite, banners)
+├── fixtures/demo.json     # Bộ dữ liệu mẫu (58 sản phẩm cây cảnh, 18 bài cẩm nang)
+├── docker/                # Cấu hình triển khai sản xuất mẫu
+├── docs/                  # Tài liệu kỹ thuật & ảnh chụp giao diện thực tế
+└── backups/               # Bản sao cơ sở dữ liệu tự động trên máy cục bộ
+```
+
+### Các tuyến URL tiêu biểu
+
+| Đường dẫn | Chức năng |
 | --- | --- |
-| Navigation | [HTMX in the base template](templates/base.html) updates pages and browser history. Standard Django links and forms also work with JavaScript disabled. |
-| URLs | [Slug generation](mysite/slugs.py) turns Vietnamese names into stable paths. Products use `/san-pham/<slug>/` and guides use `/cam-nang/<topic>/<slug>/`. Old HTML links redirect to the new paths. |
-| SEO | [Page metadata](mysite/seo.py) uses the same URLs for canonical links, sharing and structured data. Products, guides and both kinds of categories have optional SEO fields in Django Admin. The [sitemap](mysite/sitemaps.py) lists published content at `/sitemap.xml`. |
-| Catalog | [Catalog views](shop/views/catalog.py) handle suggestions, filters, pagination, related products and per-customer favorites. |
-| Checkout | The [session cart](shop/cart.py) stores product IDs, quantities and an optional coupon code. [Order views](shop/views/orders.py) deduct stock and save the order and items together. |
-| Accounts | [Django authentication](shop/views/accounts.py) supports sign-up, sign-in, password reset and delivery profiles. |
-| Staff | [The staff group](shop/management/commands/setup_shop_staff.py) can view products, process orders and respond to contacts. Assign it to a staff user in Django Admin. |
-| Plant guides | [Guide views](news/views.py) handle publication dates, topics, search and related plants. |
+| `/` | Trang chủ, banner, tab sản phẩm nổi bật & kệ sản phẩm vừa xem |
+| `/cua-hang/` · `/cua-hang/<slug>/` | Danh mục cây cảnh với bộ lọc giá, phương pháp trồng & sắp xếp |
+| `/san-pham/<slug>/` | Chi tiết cây, Mua ngay, báo có hàng, chia sẻ & đánh giá *Verified Buyer* |
+| `/cam-nang/` · `/cam-nang/<chuyen-muc>/<slug>/` | Cẩm nang chăm cây, mục lục tự động & gợi ý cây liên quan |
+| `/gio-hang/` · `/thanh-toan/` | Giỏ hàng gợi ý mã giảm giá 1 chạm & quy trình đặt hàng đa kênh |
+| `/thanh-toan/?mau=1` | Trang thanh toán điền sẵn dữ liệu mẫu để thử nhanh trên localhost |
+| `/kiem-tra-don-hang/` | Tra cứu tiến độ đơn hàng bảo vệ thông tin riêng tư người nhận |
+| `/lich-su-mua-hang/` · `/doi-mat-khau/` | Quản lý đơn mua (Mua lại / Tự hủy) & đổi mật khẩu khách hàng |
+| `/chinh-sach/` · `/lien-he/` | Chính sách giao hàng / đổi trả động & biểu mẫu tư vấn có bản đồ |
+| `/admin/` · `/admin/bao-cao/` | Tổng quan quản trị & trang Báo cáo kinh doanh |
+| `/sitemap.xml` · `/robots.txt` | Sơ đồ trang và quy tắc thu thập dữ liệu theo môi trường |
 
-For an existing, unedited 58-product and 18-guide demo, run `python manage.py migrate` and `python manage.py update_demo_content` to preview the content update. Add `--apply` to the second command to back up the database and update the sample copy and guide links. Fresh installs already include the revised [fixture](fixtures/demo.json).
+---
 
-New admin uploads and fresh demo installs generate WebP sizes and JPEG sharing images with Pillow. On an existing site, run `python manage.py optimize_images` after migrating to preview missing sizes and matching legacy images. Add `--apply` to back up the database and affected originals before applying the changes. See the [image guide](README.vi.md#ảnh-sản-phẩm-và-bìa-cẩm-nang) for existing media volumes. Replace the 18 labeled product illustrations with photos of actual stock before selling.
+## ⚙️ Cấu hình & Phát triển
 
-![Plant guides with featured articles and topic navigation](docs/screenshots/news.jpg)
+- **Cấu hình vận hành trực tiếp (khuyến nghị)**: mở **Thông tin cửa hàng** trong Django Admin để đổi thông tin thương hiệu, phí ship, mốc miễn phí giao hàng, số ngày giao, ngưỡng tồn thấp, thanh ưu đãi và liên kết mạng xã hội.
+- **Biến môi trường (`.env`)**: sao chép [`.env.example`](.env.example) thành `.env` rồi khởi động lại máy chủ khi cần:
+  - Bật `DJANGO_DEBUG_TOOLBAR=1` để kiểm tra truy vấn SQL trên máy cá nhân.
+  - Đổi `MAIL_MODE=smtp` và điền thông số `EMAIL_*` để gửi email thật (mặc định `console` in thư ra terminal).
+  - Chuyển sang MySQL / MariaDB bằng cách cài [`requirements-mysql.txt`](requirements-mysql.txt), đặt `DB_ENGINE=mysql` và thêm `mysqldump` / `mariadb-dump` vào `PATH`.
+- **Thử nghiệm thanh toán trực tuyến trên localhost**: tạo `.env.sandbox` theo [hướng dẫn thanh toán](docs/payments.md), sau đó mở `/thanh-toan/?mau=1` (hoặc dùng `CHAY-SANDBOX.bat`, `KET-NOI-SEPAY.bat`, `KET-NOI-VNPAY.bat`).
+- **Sửa & đóng gói giao diện (`frontend/`)**: yêu cầu Node.js 22+. Chạy `npm ci` lần đầu, chỉnh tệp trong `frontend/` hoặc Django templates rồi chạy `npm run build` để cập nhật `static/site.css`, `static/site.js` và `static/ui/`.
 
-### Frontend development
+<details>
+  <summary><b>🔧 Các lệnh quản trị &amp; bảo trì thường dùng (Django CLI)</b></summary>
+  <br />
 
-The homepage renders one featured category at a time. HTMX uses the same category URL as the regular browser link and requests only the product grid. The selected category slug is restored on Back. See the [performance notes](README.vi.md#hiệu-năng-và-bộ-nhớ-đệm) for cache lifetimes, banner sizes and regression tests.
+  | Lệnh | Công dụng |
+  | --- | --- |
+  | `python manage.py backup_db` | Tạo bản sao cơ sở dữ liệu thủ công vào `backups/` (tự kiểm tra toàn vẹn) |
+  | `python manage.py optimize_images --apply` | Sao lưu và sinh thêm các kích thước ảnh WebP / ảnh chia sẻ Open Graph còn thiếu |
+  | `python manage.py setup_shop_staff` | Khởi tạo nhóm quyền **Nhân viên cửa hàng** (an toàn khi chạy lại) |
+  | `python manage.py reconcile_payments` | Truy vấn và đối soát các giao dịch thanh toán trực tuyến đang chờ |
+  | `python manage.py update_demo_content --apply` | Sao lưu và cập nhật nội dung mẫu trên bản cài 58 sản phẩm / 18 bài viết cũ |
 
-[Store on mobile](docs/screenshots/shop-mobile.jpg) · [Guides on mobile](docs/screenshots/news-mobile.jpg)
+</details>
 
-Python and Docker use the checked-in assets. To change styles, JavaScript or Tailwind classes, run `npm ci` with Node.js 22 or later and edit [frontend](frontend) and the Django templates. Run `npm run build` and include the updated `static/site.css`, `static/site.js` and `static/ui/` files. These include local fonts, a Lucide sprite, Alpine.js and Swiper.
+---
 
-After Python setup, run `npx playwright install chromium` and `npm test` to exercise desktop and mobile layouts. The suite runs Django on port 8029 with a separate temporary SQLite database, sample data and console email. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium executable.
+## 🧪 Kiểm thử & Hiệu năng
 
-### Configuration
-
-Local defaults use SQLite, console email and bundled sample content. For native development, copy [`.env.example`](.env.example) to `.env` and restart the server after changing values. Keep keys, local databases and customer information out of Git.
-
-- Set `DJANGO_DEBUG_TOOLBAR=1` for local SQL inspection with the Python launcher. With the included data, prefetching reduced the product admin page from **64 queries to 7**. See the [query tests](shop/test_queries.py).
-- The public guide uses local articles. Only the legacy RSS pages use `LIVE_RSS`. The contact page embeds a map from Google Maps.
-- For MySQL or MariaDB, install [the optional driver](requirements-mysql.txt) and put `mysqldump` or `mariadb-dump`, respectively, on PATH. See the [Vietnamese setup guide](README.vi.md).
-
-### Database backups
-
-The project's Django commands take a snapshot before applying or reversing migrations and before loading fixtures, including the first seed through `init_demo`. A failed backup stops the operation. Ordinary startup with no pending migrations and no data to seed skips the backup. Run `python manage.py backup_db` for a manual snapshot.
-
-SQLite backups are verified and saved in `backups/` next to the database. Docker uses `/data/backups/` in the data volume. MySQL and MariaDB produce SQL dumps under `DJANGO_DATA_DIR/backups/`. Keep private copies off the machine and back up uploaded media separately. No automatic cleanup removes older snapshots.
-
-### Tests and continuous integration
-
-From a terminal with the virtual environment activated, run the same Django checks used by [GitHub Actions](.github/workflows/tests.yml).
+Chạy đúng bộ kiểm tra tự động của [GitHub Actions](.github/workflows/tests.yml) (trên Windows thay `.venv/bin/python` bằng `.venv\Scripts\python.exe`):
 
 ```sh
 python manage.py check
@@ -127,8 +249,33 @@ python manage.py migrate --noinput
 python manage.py test --noinput
 ```
 
-The workflow runs on pushes, pull requests and manual dispatches. It uses Python 3.12, SQLite and offline test data. Tests cover cart totals, checkout, account isolation, staff permissions, uploads, article visibility, HTMX fragments and query counts.
+Kiểm thử giao diện Desktop & Mobile bằng **Playwright** (dùng cơ sở dữ liệu tạm riêng trên cổng `8029`):
 
-## Deployment
+```sh
+npm test
+```
 
-The [single-server guide](docs/deployment.md) describes a separate Compose configuration using Gunicorn and Caddy with HTTPS. Before publishing, review the content, branding and images, and replace the sample contact details and opening hours.
+> Nếu máy đã cài sẵn Google Chrome / Chromium, có thể đặt biến môi trường `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` trỏ tới tệp thực thi thay vì tải lại trình duyệt.
+
+### Chỉ tiêu hiệu năng đã kiểm chứng
+
+| Hạng mục | Ngân sách / Kết quả |
+| --- | --- |
+| Dung lượng HTML trang chủ (chưa nén) | `< 70 KB` (đã tối ưu tải 8 cây nổi bật theo tab qua HTMX) |
+| Truy vấn SQL trên `/`, `/cua-hang/`, `/cam-nang/` | `≤ 10` truy vấn (lần tải lạnh) |
+| Truy vấn SQL danh sách `ProductAdmin` | Tối ưu từ `64` xuống **`7` truy vấn** nhờ `select_related` / `prefetch_related` |
+
+Chi tiết số liệu đo đạc và cấu hình cache cục bộ xem tại [`docs/performance.md`](docs/performance.md).
+
+---
+
+## 📚 Tài liệu chuyên sâu
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [`docs/database.md`](docs/database.md) | Sơ đồ ERD cơ sở dữ liệu dùng chung cho `shop` và `news` |
+| [`docs/payments.md`](docs/payments.md) | Cấu hình & kiểm thử VietQR (SePay), VNPAY IPN, ZaloPay và quy tắc đối soát |
+| [`docs/performance.md`](docs/performance.md) | Báo cáo đo hiệu năng, chiến lược cache và kiểm thử truy vấn |
+| [`docs/deployment.md`](docs/deployment.md) | Triển khai thực tế trên một máy chủ với Gunicorn, Caddy và HTTPS |
+| [`docs/banner.md`](docs/banner.md) · [`docs/image-prompts.md`](docs/image-prompts.md) | Quy chuẩn banner WebP và danh mục ảnh minh họa mẫu |
+| [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | Cấu hình CI kiểm tra Django và toàn bộ bộ test tự động |

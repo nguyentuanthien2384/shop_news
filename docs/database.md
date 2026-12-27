@@ -1,6 +1,6 @@
 # Nopiko database
 
-[Project overview](../README.md) · [Vietnamese guide](../README.vi.md)
+[Project overview](../README.md)
 
 The shop and news apps share one Django database. The diagrams use Django's table and column names. Each line shows how many records can be linked. An open circle means the link is optional. A fork means several rows can share the same parent.
 
