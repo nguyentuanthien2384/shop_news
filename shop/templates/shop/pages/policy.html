@@ -1,0 +1,55 @@
+{% extends "shop/layout.html" %}
+{% load ui format_currency_vietnam %}
+{% block content %}
+<section class="reading policy-page">
+    <div class="page-heading">
+        <p class="eyebrow">{% icon "shield-check" 18 %} Thông tin mua sắm</p>
+        <h1>Chính sách giao hàng &amp; đổi trả</h1>
+        <p class="muted mt-3">Mọi đơn cây cảnh tại {{ store.name }} đều được kiểm tra lá, bầu đất và chậu trước khi bàn giao vận chuyển.</p>
+    </div>
+
+    <div class="policy-grid">
+        <article class="panel">
+            <h2>{% icon "truck" 22 %} Giao hàng &amp; phí vận chuyển</h2>
+            <p>Thời gian giao hàng dự kiến trong vòng <strong>{{ store.delivery_days }} ngày</strong> kể từ khi đặt đơn (tùy khu vực và thời tiết).</p>
+            {% if store.free_shipping_from %}
+                <p>Phí giao hàng tiêu chuẩn là <strong>{{ store.shipping_fee|format_currency_vietnam }}</strong>. Miễn phí vận chuyển cho đơn từ <strong>{{ store.free_shipping_from|format_currency_vietnam }}</strong> sau khi áp dụng mã giảm giá.</p>
+            {% else %}
+                <p>Hiện tại {{ store.name }} áp dụng <strong>miễn phí giao hàng cho mọi đơn</strong>.</p>
+            {% endif %}
+            <p>Bạn có thể theo dõi hành trình đơn bất cứ lúc nào tại mục <a class="text-link" href="{% url 'shop:check_order' %}">Tra cứu đơn hàng</a>.</p>
+        </article>
+
+        <article class="panel">
+            <h2>{% icon "package-check" 22 %} Kiểm tra &amp; đổi trả trong 48 giờ</h2>
+            <p>Khi nhận cây, bạn vui lòng quay video hoặc chụp ảnh ngay lúc mở kiện nếu phát hiện dấu hiệu hư hại trong quá trình vận chuyển.</p>
+            <ul>
+                <li>Hỗ trợ đổi cây mới hoặc hoàn tiền nếu giao sai loại, thiếu sản phẩm, dập gãy nặng hoặc vỡ chậu do vận chuyển.</li>
+                <li>Thời gian tiếp nhận yêu cầu đổi trả: trong vòng <strong>48 giờ</strong> kể từ lúc nhận hàng.</li>
+                <li>Không áp dụng đổi trả với trường hợp cây bị hư hại do đặt sai môi trường nắng/nước sau khi đã bàn giao khỏe mạnh.</li>
+            </ul>
+        </article>
+
+        <article class="panel">
+            <h2>{% icon "credit-card" 22 %} Thanh toán &amp; hủy đơn</h2>
+            <p>Cửa hàng hỗ trợ thanh toán khi nhận hàng (COD) và các phương thức trực tuyến đang hiển thị tại bước thanh toán.</p>
+            <p>Với tài khoản khách hàng, bạn có thể <strong>tự hủy đơn</strong> trực tiếp trong <a class="text-link" href="{% url 'shop:order_history' %}">Lịch sử mua hàng</a> khi đơn đang ở trạng thái <em>Chờ xác nhận</em> và chưa thanh toán. Sản phẩm sẽ được hoàn về kho ngay lập tức.</p>
+        </article>
+
+        <article class="panel">
+            <h2>{% icon "sprout" 22 %} Đồng hành chăm cây &amp; hỗ trợ</h2>
+            <p>Mỗi loại cây có nhu cầu ánh sáng và tưới nước riêng. Bạn có thể xem hướng dẫn miễn phí tại <a class="text-link" href="{% url 'index' %}">Cẩm nang chăm cây</a> hoặc gửi lời nhắn cho tiệm khi cần tư vấn.</p>
+            <dl class="policy-contact">
+                <div><dt>Địa chỉ</dt><dd>{{ store.address }}</dd></div>
+                <div><dt>Hotline</dt><dd><a href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a></dd></div>
+                {% if store.email %}<div><dt>Email</dt><dd><a href="mailto:{{ store.email }}">{{ store.email }}</a></dd></div>{% endif %}
+                {% if store.hours %}<div><dt>Giờ mở cửa</dt><dd>{{ store.hours }}</dd></div>{% endif %}
+            </dl>
+            <div class="mt-5">
+                <a class="btn" href="{% url 'shop:contact' %}">Gửi yêu cầu hỗ trợ {% icon "arrow-right" 17 %}</a>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}
+

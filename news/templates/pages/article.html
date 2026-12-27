@@ -15,6 +15,21 @@
         <ol></ol>
     </details>
     <div class="prose" x-ignore>{{ item_article.content|safe }}</div>
+    {% include "shared/share.html" with share_url=seo.canonical|default:request.build_absolute_uri share_title=item_article.name %}
+    <aside class="guide-subscribe" aria-label="Đăng ký nhận mẹo chăm cây">
+        <div>
+            <h3>Nhận mẹo chăm cây &amp; ưu đãi mới</h3>
+            <p>Để lại email khi bạn muốn nhận bài viết hướng dẫn và đợt cây mới về.</p>
+        </div>
+        <form method="post" action="{% url 'shop:subscribe' %}" class="newsletter-form"
+              hx-post="{% url 'shop:subscribe' %}" hx-target="#notice" hx-swap="innerHTML show:none"
+              hx-disabled-elt="find button" hx-push-url="false" data-reset-on-success>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input type="email" name="email" aria-label="Email nhận mẹo chăm cây" placeholder="Email của bạn" maxlength="254" autocomplete="email" required>
+            <button type="submit" class="btn">Đăng ký</button>
+        </form>
+    </aside>
 </article>
 {% if plants %}
     <section class="section guide-plants">

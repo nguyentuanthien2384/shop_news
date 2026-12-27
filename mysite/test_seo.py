@@ -148,7 +148,7 @@ class SEOTests(TestCase):
         response = self.client.get("/sitemap.xml", secure=True)
         root = ElementTree.fromstring(response.content)
         urls = [tag.text for tag in root.findall(".//{*}loc")]
-        paths = ["/", "/cua-hang/", "/cam-nang/", "/gioi-thieu/", "/lien-he/"]
+        paths = ["/", "/cua-hang/", "/cam-nang/", "/gioi-thieu/", "/chinh-sach/", "/lien-he/"]
         for queryset in [
             Product.objects.filter(status="published", category__status="published"),
             Category.objects.filter(status="published"), Topic.objects.filter(status="published"),

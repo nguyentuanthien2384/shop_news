@@ -4,14 +4,16 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch, prefetch_related_objects
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 
 from shop.cart import cart_lines, cart_totals
 from shop.decorators import customer_required
 from shop.define import (
     APP_PATH_PAGES,
+    APP_VALUE_STATUS_ACTIVE,
     NOTIFY_CONTACT_SUCCESS,
     NOTIFY_EMAIL_SUBJECT_CONTACT,
     NOTIFY_EMAIL_SUBJECT_ORDER,
@@ -22,6 +24,7 @@ from shop.define import (
 from shop.forms import CheckoutForm, ContactForm, is_customer
 from shop.helpers import generate_order_code, numeric
 from shop.models import CustomerProfile, Order, OrderItem, PaymentAttempt, Product
+from shop.payments import service as payment_service
 from shop.payments.config import local_sandbox, payment_choices, payment_profile
 from shop.payments.service import create_transfer
 from shop.stock import InsufficientStock, deduct_stock
@@ -255,11 +258,87 @@ def order_history(request):
         .prefetch_related(Prefetch("orderitem_set", queryset=lines), PaymentAttempt.status_prefetch())
     )
     page = Paginator(orders, 5).get_page(request.GET.get("page"))
+    for order in page.object_list:
+        live_attempt = any(
+            attempt.status in (PaymentAttempt.Status.PENDING, PaymentAttempt.Status.REVIEW)
+            for attempt in order.payments.all()
+        )
+        order.can_cancel = order.status == "order" and not order.paid_at and not live_attempt
+        order.has_items = bool(order.orderitem_set.all())
     return render(
         request,
         APP_PATH_PAGES + "account/order_history.html",
         {"title_page": "Lịch sử mua hàng", "orders": page, "local_sandbox": local_sandbox()},
     )
+
+
+@never_cache
+@customer_required
+@require_POST
+def reorder(request, code):
+    order = get_object_or_404(Order, code=code, customer=request.user)
+    saved = dict(request.session.get("cart", {}))
+    added = 0
+    skipped = []
+    capped = []
+    for line in order.orderitem_set.select_related("product", "product__category").order_by("pk"):
+        product = line.product
+        if (
+            not product
+            or product.status != APP_VALUE_STATUS_ACTIVE
+            or product.category.status != APP_VALUE_STATUS_ACTIVE
+            or product.quantity_limit == 0
+        ):
+            skipped.append(line.display_name)
+            continue
+        key = str(product.pk)
+        current = saved.get(key, 0)
+        target = min(current + line.quantity, product.quantity_limit)
+        if target > current:
+            saved[key] = target
+            added += 1
+        if target < current + line.quantity:
+            capped.append(product.name)
+
+    if added == 0:
+        messages.warning(
+            request,
+            "Các sản phẩm trong đơn này hiện hết hàng, đã ngừng bán hoặc đã đạt giới hạn số lượng trong giỏ.",
+        )
+        return redirect("shop:order_history")
+
+    request.session["cart"] = saved
+    if skipped or capped:
+        notes = []
+        if skipped:
+            notes.append("bỏ qua sản phẩm hết hàng/ngừng bán: " + ", ".join(skipped))
+        if capped:
+            notes.append("đã giới hạn theo tồn kho: " + ", ".join(capped))
+        messages.warning(request, f"Đã thêm lại đơn {order.code} vào giỏ ({'; '.join(notes)}).")
+    else:
+        messages.success(request, f"Đã thêm lại sản phẩm từ đơn {order.code} vào giỏ hàng.")
+    return redirect("shop:cart")
+
+
+@never_cache
+@customer_required
+@require_POST
+@transaction.atomic
+def customer_cancel_order(request, code):
+    order = get_object_or_404(Order.objects.select_for_update(), code=code, customer=request.user)
+    if order.status == "cancel":
+        messages.info(request, f"Đơn hàng {order.code} đã được hủy trước đó.")
+        return redirect("shop:order_history")
+    if order.status != "order" or order.paid_at or payment_service.current_attempt(order):
+        messages.error(request, "Đơn hàng này không thể tự hủy. Vui lòng liên hệ cửa hàng để được hỗ trợ.")
+        return redirect("shop:order_history")
+
+    reason = " ".join(request.POST.get("cancel_reason", "").split())[:200]
+    order.status = "cancel"
+    order.cancel_reason = reason or "Khách hàng tự hủy đơn khi chờ xác nhận."
+    order.save(actor=request.user, update_fields=["status", "cancel_reason"])
+    messages.success(request, f"Đã hủy đơn hàng {order.code}.")
+    return redirect("shop:order_history")
 
 
 @never_cache

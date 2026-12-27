@@ -1,5 +1,5 @@
 {% extends "shop/layout.html" %}
-{% load format_currency_vietnam %}
+{% load ui format_currency_vietnam %}
 {% block content %}
 <div class="page-heading text-center"><h1>{{ title_page }}</h1></div>
 {% include 'shop/elements/account-nav.html' %}
@@ -31,6 +31,27 @@
                 <p class="mt-2">{{ order.name }} · {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
                 {% if order.note %}<p>Ghi chú · {{ order.note|linebreaksbr }}</p>{% endif %}
             </details>
+            {% if order.has_items or order.can_cancel %}
+                <div class="order-actions">
+                    {% if order.has_items %}
+                        <form method="post" action="{% url 'shop:reorder' order.code %}">
+                            {% csrf_token %}
+                            <button class="btn secondary order-action-btn">{% icon "rotate-ccw" 16 %} Mua lại đơn này</button>
+                        </form>
+                    {% endif %}
+                    {% if order.can_cancel %}
+                        <details class="order-cancel">
+                            <summary class="text-link">Hủy đơn hàng</summary>
+                            <form method="post" action="{% url 'shop:customer_cancel_order' order.code %}" class="order-cancel-form" hx-boost="false">
+                                {% csrf_token %}
+                                <p class="muted">Đơn đang chờ xác nhận, bạn có thể hủy ngay và sản phẩm sẽ được hoàn về kho.</p>
+                                <input type="text" name="cancel_reason" maxlength="200" aria-label="Lý do hủy đơn" placeholder="Lý do hủy (không bắt buộc)">
+                                <button class="btn secondary order-action-btn">Xác nhận hủy đơn</button>
+                            </form>
+                        </details>
+                    {% endif %}
+                </div>
+            {% endif %}
         </article>
     {% empty %}
         <div class="empty">

@@ -11,7 +11,7 @@ from django.utils.text import Truncator
 
 from .images import photo_info
 
-MAIN_PAGES = ("shop:index", "shop:shop", "index", "shop:about", "shop:contact")
+MAIN_PAGES = ("shop:index", "shop:shop", "index", "shop:about", "shop:policy", "shop:contact")
 
 
 def listing_page(request, paginator):
@@ -33,7 +33,7 @@ def article_intro(content):
 
 def breadcrumbs(view, title, detail):
     if view not in (
-        "shop:shop", "shop:category", "shop:product", "shop:about",
+        "shop:shop", "shop:category", "shop:product", "shop:about", "shop:policy",
         "shop:contact", "category", "article", "search",
     ):
         return []
@@ -168,7 +168,7 @@ def page_seo(context):
         image = static("ui/plant-care.webp")
         seo["image_alt"] = "Đôi tay nâng chậu trầu bà lá lỗ"
     else:
-        cover = {"shop:about": "store-veranda", "shop:contact": "store-contact"}.get(view, "garden")
+        cover = {"shop:about": "store-veranda", "shop:policy": "store-veranda", "shop:contact": "store-contact"}.get(view, "garden")
         image = static(f"ui/{cover}.webp")
     seo.update(
         canonical=request.build_absolute_uri(path), description=description,

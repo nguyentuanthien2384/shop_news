@@ -77,6 +77,13 @@ def about(request):
     })
 
 
+def policy(request):
+    return render(request, APP_PATH_PAGES + "policy.html", {
+        "title_page": "Chính sách giao hàng & đổi trả",
+        "description": "Thông tin phí vận chuyển, thời gian giao cây, quy định kiểm tra khi nhận hàng và bảo hành đổi trả tại cửa hàng.",
+    })
+
+
 def products():
     return Product.objects.filter(
         status=APP_VALUE_STATUS_ACTIVE, category__status=APP_VALUE_STATUS_ACTIVE

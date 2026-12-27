@@ -58,6 +58,13 @@ class SiteSettings(models.Model):
         default="",
         help_text="Ví dụ: https://zalo.me/02800006868",
     )
+    tiktok_url = models.URLField(
+        "Kênh TikTok",
+        max_length=250,
+        blank=True,
+        default="",
+        help_text="Ví dụ: https://www.tiktok.com/@ten-cua-hang",
+    )
 
     class Meta:
         verbose_name = verbose_name_plural = "Thông tin cửa hàng"
@@ -69,7 +76,7 @@ class SiteSettings(models.Model):
         super().clean()
         validator = URLValidator(schemes=["http", "https"])
         errors = {}
-        for field in ("facebook_url", "zalo_url"):
+        for field in ("facebook_url", "zalo_url", "tiktok_url"):
             value = (getattr(self, field) or "").strip()
             setattr(self, field, value)
             if value:
@@ -82,7 +89,7 @@ class SiteSettings(models.Model):
 
     @property
     def social_links(self):
-        return [url for url in (self.facebook_url, self.zalo_url) if url]
+        return [url for url in (self.facebook_url, self.zalo_url, self.tiktok_url) if url]
 
     @property
     def logo_url(self):

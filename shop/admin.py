@@ -66,7 +66,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             "fields": (("shipping_fee", "free_shipping_from"), ("delivery_days", "low_stock_threshold")),
         }),
         ("Kênh kết nối & thông báo ưu đãi", {
-            "fields": ("promo_text", "facebook_url", "zalo_url"),
+            "fields": ("promo_text", "facebook_url", "zalo_url", "tiktok_url"),
         }),
     )
 

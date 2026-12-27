@@ -66,6 +66,7 @@
         </fieldset>
         <div class="mobile-due">Tổng thanh toán <strong>{{ totals.total|format_currency_vietnam }}</strong></div>
         <p class="muted">Hãy kiểm tra địa chỉ và tổng tiền trước khi đặt.</p>
+        <p class="muted">Xem <a class="text-link" href="{% url 'shop:policy' %}">chính sách giao hàng &amp; đổi trả</a>.</p>
         <button type="submit" class="btn w-full">Đặt hàng {% icon "arrow-right" 18 %}</button>
     </div>
 </form>
