@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{% static 'django_tinymce/admin_tinymce.css' %}">
 <link rel="stylesheet" href="{% static 'my_admin/css/custom.css' %}">
 <link rel="stylesheet" href="{% static 'my_admin/css/related.css' %}">
+<link rel="stylesheet" href="{% static 'my_admin/css/drafts.css' %}">
 <meta name="htmx-config" content='{"allowScriptTags":false,"allowEval":false,"attributesToSettle":[],"defaultSettleDelay":0}'>
 <script src="{% url 'admin:jsi18n' %}" defer></script>
 <script src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}" defer></script>
@@ -21,8 +22,9 @@
 <script src="{% static 'my_admin/js/slugify.min.js' %}" defer></script>
 <script src="{% static 'my_admin/js/general.js' %}" defer></script>
 <script src="{% static 'my_admin/js/changelist.js' %}" defer></script>
+<script src="{% static 'my_admin/js/drafts.js' %}" defer></script>
 <script id="admin-forms" src="{% static 'my_admin/js/forms.js' %}" defer
         data-editor="{% static 'tinymce/tinymce.min.js' %}"></script>
 <script src="{% static 'my_admin/js/related.js' %}" defer></script>
 <script id="admin-navigation" src="{% static 'my_admin/js/navigation.js' %}" defer
-        hx-history="false" data-user="{{ user.pk }}"></script>
+        hx-history="false" data-user="{{ user.pk }}" data-response-method="{{ request.method }}"></script>

@@ -128,6 +128,7 @@ if (window.htmx && window.HTMLDialogElement) {
             const result = page.getElementById('django-admin-popup-response-constants');
             if (shouldSwap && result && pending === 'POST') {
                 event.preventDefault();
+                window.adminDrafts.saved(event.detail.requestConfig.elt);
                 applyChoice(field, JSON.parse(result.dataset.popupResponse));
                 dialog.close();
                 return;
@@ -139,6 +140,8 @@ if (window.htmx && window.HTMLDialogElement) {
                 return;
             }
             current = new URL(xhr.responseURL);
+            const parent = field.closest('.related-body')?.dataset.draftPath || location.pathname;
+            panel.dataset.draftPath = parent + '|' + field.name + '|' + current.pathname;
             const heading = fragment.querySelector('h1');
             title.textContent = heading?.textContent || trigger.title || 'Tìm và chọn';
             heading?.remove();

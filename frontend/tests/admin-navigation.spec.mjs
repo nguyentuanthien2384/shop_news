@@ -515,6 +515,215 @@ test('admin save and add another submits once while an upload or save is pending
     expect(loads).toEqual([]);
 });
 
+test('admin drafts survive reload, validation and a closed tab with files, selections and rich text', async ({page, context, isMobile}) => {
+    const title = 'Cây lưu nháp ' + (isMobile ? 'điện thoại' : 'máy tính');
+    const path = products + 'add/';
+    const editor = tab => tab.frameLocator('#id_content_ifr').locator('body');
+    const upload = tab => tab.locator('#id_image');
+    const posts = [];
+    page.on('request', request => {
+        if (request.method() === 'POST') posts.push(request.url());
+    });
+    await page.goto(path);
+    await page.locator('#id_name').fill(title);
+    await page.locator('#id_summary').fill('Cây trồng trong nhà');
+    await page.locator('#id_price').fill('0');
+    const [category] = await page.locator('#id_category').selectOption({index: 1});
+    const methods = await page.locator('#id_planting_methods').selectOption([{index: 0}, {index: 1}]);
+    await upload(page).setInputFiles(demoPhotos[0]);
+    await editor(page).fill('Giữ định dạng sau khi tải lại');
+    await editor(page).press('Control+a');
+    await editor(page).press('Control+b');
+    await page.reload();
+    await expect(page.locator('.draft-notice')).toContainText('Đã khôi phục');
+    await expect(editor(page).locator('strong')).toContainText('Giữ định dạng sau khi tải lại');
+    await expect(page.locator('#id_category')).toHaveValue(category);
+    await expect(page.locator('#id_planting_methods')).toHaveValues(methods);
+    await expect(upload(page)).not.toHaveValue('');
+    expect(posts).toEqual([]);
+    await page.locator('[name=_continue]').click();
+    await expect(page.locator('.field-price .errorlist')).toBeVisible();
+    await page.locator('#id_price').fill('87000');
+    await upload(page).setInputFiles(demoPhotos[1]);
+    await expect(page.locator('.draft-notice')).toContainText('Đã lưu nháp');
+    await page.close();
+
+    const next = await context.newPage();
+    next.on('pageerror', error => errors.get(page).push(error.message));
+    await next.goto(path);
+    await expect(next.locator('#id_name')).toHaveValue(title);
+    await expect(next.locator('#id_price')).toHaveValue('87000');
+    await expect(editor(next).locator('strong')).toContainText('Giữ định dạng sau khi tải lại');
+    const image = await upload(next).evaluate(async input => {
+        const file = input.files[0];
+        return [file.name, file.size, (await file.arrayBuffer()).byteLength];
+    });
+    const bytes = (await readFile(demoPhotos[1])).length;
+    expect(image).toEqual([demoPhotos[1].split('/').pop(), bytes, bytes]);
+    await next.locator('[name=_continue]').click();
+    await expect(next).toHaveURL(/\/product\/\d+\/change\//);
+    await expect(next.locator('.messagelist .success')).toContainText(title);
+    await next.locator('.admin-preview').evaluate(photo => photo.decode());
+    await expect(editor(next).locator('strong')).toContainText('Giữ định dạng sau khi tải lại');
+    const edit = next.url();
+    await next.goto(path);
+    await expect(editor(next)).toBeVisible();
+    await expect(next.locator('.draft-notice')).toBeHidden();
+    await expect(next.locator('#id_name')).toHaveValue('');
+    await expect(upload(next)).toHaveValue('');
+    await next.goto(edit.replace('/change/', '/delete/'));
+    await next.locator('.delete-confirmation #content input[type=submit]').click();
+    await expect(next).toHaveURL(products);
+});
+
+test('admin drafts keep each edit separate, restore after HTMX and discard to the server values', async ({page}) => {
+    await page.goto(products);
+    const links = page.locator('#result_list .field-name a');
+    const first = await links.nth(0).getAttribute('href');
+    const second = await links.nth(1).getAttribute('href');
+    await links.nth(0).click();
+    const editor = page.frameLocator('#id_content_ifr').locator('body');
+    await expect(editor).toBeVisible();
+    const original = await editor.innerText();
+    const name = await page.locator('#id_name').inputValue();
+    await page.locator('#id_name').fill('Tên chưa lưu');
+    await page.locator('#id_image').setInputFiles(demoPhotos[1]);
+    await editor.fill('Mô tả mới');
+    await page.locator('.breadcrumbs a[href="' + products + '"]').click();
+    await page.locator('#result_list .field-name a[href="' + second + '"]').click();
+    await expect(editor).toBeVisible();
+    await expect(page.locator('#id_name')).not.toHaveValue('Tên chưa lưu');
+    await expect(page.locator('#id_image')).toHaveValue('');
+    await page.goBack();
+    await page.locator('#result_list .field-name a[href="' + first + '"]').click();
+    await expect(page.locator('#id_name')).toHaveValue('Tên chưa lưu');
+    await expect(editor).toHaveText('Mô tả mới');
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', {name: 'Bỏ bản nháp'}).click();
+    await expect(page.locator('.draft-notice')).toBeHidden();
+    await expect(page.locator('#id_name')).toHaveValue(name);
+    await expect(page.locator('#id_image')).toHaveValue('');
+    expect(await editor.innerText()).toBe(original);
+    await page.reload();
+    await expect(editor).toBeVisible();
+    await expect(page.locator('.draft-notice')).toBeHidden();
+    await expect(page.locator('#id_name')).toHaveValue(name);
+});
+
+test('admin drafts restore the article selector and the unsaved related form independently', async ({page}) => {
+    await page.goto('/admin/news/article/add/');
+    await page.locator('#id_name').fill('Bài viết chưa lưu');
+    const from = page.locator('#id_products_from');
+    const [product] = await from.selectOption({index: 0});
+    await page.locator('#id_products_add').click();
+    await page.locator('#add_id_products').click();
+    const dialog = page.locator('.related-dialog[open]');
+    await dialog.locator('[name=name]').fill('Tên trong hộp thoại');
+    await dialog.locator('[name=image]').setInputFiles(demoPhotos[0]);
+    await dialog.frameLocator('iframe').locator('body').fill('Nội dung sản phẩm liên quan');
+    await page.reload();
+    await expect(page.locator('#id_name')).toHaveValue('Bài viết chưa lưu');
+    await expect(page.locator('#id_products_to option')).toHaveAttribute('value', product);
+    await expect(page.locator('#id_products_from option[value="' + product + '"]')).toHaveCount(0);
+    await page.locator('#add_id_products').click();
+    await expect(dialog.locator('[name=name]')).toHaveValue('Tên trong hộp thoại');
+    await expect(dialog.locator('[name=image]')).not.toHaveValue('');
+    await expect(dialog.frameLocator('iframe').locator('body')).toHaveText('Nội dung sản phẩm liên quan');
+    await dialog.locator('.related-close').click();
+    await expect(page.locator('#id_name')).toHaveValue('Bài viết chưa lưu');
+});
+
+test('admin drafts are account-specific and ask before replacing newer server data', async ({page, context, isMobile}) => {
+    const path = '/admin/shop/subscriber/';
+    const address = (isMobile ? 'mobile' : 'desktop') + '@example.invalid';
+    const email = page.locator('#id_email');
+    const save = page.locator('[name=_continue]');
+    await page.goto(path + 'add/');
+    await email.fill('original-' + address);
+    await save.click();
+    await expect(page).toHaveURL(/\/subscriber\/\d+\/change\//);
+    const edit = page.url();
+    await email.fill('draft-' + address);
+    await expect(page.locator('.draft-notice')).toContainText('Đã lưu nháp');
+    await context.clearCookies();
+    await login(page, 'editor');
+    await page.goto(edit);
+    await expect(email).toHaveValue('original-' + address);
+    await email.fill('editor-' + address);
+    await save.click();
+    await expect(page.locator('.messagelist .success')).toBeVisible();
+    await context.clearCookies();
+    await login(page);
+    await page.goto(edit);
+    await expect(page.locator('.draft-notice')).toContainText('đã thay đổi trên máy chủ');
+    await expect(page.locator('.draft-notice')).toBeFocused();
+    await expect(email).toHaveValue('editor-' + address);
+    await page.getByRole('button', {name: 'Dùng bản nháp'}).click();
+    await expect(email).toHaveValue('draft-' + address);
+    await save.click();
+    await expect(page.locator('.messagelist .success')).toBeVisible();
+    await page.reload();
+    await expect(email).toHaveValue('draft-' + address);
+    await expect(page.locator('.draft-notice')).toBeHidden();
+    await page.goto(edit.replace('/change/', '/delete/'));
+    await page.locator('.delete-confirmation #content input[type=submit]').click();
+    await expect(page).toHaveURL(path);
+});
+
+test('admin drafts skip credentials, CSRF, row actions and hidden values', async ({page}) => {
+    await page.goto('/admin/auth/user/add/');
+    await page.locator('#id_username').fill('draft_test');
+    await page.locator('#id_password1').fill('never-persist-this');
+    await expect(page.locator('.draft-notice')).toContainText('Đã lưu nháp');
+    await page.reload();
+    await expect(page.locator('#id_username')).toHaveValue('draft_test');
+    await expect(page.locator('#id_password1')).toHaveValue('');
+    await page.goto(reviews);
+    const box = page.locator('input[name=form-0-is_visible]');
+    const checked = await box.isChecked();
+    await box.click();
+    await page.locator('input.action-select').first().check();
+    await page.locator('select[name=action]').selectOption('delete_selected');
+    await page.reload();
+    await expect(box).toBeChecked({checked: !checked});
+    await expect(page.locator('input.action-select:checked')).toHaveCount(0);
+    await expect(page.locator('select[name=action]')).toHaveValue('');
+    const keys = await page.evaluate(async () => {
+        const open = indexedDB.open('shopnews-admin-drafts');
+        const db = await new Promise(resolve => { open.onsuccess = () => resolve(open.result); });
+        const rows = db.transaction('forms').objectStore('forms').getAll();
+        return new Promise(resolve => {
+            rows.onsuccess = () => resolve(rows.result.flatMap(row => Object.keys(row.values)).sort());
+        });
+    });
+    expect(keys).toEqual(['form-0-is_visible', 'username']);
+});
+
+test('admin drafts restore stock notes without submitting movements or changing hidden stock', async ({page}) => {
+    await page.goto(products + '24/stock/');
+    const expected = page.locator('[name=expected_stock]');
+    const current = await expected.inputValue();
+    await page.locator('#id_quantity').fill('9');
+    await page.locator('#id_note').fill('Kiểm đếm cuối ngày');
+    await page.reload();
+    await expect(page.locator('#id_note')).toHaveValue('Kiểm đếm cuối ngày');
+    await expect(page.locator('#id_quantity')).toHaveValue('9');
+    await expect(expected).toHaveValue(current);
+});
+
+test('admin drafts warn when storage is blocked and leave the editor and manual validation usable', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', {value: undefined}));
+    await page.goto(products + 'add/');
+    await expect(page.locator('.draft-notice')).toContainText('Không thể lưu');
+    const editor = page.frameLocator('#id_content_ifr').locator('body');
+    await editor.fill('Vẫn soạn được nội dung');
+    await page.locator('#id_image').setInputFiles(demoPhotos[0]);
+    await page.locator('[name=_continue]').click();
+    await expect(page.locator('.field-name .errorlist')).toBeVisible();
+    await expect(editor).toHaveText('Vẫn soạn được nội dung');
+    await expect(page.locator('#id_image')).not.toHaveValue('');
+});
+
 test.describe('native admin navigation', () => {
     test.use({javaScriptEnabled: false});
     test('lists and GET search work without scripts', async ({page}) => {

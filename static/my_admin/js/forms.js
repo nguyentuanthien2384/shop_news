@@ -7,7 +7,7 @@
 
     // Only pages with a rich-text field need TinyMCE. Use the configuration
     // rendered on that specific textarea by django-tinymce.
-    async function initEditor(field) {
+    async function initEditor(field, draftReady) {
         if (!editorScript) {
             editorScript = new Promise((resolve, reject) => {
                 const script = document.createElement('script');
@@ -18,7 +18,7 @@
             });
         }
         try {
-            await editorScript;
+            await Promise.all([editorScript, draftReady]);
             if (!field.isConnected) return;
             const options = JSON.parse(field.dataset.mceConf);
             delete options.selector;
@@ -28,6 +28,13 @@
             const existing = new Set(document.querySelectorAll('body > .tox-tinymce-aux'));
             const [editor] = await tinymce.init({...options, target: field});
             if (!editor || !field.isConnected) return;
+            let lastHTML = editor.getContent();
+            editor.on('input change Undo Redo SetContent ExecCommand', () => {
+                const html = editor.getContent();
+                if (html === lastHTML || !field.isConnected) return;
+                lastHTML = field.value = html;
+                field.dispatchEvent(new Event('input', {bubbles: true}));
+            });
             if (dialog && field.isConnected) {
                 for (const node of document.querySelectorAll('body > .tox-tinymce-aux')) {
                     if (!existing.has(node)) dialog.append(node);
@@ -72,7 +79,8 @@
         }
     }
 
-    function releaseWidgets(root) {
+    function releaseWidgets(root, validation = false) {
+        window.adminDrafts.detach(root, validation);
         for (const field of root.querySelectorAll('textarea.tinymce')) {
             window.tinymce?.get(field.id)?.remove();
         }
@@ -104,19 +112,23 @@
                 }, {once: true});
             }
         }
-        releaseWidgets(root);
+        releaseWidgets(root, requestConfig.verb === 'post');
         if (root === content) window.dismissChildPopups();
     });
 
     function initForm(root) {
-        if (!root.closest('.change-form')) return;
+        if (!root.closest('.change-form')) {
+            window.adminDrafts.attach(root);
+            return;
+        }
         for (const select of root.querySelectorAll('select.selectfilter, select.selectfilterstacked')) {
             SelectFilter.init(select.id, select.dataset.fieldName, Number(select.dataset.isStacked));
         }
         initDates(root);
         django.jQuery(root).find('.related-widget-wrapper select').trigger('change');
+        const draftReady = window.adminDrafts.attach(root);
         for (const field of root.querySelectorAll('textarea.tinymce[data-mce-conf]')) {
-            initEditor(field);
+            initEditor(field, draftReady);
         }
         if (root === content && location.pathname.endsWith('/add/')) {
             const first = Array.from(content.querySelectorAll('#content-main form :is(input, textarea, select, button):enabled'))

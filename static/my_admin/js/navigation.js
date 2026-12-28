@@ -54,6 +54,12 @@ if (window.htmx) {
             return;
         }
 
+        // A successful Django save redirects to GET, even when "continue"
+        // or "add another" lands on the same URL. Validation renders a POST.
+        if (requestConfig.verb === 'post' && page.getElementById('admin-navigation').dataset.responseMethod === 'GET') {
+            window.adminDrafts.saved(requestConfig.elt);
+        }
+
         // A clicked breadcrumb still needs its ancestors for hx-select and hx-swap.
         content.addEventListener('htmx:afterSwap', () => updateNavigation(page), {once: true});
     });

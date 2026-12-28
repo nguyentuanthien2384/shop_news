@@ -1,0 +1,24 @@
+.draft-notice:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--primary);
+    border-radius: 4px;
+    background: var(--darkened-bg);
+    color: var(--body-fg);
+    font-size: .875rem;
+}
+.draft-notice span { margin-right: auto; }
+.draft-notice button {
+    padding: 4px 0;
+    color: var(--link-fg);
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.draft-notice button:hover { text-decoration: underline; }
