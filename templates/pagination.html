@@ -13,8 +13,10 @@
     {% if page.has_previous %}
         <a href="{% page_url page.previous_page_number %}" aria-label="Trang trước">{% icon "chevron-left" 18 %}</a>
     {% endif %}
-    {% for number in page.paginator.page_range %}
-        {% if number == page.number %}
+    {% for number in page_numbers|default:page.paginator.page_range %}
+        {% if number == page.paginator.ELLIPSIS %}
+            <span class="pagination-gap" aria-hidden="true">{{ number }}</span>
+        {% elif number == page.number %}
             <span aria-current="page">{{ number }}</span>
         {% else %}
             <a href="{% page_url number %}">{{ number }}</a>

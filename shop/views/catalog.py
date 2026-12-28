@@ -550,6 +550,10 @@ def category(request, category_slug=None):
             "items_planting_methods": methods,
             **category_links(matches, params, item_category),
             "paginator": paginator,
+            "page_numbers": (
+                paginator.get_elided_page_range(items_product.number, on_each_side=1, on_ends=1)
+                if paginator.num_pages > 7 else paginator.page_range
+            ),
             "items_product_latest": items_product_latest,
             "product_count": paginator.count,
         },

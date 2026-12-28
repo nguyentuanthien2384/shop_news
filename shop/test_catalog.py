@@ -1,5 +1,7 @@
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+from bs4 import BeautifulSoup
 from django.test import TestCase
 from django.urls import reverse
 
@@ -8,6 +10,25 @@ from .models import Category, PlantingMethod, Product
 
 class CatalogFilterTests(TestCase):
     fixtures = ["demo.json"]
+
+    @patch("shop.views.catalog.SETTING_PRODUCT_TOTAL_ITEMS_PER_PAGE", 1)
+    def test_long_pagination_keeps_ends_and_neighbours_with_active_filters(self):
+        url = reverse("shop:shop")
+        for page in (1, 29, 58):
+            with self.subTest(page=page):
+                response = self.client.get(url, {"order": "price", "inStock": "1", "page": page})
+                pager = BeautifulSoup(response.content, "html.parser").select_one(".pagination")
+                self.assertEqual(pager.select_one("[aria-current]").text, str(page))
+                numbers = {int(el.text) for el in pager.find_all(["a", "span"]) if el.text.isdigit()}
+                self.assertTrue({1, 58, max(1, page - 1), min(58, page + 1)} <= numbers)
+                self.assertLessEqual(len(numbers), 7)
+                self.assertTrue(pager.select(".pagination-gap"))
+                for link in pager.select("a"):
+                    query = parse_qs(urlsplit(link["href"]).query)
+                    self.assertEqual(query["order"], ["price"])
+                    self.assertEqual(query["inStock"], ["1"])
+                    if link.text == "1":
+                        self.assertNotIn("page", query)
 
     def test_category_form_redirects_to_the_selected_listing_without_javascript(self):
         shop = reverse("shop:shop")
