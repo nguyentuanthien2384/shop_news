@@ -208,8 +208,10 @@ ShopNews-Django/
 | `/thanh-toan/?mau=1` | Trang thanh toán điền sẵn dữ liệu mẫu để thử nhanh trên localhost |
 | `/kiem-tra-don-hang/` | Tra cứu tiến độ đơn hàng bảo vệ thông tin riêng tư người nhận |
 | `/lich-su-mua-hang/` · `/doi-mat-khau/` | Quản lý đơn mua (Mua lại / Tự hủy) & đổi mật khẩu khách hàng |
+| `/dang-ky/` · `/quen-mat-khau/` | Xác minh email để tạo tài khoản khách hàng và khôi phục mật khẩu |
 | `/chinh-sach/` · `/lien-he/` | Chính sách giao hàng / đổi trả động & biểu mẫu tư vấn có bản đồ |
 | `/admin/` · `/admin/bao-cao/` | Tổng quan quản trị & trang Báo cáo kinh doanh |
+| `/admin/password_reset/` | Gửi liên kết đặt lại mật khẩu đến email của tài khoản có quyền quản trị |
 | `/sitemap.xml` · `/robots.txt` | Sơ đồ trang và quy tắc thu thập dữ liệu theo môi trường |
 
 ---
@@ -219,7 +221,11 @@ ShopNews-Django/
 - **Cấu hình vận hành trực tiếp (khuyến nghị)**: mở **Thông tin cửa hàng** trong Django Admin để đổi thông tin thương hiệu, phí ship, mốc miễn phí giao hàng, số ngày giao, ngưỡng tồn thấp, thanh ưu đãi và liên kết mạng xã hội.
 - **Biến môi trường (`.env`)**: sao chép [`.env.example`](.env.example) thành `.env` rồi khởi động lại máy chủ khi cần:
   - Bật `DJANGO_DEBUG_TOOLBAR=1` để kiểm tra truy vấn SQL trên máy cá nhân.
-  - Đổi `MAIL_MODE=smtp` và điền thông số `EMAIL_*` để gửi email thật (mặc định `console` in thư ra terminal).
+  - Để gửi email thật, đặt `MAIL_MODE=smtp`, kiểm tra `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, điền `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` và địa chỉ gửi `DEFAULT_FROM_EMAIL` do nhà cung cấp chấp nhận. Chỉ lưu thông tin đăng nhập trong cấu hình riêng của máy chủ.
+  - **Quên mật khẩu quản trị** tại `/admin/login/` gửi liên kết dùng một lần, có hiệu lực 60 phút, đến email trong hồ sơ nhân viên hoặc quản trị viên đang hoạt động. `ADMIN_EMAIL_RECEIVE` chỉ nhận bản sao thông báo cửa hàng. Khi chạy thử với `MAIL_MODE=console`, tìm liên kết trong cửa sổ chạy Django và giữ kín nội dung thư.
+  - **Đăng ký khách hàng** bắt đầu bằng xác minh email. Mỗi liên kết có hiệu lực 24 giờ. Chỉ khi người nhận chọn tên đăng nhập và mật khẩu thành công thì hệ thống mới tạo tài khoản và vô hiệu hóa các liên kết đã gửi cho lần đăng ký đó. Bản ghi chờ hết hạn được dọn khi có yêu cầu mới. Tài khoản có sẵn vẫn đăng nhập như trước.
+  - **Giới hạn gửi thư** cho mỗi IP trong 10 phút là 5 yêu cầu khôi phục mật khẩu khách hàng và 12 yêu cầu xác minh đăng ký. Mỗi địa chỉ email có thể nhận mỗi loại liên kết một lần trong 60 giây. Các bộ đếm dùng cache Django. Khi chạy nhiều tiến trình, hãy cấu hình cache dùng chung để áp dụng cùng giới hạn trên toàn hệ thống.
+  - **Thông báo đổi mật khẩu** được gửi riêng đến email trong hồ sơ sau khi đổi hoặc đặt lại mật khẩu thành công. Chữ ký email sử dụng thông tin liên hệ trong mục **Thông tin cửa hàng**. Hãy thay dữ liệu mẫu trước khi gửi thư cho khách thật.
   - Chuyển sang MySQL / MariaDB bằng cách cài [`requirements-mysql.txt`](requirements-mysql.txt), đặt `DB_ENGINE=mysql` và thêm `mysqldump` / `mariadb-dump` vào `PATH`.
 - **Thử nghiệm thanh toán trực tuyến trên localhost**: tạo `.env.sandbox` theo [hướng dẫn thanh toán](docs/payments.md), sau đó mở `/thanh-toan/?mau=1` (hoặc dùng `CHAY-SANDBOX.bat`, `KET-NOI-SEPAY.bat`, `KET-NOI-VNPAY.bat`).
 - **Sửa & đóng gói giao diện (`frontend/`)**: yêu cầu Node.js 22+. Chạy `npm ci` lần đầu, chỉnh tệp trong `frontend/` hoặc Django templates rồi chạy `npm run build` để cập nhật `static/site.css`, `static/site.js` và `static/ui/`.

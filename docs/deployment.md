@@ -54,8 +54,8 @@ Keep Gunicorn on the internal Docker network. The production settings trust the 
 ## 3. Verify the installation
 
 1. Open the domain over HTTP. Confirm it redirects to the same host over HTTPS.
-2. Open `/admin/`, sign in and create a product category and a product with an image. Confirm the image and styles load over HTTPS. Only publish files intended for everyone to see.
-3. Register a test customer using a mailbox you control. Check a password reset email, place a small test order and verify its status in the customer account and admin.
+2. Open `/admin/`, sign in and create a product category and a product with an image. Confirm the image and styles load over HTTPS. Only publish files intended for everyone to see. Check that each staff account has a private recovery email. Test `/admin/password_reset/` with a test staff account and verify that the email links to your HTTPS domain. The link expires after one hour and stops working once the password changes.
+3. Register a test customer using a mailbox you control. Follow the verification link within 24 hours and set a username and password. Complete a password reset and verify that the account receives one password change notice. Check the store contact details in the email footer. Place a small test order and verify its status in the customer account and admin.
 4. Review the [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/). The initial HSTS period is one hour. Warnings `security.W005` and `security.W021` are expected with the supplied defaults. Review subdomain coverage and [HSTS preload requirements](https://docs.djangoproject.com/en/5.2/ref/middleware/#http-strict-transport-security) before opting in.
 5. Check `/robots.txt` and `/sitemap.xml` on the public host. Development blocks crawling. Production allows public pages and excludes the admin. Confirm that canonical links, shared images and sitemap URLs use the same HTTPS domain. Replace demo contact details and review product copy before submitting the sitemap to Google Search Console.
 
