@@ -61,6 +61,22 @@ class CatalogFilterTests(TestCase):
                 self.assertEqual(page.context["reset_url"], "/cua-hang/?order=-price")
                 self.assertEqual(parse_qs(urlsplit(page.context["all_products_url"]).query), query)
 
+    def test_mobile_preview_counts_match_filtered_listings_without_rendering_cards(self):
+        url = reverse("shop:category", args=["cay-van-phong"])
+        headers = {"HX-Request": "true", "HX-Target": "filter-counts"}
+        for params in ({}, {"minPrice": "100.000đ", "maxPrice": "200000", "keyword": "Cây",
+                            "planting": "1", "inStock": "1", "onSale": "1"}, {"minPrice": "9000000"}):
+            with self.subTest(params=params):
+                listing = self.client.get(url, params).context
+                preview = self.client.get(url, params, headers=headers)
+                self.assertFalse(preview.templates)
+                self.assertIn("HX-Target", preview.headers["Vary"])
+                counts = preview.json()
+                self.assertEqual(counts[""], listing["all_products_count"])
+                self.assertEqual(counts["cay-van-phong"], listing["product_count"])
+                for link in listing["category_links"] + listing["more_categories"]:
+                    self.assertEqual(counts[link["slug"]], link["total"])
+
     def test_availability_discounts_and_counts_use_live_published_products(self):
         url = reverse("shop:shop")
         params = {"onSale": "1", "inStock": "1"}

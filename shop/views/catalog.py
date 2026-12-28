@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Exists, OuterRef, Q
-from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -431,15 +431,18 @@ def filtered_products(params):
     return items
 
 
-def category_links(items, params, current):
+def category_totals(items):
     # Đếm trước khi giới hạn theo danh mục, không lấy số lượng từ cache menu.
-    categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).annotate(
+    return Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE).annotate(
         total=Count("product", filter=Q(product__in=items)),
     ).order_by("ordering", "pk")
+
+
+def category_links(items, params, current):
     links = [{
         "name": category.name, "slug": category.slug, "total": category.total, "current": category == current,
         "url": filter_url(category.get_absolute_url(), params),
-    } for category in categories]
+    } for category in category_totals(items)]
     extra = links[SETTING_CATEGORY_TOTAL_ITEMS_SIDEBAR:]
     return {
         "all_products_url": filter_url(reverse("shop:shop"), params),
@@ -504,6 +507,11 @@ def category(request, category_slug=None):
         return redirect(filter_url(path, params))
 
     matches = filtered_products(params)
+    if target == "filter-counts":
+        totals = dict(category_totals(matches).values_list("slug", "total"))
+        totals[""] = sum(totals.values())
+        return JsonResponse(totals)
+
     items = matches.filter(category=item_category) if item_category else matches
     items = items.order_by(sorting[params["order"]], "pk")
     if target == "product-suggestions":
