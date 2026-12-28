@@ -1,3 +1,7 @@
+import base64
+import json
+from urllib.parse import urlencode
+
 from django import template
 from django.templatetags.static import static
 from django.utils.html import format_html
@@ -43,6 +47,13 @@ def page_url(context, number):
     else:
         params["page"] = number
     return "?" + params.urlencode() if params else request.path
+
+
+@register.simple_tag
+def zalo_share_url(url):
+    # Zalo's share endpoint expects a Base64-encoded JSON object in the d parameter.
+    payload = json.dumps({"url": url}, separators=(",", ":")).encode("utf-8")
+    return "https://sp.zalo.me/share?" + urlencode({"d": base64.b64encode(payload)})
 
 
 @register.simple_tag

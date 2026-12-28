@@ -2068,6 +2068,31 @@ test.describe('Django fallback', () => {
     });
 });
 
+test('Zalo opens the current product or article in a new share tab', async ({ page, context }) => {
+    await context.route('https://sp.zalo.me/share?*', route => route.fulfill({ contentType: 'text/html', body: 'Zalo' }));
+
+    async function checkZaloShare() {
+        const bar = page.locator('.share-bar');
+        await expect(bar).toBeVisible();
+        const canonical = await page.locator('head link[rel=canonical]').getAttribute('href');
+        const opened = page.waitForEvent('popup');
+        await bar.getByRole('link', { name: 'Zalo' }).click();
+        const tab = await opened;
+        const url = new URL(tab.url());
+        expect(url.origin + url.pathname).toBe('https://sp.zalo.me/share');
+        const payload = Buffer.from(url.searchParams.get('d'), 'base64').toString('utf8');
+        expect(JSON.parse(payload)).toEqual({ url: canonical });
+        await tab.close();
+        await expect(page.locator('#notice')).toBeEmpty();
+    }
+
+    await page.goto('/san-pham/cay-van-loc/?utm_source=test');
+    await checkZaloShare();
+    await page.goto('/cam-nang/');
+    await page.locator('.headline').first().click();
+    await checkZaloShare();
+});
+
 test('buy now, share link, recently viewed, and newsletter signup', async ({ page }) => {
     await page.goto('/gio-hang/');
     await expect(page.locator('#cart-content')).toContainText('Giỏ hàng đang trống');
@@ -2077,7 +2102,7 @@ test('buy now, share link, recently viewed, and newsletter signup', async ({ pag
     await page.goto('/san-pham/cay-van-loc/');
     await fits(page);
     await expect(page.locator('.share-bar')).toBeVisible();
-    await page.locator('.share-bar [data-copy-link]').first().click();
+    await page.locator('.share-bar [data-copy-link]').click();
     await expect(page.locator('#notice')).toContainText('Đã sao chép liên kết.');
 
     await page.goto('/san-pham/cay-nha-dam/');

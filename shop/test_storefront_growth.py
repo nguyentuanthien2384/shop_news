@@ -64,18 +64,16 @@ class StorefrontGrowthTests(TestCase):
         self.assertContains(over, "tối đa 2")
 
     def test_share_bar_present_on_product_and_article(self):
-        product_page = self.client.get(self.product.get_absolute_url())
-        self.assertContains(product_page, 'class="share-bar"')
-        self.assertContains(product_page, "Sao chép liên kết")
-        self.assertContains(product_page, "https://www.facebook.com/sharer/sharer.php?u=")
-        self.assertContains(product_page, "data-native-share=")
-        self.assertContains(product_page, self.product.get_absolute_url())
-
-        article = Article.published().first()
-        article_page = self.client.get(article.get_absolute_url())
-        self.assertContains(article_page, 'class="share-bar"')
-        self.assertContains(article_page, "Sao chép liên kết")
-        self.assertContains(article_page, "https://www.facebook.com/sharer/sharer.php?u=")
+        for item in (self.product, Article.published().first()):
+            path = item.get_absolute_url()
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertContains(page, 'class="share-bar"')
+                self.assertContains(page, "Sao chép liên kết")
+                self.assertContains(page, "data-copy-link=", count=1)
+                self.assertContains(page, 'href="https://www.facebook.com/sharer/sharer.php?u=')
+                self.assertContains(page, 'href="https://sp.zalo.me/share?d=')
+                self.assertContains(page, f'data-native-share="http://testserver{path}"')
 
     def test_public_coupons_suggested_in_cart_and_private_hidden(self):
         today = timezone.localdate()
