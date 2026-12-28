@@ -89,23 +89,25 @@ class CustomerLoginForm(AuthenticationForm):
             raise self.get_invalid_login_error()
 
 
-class CustomerRegistrationForm(UserCreationForm):
+class RegistrationEmailForm(forms.Form):
     email = forms.EmailField(
         label="Email",
         max_length=254,
-        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
-        help_text="Dùng để nhận liên kết đặt lại mật khẩu.",
+        widget=forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "ban@example.com"}),
     )
 
+    def clean_email(self):
+        return self.cleaned_data["email"].lower()
+
+
+class CustomerRegistrationForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
-        fields = ("username", "email")
+        fields = ("username",)
         help_texts = {"username": "Dùng chữ cái, chữ số hoặc các ký tự @ . + - _"}
 
-    def clean_email(self):
-        email = self.cleaned_data["email"].lower()
-        if self.Meta.model.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("Email này đã được sử dụng.")
-        return email
+    def __init__(self, *args, verified_email, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.email = verified_email
 
 
 class CustomerPasswordResetForm(PasswordResetForm):

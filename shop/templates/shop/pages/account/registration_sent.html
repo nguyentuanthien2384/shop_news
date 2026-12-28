@@ -1,0 +1,17 @@
+{% extends "shop/pages/account/base.html" %}
+{% load ui %}
+{% block introduction %}
+    <div class="account-check">{% icon "mail" 28 %}</div>
+    <div class="registration-instructions">
+        <p>Nếu email chưa đăng ký, bạn sẽ nhận được thư từ <strong>{{ store.name }}</strong>. Chọn <strong class="whitespace-nowrap">Xác minh email</strong> trong thư để hoàn tất đăng ký trong vòng <strong class="whitespace-nowrap">{{ hours }} giờ</strong>.</p>
+        {% if console_email %}
+            <p class="muted">Ở chế độ thử nghiệm, thư hiện trong cửa sổ chạy Django.</p>
+        {% else %}
+            <p class="muted">Chưa thấy thư? Hãy kiểm tra thư rác hoặc gửi lại sau một phút.</p>
+        {% endif %}
+        <a class="text-link" href="{% url 'shop:register' %}">{% icon "rotate-ccw" 16 %} Gửi lại hoặc đổi email</a>
+    </div>
+{% endblock %}
+{% block links %}
+    {% include "shop/pages/account/registration_help.html" with primary_login=True %}
+{% endblock %}

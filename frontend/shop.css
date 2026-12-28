@@ -377,9 +377,25 @@
     .order-cancel-form p { font-size: 13px; margin: 0; }
     .order-cancel-form input { width: 100%; padding: 10px 12px; min-height: 44px; font-size: 14px; }
     .account { margin-inline: auto; width: min(100%, 530px); }
-    .account a { color: var(--color-leaf); font-weight: 500; }
+    .account a:not(.btn) { color: var(--color-leaf); font-weight: 500; }
     .account > * + * { margin-top: 20px; }
     .account .field:first-of-type { margin-top: 0; }
+    .account-check, .verified-email {
+        display: flex; gap: 10px; align-items: center; justify-content: center;
+        background: var(--color-mint); color: var(--color-forest);
+    }
+    .account-check { margin-inline: auto; width: 60px; height: 60px; border-radius: 50%; }
+    .registration-instructions { text-align: center; }
+    .registration-instructions .muted { margin-top: 10px; font-size: 14px; }
+    .registration-instructions .text-link { min-height: 44px; }
+    .account .registration-instructions + div { margin-top: 8px; }
+    .registration-help { width: 100%; border-top: 1px solid var(--color-line); padding-top: 20px; }
+    .registration-help h2 { font-size: 21px; }
+    .registration-help p { margin-top: 8px; line-height: 1.6; }
+    .registration-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 10px; margin-top: 16px; }
+    .registration-actions .btn { min-height: 46px; padding: 10px 12px; gap: 8px; }
+    .verified-email { padding: 12px 16px; border-radius: 12px; justify-content: start; font-size: 14px; }
+    .verified-email .icon { flex: none; }
     .field { margin-block: 20px; }
     .field label { @apply block text-sm font-medium mb-2; }
     .field :is(input, textarea) { display: block; width: 100%; }

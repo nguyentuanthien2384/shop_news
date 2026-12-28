@@ -1,0 +1,10 @@
+{% autoescape off %}Chào bạn,
+
+Hãy mở liên kết sau để xác minh email và tạo tài khoản tại {{ store.name }}.
+{{ link }}
+
+Liên kết có hiệu lực trong {{ hours }} giờ và chỉ dùng để tạo một tài khoản.
+Nếu bạn không đăng ký, hãy bỏ qua thư này. Vui lòng không chuyển tiếp liên kết.
+
+{{ store.name }}
+{% endautoescape %}

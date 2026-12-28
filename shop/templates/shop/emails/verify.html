@@ -1,0 +1,9 @@
+{% extends "shop/emails/base.html" %}
+{% block heading %}Xác minh email{% endblock %}
+{% block content %}
+    <p>Chào bạn,</p>
+    <p>Hãy xác minh email này để chọn tên đăng nhập và mật khẩu cho tài khoản {{ store.name }} của bạn.</p>
+    {% include "shop/emails/button.html" with label="Xác minh email" %}
+    <p>Liên kết có hiệu lực trong <strong>{{ hours }} giờ</strong> và chỉ dùng để tạo một tài khoản.</p>
+    <p style="font-size:14px;color:#526559">Nếu bạn không đăng ký, hãy bỏ qua thư này. Vui lòng không chuyển tiếp liên kết.</p>
+{% endblock %}

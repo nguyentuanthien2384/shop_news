@@ -1,0 +1,13 @@
+{% load ui %}
+<section class="registration-help" aria-labelledby="existing-account-title">
+    <h2 id="existing-account-title">Bạn đã có tài khoản?</h2>
+    <p class="muted">Nếu email đã được sử dụng, {{ store.name }} sẽ không gửi thư xác minh mới. Hãy dùng email khác để đăng ký.</p>
+    <div class="registration-actions">
+        <a class="btn{% if not primary_login %} secondary{% endif %}" href="{% url 'shop:login' %}">
+            {% icon "user-round" 18 %} Đăng nhập
+        </a>
+        <a class="btn secondary" href="{% url 'shop:password_reset' %}">
+            {% icon "lock-keyhole" 18 %} Quên mật khẩu
+        </a>
+    </div>
+</section>

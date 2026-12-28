@@ -1,5 +1,9 @@
 {% extends "shop/pages/account/base.html" %}
 
+{% block introduction %}
+    <p>Nhập email để nhận liên kết xác minh. Sau khi mở liên kết, bạn sẽ chọn tên đăng nhập và mật khẩu.</p>
+{% endblock %}
+
 {% block links %}
-    <span>Đã có tài khoản? <a href="{% url 'shop:login' %}">Đăng nhập</a></span>
+    {% include "shop/pages/account/registration_help.html" %}
 {% endblock %}

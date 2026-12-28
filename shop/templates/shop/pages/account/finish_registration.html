@@ -1,0 +1,14 @@
+{% extends "shop/pages/account/base.html" %}
+{% load ui %}
+{% block hidden_fields %}
+    <input type="hidden" name="registration_id" value="{{ registration_id }}">
+{% endblock %}
+{% block introduction %}
+    <div class="verified-email">
+        {% icon "check" 20 %}
+        <span>Đã xác minh <strong>{{ email }}</strong></span>
+    </div>
+{% endblock %}
+{% block links %}
+    <a href="{% url 'shop:register' %}">Dùng email khác</a>
+{% endblock %}

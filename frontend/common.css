@@ -13,7 +13,7 @@
     .round { border-radius: 50%; width: 40px; height: 40px; }
     .round:hover, [open] > summary.round { @apply bg-mint text-leaf; }
     .text-link { @apply text-leaf text-sm font-semibold; gap: 7px; }
-    .text-link:hover, .account a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .text-link:hover, .account a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
     .highlight { background: #fae79e; color: #2c3d2c; }
     .muted { color: var(--color-muted); }
     .eyebrow { @apply text-leaf flex items-center gap-2 uppercase font-semibold; font-size: 12px; letter-spacing: .15em; }

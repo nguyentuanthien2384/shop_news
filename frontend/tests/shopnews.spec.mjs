@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 const errors = new WeakMap();
 test.beforeEach(async ({ page }) => {
@@ -1178,12 +1180,57 @@ test('localhost sandbox accepts COD and lets the owner cancel an unpaid order', 
     await fits(page);
 });
 
+function verificationLink(email) {
+    const dir = join('test-results', 'outbox');
+    for (const file of readdirSync(dir)) {
+        const mail = readFileSync(join(dir, file), 'utf8');
+        if (mail.includes('To: ' + email)) {
+            const link = mail.match(/^http:\/\/127\.0\.0\.1:8029\/dang-ky\/xac-minh\/[^\s/]+\//m);
+            if (link) return link[0];
+        }
+    }
+    throw new Error('No registration email in the isolated test outbox');
+}
+
+test('registration offers login and recovery before and after requesting a link', async ({page}) => {
+    const help = page.getByRole('region', {name: 'Bạn đã có tài khoản?'});
+    const login = help.getByRole('link', {name: 'Đăng nhập'});
+    const reset = help.getByRole('link', {name: 'Quên mật khẩu'});
+    for (const path of ['/dang-ky/', '/dang-ky/kiem-tra-email/']) {
+        await page.goto(path);
+        await expect(help).toContainText('sẽ không gửi thư xác minh mới');
+        await expect(login).toHaveAttribute('href', '/dang-nhap/');
+        await expect(reset).toHaveAttribute('href', '/quen-mat-khau/');
+        for (const action of [login, reset]) {
+            await expect(action).toBeVisible();
+            expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        }
+        await fits(page);
+    }
+    await login.click();
+    await expect(page).toHaveURL('/dang-nhap/');
+    await page.goto('/dang-ky/kiem-tra-email/');
+    await reset.click();
+    await expect(page).toHaveURL('/quen-mat-khau/');
+    await page.goto('/dang-ky/kiem-tra-email/');
+    await page.getByRole('link', {name: 'Gửi lại hoặc đổi email'}).click();
+    await expect(page).toHaveURL('/dang-ky/');
+});
+
 async function registerCustomer(page) {
-    const name = 'buyer' + Date.now();
+    const name = 'buyer' + test.info().workerIndex + Date.now();
     const password = 'Test-' + Date.now() + '-garden';
+    const email = name + '@example.invalid';
     await page.goto('/dang-ky/');
+    await page.locator('.account [name=email]').fill(email);
+    await page.getByRole('button', {name: 'Gửi liên kết xác minh'}).click();
+    await expect(page.getByRole('heading', {name: 'Kiểm tra email'})).toBeVisible();
+    await fits(page);
+    await page.goto(verificationLink(email));
+    await expect(page).toHaveURL('/dang-ky/hoan-tat/');
+    await expect(page.locator('.verified-email')).toContainText(email);
+    await fits(page);
     await page.locator('[name=username]').fill(name);
-    await page.locator('.account [name=email]').fill(name + '@example.invalid');
     await page.locator('[name=password1]').fill(password);
     await page.locator('[name=password2]').fill(password);
     await page.locator('.account button').click();
@@ -1914,6 +1961,10 @@ test('shop layouts fit phone, tablet and desktop widths', async ({ page, isMobil
 
 test.describe('Django fallback', () => {
     test.use({ javaScriptEnabled: false });
+    test('email verification and customer login work without JavaScript', async ({page}) => {
+        await registerCustomer(page);
+        await fits(page);
+    });
     test('admin login and logout work without JavaScript', async ({page}) => {
         await page.goto('/admin/login/');
         await expect(page.locator('.password-toggle, .theme-toggle').filter({visible: true})).toHaveCount(0);

@@ -10,6 +10,7 @@ from django.db import transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
+from shop.models import PendingRegistration
 from shop.rate_limit import RATE_LIMIT_MESSAGE
 
 User = get_user_model()
@@ -61,9 +62,14 @@ class LoginTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
 
+@override_settings(ADMIN_EMAIL_RECEIVE="copy@example.invalid")
 class RegistrationTests(TestCase):
     def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
         self.url = reverse("shop:register")
+        self.sent = reverse("shop:registration_sent")
+        self.finish = reverse("shop:finish_registration")
         password = token_urlsafe()
         self.data = {
             "username": "khach_hang",
@@ -72,9 +78,33 @@ class RegistrationTests(TestCase):
             "password2": password,
         }
 
-    def test_registration_creates_an_ordinary_customer(self):
+    def request_link(self):
+        response = self.client.post(self.url, {"email": self.data["email"]}, secure=True)
+        self.assertRedirects(response, self.sent)
+        self.assertFalse(User.objects.exists())
+        message = mail.outbox[-1]
+        self.assertEqual(message.to, ["khach@example.invalid"])
+        self.assertFalse(message.bcc or message.cc)
+        self.assertIn("24 giờ", message.body)
+        self.assertIn("Xác minh email", message.subject)
+        url = next(line for line in message.body.splitlines() if line.startswith("https://"))
+        self.assertTrue(url.startswith("https://testserver/dang-ky/xac-minh/"))
+        self.data["registration_id"] = str(PendingRegistration.objects.get().pk)
+        html = BeautifulSoup(message.alternatives[0].content, "html.parser")
+        self.assertEqual(html.find("a")["href"], url)
+        return urlsplit(url).path
+
+    def test_registration_creates_an_ordinary_customer_only_after_verification(self):
+        self.assertNotContains(self.client.get(self.url), 'name="password1"')
+        self.assertRedirects(self.client.post(self.finish, self.data), self.url)
+        self.assertFalse(User.objects.exists())
+        link = self.request_link()
+        self.assertRedirects(self.client.get(link), self.finish)
+        self.assertFalse(User.objects.exists())
+        self.assertIn("no-store", self.client.get(self.finish).headers["Cache-Control"])
+        self.assertRedirects(Client().post(self.finish, self.data), self.url)
         response = self.client.post(
-            self.url, {**self.data, "is_superuser": "1", "is_staff": "1"}, follow=True
+            self.finish, {**self.data, "email": "fake@example.invalid", "is_superuser": "1", "is_staff": "1"}, follow=True
         )
         self.assertRedirects(response, reverse("shop:login"))
         self.assertContains(response, "Đăng ký thành công")
@@ -83,31 +113,112 @@ class RegistrationTests(TestCase):
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
         self.assertTrue(user.check_password(self.data["password1"]))
+        self.assertFalse(PendingRegistration.objects.exists())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertRedirects(Client().get(link), self.url)
+        self.assertRedirects(self.client.post(self.finish, self.data), self.url)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_same_account_help_for_new_and_existing_emails(self):
+        User.objects.create_user("member", "member@example.invalid")
+        panels = []
+        for email in ("member@example.invalid", "new@example.invalid"):
+            response = self.client.post(self.url, {"email": email}, follow=True)
+            self.assertRedirects(response, self.sent)
+            self.assertNotContains(response, email)
+            panel = BeautifulSoup(response.content, "html.parser").select_one(".account")
+            panels.append(str(panel))
+            self.assertIn("sẽ không gửi thư xác minh mới", panel.get_text())
+            actions = {a.get_text(strip=True): a["href"] for a in panel.select("a.btn")}
+            self.assertEqual(actions, {
+                "Đăng nhập": reverse("shop:login"),
+                "Quên mật khẩu": reverse("shop:password_reset"),
+            })
+            self.assertEqual(panel.select_one(".text-link")["href"], self.url)
+        self.assertHTMLEqual(*panels)
+        self.assertEqual([message.to for message in mail.outbox], [["new@example.invalid"]])
 
     def test_duplicate_username_and_email(self):
-        User.objects.create_user("KHACH_HANG", "khach@example.invalid")
-        response = self.client.post(self.url, self.data)
+        link = self.request_link()
+        self.client.get(link)
+        User.objects.create_user("KHACH_HANG", "other@example.invalid")
+        response = self.client.post(self.finish, self.data)
         self.assertIn("username", response.context["form"].errors)
-        self.assertContains(response, "Email này đã được sử dụng.")
+        self.assertRedirects(self.client.post(self.url, {"email": "OTHER@example.invalid"}), self.sent)
+        self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(User.objects.count(), 1)
 
     def test_invalid_registration_preserves_no_password(self):
+        for email in ("", "sai"):
+            response = self.client.post(self.url, {"email": email})
+            self.assertIn("email", response.context["form"].errors)
+        self.client.get(self.request_link())
         for changes, field in [
-            ({"email": ""}, "email"),
-            ({"email": "sai"}, "email"),
             ({"password2": token_urlsafe()}, "password2"),
             ({"password1": "123", "password2": "123"}, "password2"),
         ]:
             with self.subTest(field=field):
-                response = self.client.post(self.url, {**self.data, **changes})
+                response = self.client.post(self.finish, {**self.data, **changes})
                 self.assertIn(field, response.context["form"].errors)
                 self.assertNotContains(response, self.data["password1"])
         self.assertFalse(User.objects.exists())
+
+    def test_expiry_before_and_after_opening_and_tampered_link(self):
+        link = self.request_link()
+        self.assertRedirects(self.client.get(link[:-1] + "x/"), self.url)
+        self.assertRedirects(self.client.get(link), self.finish)
+        with override_settings(REGISTRATION_TIMEOUT=-1):
+            self.assertRedirects(Client().get(link), self.url)
+            self.assertRedirects(self.client.post(self.finish, self.data), self.url)
+        self.assertFalse(User.objects.exists())
+
+    def test_second_tab_cannot_redirect_the_registration_to_another_email(self):
+        self.client.get(self.request_link())
+        token = PendingRegistration.issue("other@example.invalid")
+        self.client.get(reverse("shop:verify_registration", args=[token]))
+        self.assertRedirects(self.client.post(self.finish, self.data), self.url)
+        self.assertFalse(User.objects.exists())
+
+    def test_failed_send_and_retry_never_lock_an_account(self):
+        with patch("shop.send_mail.EmailMultiAlternatives.send", side_effect=OSError), self.assertLogs("shop.send_mail"):
+            response = self.client.post(self.url, {"email": self.data["email"]})
+        self.assertContains(response, "Chưa gửi được thư xác minh")
+        self.assertContains(self.client.post(self.url, self.data), RATE_LIMIT_MESSAGE)
+        self.assertFalse(User.objects.exists())
+        cache.clear()
+        self.assertRedirects(self.client.get(self.request_link()), self.finish)
+        self.assertEqual(PendingRegistration.objects.count(), 1)
+
+    def test_verification_does_not_enable_existing_inactive_or_staff_accounts(self):
+        User.objects.create_user("locked", "khach@example.invalid", is_active=False)
+        User.objects.create_user("operator", "staff@example.invalid", is_staff=True)
+        for email in ("khach@example.invalid", "staff@example.invalid"):
+            self.assertRedirects(self.client.post(self.url, {"email": email}), self.sent)
+        self.assertFalse(mail.outbox)
+        self.assertFalse(PendingRegistration.objects.exists())
 
     def test_existing_session_cannot_register_another_customer(self):
         self.client.force_login(User.objects.create_user("already_signed_in"))
         self.assertRedirects(self.client.post(self.url, self.data), reverse("shop:index"))
         self.assertEqual(User.objects.count(), 1)
+
+    def test_resend_and_opening_on_two_devices_still_creates_only_one_customer(self):
+        old_link = self.request_link()
+        cache.clear()
+        new_link = self.request_link()
+        other = Client()
+        self.assertRedirects(self.client.get(new_link), self.finish)
+        self.assertRedirects(other.get(old_link), self.finish)
+        self.assertRedirects(self.client.post(self.finish, self.data), reverse("shop:login"))
+        self.assertRedirects(other.post(self.finish, {**self.data, "username": "another"}), self.url)
+        self.assertEqual(User.objects.count(), 1)
+
+    @override_settings(DEBUG=False, EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend")
+    def test_production_does_not_print_customer_links_in_the_console(self):
+        for url in (self.url, reverse("shop:password_reset")):
+            response = self.client.post(url, {"email": self.data["email"]})
+            self.assertContains(response, "Chưa cấu hình gửi email")
+        self.assertFalse(PendingRegistration.objects.exists())
 
 
 class PasswordResetTests(TestCase):

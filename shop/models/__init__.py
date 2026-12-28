@@ -7,6 +7,7 @@ from .order import Order
 from .order_item import OrderItem
 from .order_status_history import OrderStatusHistory
 from .payment_attempt import PaymentAttempt
+from .pending_registration import PendingRegistration
 from .stock_movement import StockMovement
 from .planting_method import PlantingMethod
 from .product import Product
@@ -19,5 +20,5 @@ __all__ = [
     "Category", "Product", "PlantingMethod", "Contact", "Order", "OrderItem",
     "OrderStatusHistory", "PaymentAttempt", "StockMovement",
     "CustomerProfile", "Favorite", "Review", "Coupon", "SiteSettings",
-    "Subscriber", "StockAlert",
+    "Subscriber", "StockAlert", "PendingRegistration",
 ]

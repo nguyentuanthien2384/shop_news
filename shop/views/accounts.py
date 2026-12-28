@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import (
     LoginView,
@@ -10,12 +10,13 @@ from django.contrib.auth.views import (
     PasswordResetDoneView,
     PasswordResetView,
 )
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from shop.decorators import customer_required
 from shop.forms import (
@@ -23,11 +24,14 @@ from shop.forms import (
     CustomerPasswordResetForm,
     CustomerProfileForm,
     CustomerRegistrationForm,
+    RegistrationEmailForm,
     is_customer,
 )
-from shop.models import CustomerProfile, SiteSettings
+from shop.models import CustomerProfile, PendingRegistration, SiteSettings
 from shop.rate_limit import RATE_LIMIT_MESSAGE, email_rate_limited
-from shop.send_mail import MAIL_UNAVAILABLE, console_email
+from shop.send_mail import MAIL_UNAVAILABLE, console_email, send_account_email
+
+REGISTRATION_SESSION = "registration_token"
 
 
 @never_cache
@@ -70,24 +74,113 @@ def password_change(request):
     )
 
 
-@sensitive_post_parameters("password1", "password2")
 @never_cache
 @require_http_methods(["GET", "POST"])
 def register(request):
     if request.user.is_authenticated:
         return redirect("shop:index")
 
-    form = CustomerRegistrationForm(request.POST if request.method == "POST" else None)
+    form = RegistrationEmailForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
-        form.save()
-        messages.success(request, "Đăng ký thành công. Bạn có thể đăng nhập ngay.")
-        return redirect("shop:login")
+        email = form.cleaned_data["email"]
+        if not settings.DEBUG and console_email():
+            form.add_error(None, MAIL_UNAVAILABLE)
+        elif email_rate_limited(request, "registration", email, limit=12):
+            form.add_error(None, RATE_LIMIT_MESSAGE)
+        elif get_user_model().objects.filter(email__iexact=email).exists():
+            return redirect("shop:registration_sent")
+        else:
+            token = PendingRegistration.issue(email)
+            path = reverse("shop:verify_registration", kwargs={"token": token})
+            if send_account_email("verify", "Xác minh email đăng ký", email, {
+                "link": request.build_absolute_uri(path),
+                "hours": settings.REGISTRATION_TIMEOUT // 3600,
+            }):
+                return redirect("shop:registration_sent")
+            form.add_error(None, "Chưa gửi được thư xác minh. Vui lòng thử lại sau một phút.")
 
     return render(
         request,
         "shop/pages/account/register.html",
-        {"title_page": "Đăng ký", "form": form},
+        {"title_page": "Đăng ký", "form": form, "submit_label": "Gửi liên kết xác minh"},
     )
+
+
+@never_cache
+@require_GET
+def registration_sent(request):
+    return render(request, "shop/pages/account/registration_sent.html", {
+        "title_page": "Kiểm tra email",
+        "hours": settings.REGISTRATION_TIMEOUT // 3600,
+        "console_email": settings.DEBUG and console_email(),
+    })
+
+
+@never_cache
+@require_GET
+def verify_registration(request, token):
+    if request.user.is_authenticated:
+        return redirect("shop:index")
+    # Đưa mã ra khỏi thanh địa chỉ trước khi hiển thị biểu mẫu đặt mật khẩu.
+    if PendingRegistration.from_token(token):
+        request.session[REGISTRATION_SESSION] = token
+        return redirect("shop:finish_registration")
+    messages.error(request, "Liên kết không hợp lệ, đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới.")
+    return redirect("shop:register")
+
+
+def _create_verified_customer(pending, user):
+    # Băm mật khẩu trước khi vào giao dịch. Lệnh ghi đầu tiên chỉ thành công
+    # cho một yêu cầu, kể cả khi mở cùng liên kết trên nhiều thiết bị.
+    with transaction.atomic():
+        deleted, _ = PendingRegistration.objects.filter(pk=pending.pk, email=user.email).delete()
+        if not deleted or get_user_model().objects.filter(email__iexact=user.email).exists():
+            return False
+        user.save()
+    return True
+
+
+@sensitive_post_parameters("password1", "password2")
+@never_cache
+@require_http_methods(["GET", "POST"])
+def finish_registration(request):
+    if request.user.is_authenticated:
+        return redirect("shop:index")
+
+    pending = PendingRegistration.from_token(request.session.get(REGISTRATION_SESSION, ""))
+    submitting = request.method == "POST"
+    if not pending or get_user_model().objects.filter(email__iexact=pending.email).exists():
+        request.session.pop(REGISTRATION_SESSION, None)
+        messages.error(request, "Liên kết đã hết hạn hoặc đã được dùng. Hãy đăng nhập hoặc yêu cầu liên kết mới.")
+        return redirect("shop:register")
+    if submitting and request.POST.get("registration_id") != str(pending.pk):
+        messages.error(request, "Email xác minh đã thay đổi. Hãy mở lại liên kết trong thư của bạn.")
+        return redirect("shop:register")
+
+    form = CustomerRegistrationForm(request.POST if submitting else None, verified_email=pending.email)
+    if form.is_valid():
+        user = form.save(commit=False)
+        try:
+            created = _create_verified_customer(pending, user)
+        except IntegrityError:
+            if not get_user_model().objects.filter(username__iexact=user.username).exists():
+                raise
+            form.add_error("username", "Tên đăng nhập này đã được sử dụng.")
+        else:
+            request.session.pop(REGISTRATION_SESSION, None)
+            if created:
+                messages.success(request, "Đăng ký thành công. Bạn có thể đăng nhập ngay.")
+            else:
+                messages.error(request, "Liên kết đã được sử dụng. Hãy đăng nhập bằng tài khoản đã tạo.")
+            return redirect("shop:login")
+
+    return render(request, "shop/pages/account/finish_registration.html", {
+        "title_page": "Hoàn tất đăng ký",
+        "form": form,
+        "email": pending.email,
+        "registration_id": pending.pk,
+        "submit_label": "Tạo tài khoản",
+    })
 
 
 class CustomerLoginView(LoginView):
