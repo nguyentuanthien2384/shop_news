@@ -1299,6 +1299,60 @@ test('storefront, guides and admin share the store brand', async ({ page }) => {
     await fits(page);
 });
 
+test('admin login supports password visibility, help and theme switching', async ({page, isMobile}) => {
+    await page.goto('/admin/login/');
+    await expect(page.getByRole('heading', {name: 'Đăng nhập'})).toBeVisible();
+    await expect(page.locator('.admin-user-menu')).toHaveCount(0);
+    const password = page.getByLabel('Mật khẩu', {exact: true});
+    await expect(password).toHaveAttribute('autocomplete', 'current-password');
+    await expect(page.getByLabel('Tên đăng nhập')).toHaveAttribute('autocomplete', 'username');
+    await page.getByRole('button', {name: 'Hiện mật khẩu'}).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await page.getByRole('button', {name: 'Ẩn mật khẩu'}).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    const theme = page.getByRole('button', {name: /Đổi giao diện/});
+    await theme.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await theme.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await fits(page);
+    await page.setViewportSize(isMobile ? {width: 320, height: 640} : {width: 891, height: 517});
+    await fits(page);
+    await expect(page.getByRole('button', {name: 'Đăng nhập', exact: true})).toBeInViewport({ratio: 1});
+});
+
+test('admin authentication keeps the requested page and ends the staff session', async ({page}) => {
+    await page.goto('/admin/password_change/');
+    await expect(page.locator('#login-form input[name=next]')).toHaveValue('/admin/password_change/');
+    const username = page.getByLabel('Tên đăng nhập');
+    const password = page.getByLabel('Mật khẩu', {exact: true});
+    await username.fill('staff_e2e');
+    await password.fill('incorrect');
+    await password.press('Enter');
+    await expect(page.getByRole('alert')).toContainText('Thông tin đăng nhập chưa đúng');
+    await expect(username).toHaveValue('staff_e2e');
+    await expect(password).toHaveValue('');
+    await password.fill('staff-test-only');
+    await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
+    await expect(page).toHaveURL('/admin/password_change/');
+    await page.locator('.admin-user-trigger').click();
+    await page.getByRole('button', {name: 'Đăng xuất'}).click();
+    await expect(page.getByRole('heading', {name: 'Đã đăng xuất'})).toBeVisible();
+    await expect(page.getByRole('link', {name: 'Đăng nhập lại'})).toHaveAttribute('href', '/admin/login/');
+    await expect(page.getByRole('link', {name: 'Về cửa hàng'})).toHaveAttribute('href', '/');
+    await expect(page.locator('.admin-user-menu, #login-form')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('staff_e2e');
+    await fits(page);
+    const admin = await page.request.get('/admin/', {maxRedirects: 0});
+    expect(admin.status()).toBe(302);
+    expect(admin.headers().location).toContain('/admin/login/');
+    await page.getByRole('link', {name: 'Đăng nhập lại'}).click();
+    await expect(page).toHaveURL('/admin/login/');
+    await expect(password).toHaveAttribute('type', 'password');
+    await page.getByRole('link', {name: 'Về cửa hàng'}).click();
+    await expect(page).toHaveURL('/');
+});
+
 test('about page links to the shop, guides and contact form', async ({ page, isMobile }) => {
     if (isMobile) await page.setViewportSize({width: 320, height: 640});
     await page.goto('/gioi-thieu/');
@@ -1836,6 +1890,17 @@ test('shop layouts fit phone, tablet and desktop widths', async ({ page, isMobil
 
 test.describe('Django fallback', () => {
     test.use({ javaScriptEnabled: false });
+    test('admin login and logout work without JavaScript', async ({page}) => {
+        await page.goto('/admin/login/');
+        await expect(page.locator('.password-toggle, .theme-toggle').filter({visible: true})).toHaveCount(0);
+        await page.getByLabel('Tên đăng nhập').fill('staff_e2e');
+        await page.getByLabel('Mật khẩu', {exact: true}).fill('staff-test-only');
+        await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
+        await expect(page).toHaveURL('/admin/');
+        await page.locator('.admin-user-trigger').click();
+        await page.getByRole('button', {name: 'Đăng xuất'}).click();
+        await expect(page.getByRole('heading', {name: 'Đã đăng xuất'})).toBeVisible();
+    });
     test('pagination links preserve sorting without JavaScript', async ({ page }) => {
         await page.goto('/cua-hang/?order=price');
         const pager = page.locator('.pagination');

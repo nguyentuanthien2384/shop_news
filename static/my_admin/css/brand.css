@@ -33,7 +33,6 @@ div.breadcrumbs {
     --breadcrumbs-fg: #d3e8d3;
     --breadcrumbs-link-fg: #fff;
 }
-.login .submit-row input { --button-bg: #174832; --button-hover-bg: #31714e; }
 
 @supports (color: light-dark(white, black)) {
     #header {

@@ -30,7 +30,7 @@ from .admin_filters import (
     SubscriberStatusFilter, UserRoleFilter, VerifiedBuyerFilter,
     order_needs_review_subquery, stock_level,
 )
-from .admin_forms import OrderAdminForm, StockForm
+from .admin_forms import AdminLoginForm, OrderAdminForm, StockForm
 from .define import (
     ADMIN_SRC_CSS, ADMIN_SRC_JS, APP_VALUE_STATUS_ACTIVE, APP_VALUE_STATUS_DEFAULT,
     NOTIFY_EMAIL_SUBJECT_ORDER_STATUS, NOTIFY_EMAIL_SUBJECT_RESTOCK,
@@ -44,6 +44,9 @@ from .payments import service as payment_service
 from .payments.config import local_sandbox
 from .send_mail import mail_content_order_status, mail_content_stock_alert, send_mail
 from .stock import change_stock
+
+admin.site.login_form = AdminLoginForm
+admin.site.logout_template = "admin/logged_out.html"
 
 
 def csv_safe(value):

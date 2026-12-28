@@ -1,0 +1,31 @@
+{% extends "admin/auth_base.html" %}
+{% load static ui %}
+{% block title %}Đăng nhập{% endblock %}
+{% block extrahead %}
+    {{ form.media }}
+    <script src="{% static 'my_admin/js/login.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+    <h1>Đăng nhập</h1>
+    <p class="auth-description">Dành cho nhân viên và quản trị viên.</p>
+    {% if user.is_authenticated and not has_permission %}
+        <p class="auth-notice" role="alert">Tài khoản <strong>{{ username }}</strong> không có quyền quản trị. Vui lòng đăng nhập bằng tài khoản khác.</p>
+    {% endif %}
+    <form action="{{ app_path }}" method="post" id="login-form" class="auth-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if form.non_field_errors %}
+            <div class="auth-error" role="alert">{% icon "circle-alert" 18 %} {{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="auth-field">
+            <label for="{{ form.username.id_for_label }}">Tên đăng nhập</label>
+            <div class="auth-input">
+                {% icon "user-round" 19 %}
+                {{ form.username }}
+            </div>
+            {{ form.username.errors }}
+        </div>
+        {% include "admin/password_field.html" with field=form.password only %}
+        <button class="auth-primary" type="submit">Đăng nhập {% icon "arrow-right" 19 %}</button>
+    </form>
+{% endblock %}

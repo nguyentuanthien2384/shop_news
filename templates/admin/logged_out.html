@@ -1,0 +1,11 @@
+{% extends "admin/auth_base.html" %}
+{% load ui %}
+{% block title %}Đã đăng xuất{% endblock %}
+{% block content %}
+    <div class="auth-success">
+        <span class="success-mark">{% icon "check" 34 %}</span>
+        <h1>Đã đăng xuất</h1>
+        <p class="auth-description">Phiên quản trị trên thiết bị này đã kết thúc.</p>
+        <a class="auth-primary" href="{% url 'admin:login' %}">Đăng nhập lại {% icon "arrow-right" 19 %}</a>
+    </div>
+{% endblock %}

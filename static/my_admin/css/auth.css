@@ -1,0 +1,238 @@
+/* Dùng chung lựa chọn sáng, tối và tự động của Django Admin. */
+:root {
+    color-scheme: light dark;
+    --canvas: light-dark(#f1f5ef, #0d1913);
+    --surface: light-dark(#fff, #16261e);
+    --field: light-dark(#fff, #112019);
+    --ink: light-dark(#20382b, #edf5ef);
+    --heading: light-dark(#153f2b, #f3f7ee);
+    --muted: light-dark(#5d6e64, #b2c6b9);
+    --line: light-dark(#d4dfd6, #415c4d);
+    --soft: light-dark(#edf6ef, #213d2e);
+    --accent: light-dark(#216442, #a8dfb4);
+    --focus: light-dark(#327553, #93d7a8);
+    --error: light-dark(#9e342a, #ffb7a9);
+    --error-bg: light-dark(#fff1ed, #432720);
+}
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+@supports not (color: light-dark(white, black)) {
+    :root {
+        --canvas: var(--darkened-bg, #f1f5ef);
+        --surface: var(--body-bg, white);
+        --field: var(--surface);
+        --ink: var(--body-fg, #20382b);
+        --heading: var(--body-loud-color, #153f2b);
+        --muted: var(--body-quiet-color, #5d6e64);
+        --line: var(--border-color, #d4dfd6);
+        --soft: var(--selected-bg, #edf6ef);
+        --accent: var(--link-fg, #216442);
+        --focus: var(--accent);
+        --error: var(--error-fg, #9e342a);
+        --error-bg: var(--message-error-bg, #fff1ed);
+    }
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: clamp(14px, 4svh, 48px) clamp(18px, 4vw, 64px);
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    background: var(--canvas);
+    font: 400 15px/1.6 be-vietnam-pro, system-ui, sans-serif;
+}
+h1, p, ul { margin: 0; }
+a { text-decoration: none; color: inherit; }
+button, input { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+button { border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.icon {
+    flex: none; vertical-align: middle; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.auth-shell {
+    --gutter: clamp(36px, 5vw, 72px);
+    display: grid;
+    grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    width: min(100%, 1056px);
+    min-height: clamp(580px, 74svh, 668px);
+    background: var(--surface);
+    border-radius: 28px;
+    box-shadow: 0 20px 64px #193c2912, 0 2px 6px #193c2908, 0 0 0 1px #1d48270a;
+}
+.auth-photo {
+    grid-row: 1 / -1;
+    margin: 12px 0 12px 12px;
+    border-radius: 19px;
+    background: #365039 url("../../ui/store-veranda-1120.webp") 56% 50% / cover;
+}
+.auth-header, .auth-content, .store-link { margin-inline: var(--gutter); min-width: 0; }
+.auth-header, #site-name { display: flex; align-items: center; gap: 14px; }
+.auth-header { margin-top: 44px; justify-content: space-between; }
+#site-name { min-width: 0; }
+.brand { font-size: 29px; color: var(--heading); flex-shrink: 1; min-width: 0; overflow-wrap: anywhere; }
+.brand i { color: var(--accent); }
+#site-name > span {
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+    font-weight: 500;
+    font-size: 14px;
+    white-space: nowrap;
+    color: var(--muted);
+}
+.theme-toggle, .password-toggle {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 44px;
+    flex: none;
+    color: var(--muted);
+    border-radius: 50%;
+}
+.theme-toggle { margin: 0; color: var(--heading); border: 1px solid var(--line); }
+.theme-toggle .icon { height: 19px; width: 19px; }
+.auth-header .theme-toggle svg.icon { color: inherit; fill: none; }
+.theme-toggle:hover, .password-toggle:hover { color: var(--accent); background: var(--soft); }
+[hidden] { display: none; }
+html:not([data-theme]) .theme-toggle { display: none; }
+
+.auth-content { align-self: center; padding-block: 46px 22px; overflow-wrap: anywhere; }
+h1 { font: 600 clamp(34px, 3.3vw, 44px)/1.24 lora, Georgia, serif; color: var(--heading); letter-spacing: -.04em; }
+.auth-description { margin-top: 10px; color: var(--muted); }
+.auth-form { margin-top: 32px; display: grid; gap: 21px; }
+.auth-field { min-width: 0; position: relative; font-size: 14px; }
+.auth-field label { display: block; font-weight: 600; width: fit-content; margin-bottom: 8px; }
+.auth-input { position: relative; display: flex; align-items: center; }
+.auth-input > .icon { position: absolute; left: 16px; pointer-events: none; color: var(--muted); }
+.auth-input input {
+    min-width: 0;
+    width: 100%;
+    min-height: 52px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px 12px 46px;
+    font-size: 16px;
+}
+.auth-input input::placeholder { color: var(--muted); opacity: 1; font-size: 14px; }
+.auth-input input:focus {
+    outline: none;
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 14%, transparent);
+}
+.auth-input:focus-within > .icon { color: var(--accent); }
+.auth-input input[aria-invalid=true] { border-color: var(--error); }
+.password-input input { padding-right: 52px; }
+.password-toggle { position: absolute; right: 5px; border-radius: 9px; }
+input[type=password] + .password-toggle .icon:last-child,
+input[type=text] + .password-toggle .icon:first-child { display: none; }
+.password-help {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    padding-block: 6px;
+    font-weight: 500;
+    color: var(--accent);
+}
+.password-rules { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.password-rules summary { color: var(--accent); font-weight: 500; width: fit-content; }
+.password-rules ul { padding: 6px 0 0 18px; }
+.password-help:hover, .password-rules summary:hover, .store-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.auth-notice, .auth-error {
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: var(--soft);
+    font-size: 14px;
+}
+.auth-notice { margin-top: 14px; }
+.auth-error { display: flex; align-items: flex-start; gap: 10px; background: var(--error-bg); color: var(--error); }
+.auth-error > .icon { margin-top: 2px; }
+.errorlist { padding: 0; list-style: none; }
+.auth-field .errorlist, .caps-warning { margin-top: 6px; color: var(--error); font-size: 13px; }
+
+.auth-primary, .store-link { display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.auth-primary {
+    gap: 10px;
+    background: #174832;
+    color: white;
+    background: light-dark(#174832, #a8dfb4);
+    color: light-dark(white, #102a1b);
+    height: 52px;
+    border-radius: 12px;
+    margin-top: 7px;
+}
+.auth-primary:hover { background: light-dark(#226143, #c4edc7); }
+.store-link { justify-self: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 500; min-height: 44px; margin-bottom: 32px; }
+.auth-success { text-align: center; }
+.success-mark {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--soft);
+}
+.success-mark .icon { stroke-width: 2.25; }
+.auth-success .auth-primary { margin-top: 32px; }
+
+@media (min-width: 761px) and (max-height: 680px) {
+    body { padding-block: 14px; }
+    .auth-shell { min-height: min(540px, 100svh - 28px); }
+    .auth-header { margin-top: 22px; }
+    .auth-content { padding-block: 20px 12px; }
+    h1 { font-size: 34px; }
+    .auth-description { margin-top: 4px; }
+    .auth-form { margin-top: 18px; gap: 14px; }
+    .auth-field label { margin-bottom: 5px; }
+    .auth-input input, .auth-primary { min-height: 46px; height: 46px; }
+    .auth-primary { margin-top: 3px; }
+    .store-link { margin-bottom: 12px; }
+}
+@media (max-width: 760px) {
+    body { padding: 0; background: var(--surface); align-items: start; }
+    .auth-shell {
+        --gutter: clamp(20px, 6vw, 32px);
+        max-width: 510px;
+        min-height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        box-shadow: none;
+    }
+    .auth-header { margin-top: max(22px, env(safe-area-inset-top)); }
+    .brand { font-size: 26px; }
+    #site-name { gap: 10px; }
+    #site-name > span { padding-left: 10px; font-size: 13px; }
+    .auth-photo {
+        grid-row: 2;
+        margin: 24px var(--gutter) 0;
+        height: clamp(112px, 20svh, 184px);
+        background-image: url("../../ui/store-veranda-800.webp");
+        background-position: 50% 31%;
+        border-radius: 15px;
+    }
+    .auth-content { padding-block: 30px 18px; }
+    .auth-description { margin-top: 6px; font-size: 14px; }
+    .auth-form { margin-top: 24px; gap: 18px; }
+    .store-link { margin-bottom: max(16px, env(safe-area-inset-bottom)); }
+    .auth-success { padding-top: 18px; }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+    .auth-photo { display: none; }
+    .auth-content { padding-top: 42px; }
+}
+@media (max-width: 350px) {
+    .brand { font-size: 23px; }
+    .password-help { font-size: 13px; }
+}

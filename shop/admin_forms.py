@@ -1,6 +1,21 @@
 from django import forms
+from django.contrib.admin.forms import AdminAuthenticationForm
 
 from .models import Order, StockMovement
+
+
+class AdminLoginForm(AdminAuthenticationForm):
+    error_messages = {
+        **AdminAuthenticationForm.error_messages,
+        "invalid_login": "Thông tin đăng nhập chưa đúng hoặc tài khoản không có quyền quản trị.",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.update(
+            placeholder="Nhập tên đăng nhập", spellcheck="false", autocorrect="off",
+        )
+        self.fields["password"].widget.attrs["placeholder"] = "Nhập mật khẩu"
 
 
 class OrderAdminForm(forms.ModelForm):

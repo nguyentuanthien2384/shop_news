@@ -3,10 +3,46 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
+from bs4 import BeautifulSoup
+
 from .models import Contact, Order, OrderItem, Product
+
+
+class AdminAccessTests(TestCase):
+    def test_customer_cannot_use_the_admin_sign_in(self):
+        credentials = {"username": "shopper", "password": "customer-test-only"}
+        customer = get_user_model().objects.create_user(**credentials)
+        login = reverse("admin:login")
+        page = self.client.post(login, credentials)
+        self.assertContains(page, "Thông tin đăng nhập chưa đúng")
+        self.assertNotContains(page, credentials["password"])
+        self.assertNotContains(page, reverse("shop:password_reset"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.client.force_login(customer)
+        self.assertContains(self.client.get(login), "đăng nhập bằng tài khoản khác")
+
+    def test_staff_form_and_logout_with_csrf(self):
+        credentials = {"username": "staff_test", "password": "staff-test-only"}
+        get_user_model().objects.create_user(**credentials, is_staff=True)
+        client = Client(enforce_csrf_checks=True)
+        login = reverse("admin:login")
+        home = reverse("admin:index")
+        login_page = client.get(login)
+        form = BeautifulSoup(login_page.content, "html.parser").select_one("#login-form")
+        values = {field["name"]: field["value"] for field in form.select("input[type=hidden]")}
+        self.assertRedirects(client.post(login, {**values, **credentials}), home)
+        admin_page = client.get(home)
+        logout = BeautifulSoup(admin_page.content, "html.parser").select_one("#logout-form")
+        self.assertEqual(logout["method"], "post")
+        response = client.post(logout["action"], {"csrfmiddlewaretoken": logout.select_one("input")["value"]})
+        self.assertTemplateUsed(response, "admin/logged_out.html")
+        self.assertContains(response, "Đăng nhập lại")
+        self.assertNotContains(response, credentials["username"])
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertRedirects(client.get(home), f"{login}?next={home}")
 
 
 class StorePermissionsTests(TestCase):
