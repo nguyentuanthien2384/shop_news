@@ -1,0 +1,8 @@
+{% extends "shop/emails/base.html" %}
+{% block category %}Liên hệ{% endblock %}
+{% block heading %}Đã nhận lời nhắn của bạn{% endblock %}
+{% block content %}
+    <p>Chào <strong>{{ contact.name }}</strong>, cảm ơn bạn đã liên hệ {{ store.name }}.</p>
+    <p style="background:#edf5ef;border-radius:10px;padding:16px">{{ contact.message|linebreaksbr }}</p>
+    <p>Chúng tôi sẽ sớm phản hồi qua email <strong>{{ contact.email }}</strong> hoặc số điện thoại <strong>{{ contact.phone }}</strong>.</p>
+{% endblock %}

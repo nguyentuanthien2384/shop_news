@@ -1,0 +1,14 @@
+{% extends "shop/emails/base.html" %}
+{% load format_currency_vietnam %}
+{% block category %}Đơn hàng{% endblock %}
+{% block heading %}Cập nhật đơn {{ order.code }}{% endblock %}
+{% block content %}
+    <p>Chào <strong>{{ order.name }}</strong>,</p>
+    <p>Đơn hàng {{ order.code }} của bạn vừa được cập nhật.</p>
+    <p style="background:#edf5ef;border-radius:10px;padding:16px">
+        Trạng thái · <strong>{{ order.status_label }}</strong><br>
+        Thanh toán · {{ order.payment_status }}<br>
+        Tổng thanh toán · <strong>{{ order.total|format_currency_vietnam }}</strong>
+    </p>
+    {% include "shop/emails/button.html" with label="Kiểm tra đơn hàng" %}
+{% endblock %}

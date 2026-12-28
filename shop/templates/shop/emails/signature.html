@@ -1,8 +1,7 @@
-<hr>
-<p>
+<p style="border-top:1px solid #dfe7df;margin:0;padding-top:20px">
     <strong>{{ store.name }}</strong><br>
     {{ store.address }}<br>
     {% if store.hours %}Mở cửa {{ store.hours }}<br>{% endif %}
-    <a href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a>
-    {% if store.email %} · <a href="mailto:{{ store.email }}">{{ store.email }}</a>{% endif %}
+    <a style="color:#216442" href="tel:{{ store.phone|cut:' ' }}">{{ store.phone }}</a>
+    {% if store.email %} · <a style="color:#216442" href="mailto:{{ store.email }}">{{ store.email }}</a>{% endif %}
 </p>

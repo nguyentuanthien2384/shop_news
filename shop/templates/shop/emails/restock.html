@@ -1,0 +1,9 @@
+{% extends "shop/emails/base.html" %}
+{% load format_currency_vietnam %}
+{% block category %}Báo có hàng{% endblock %}
+{% block heading %}Sản phẩm bạn chờ đã có hàng{% endblock %}
+{% block content %}
+    <p><strong>{{ product.name }}</strong> đã có hàng trở lại tại {{ store.name }}.</p>
+    <p>Giá bán hiện tại là <strong>{{ product.price_real|format_currency_vietnam }}</strong>.</p>
+    {% include "shop/emails/button.html" with label="Xem sản phẩm và đặt mua" %}
+{% endblock %}
