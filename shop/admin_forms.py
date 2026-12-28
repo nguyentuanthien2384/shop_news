@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.forms import PasswordResetForm
 
 from .models import Order, StockMovement
 
@@ -16,6 +17,19 @@ class AdminLoginForm(AdminAuthenticationForm):
             placeholder="Nhập tên đăng nhập", spellcheck="false", autocorrect="off",
         )
         self.fields["password"].widget.attrs["placeholder"] = "Nhập mật khẩu"
+
+
+class AdminPasswordResetForm(PasswordResetForm):
+    email = forms.EmailField(
+        label="Email tài khoản quản trị",
+        max_length=254,
+        widget=forms.EmailInput(attrs={
+            "autocomplete": "email", "placeholder": "Nhập địa chỉ email", "spellcheck": "false",
+        }),
+    )
+
+    def get_users(self, email):
+        return (user for user in super().get_users(email) if user.is_staff)
 
 
 class OrderAdminForm(forms.ModelForm):

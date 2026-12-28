@@ -25,7 +25,7 @@
             </div>
             {{ form.username.errors }}
         </div>
-        {% include "admin/password_field.html" with field=form.password only %}
+        {% include "admin/password_field.html" with field=form.password show_reset=True only %}
         <button class="auth-primary" type="submit">Đăng nhập {% icon "arrow-right" 19 %}</button>
     </form>
 {% endblock %}

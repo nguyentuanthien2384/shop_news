@@ -1,0 +1,1 @@
+{{ store.name }} · Đặt lại mật khẩu quản trị

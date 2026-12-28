@@ -1310,6 +1310,9 @@ test('admin login supports password visibility, help and theme switching', async
     await expect(password).toHaveAttribute('type', 'text');
     await page.getByRole('button', {name: 'Ẩn mật khẩu'}).click();
     await expect(password).toHaveAttribute('type', 'password');
+    await page.getByRole('link', {name: 'Quên mật khẩu?'}).click();
+    await expect(page).toHaveURL('/admin/password_reset/');
+    await page.getByRole('link', {name: 'Quay lại đăng nhập'}).click();
     const theme = page.getByRole('button', {name: /Đổi giao diện/});
     await theme.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -1319,6 +1322,27 @@ test('admin login supports password visibility, help and theme switching', async
     await page.setViewportSize(isMobile ? {width: 320, height: 640} : {width: 891, height: 517});
     await fits(page);
     await expect(page.getByRole('button', {name: 'Đăng nhập', exact: true})).toBeInViewport({ratio: 1});
+});
+
+test('admin password recovery stays in admin and offers a new link', async ({page}) => {
+    await page.goto('/admin/password_reset/');
+    await expect(page.getByRole('heading', {name: 'Quên mật khẩu?'})).toBeVisible();
+    const email = page.getByLabel('Email tài khoản quản trị');
+    await expect(email).toHaveAttribute('autocomplete', 'email');
+    await fits(page);
+    await email.fill('unlisted@example.invalid');
+    await page.getByRole('button', {name: 'Gửi liên kết'}).click();
+    await expect(page).toHaveURL('/admin/password_reset/done/');
+    await expect(page.getByRole('heading', {name: 'Kiểm tra email'})).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('unlisted@example.invalid');
+    await fits(page);
+    await page.getByRole('link', {name: 'Nhập lại email'}).click();
+    await expect(email).toHaveValue('');
+    await page.goto('/admin/reset/invalid/invalid/');
+    await expect(page.getByRole('heading', {name: 'Liên kết không hợp lệ'})).toBeVisible();
+    await fits(page);
+    await page.getByRole('link', {name: 'Yêu cầu liên kết mới'}).click();
+    await expect(page).toHaveURL('/admin/password_reset/');
 });
 
 test('admin authentication keeps the requested page and ends the staff session', async ({page}) => {
