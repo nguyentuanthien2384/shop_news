@@ -9,10 +9,6 @@
     <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'ui/brand.css' %}">
     <link rel="stylesheet" href="{% static 'my_admin/css/brand.css' %}">
-{% endblock %}
-
-{% block extrahead %}
-    {{ block.super }}
     <script src="{% static 'my_admin/js/user_menu.js' %}" defer></script>
 {% endblock %}
 
@@ -49,7 +45,7 @@
                             </a>
                         {% endif %}
                         {% if user.is_superuser %}
-                            <a class="admin-dropdown-item" href="{% url 'admin_store_reports' %}">
+                            <a class="admin-dropdown-item" href="{% url 'admin_store_reports' %}" data-admin-reports>
                                 {% icon "layout-grid" 16 %} <span>Báo cáo kinh doanh</span>
                             </a>
                         {% endif %}

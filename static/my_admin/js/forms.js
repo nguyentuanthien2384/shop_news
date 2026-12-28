@@ -1,0 +1,122 @@
+'use strict';
+
+{
+    const content = document.getElementById('content-start');
+    const editorSrc = document.getElementById('admin-forms').dataset.editor;
+    let editorScript;
+
+    // Only pages with a rich-text field need TinyMCE. Use the configuration
+    // rendered on that specific textarea by django-tinymce.
+    async function initEditor(field) {
+        if (!editorScript) {
+            editorScript = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = editorSrc;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.append(script);
+            });
+        }
+        try {
+            await editorScript;
+            if (!field.isConnected) return;
+            const options = JSON.parse(field.dataset.mceConf);
+            delete options.selector;
+            await tinymce.init({...options, target: field});
+        } catch {
+            if (!field.isConnected) return;
+            editorScript = null;
+            window.tinymce?.get(field.id)?.remove();
+            field.hidden = false;
+            field.style.display = '';
+            const warning = document.createElement('p');
+            warning.className = 'help';
+            warning.textContent = 'Không tải được trình soạn thảo. Bạn có thể chỉnh sửa mã HTML trực tiếp.';
+            field.before(warning);
+        }
+    }
+
+    // Django registers permanent Escape handlers for each calendar and clock.
+    // Keep one set of shortcuts and point them at the current form's inputs.
+    const dates = window.DateTimeShortcuts;
+    window.removeEventListener('load', dates.init);
+    const widgets = [
+        {selector: '.vDateField', inputs: dates.calendarInputs, add: dates.addCalendar, close: dates.dismissCalendar, links: []},
+        {selector: '.vTimeField', inputs: dates.clockInputs, add: dates.addClock, close: dates.dismissClock, links: []},
+    ];
+
+    function initDates(root) {
+        dates.timezoneOffset = -new Date().getTimezoneOffset() * 60 - Number(document.body.dataset.adminUtcOffset);
+        for (const {selector, inputs, add, links} of widgets) {
+            root.querySelectorAll(selector).forEach(input => {
+                const index = inputs.indexOf(null);
+                if (index !== -1) {
+                    inputs[index] = input;
+                    input.after(links[index]);
+                } else {
+                    add(input);
+                    links.push(input.nextElementSibling);
+                }
+                dates.addTimezoneWarning(input);
+            });
+        }
+    }
+
+    function releaseWidgets(root) {
+        for (const field of root.querySelectorAll('textarea.tinymce')) {
+            window.tinymce?.get(field.id)?.remove();
+        }
+        for (const {inputs, close, links} of widgets) {
+            links.forEach((link, index) => {
+                if (!root.contains(link)) return;
+                close(index);
+                link.remove();
+                inputs[index] = null;
+            });
+        }
+        for (const select of root.querySelectorAll('.selector select')) delete SelectBox.cache[select.id];
+    }
+
+    document.addEventListener('htmx:beforeSwap', event => {
+        const root = event.target;
+        if (event.defaultPrevented || !root.matches('#content-start')) return;
+        // The browser cannot repopulate a file input from the HTML returned
+        // by Django. Keep a valid local selection if another field failed.
+        const {requestConfig, pathInfo} = event.detail;
+        if (requestConfig.verb === 'post' && (root !== content || pathInfo.responsePath === location.pathname + location.search)) {
+            const form = requestConfig.elt;
+            for (const input of form.querySelectorAll('input[type=file]')) {
+                if (!input.files.length) continue;
+                root.addEventListener('htmx:afterSwap', () => {
+                    const field = document.getElementById(input.id);
+                    if (field?.form?.id === form.id && field.form.querySelector('.errornote') &&
+                        !field.closest('.form-row.errors')) field.files = input.files;
+                }, {once: true});
+            }
+        }
+        releaseWidgets(root);
+        if (root === content) window.dismissChildPopups();
+    });
+
+    function initForm(root) {
+        if (!root.closest('.change-form')) return;
+        for (const select of root.querySelectorAll('select.selectfilter, select.selectfilterstacked')) {
+            SelectFilter.init(select.id, select.dataset.fieldName, Number(select.dataset.isStacked));
+        }
+        initDates(root);
+        django.jQuery(root).find('.related-widget-wrapper select').trigger('change');
+        for (const field of root.querySelectorAll('textarea.tinymce[data-mce-conf]')) {
+            initEditor(field);
+        }
+        if (root === content && location.pathname.endsWith('/add/')) {
+            const first = Array.from(content.querySelectorAll('#content-main form :is(input, textarea, select, button):enabled'))
+                .find(input => input.offsetParent);
+            first?.focus({preventScroll: true});
+        }
+    }
+
+    initForm(content);
+    document.addEventListener('htmx:afterSettle', ({target}) => {
+        if (target.matches('#content-start')) initForm(target);
+    });
+}

@@ -1,0 +1,9 @@
+{% extends "admin/change_form.html" %}
+
+{% block extrahead %}
+    {% if is_popup %}{{ block.super }}{% else %}{% include "admin/includes/navigation.html" %}{% endif %}
+{% endblock %}
+
+{% block admin_change_form_document_ready %}
+    {% if is_popup %}{{ block.super }}{% endif %}
+{% endblock %}

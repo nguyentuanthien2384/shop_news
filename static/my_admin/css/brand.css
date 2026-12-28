@@ -44,6 +44,9 @@ div.breadcrumbs {
 }
 
 /* Tổng quan, xử lý đơn và kiểm kê */
+/* Giữ menu đã khởi tạo sẵn cho lần chuyển từ tổng quan sang danh sách. */
+.dashboard #nav-sidebar, .dashboard #toggle-nav-sidebar { display: none; }
+.dashboard #main > #content-start { max-width: 100%; }
 body.dashboard #content { width: auto; max-width: 1220px; }
 .store-overview, .store-sections, .stock-page {
     display: grid;

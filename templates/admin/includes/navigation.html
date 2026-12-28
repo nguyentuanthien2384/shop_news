@@ -1,0 +1,26 @@
+{% load static %}
+{% if not dashboard %}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endif %}
+<link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+{% if not adminform %}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">{% endif %}
+<link rel="stylesheet" href="{% static 'admin/css/unusable_password_field.css' %}">
+<link rel="stylesheet" href="{% static 'django_tinymce/admin_tinymce.css' %}">
+<link rel="stylesheet" href="{% static 'my_admin/css/custom.css' %}">
+<meta name="htmx-config" content='{"allowScriptTags":false,"allowEval":false,"attributesToSettle":[],"defaultSettleDelay":0}'>
+<script src="{% url 'admin:jsi18n' %}" defer></script>
+<script src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}" defer></script>
+{# Django's prepopulate_init.js runs synchronously on a direct form load. #}
+<script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}"{% if not adminform %} defer{% endif %}></script>
+<script src="{% static 'admin/js/jquery.init.js' %}"{% if not adminform %} defer{% endif %}></script>
+<script src="{% static 'admin/js/core.js' %}" defer></script>
+<script src="{% static 'admin/js/admin/RelatedObjectLookups.js' %}" defer></script>
+<script src="{% static 'admin/js/SelectBox.js' %}" defer></script>
+<script src="{% static 'admin/js/SelectFilter2.js' %}" defer></script>
+<script src="{% static 'admin/js/calendar.js' %}" defer></script>
+<script src="{% static 'admin/js/admin/DateTimeShortcuts.js' %}" defer></script>
+<script src="{% static 'my_admin/js/slugify.min.js' %}" defer></script>
+<script src="{% static 'my_admin/js/general.js' %}" defer></script>
+<script src="{% static 'my_admin/js/changelist.js' %}" defer></script>
+<script id="admin-forms" src="{% static 'my_admin/js/forms.js' %}" defer
+        data-editor="{% static 'tinymce/tinymce.min.js' %}"></script>
+<script id="admin-navigation" src="{% static 'my_admin/js/navigation.js' %}" defer
+        hx-history="false" data-user="{{ user.pk }}"></script>

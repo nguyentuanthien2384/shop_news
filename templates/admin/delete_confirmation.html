@@ -1,0 +1,5 @@
+{% extends "admin/delete_confirmation.html" %}
+
+{% block extrahead %}
+    {% if is_popup %}{{ block.super }}{% else %}{% include "admin/includes/navigation.html" %}{% endif %}
+{% endblock %}

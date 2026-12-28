@@ -1,0 +1,375 @@
+import {expect, test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+
+const products = '/admin/shop/product/';
+const reviews = '/admin/shop/review/';
+const reports = '/admin/bao-cao/';
+const entry = path => `.store-entry a[href="${path}"]`;
+const demoPhotos = JSON.parse(await readFile('fixtures/demo.json', 'utf8'))
+    .filter(row => row.model === 'shop.product').map(row => 'media/' + row.fields.image);
+const errors = new WeakMap();
+
+async function login(page, account = 'admin') {
+    await page.goto('/admin/login/');
+    await page.getByLabel('Tên đăng nhập').fill(account + '_e2e');
+    await page.getByLabel('Mật khẩu', {exact: true}).fill(account + '-test-only');
+    await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
+    await expect(page).toHaveURL('/admin/');
+    await page.waitForLoadState('load');
+}
+
+test.beforeEach(async ({page}) => {
+    errors.set(page, []);
+    page.on('pageerror', error => errors.get(page).push(error.message));
+    await page.route('https://**/*', route => route.abort());
+    await login(page);
+});
+test.afterEach(async ({page}) => expect(errors.get(page)).toEqual([]));
+
+test('admin navigation keeps the header, sidebar and history across lists and reports', async ({page, isMobile}) => {
+    const loads = [];
+    page.on('request', request => {
+        if (request.isNavigationRequest()) loads.push(request.url());
+    });
+    await page.evaluate(() => {
+        window.originalHeader = document.querySelector('#header');
+        window.originalSidebar = document.querySelector('#nav-sidebar');
+    });
+    const nav = page.locator('#nav-sidebar');
+    await expect(nav).toBeHidden();
+    const request = page.waitForRequest(req => req.url().endsWith(products));
+    await page.locator(entry(products)).click();
+    expect((await request).headers()['hx-target']).toBe('content-start');
+    await expect(page).toHaveURL(products);
+    await expect(page.locator('body')).toHaveClass(/model-product/);
+    await expect(page).toHaveTitle(/sản phẩm/i);
+    await expect(page.locator('.breadcrumbs')).toContainText(/sản phẩm/i);
+    await expect(nav.locator('a[aria-current]')).toHaveAttribute('href', products);
+    await page.locator('.breadcrumbs a[href="/admin/shop/"]').click();
+    await expect(page).toHaveURL('/admin/shop/');
+    await expect(page.locator('.store-sections')).toBeVisible();
+    await page.locator(entry(products)).click();
+    await expect(page).toHaveURL(products);
+    if (!isMobile) {
+        await nav.locator('#nav-filter').fill('đơn');
+        await nav.locator('a[href="/admin/shop/order/"]').click();
+        await expect(page.locator('body')).toHaveClass(/model-order/);
+        await expect(nav.locator('#nav-filter')).toHaveValue('đơn');
+        await nav.locator('#nav-filter').fill('');
+        await nav.locator('a[href="/admin/news/article/"]').click();
+        await expect(nav.locator('.current-app .current-model a[aria-current]')).toHaveAttribute('href', '/admin/news/article/');
+    }
+    await page.locator('.admin-user-trigger').click();
+    await page.locator('[data-admin-reports]').click();
+    await expect(page).toHaveURL(reports);
+    await expect(nav.locator('.current-model')).toHaveCount(0);
+    await page.locator('.report-toolbar a[href*="range=7&"]').click();
+    await expect(page.locator('.report-toolbar a.active').first()).toContainText('7 ngày');
+    await page.goBack();
+    await expect(page.locator('.report-toolbar a.active').first()).toContainText('30 ngày');
+    await page.goForward();
+    await expect(page.locator('.report-toolbar a.active').first()).toContainText('7 ngày');
+    await page.locator('.breadcrumbs a').click();
+    await expect(page.locator('.store-sections')).toBeVisible();
+    await expect(nav).toBeHidden();
+    await expect(page.locator('.breadcrumbs')).toHaveCount(0);
+    expect(await page.evaluate(() => originalHeader === document.querySelector('#header') &&
+        originalSidebar === document.querySelector('#nav-sidebar'))).toBe(true);
+    expect(await page.evaluate(() => sessionStorage.getItem('htmx-history-cache'))).toBeNull();
+    expect(loads).toEqual([]);
+});
+
+test('admin pagination, filters, sorting and search keep working with bulk actions', async ({page}) => {
+    await page.locator(entry(products)).click();
+    await expect(page.locator('.paginator')).toBeVisible();
+    const loads = [];
+    page.on('request', request => {
+        if (request.isNavigationRequest()) loads.push(request.url());
+    });
+    const group = page.locator('details[data-filter-title="Giá khuyến mãi"]');
+    await group.locator('summary').click();
+    await page.locator('.paginator a[href="?p=2"]').click();
+    await expect(page.locator('.this-page')).toHaveText('2');
+    await expect(group).not.toHaveAttribute('open', '');
+    await page.locator('.column-name .text a').click();
+    await expect(page.locator('.column-name')).toHaveClass(/sorted/);
+    await page.locator('#changelist-filter a[href*="inventory=low"]').click();
+    await expect(page.locator('.active-filter-chip')).toContainText('Sắp hết hàng');
+    await page.locator('.active-filter-reset').click();
+    await expect(page.locator('.active-filter-chip')).toHaveCount(0);
+    const boxes = page.locator('input.action-select');
+    await boxes.first().click();
+    await boxes.nth(3).click({modifiers: ['Shift']});
+    await expect(page.locator('#result_list tr.selected')).toHaveCount(4);
+    await page.locator('#action-toggle').click();
+    await page.locator('.actions .question a').click();
+    await expect(page.locator('.select-across')).toHaveValue('1');
+    await page.locator('.actions .clear a').click();
+    await expect(page.locator('input.action-select:checked')).toHaveCount(0);
+    await boxes.first().check();
+    await page.locator('#searchbar').fill('Vạn Lộc');
+    await page.locator('#searchbar').press('Enter');
+    await expect(boxes).toHaveCount(1);
+    await expect(page.locator('#result_list')).toContainText('Cây Vạn Lộc');
+    expect(new URL(page.url()).searchParams.get('q')).toBe('Vạn Lộc');
+    await page.goBack();
+    await expect(boxes).toHaveCount(25);
+    await expect(page.locator('.action-counter')).toHaveText(/^\s*0\D+25/);
+    await expect(page.locator('input.action-select:checked')).toHaveCount(0);
+    await page.goForward();
+    await expect(boxes).toHaveCount(1);
+    expect(loads).toEqual([]);
+    await boxes.first().check();
+    await page.locator('select[name=action]').selectOption('delete_selected');
+    await page.locator('button[name=index]').click();
+    await expect(page.locator('input[name=post]')).toHaveValue('yes');
+    await page.locator('.cancel-link').click();
+    await expect(page.locator('#searchbar')).toHaveValue('Vạn Lộc');
+    expect(loads).toEqual([]);
+});
+
+test('admin editable rows still warn before bulk actions and save by POST', async ({page}) => {
+    await page.locator(entry(reviews)).click();
+    const checkbox = page.locator('input[name="form-0-is_visible"]');
+    const initial = await checkbox.isChecked();
+    await checkbox.click();
+    await page.locator('select[name=action]').selectOption('hide_reviews');
+    const warnings = [];
+    page.on('dialog', async dialog => {
+        warnings.push(dialog.message());
+        await dialog.dismiss();
+    });
+    await page.locator('button[name=index]').click();
+    await page.locator('[name=_save]').click();
+    expect(warnings).toHaveLength(2);
+    await page.locator('select[name=action]').selectOption('');
+    const post = page.waitForRequest(r => r.method() === 'POST');
+    await page.locator('[name=_save]').click();
+    expect((await post).headers()['hx-request']).toBe('true');
+    await expect(page.locator('.messagelist .success')).toBeVisible();
+    await expect(checkbox).toBeChecked({checked: !initial});
+    await checkbox.click();
+    await page.locator('[name=_save]').click();
+    await expect(checkbox).toBeChecked({checked: initial});
+});
+
+test('admin add and edit pages keep the Django fields across swaps', async ({page}) => {
+    await page.locator(entry(products)).click();
+    await page.locator('.object-tools .addlink').click();
+    await expect(page.locator('#product_form')).toHaveAttribute('enctype', 'multipart/form-data');
+    await page.locator('#id_name').fill('Cây Đẹp');
+    await expect(page.locator('#id_slug')).toHaveAttribute('placeholder', 'cay-dep');
+    await expect(page.locator('#id_image')).toHaveAttribute('type', 'file');
+    await page.locator(`.breadcrumbs a[href="${products}"]`).click();
+    await expect(page).toHaveURL(products);
+    await page.locator('#result_list .field-name a').first().click();
+    await expect(page.locator('#product_form')).toHaveAttribute('method', 'post');
+    await expect(page.locator('#product_form .stock-tools')).toBeVisible();
+});
+
+function watchPageLoads(page) {
+    const loads = [];
+    page.on('request', request => {
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) loads.push(request.url());
+    });
+    return loads;
+}
+
+test('admin saves TinyMCE and an uploaded image, replaces both and deletes without reloading', async ({page, isMobile}) => {
+    const loads = watchPageLoads(page);
+    const title = `Cây kiểm thử HTMX ${isMobile ? 'mobile' : 'desktop'}`;
+    const editor = page.frameLocator('#id_content_ifr').locator('body');
+    const upload = page.locator('#id_image');
+    const save = page.locator('.submit-row [name=_save]');
+    const keepEditing = page.locator('.submit-row [name=_continue]');
+    await page.locator(entry(products)).click();
+    await page.locator('.object-tools .addlink').click();
+    await expect(page).toHaveURL(products + 'add/');
+    await page.locator('#id_name').fill(title);
+    await page.locator('#id_price').fill('120000');
+    await page.locator('#id_summary').fill('Cây trồng trong nhà');
+    await page.locator('#id_category').selectOption({index: 1});
+    await page.locator('#id_planting_methods').selectOption({index: 0});
+    await editor.fill('Mô tả từ TinyMCE');
+    await editor.press('Control+a');
+    await editor.press('Control+b');
+    await upload.setInputFiles({name: 'bad.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('bad image')});
+    const failed = page.waitForRequest(req => req.method() === 'POST');
+    await keepEditing.click();
+    const request = await failed;
+    expect(request.headers()['hx-request']).toBe('true');
+    expect(request.headers()['content-type']).toContain('multipart/form-data');
+    await expect(page.locator('.field-image .errorlist')).toBeVisible();
+    await expect(editor.locator('strong')).toContainText('Mô tả từ TinyMCE');
+    await expect(page.locator('.tox-tinymce')).toHaveCount(1);
+    await expect(upload).toHaveValue('');
+    await upload.setInputFiles(demoPhotos[0]);
+    await page.locator('#id_price').fill('0');
+    await keepEditing.click();
+    await expect(page.locator('.field-price .errorlist')).toBeVisible();
+    await expect(upload).not.toHaveValue('');
+    await expect(editor.locator('strong')).toContainText('Mô tả từ TinyMCE');
+    await page.locator('#id_price').fill('120000');
+    await keepEditing.click();
+    await expect(page).toHaveURL(/\/product\/\d+\/change\//);
+    await expect(page.locator('.messagelist .success')).toContainText(title);
+    await expect(editor.locator('strong')).toContainText('Mô tả từ TinyMCE');
+    const preview = page.locator('.admin-preview');
+    await expect(preview).toBeVisible();
+    await preview.evaluate(image => image.decode());
+    const firstImage = await preview.getAttribute('src');
+    await editor.fill('Mô tả đã sửa');
+    await upload.setInputFiles(demoPhotos[1]);
+    await save.click();
+    await expect(page).toHaveURL(products);
+    await expect(page.locator('.tox-tinymce, .tox-tinymce-aux')).toHaveCount(0);
+    await page.locator('#result_list .field-name a').filter({hasText: title}).click();
+    await expect(editor).toContainText('Mô tả đã sửa');
+    await expect(preview).toBeVisible();
+    await preview.evaluate(image => image.decode());
+    expect(await preview.getAttribute('src')).not.toBe(firstImage);
+    await page.locator('.submit-row .deletelink').click();
+    await expect(page.locator('#deleted-objects')).toContainText(title);
+    await page.locator('.cancel-link').click();
+    await expect(editor).toContainText('Mô tả đã sửa');
+    await page.locator('.submit-row .deletelink').click();
+    await page.locator('.delete-confirmation #content input[type=submit]').click();
+    await expect(page).toHaveURL(products);
+    await expect(page.locator('.messagelist .success')).toContainText(title);
+    await expect(page.locator('#result_list')).not.toContainText(title);
+    expect(loads).toEqual([]);
+});
+
+test('admin article keeps linked products, calendars and the editor after repeated saves', async ({page}) => {
+    const loads = watchPageLoads(page);
+    const articles = '/admin/news/article/';
+    await page.locator(entry(articles)).click();
+    await page.locator('#result_list .field-name a').first().click();
+    const editor = page.frameLocator('#id_content_ifr').locator('body');
+    await expect(editor).toBeVisible();
+    const body = await editor.innerText();
+    const linked = page.locator('#id_products_to option');
+    const ids = await linked.evaluateAll(options => options.map(o => o.value));
+    const day = await page.locator('#id_publish_date_0').inputValue();
+    for (let i = 0; i < 2; i++) {
+        await page.locator('#calendarlink0').click();
+        await expect(page.locator('#calendarbox0')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#calendarbox0')).toBeHidden();
+        await page.locator('#clocklink0').click();
+        await expect(page.locator('#clockbox0')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.datetimeshortcuts')).toHaveCount(2);
+        const oldEditor = await page.locator('#id_content_ifr').elementHandle();
+        await page.locator('.submit-row [name=_continue]').click();
+        await oldEditor.waitForElementState('hidden');
+        await expect(page.locator('.messagelist .success')).toBeVisible();
+        await expect(editor).toBeVisible();
+        expect(await editor.innerText()).toBe(body);
+        expect(await linked.evaluateAll(options => options.map(o => o.value))).toEqual(ids);
+        await expect(page.locator('#id_publish_date_0')).toHaveValue(day);
+        await expect(page.locator('.tox-tinymce')).toHaveCount(1);
+    }
+    expect(loads).toEqual([]);
+});
+
+test('expired admin sessions navigate to login with the requested destination', async ({page, context}) => {
+    await context.clearCookies();
+    await page.locator(entry(products)).click();
+    await expect(page.locator('#login-form input[name=next]')).toHaveValue(products);
+    await expect(page.locator('#user-tools, #nav-sidebar')).toHaveCount(0);
+});
+
+test('a slow admin request cannot replace the last menu selection', async ({page}) => {
+    let finish;
+    const delayed = new Promise(resolve => { finish = resolve; });
+    await page.route('**/admin/shop/product/', async route => {
+        await delayed;
+        await route.continue();
+    });
+    const cancelled = page.waitForEvent('requestfailed', request => request.url().endsWith(products));
+    const requested = page.waitForRequest(request => request.url().endsWith(products));
+    try {
+        await page.locator(entry(products)).click();
+        await requested;
+        await page.locator(entry(reviews)).click();
+        await expect(page).toHaveURL(reviews);
+        await cancelled;
+    } finally {
+        finish();
+    }
+    await expect(page.locator('body')).toHaveClass(/model-review/);
+    await expect(page.locator('#nav-sidebar a[aria-current]')).toHaveAttribute('href', reviews);
+});
+
+test('admin creates a subscriber, exports filtered rows and confirms deletion', async ({page, isMobile}) => {
+    const loads = watchPageLoads(page);
+    const email = `admin-export-${isMobile ? 'mobile' : 'desktop'}@example.invalid`;
+    await page.locator(entry('/admin/shop/subscriber/')).click();
+    await page.locator('.object-tools .addlink').click();
+    await page.locator('#id_email').fill(email);
+    await page.locator('[name=_save]').click();
+    await expect(page.locator('.messagelist .success')).toContainText(email);
+    await page.locator('#searchbar').fill(email);
+    await page.locator('#searchbar').press('Enter');
+    await expect(page.locator('.messagelist')).toHaveCount(0);
+    await page.locator('input.action-select').check();
+    await page.locator('select[name=action]').selectOption('export_csv');
+    const download = page.waitForEvent('download');
+    await page.locator('button[name=index]').click();
+    const csv = await download;
+    expect(csv.suggestedFilename()).toMatch(/^nhan-tin-.*\.csv$/);
+    expect(await readFile(await csv.path(), 'utf8')).toContain(email);
+    await page.locator('select[name=action]').selectOption('delete_selected');
+    await page.locator('button[name=index]').click();
+    await page.locator('.delete-selected-confirmation #content input[type=submit]').click();
+    await expect(page.locator('.messagelist .success')).toBeVisible();
+    await expect(page.locator('#changelist')).not.toContainText(email);
+    // Only the native CSV download should navigate.
+    expect(loads).toHaveLength(1);
+    expect(new URL(loads[0]).searchParams.get('q')).toBe(email);
+});
+
+test('admin save and add another submits once while an upload or save is pending', async ({page, isMobile}) => {
+    const loads = watchPageLoads(page);
+    const path = '/admin/shop/subscriber/add/';
+    const email = `admin-pending-${isMobile ? 'mobile' : 'desktop'}@example.invalid`;
+    await page.locator(entry(path)).click();
+    await page.locator('#id_email').fill(email);
+    let finish;
+    const delayed = new Promise(resolve => { finish = resolve; });
+    const posts = [];
+    await page.route('**/admin/shop/subscriber/add/', async route => {
+        if (route.request().method() === 'POST') {
+            posts.push(route.request());
+            await delayed;
+        }
+        await route.continue();
+    });
+    const form = page.locator('#subscriber_form');
+    const button = form.locator('[name=_addanother]');
+    try {
+        await button.click();
+        await expect(form).toHaveAttribute('aria-busy', 'true');
+        await button.evaluate(input => input.form.requestSubmit(input));
+    } finally {
+        finish();
+    }
+    await expect(page.locator('.messagelist .success')).toContainText(email);
+    await expect(page).toHaveURL(path);
+    await expect(page.locator('#id_email')).toHaveValue('');
+    await expect(form).not.toHaveAttribute('aria-busy', 'true');
+    expect(posts).toHaveLength(1);
+    expect(loads).toEqual([]);
+});
+
+test.describe('native admin navigation', () => {
+    test.use({javaScriptEnabled: false});
+    test('lists and GET search work without scripts', async ({page}) => {
+        await page.locator(entry(products)).click();
+        await page.locator('#searchbar').fill('Vạn Lộc');
+        await page.locator('#searchbar').press('Enter');
+        await expect(page.locator('#result_list tbody tr')).toHaveCount(1);
+        await expect(page.locator('#result_list')).toContainText('Cây Vạn Lộc');
+    });
+});
