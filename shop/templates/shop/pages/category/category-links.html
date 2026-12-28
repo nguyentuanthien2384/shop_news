@@ -1,7 +1,8 @@
 {% for link in links %}
     <label>
-        <input type="radio" name="category" value="{{ link.slug }}" data-url="{{ link.url }}" {% if link.current %}checked{% endif %}>
+        <input type="radio" id="filter-category-{{ link.slug }}" name="category" value="{{ link.slug }}"
+               data-url="{{ link.url }}" data-total="{{ link.total }}" {% if link.current %}checked{% endif %}>
         {{ link.name }}
-        <span class="category-count">{{ link.total }}<span class="sr-only"> sản phẩm</span></span>
+        <span class="category-count"><span x-text="counts['{{ link.slug|escapejs }}']">{{ link.total }}</span><span class="sr-only"> sản phẩm</span></span>
     </label>
 {% endfor %}

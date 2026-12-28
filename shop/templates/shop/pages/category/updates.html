@@ -1,0 +1,16 @@
+{% load ui %}
+{% page_seo as seo %}
+{% if update == "filters" %}
+    {% include "breadcrumbs.html" %}
+    {% include "shop/pages/category/heading.html" %}
+    {% include "shop/pages/category/tools.html" %}
+    {% include "shop/pages/category/categories.html" %}
+    {% include "shop/pages/category/reset.html" %}
+{% else %}
+    {% include "shop/pages/category/summary.html" %}
+    {% if update == "sort" %}
+        {% include "shop/pages/category/filter-order.html" %}
+        {% include "shop/pages/category/reset.html" %}
+    {% endif %}
+{% endif %}
+{% include "shop/pages/category/products.html" %}

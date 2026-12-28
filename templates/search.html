@@ -5,9 +5,9 @@
         {% if shop %}
             <form action="{% if params %}{{ request.path }}{% else %}{% url 'shop:shop' %}{% endif %}" method="get" role="search"
                   {% if params %}
-                      hx-get="{{ request.path }}" hx-target="#catalog" hx-swap="innerHTML show:none"
-                      hx-trigger="input delay:300ms, submit" hx-sync="#catalog:replace"
-                      hx-include="#sort-form [name]:not([name=keyword])" hx-replace-url="true"
+                      hx-get="{{ request.path }}" @htmx:config-request="$event.detail.path = $el.getAttribute('action')"
+                      hx-trigger="input delay:300ms, submit" hx-include="#sort-form [name]:not([name=keyword])"
+                      {% include "shop/pages/category/clear.html" with live_search=True %}
                   {% endif %}>
                 <button type="submit" aria-label="Tìm kiếm">{% icon "search" 19 %}</button>
                 <input type="search" name="keyword" value="{{ params.keyword }}" maxlength="100"

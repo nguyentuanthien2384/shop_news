@@ -1,0 +1,8 @@
+{% load ui %}
+<div id="catalog-tools" class="catalog-tools">
+    <button type="button" class="filter-open" aria-haspopup="dialog" aria-controls="catalog-filters" @click="$refs.panel.showModal()">
+        {% icon "sliders-horizontal" 17 %} Bộ lọc{% if filter_count %} <span>{{ filter_count }}</span>{% endif %}
+    </button>
+    {% include "shop/pages/category/summary.html" %}
+    {% include 'shop/pages/category/order-and-count.html' %}
+</div>

@@ -3,6 +3,7 @@
 <nav class="pagination" aria-label="Phân trang" hx-push-url="true"
     {% if catalog %}
         hx-target="#catalog" hx-sync="#catalog:replace"
+        hx-headers='{"X-Catalog-Update":"page"}'
         hx-select-oob="#catalog-products:innerHTML, #catalog-count:innerHTML"
         hx-swap="none settle:0ms show:none" data-page-start=".catalog-layout"
     {% else %}

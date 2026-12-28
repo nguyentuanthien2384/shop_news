@@ -1,0 +1,5 @@
+{% load ui %}
+<div id="catalog-heading" class="page-heading" data-keyword="{{ params.keyword }}">
+    <p class="eyebrow">{% icon "sprout" %} Cửa hàng cây cảnh</p>
+    <h1{% if params.keyword %} title="{{ params.keyword }}"{% endif %}>{% if params.keyword %}Kết quả cho “{{ params.keyword }}”{% else %}{{ item_category.name|default:"Tất cả sản phẩm" }}{% endif %}</h1>
+</div>

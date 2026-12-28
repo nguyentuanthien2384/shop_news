@@ -4,42 +4,20 @@
     <div class="filter-body">
         <div class="filter-head">
             <h2 id="filter-title">{% icon "sliders-horizontal" 20 %} Bộ lọc</h2>
-            {% if filter_count or price_error %}
-                <a id="filter-reset" class="text-link" href="{{ reset_url }}" {% include "shop/pages/category/clear.html" with clear_category=item_category %}>
-                    {% icon "rotate-ccw" 15 %} Đặt lại
-                </a>
-            {% else %}
-                <button type="button" id="filter-reset" class="text-link" x-cloak :disabled="!filtersChanged" @click="resetDraft()">
-                    {% icon "rotate-ccw" 15 %} Đặt lại
-                </button>
-            {% endif %}
+            {% include "shop/pages/category/reset.html" %}
             <button type="button" class="round close-filter" @click="$refs.panel.close()" aria-label="Đóng bộ lọc">{% icon "x" %}</button>
         </div>
         <div role="status" class="drawer-status"></div>
         <form method="get" action="{{ request.path }}" x-ref="form"
-              {% include "shop/pages/category/clear.html" with clear_category=True %}
+              {% include "shop/pages/category/clear.html" %}
+              hx-disabled-elt="find button[type=submit]"
               @htmx:config-request="prepareFilters($event)"
-              @change="checkChoices()" @submit.capture="validatePrice($event)">
-            <input id="filter-order" type="hidden" name="order" value="{{ params.order }}" {% if params.order == 'newest' %}disabled{% endif %}>
+              @change="if ($event.target.type !== 'text') changeChoice($event.target.name)"
+              @submit.capture="submitFilters($event)">
+            {% include "shop/pages/category/filter-order.html" %}
             <details open class="filter-group">
                 <summary>Danh mục {% icon "chevron-down" 17 %}</summary>
-                <div id="filter-categories" class="category-list" role="radiogroup" aria-label="Danh mục sản phẩm">
-                    <label>
-                        <input type="radio" name="category" value="" data-url="{{ all_products_url }}" {% if not item_category %}checked{% endif %}>
-                        Tất cả sản phẩm
-                        <span class="category-count">{{ all_products_count }}<span class="sr-only"> sản phẩm</span></span>
-                    </label>
-                    {% include "shop/pages/category/category-links.html" with links=category_links %}
-                    {% if more_categories %}
-                        <details class="more-categories" {% if show_more_categories %}open{% endif %}>
-                            <summary class="text-link">
-                                <span>Xem thêm {{ more_categories|length }} danh mục</span><span>Thu gọn</span>
-                                {% icon "chevron-down" 15 %}
-                            </summary>
-                            {% include "shop/pages/category/category-links.html" with links=more_categories %}
-                        </details>
-                    {% endif %}
-                </div>
+                {% include "shop/pages/category/categories.html" %}
             </details>
             <details class="filter-group" open x-ref="prices">
                 <summary>Khoảng giá (đ) {% icon "chevron-down" 17 %}</summary>
@@ -49,13 +27,13 @@
                                 :aria-pressed="matchesPrice('{{ low }}', '{{ high }}')">{{ label }}</button>
                     {% endfor %}
                 </div>
-                <div class="price-inputs">
+                <div class="price-inputs" @input="changeFilters(500)">
                     <input type="text" inputmode="numeric" name="minPrice" placeholder="Từ" aria-label="Giá từ"
-                           value="{{ min_price }}" x-model.fill="low" @input="error = ''" aria-describedby="price-error"
+                           value="{{ min_price }}" x-model.fill="low" aria-describedby="price-error"
                            @focus="low = editPrice($el)" @blur="low = displayPrice(low)">
                     <span aria-hidden="true">–</span>
                     <input type="text" inputmode="numeric" name="maxPrice" placeholder="Đến" aria-label="Giá đến"
-                           value="{{ max_price }}" x-model.fill="high" @input="error = ''" aria-describedby="price-error"
+                           value="{{ max_price }}" x-model.fill="high" aria-describedby="price-error"
                            @focus="high = editPrice($el)" @blur="high = displayPrice(high)">
                 </div>
                 <p class="filter-error" id="price-error" role="alert" x-text="error">{{ price_error }}</p>
@@ -81,10 +59,13 @@
                 <label><input type="checkbox" name="inStock" value="1" {% if params.inStock %}checked{% endif %}>Còn hàng</label>
                 <label><input type="checkbox" name="onSale" value="1" {% if params.onSale %}checked{% endif %}>Đang giảm giá</label>
             </details>
-            <div class="filter-actions">
-                {% if params.keyword %}<input type="hidden" name="keyword" value="{{ params.keyword }}">{% endif %}
-                <button class="btn w-full" type="submit" :disabled="!filtersChanged">Áp dụng bộ lọc</button>
+            <input type="hidden" name="keyword" value="{{ params.keyword }}">
+            <div class="filter-actions" x-cloak>
+                <button type="button" class="text-link" @click="clearFilters()">{% icon "rotate-ccw" 15 %} Đặt lại</button>
+                <button class="btn" type="submit" aria-live="polite" :aria-busy="counting"
+                        x-text="viewLabel">Xem {{ product_count }} sản phẩm</button>
             </div>
+            <noscript><button class="btn w-full mb-4" type="submit">Áp dụng bộ lọc</button></noscript>
         </form>
     </div>
 </dialog>

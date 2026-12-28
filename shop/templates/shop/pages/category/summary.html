@@ -1,0 +1,21 @@
+{% load ui %}
+<div class="catalog-summary">
+    <p id="catalog-count" class="muted" role="status"><strong>{{ product_count }}</strong> sản phẩm</p>
+    {% if update != "page" %}
+    <div id="catalog-tags">
+        {% if filter_count %}
+            <nav class="active-filters" aria-label="Bộ lọc đang áp dụng" {% include "shop/pages/category/clear.html" %}>
+                {% if item_category %}
+                    <a href="{{ all_products_url }}" aria-label="Bỏ danh mục {{ item_category.name }}">{{ item_category.name }} {% icon "x" 15 %}</a>
+                {% endif %}
+                {% for label, path in filter_tags %}
+                    <a href="{{ path }}" aria-label="Bỏ lọc {{ label }}">{{ label }} {% icon "x" 15 %}</a>
+                {% endfor %}
+                {% if filter_count > 1 %}
+                    <a class="text-link" href="{{ reset_url }}">Xóa tất cả</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

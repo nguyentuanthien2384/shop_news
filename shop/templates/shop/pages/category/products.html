@@ -1,0 +1,32 @@
+{% load ui %}
+<div id="catalog-products" @htmx:after-swap.self="if ($event.detail.target === $el) syncFilters($event.detail.requestConfig.elt)">
+    {% if update %}
+        {% include "seo/swap.html" %}
+    {% elif not seo %}
+        {% page_seo as seo %}
+        {% include "seo/swap.html" %}
+    {% endif %}
+    {% if price_error %}<p role="alert" class="message warning">Chưa lọc theo giá. {{ price_error }}</p>{% endif %}
+    {% if items_product %}
+        <div class="product-grid">
+            {% include 'shop/pages/share/product-grid.html' with items=items_product keyword=params.keyword catalog_lead=True %}
+        </div>
+        {% include 'pagination.html' with page=items_product catalog=True %}
+    {% else %}
+        <div class="empty" {% include "shop/pages/category/clear.html" %}>
+            {% icon "search" 36 %}
+            <h2>Không có sản phẩm phù hợp.</h2>
+            <p class="muted">Thử tên cây ngắn hơn hoặc bỏ bớt điều kiện lọc.</p>
+            {% if item_category and all_products_count %}
+                <a class="btn" href="{{ all_products_url }}">Xem {{ all_products_count }} sản phẩm ở danh mục khác</a>
+            {% elif filter_tags %}
+                <a class="btn" href="{{ reset_url }}">Bỏ bộ lọc</a>
+            {% else %}
+                <a class="btn" href="{% url 'shop:shop' %}">Xem tất cả sản phẩm</a>
+            {% endif %}
+        </div>
+    {% endif %}
+    {% if item_category.description and not params.keyword %}
+        <p class="muted mt-6 max-w-3xl leading-relaxed">{{ item_category.description }}</p>
+    {% endif %}
+</div>

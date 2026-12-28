@@ -1,0 +1,19 @@
+{% load ui %}
+<div id="filter-categories" class="category-list" role="radiogroup" aria-label="Danh mục sản phẩm">
+    <label>
+        <input type="radio" id="filter-category" name="category" value="" data-url="{{ all_products_url }}"
+               data-total="{{ all_products_count }}" {% if not item_category %}checked{% endif %}>
+        Tất cả sản phẩm
+        <span class="category-count"><span x-text="counts['']">{{ all_products_count }}</span><span class="sr-only"> sản phẩm</span></span>
+    </label>
+    {% include "shop/pages/category/category-links.html" with links=category_links %}
+    {% if more_categories %}
+        <details class="more-categories" {% if show_more_categories %}open{% endif %}>
+            <summary class="text-link">
+                <span>Xem thêm {{ more_categories|length }} danh mục</span><span>Thu gọn</span>
+                {% icon "chevron-down" 15 %}
+            </summary>
+            {% include "shop/pages/category/category-links.html" with links=more_categories %}
+        </details>
+    {% endif %}
+</div>

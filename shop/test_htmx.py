@@ -110,6 +110,30 @@ class CatalogFragmentTests(TestCase):
         self.assertContains(full, 'id="catalog"')
         self.assertEqual(list(full.context["items_product"]), list(response.context["items_product"]))
 
+    def test_catalog_updates_only_render_the_requested_sections(self):
+        url = reverse("shop:shop")
+        params = {"order": "price", "inStock": "1", "page": "2"}
+        full = self.client.get(url, params)
+        for action in ("filters", "sort", "page"):
+            with self.subTest(action=action):
+                headers = {"HX-Request": "true", "HX-Target": "catalog-products"}
+                if action != "filters":
+                    headers.update({"HX-Target": "catalog", "X-Catalog-Update": action})
+                response = self.client.get(url, params, headers=headers)
+                self.assertIn("X-Catalog-Update", response.headers["Vary"])
+                self.assertEqual(list(response.context["items_product"]), list(full.context["items_product"]))
+                self.assertLess(len(response.content), len(full.content))
+                self.assertContains(response, 'id="page-seo"', count=1)
+                for name in ("catalog-count", "catalog-products"):
+                    self.assertContains(response, f'id="{name}"', count=1)
+                for name in ("catalog-heading", "catalog-tools", "filter-categories", "breadcrumbs"):
+                    self.assertContains(response, f'id="{name}"', count=int(action == "filters"))
+                for name in ("catalog-tags", "filter-reset"):
+                    self.assertContains(response, f'id="{name}"', count=int(action != "page"))
+                self.assertContains(response, 'id="filter-order"', count=int(action == "sort"))
+                for unused in ("<html", "<header", "<footer", 'id="catalog-filters"', 'data-slider="latest"'):
+                    self.assertNotContains(response, unused)
+
     def test_navigation_uses_the_same_base_for_both_themes(self):
         for url in ["/", "/cua-hang/", "/cam-nang/", "/cam-nang/tim-kiem/"]:
             with self.subTest(url=url):

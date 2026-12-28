@@ -21,17 +21,23 @@ Alpine.data('filters', () => ({
     displayPrice,
     choicesChanged: false,
     appliedPrice: {},
+    counts: {},
+    category: '',
+    counting: false,
+    countFailed: false,
     low: '',
     high: '',
     error: '',
     init() {
         const panel = this.$el.querySelector('.filters');
+        this.readCounts(panel);
         this.error = panel.querySelector('#price-error').textContent;
         const sort = this.$el.querySelector('#sort-form');
         for (const name of ['minPrice', 'maxPrice']) {
             this.appliedPrice[name] = sort.elements[name]?.value || '';
         }
-        this.sync = () => {
+        this.sync = event => {
+            if (event) this.resetDraft();
             if (panel.matches(':modal')) panel.close();
             // Set the layout before scroll restoration, without focusing the first filter.
             panel.open = !this.mobile.matches;
@@ -39,13 +45,42 @@ Alpine.data('filters', () => ({
         this.sync();
         this.mobile.addEventListener('change', this.sync);
     },
+    readCounts(panel) {
+        const radios = panel.querySelectorAll('[name=category]');
+        this.appliedCounts = Object.fromEntries([...radios].map(input => [input.value, input.dataset.total]));
+        this.counts = this.appliedCounts;
+        this.category = panel.querySelector('[name=category]:checked').value;
+    },
+    get viewLabel() {
+        const count = this.counts[this.category];
+        if (this.counting || this.countFailed || this.error || count == null) return 'Xem sản phẩm';
+        return `Xem ${count} sản phẩm`;
+    },
+    cancelPreview() {
+        clearTimeout(this.timer);
+        this.preview?.abort();
+        this.counting = this.countFailed = false;
+    },
     resetDraft() {
+        this.cancelPreview();
         const form = this.$refs.form;
         form.reset();
+        form.elements.keyword.disabled = false;
+        this.counts = this.appliedCounts;
+        this.category = form.elements.category.value;
         this.low = form.elements.minPrice.defaultValue;
         this.high = form.elements.maxPrice.defaultValue;
         this.error = '';
         this.choicesChanged = false;
+    },
+    clearFilters() {
+        const form = this.$refs.form;
+        for (const input of form.querySelectorAll('[type=radio], [type=checkbox]')) {
+            input.checked = input.value === '';
+        }
+        form.elements.keyword.disabled = Boolean(form.elements.keyword.value);
+        this.low = this.high = '';
+        this.changeChoice();
     },
     editPrice(input) {
         // Chọn phần số để người mua có thể gõ đè hoặc dán giá mới.
@@ -63,19 +98,77 @@ Alpine.data('filters', () => ({
         const clear = this.matchesPrice(low, high);
         this.low = clear ? '' : displayPrice(low);
         this.high = clear ? '' : displayPrice(high);
+        this.changeFilters();
+    },
+    changeChoice(name) {
+        const form = this.$refs.form;
+        const choices = form.querySelectorAll('[type=checkbox], [type=radio]');
+        this.choicesChanged = form.elements.keyword.disabled ||
+            [...choices].some(input => input.checked !== input.defaultChecked);
+        this.category = form.elements.category.value;
+        // Một lần đếm đã có kết quả cho tất cả danh mục.
+        if (this.mobile.matches && name === 'category') return;
+        this.changeFilters();
+    },
+    sortProducts(select) {
+        // Nếu đang chờ tự lọc, gửi cả lựa chọn mới và thứ tự trong cùng yêu cầu.
+        if (!this.mobile.matches && this.filtersChanged && this.validPrice()) {
+            const form = this.$refs.form;
+            form.elements.order.value = select.value;
+            form.elements.order.disabled = select.value === 'newest';
+            form.requestSubmit();
+        } else {
+            select.form.requestSubmit();
+        }
+    },
+    changeFilters(delay = 180) {
+        this.cancelPreview();
         this.error = '';
+        // Bỏ phản hồi cũ ngay khi bắt đầu chờ lựa chọn tiếp theo.
+        if (this.$refs.form.classList.contains('htmx-request')) window.htmx.trigger('#catalog', 'htmx:abort');
+        if (!this.filtersChanged) {
+            this.counts = this.appliedCounts;
+            return;
+        }
+        this.counting = this.mobile.matches;
+        this.timer = setTimeout(() => {
+            if (!this.validPrice()) {
+                this.counting = false;
+                return;
+            }
+            if (this.mobile.matches) this.previewCounts();
+            else this.$refs.form.requestSubmit();
+        }, delay);
     },
-    checkChoices() {
-        const choices = this.$refs.form.querySelectorAll('[type=checkbox], [type=radio]');
-        this.choicesChanged = [...choices].some(input => input.checked !== input.defaultChecked);
+    async previewCounts() {
+        const form = this.$refs.form;
+        const params = new FormData(form);
+        this.normalizeFilters(params);
+        const url = new URL(form.action);
+        url.search = new URLSearchParams(params);
+        const controller = this.preview = new AbortController();
+        try {
+            const response = await fetch(url, {
+                headers: { 'HX-Request': 'true', 'HX-Target': 'filter-counts' },
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error('Không đếm được sản phẩm');
+            const counts = await response.json();
+            if (!controller.signal.aborted) this.counts = counts;
+        } catch {
+            // Vẫn có thể gửi bộ lọc khi không tải được số lượng xem trước.
+            if (!controller.signal.aborted) this.countFailed = true;
+        } finally {
+            if (!controller.signal.aborted) this.counting = false;
+        }
     },
-    syncFilters() {
+    syncFilters(source) {
         // Django đã cập nhật danh mục và các điều kiện trong biểu mẫu sắp xếp.
         const sort = this.$root.querySelector('#sort-form');
         const form = this.$refs.form;
         const params = Object.fromEntries(new FormData(sort));
         form.action = sort.getAttribute('action');
-        if (!params.keyword) form.elements.keyword?.remove();
+        form.elements.keyword.value = params.keyword || '';
         for (const input of form.querySelectorAll('[type=checkbox], [name=planting]')) {
             input.defaultChecked = (params[input.name] || '') === input.value;
         }
@@ -83,22 +176,41 @@ Alpine.data('filters', () => ({
             this.appliedPrice[name] = params[name] || '';
             form.elements[name].defaultValue = displayPrice(this.appliedPrice[name]);
         }
+        this.readCounts(form);
+        // Giữ thanh điều hướng và ô tìm kiếm khi chuyển danh mục.
+        const search = document.querySelector('[data-live-catalog] input[name=keyword]');
+        if (search && search.form.action !== sort.action) {
+            search.form.action = sort.action;
+            search.placeholder = this.category ? 'Tìm trong danh mục...' : 'Tìm kiếm sản phẩm (ví dụ: Lưỡi Hổ, Cây Sen, Trầu Bà...)';
+            for (const link of document.querySelectorAll('#site-header [name=categories] a')) {
+                if (this.category && link.href === sort.action) link.setAttribute('aria-current', 'true');
+                else link.removeAttribute('aria-current');
+            }
+        }
+        // Giữ con trỏ và phần số đang nhập sau mỗi lần tự lọc.
+        if (source === form && !this.mobile.matches) {
+            this.choicesChanged = false;
+            return;
+        }
         this.resetDraft();
         if (this.$refs.panel.matches(':modal')) this.$refs.panel.close();
     },
     prepareFilters({ detail }) {
-        const { elt, formData } = detail;
-        const category = elt.querySelector('[name=category]:checked');
+        const category = detail.elt.querySelector('[name=category]:checked');
         detail.path = new URL(category.dataset.url, location.href).pathname;
+        this.normalizeFilters(detail.formData);
+    },
+    normalizeFilters(formData) {
         formData.delete('category');
+        if (!formData.get('keyword')) formData.delete('keyword');
         if (!formData.get('planting')) formData.delete('planting');
-        for (const name of ['minPrice', 'maxPrice']) {
-            const value = priceDigits(formData.get(name) || '');
+        for (const [name, price] of [['minPrice', this.low], ['maxPrice', this.high]]) {
+            const value = priceDigits(price);
             if (value) formData.set(name, value);
             else formData.delete(name);
         }
     },
-    validatePrice(event) {
+    validPrice() {
         const low = priceDigits(this.low);
         const high = priceDigits(this.high);
         if (low === null || high === null) {
@@ -106,14 +218,25 @@ Alpine.data('filters', () => ({
         } else if (low && high && Number(low) > Number(high)) {
             this.error = 'Giá đến phải lớn hơn hoặc bằng giá từ.';
         } else {
-            return;
+            this.error = '';
         }
+        return !this.error;
+    },
+    submitFilters(event) {
+        this.cancelPreview();
+        const valid = this.validPrice();
+        if (valid && this.filtersChanged) return;
         event.preventDefault();
         event.stopImmediatePropagation();
+        if (valid) {
+            if (this.mobile.matches) this.$refs.panel.close();
+            return;
+        }
         this.$refs.prices.open = true;
-        this.$refs.form.elements[low === null ? 'minPrice' : 'maxPrice'].focus();
+        this.$refs.form.elements[priceDigits(this.low) === null ? 'minPrice' : 'maxPrice'].focus();
     },
     destroy() {
+        this.cancelPreview();
         this.mobile.removeEventListener('change', this.sync);
     },
 }));
@@ -958,7 +1081,4 @@ document.addEventListener('click', e => {
     if (e.target.closest('[data-cart]') && !e.ctrlKey && !e.metaKey && !e.shiftKey && openCart()) {
         e.preventDefault();
     }
-});
-document.addEventListener('change', e => {
-    if (e.target.id === 'sort-product') e.target.form.requestSubmit();
 });

@@ -83,6 +83,20 @@
             width: clamp(28px, 8.7vw, 44px); font-size: 13px;
         }
     }
+    /* Giữ kích thước thẻ và chỉ hiện khung chờ nếu phản hồi chậm. */
+    #catalog-products[aria-busy] .plant-info { position: relative; }
+    #catalog-products[aria-busy] :is(.plant-photo, .plant-info)::after {
+        content: ''; position: absolute; inset: 0; opacity: 0;
+        background: #edf3ee;
+        animation: catalog-loading .16s ease-out .18s forwards;
+    }
+    #catalog-products[aria-busy] .plant-info::after {
+        background:
+            linear-gradient(var(--color-mint) 0 0) left 3px / 78% 16px no-repeat,
+            linear-gradient(var(--color-mint) 0 0) left 32px / 42% 14px no-repeat,
+            white;
+    }
+    @keyframes catalog-loading { to { opacity: 1; } }
     #sort-product, .filter-open { @apply rounded-xl border border-line; font-size: 14px; padding: 10px 14px; min-height: 44px; }
     #sort-product:focus { outline: none; }
     #sort-product:focus-visible:not([data-pointer]) { outline: 2px solid var(--color-leaf); outline-offset: 2px; }
@@ -167,8 +181,7 @@
     .filter-group label input { width: 17px; height: 17px; padding: 0; flex: none; accent-color: var(--color-leaf); cursor: pointer; }
     .filter-group label input:focus:not(:focus-visible) { outline: none; }
     .filter-group label:has(:checked) { color: var(--color-forest); }
-    .filter-actions { padding: 12px 0 16px; background: white; border-top: 1px solid var(--color-line); }
-    .filter-actions .btn:disabled { background: var(--color-mint); color: var(--color-muted); box-shadow: none; opacity: 1; cursor: default; }
+    .filter-actions { display: none; }
     .catalog-aside .pick-list { margin-top: 28px; }
     .catalog-aside .pick-list h3 { font-size: 21px; }
     .catalog-aside .pick { font-size: 13px; gap: 10px; }
@@ -460,9 +473,17 @@
         .filters:modal .filter-body { padding-block: 0; display: flex; flex-direction: column; }
         .filters:modal form { display: flex; flex-direction: column; flex: 1; }
         .filters:modal .filter-head { position: sticky; top: 0; z-index: 1; background: white; }
+        .filters:modal #filter-reset { display: none; }
         .filters:modal .filter-actions {
-            position: sticky; bottom: 0; margin-top: auto;
-            padding-bottom: max(16px, env(safe-area-inset-bottom));
+            display: flex; align-items: center; gap: 14px;
+            position: sticky; bottom: 0; margin-top: auto; z-index: 1;
+            background: white; border-top: 1px solid var(--color-line);
+            padding: 12px 0 max(16px, env(safe-area-inset-bottom));
+        }
+        .filter-actions .btn { flex: 1; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+        .filter-actions .btn[aria-busy=true]::before {
+            content: ''; width: 14px; height: 14px; border: 2px solid; border-right-color: transparent;
+            border-radius: 50%; animation: spin .8s linear infinite;
         }
         .filters:modal .close-filter { margin-right: -8px; }
         .filters .category-list label, .filter-group label, .price-presets button, .price-inputs input { min-height: 44px; }

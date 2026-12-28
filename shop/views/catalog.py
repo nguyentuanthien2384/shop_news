@@ -453,7 +453,7 @@ def category_links(items, params, current):
     }
 
 
-@vary_on_headers("HX-Target", "HX-Request")
+@vary_on_headers("HX-Target", "HX-Request", "X-Catalog-Update")
 def category(request, category_slug=None):
     item_category = None
 
@@ -524,14 +524,27 @@ def category(request, category_slug=None):
 
     items_product = listing_page(request, paginator)
 
-    items_product_latest = (
-        products().defer("content", "summary").order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR]
-    )
+    # Phân trang và sắp xếp chỉ thay lưới sản phẩm và một số điều khiển.
+    update = None
+    if target == "catalog-products":
+        update = "filters"
+    elif target == "catalog" and request.headers.get("X-Catalog-Update") in ("page", "sort"):
+        update = request.headers["X-Catalog-Update"]
 
-    items_product_latest = chunked(items_product_latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
+    if update:
+        template = "category/updates.html"
+        items_product_latest = []
+    else:
+        template = "category/results.html" if target == "catalog" else "category.html"
+        latest = products().defer("content", "summary").order_by("-id")[:SETTING_PRODUCT_TOTAL_ITEMS_LATEST_SIDEBAR]
+        items_product_latest = chunked(latest, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
+
+    if update in ("page", "sort") and paginator.count:
+        links = {"all_products_url": filter_url(reverse("shop:shop"), params)}
+    else:
+        links = category_links(matches, params, item_category)
 
     tags = active_filters(request.path, params, method)
-    template = "category/results.html" if target == "catalog" else "category.html"
     return render(
         request,
         APP_PATH_PAGES + template,
@@ -542,6 +555,7 @@ def category(request, category_slug=None):
                 if item_category else "Tìm cây theo danh mục, phương pháp trồng và khoảng giá phù hợp với bạn."
             ),
             "favorite_ids": favorite_ids(request),
+            "update": update,
             "item_category": item_category,
             "items_product": items_product,
             "params": params,
@@ -556,7 +570,7 @@ def category(request, category_slug=None):
             "min_price": price_input(low, params["minPrice"]),
             "max_price": price_input(high, params["maxPrice"]),
             "items_planting_methods": methods,
-            **category_links(matches, params, item_category),
+            **links,
             "paginator": paginator,
             "page_numbers": (
                 paginator.get_elided_page_range(items_product.number, on_each_side=1, on_ends=1)

@@ -1,0 +1,10 @@
+{% load ui %}
+{% if filter_count or price_error %}
+    <a id="filter-reset" class="text-link" href="{{ reset_url }}" {% include "shop/pages/category/clear.html" %}>
+        {% icon "rotate-ccw" 15 %} Đặt lại
+    </a>
+{% else %}
+    <button type="button" id="filter-reset" class="text-link" x-cloak :disabled="!filtersChanged" @click="clearFilters()">
+        {% icon "rotate-ccw" 15 %} Đặt lại
+    </button>
+{% endif %}
