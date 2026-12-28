@@ -1,6 +1,8 @@
 {% load ui %}
 {% if user.is_authenticated %}
-    {% if user.is_staff or user.is_superuser %}
+    {% if user.is_staff %}
+        {% include 'shop/elements/staff-links.html' %}
+    {% elif user.is_superuser %}
         <span class="px-3">{{ user.username }}</span>
     {% else %}
         <a href="{% url 'shop:profile' %}">{% icon "user-round" 17 %} {{ user.username }}</a>

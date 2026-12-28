@@ -70,6 +70,36 @@ class StorePermissionsTests(TestCase):
         self.assertFalse(self.staff.has_perm("shop.change_contact"))
         self.assertEqual(Group.objects.filter(name=self.group.name).count(), 1)
 
+    def test_storefront_menu_respects_staff_permissions(self):
+        product_url = self.product.get_absolute_url()
+        products = reverse("admin:shop_product_changelist")
+        orders = reverse("admin:shop_order_changelist")
+        edit = reverse("admin:shop_product_change", args=[self.product.pk])
+        owner = get_user_model().objects.create_superuser("owner", password="owner-test-only")
+        unassigned = get_user_model().objects.create_user("new", is_staff=True)
+        for user, links in (
+            (owner, [reverse("admin:index"), edit, products, orders, reverse("admin:password_change")]),
+            (self.staff, [reverse("admin:index"), products, orders]),
+            (unassigned, [reverse("admin:index")]),
+        ):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                page = BeautifulSoup(self.client.get(product_url).content, "html.parser")
+                menu = page.select_one(".staff-account")
+                self.assertEqual([a["href"] for a in menu.select("a")], links)
+                self.assertEqual(menu.select_one(".staff-role").get_text(strip=True),
+                                 "Quản trị viên" if user.is_superuser else "Nhân viên")
+                self.assertEqual(menu.select_one("form")["method"], "post")
+                self.assertIsNone(page.select_one(f'.actions a[href="{reverse("shop:favorites")}"]'))
+
+        self.client.force_login(owner)
+        self.assertNotContains(self.client.get(reverse("shop:shop")), "Sửa sản phẩm này")
+        self.client.force_login(self.customer)
+        page = self.client.get(product_url)
+        self.assertNotContains(page, reverse("admin:index"))
+        self.assertContains(page, reverse("shop:favorites"))
+        self.assertContains(page, reverse("shop:profile"))
+
     def test_customer_and_unassigned_staff_cannot_process_orders(self):
         url = reverse("admin:shop_order_changelist")
         self.client.force_login(self.customer)

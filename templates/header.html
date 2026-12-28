@@ -28,11 +28,16 @@
         </nav>
         {% include "search.html" %}
         <div class="actions">
-            <details class="pop" @click.outside="$el.open = false">
-                <summary class="round" aria-label="Tài khoản" title="Tài khoản">{% icon "user-round" 22 %}</summary>
-                <div class="popup right-0">{% include 'shop/elements/customer-links.html' %}</div>
+            <details class="pop{% if user.is_staff %} staff-account{% endif %}" @click.outside="$el.open = false">
+                <summary class="round" aria-label="Tài khoản{% if user.is_staff %} {{ user.get_username }}{% endif %}" title="Tài khoản">
+                    {% icon "user-round" 22 %}
+                    {% if user.is_staff %}{% icon "chevron-down" 15 %}{% endif %}
+                </summary>
+                <div class="popup">{% include 'shop/elements/customer-links.html' %}</div>
             </details>
-            <a class="round" href="{% url 'shop:favorites' %}" title="Yêu thích" aria-label="Sản phẩm yêu thích">{% icon "heart" 22 %}</a>
+            {% if not user.is_staff and not user.is_superuser %}
+                <a class="round" href="{% url 'shop:favorites' %}" title="Yêu thích" aria-label="Sản phẩm yêu thích">{% icon "heart" 22 %}</a>
+            {% endif %}
             <div class="cart-summary">{% include 'shop/elements/share-cart.html' %}</div>
         </div>
     </div>

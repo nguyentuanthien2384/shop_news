@@ -34,7 +34,7 @@ const names = `leaf sprout sun send truck package-check phone mail map-pin arrow
     book-open newspaper calendar-days package shopping-cart shield-check flower-2 log-out bookmark
     qr-code credit-card wallet rotate-ccw layout-grid corner-down-left sparkles trees
     zap share-2 link external-link message-circle badge-check tag bell sun moon sun-moon
-    lock-keyhole eye eye-off circle-alert`.split(/\s+/);
+    lock-keyhole eye eye-off circle-alert pencil-line`.split(/\s+/);
 const symbols = names.map(name => {
     const svg = readFileSync(`node_modules/lucide-static/icons/${name}.svg`, 'utf8');
     return `<symbol id="${name}" viewBox="0 0 24 24">${svg.match(/<svg[^>]*>([\s\S]*?)<\/svg>/)[1]}</symbol>`;

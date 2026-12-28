@@ -152,6 +152,37 @@
     }
     .popup :is(a, button):hover, .popup a[aria-current] { @apply bg-mint text-forest; }
     .nav-group .popup { left: -85px; width: 254px; }
+    .staff-account > summary.round {
+        @apply rounded-full border border-line text-forest;
+        width: 64px; gap: 4px;
+    }
+    .staff-account[open] > summary .icon:last-child { transform: rotate(180deg); }
+    .staff-account .popup {
+        width: 280px; padding: 0; overscroll-behavior: contain;
+        box-shadow: 0 16px 40px #16342221, 0 3px 8px #1634220a;
+    }
+    .staff-identity {
+        @apply flex items-center gap-3 bg-mint text-forest border-b border-line;
+        isolation: isolate; position: relative; overflow: hidden; padding: 16px 18px;
+    }
+    .staff-identity > .icon {
+        position: absolute; right: -6px; bottom: -13px; z-index: -1;
+        transform: rotate(-14deg); opacity: .1; stroke-width: 1.3;
+    }
+    .staff-avatar {
+        @apply grid place-items-center shrink-0 rounded-full bg-forest text-white font-serif font-semibold;
+        width: 44px; height: 44px; font-size: 21px;
+    }
+    .staff-identity > div { min-width: 0; }
+    .staff-identity strong { @apply block truncate; font-size: 16px; }
+    .staff-role { @apply flex items-center gap-1 text-leaf font-medium; font-size: 12px; }
+    .staff-account nav, .staff-account form { padding: 7px; }
+    .staff-account :is(a, button) { min-height: 44px; gap: 12px; }
+    .staff-account a .icon { color: var(--color-leaf); }
+    .staff-account a:focus-visible { @apply bg-mint text-forest; }
+    .staff-account form { @apply border-t border-line; }
+    .staff-account form button { color: #952b20; }
+    .staff-account form button:is(:hover, :focus-visible) { color: #7e1f15; background: #fdece9; }
     .site-header:has(.search-box.is-open) { z-index: 95; }
     .search-slot { position: relative; width: min(22vw, 305px); height: 44px; flex-shrink: 0; min-width: 0; }
     .search-slot:has(.search-box.is-open)::before {
@@ -268,6 +299,7 @@
     .search-hint-label { margin-left: 2px; }
     .search-brand { font-weight: 600; color: #475c50; white-space: nowrap; }
     .actions { gap: 5px; }
+    .actions .popup { right: 0; }
     .bag { position: relative; }
     .bag span {
         @apply absolute grid place-items-center bg-forest text-white rounded-full font-medium;
@@ -336,6 +368,7 @@
         .search-box input::placeholder { font-size: 14px; }
         .actions { margin-left: auto; }
         .actions .popup { right: -88px; }
+        .actions .staff-account .popup { right: -44px; }
         .back-top { right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); }
         .quick-contact { right: 10px; bottom: calc(64px + env(safe-area-inset-bottom)); }
         .share-btn { min-height: 44px; padding-inline: 14px; }

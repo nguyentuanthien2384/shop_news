@@ -1392,6 +1392,36 @@ test('admin password recovery stays in admin and offers a new link', async ({pag
     await expect(page).toHaveURL('/admin/password_reset/');
 });
 
+test('storefront admin menu edits the current product and signs out', async ({page, isMobile}) => {
+    await page.goto('/admin/login/');
+    await page.getByLabel('Tên đăng nhập').fill('admin_e2e');
+    await page.getByLabel('Mật khẩu', {exact: true}).fill('admin-test-only');
+    await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
+    await expect(page).toHaveURL('/admin/');
+    await page.goto('/san-pham/cay-van-loc/');
+    const trigger = page.getByLabel('Tài khoản admin_e2e');
+    const menu = page.locator('.staff-account .popup');
+    await trigger.click();
+    await expect(menu).toContainText('Quản trị viên');
+    await expect(menu).toBeInViewport({ratio: 1});
+    await fits(page);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await menu.getByRole('link', {name: 'Sửa sản phẩm này'}).click();
+    await expect(page).toHaveURL(/\/admin\/shop\/product\/\d+\/change\/$/);
+    await expect(page.locator('#id_name')).toHaveValue('Cây Vạn Lộc');
+    await page.goto('/cua-hang/');
+    if (isMobile) await page.setViewportSize({width: 320, height: 568});
+    await trigger.click();
+    await expect(menu).toBeInViewport({ratio: 1});
+    await expect(menu.getByText('Sửa sản phẩm này')).toHaveCount(0);
+    await menu.getByRole('button', {name: 'Đăng xuất'}).click();
+    await expect(page.locator('.garden-hero')).toBeVisible();
+    await expect(page.locator('.staff-account')).toHaveCount(0);
+});
+
 test('admin authentication keeps the requested page and ends the staff session', async ({page}) => {
     await page.goto('/admin/password_change/');
     await expect(page.locator('#login-form input[name=next]')).toHaveValue('/admin/password_change/');
