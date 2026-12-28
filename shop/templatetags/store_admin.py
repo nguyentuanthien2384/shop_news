@@ -13,6 +13,12 @@ register = template.Library()
 
 
 @register.simple_tag
+def related_value(cl, item):
+    # Use the same field Django validated for this lookup, including non-PK relations.
+    return str(item.serializable_value(cl.to_field or item._meta.pk.attname))
+
+
+@register.simple_tag
 def store_overview(user):
     cards = []
     if user.has_perm("shop.view_order") or user.has_perm("shop.change_order"):

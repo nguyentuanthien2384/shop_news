@@ -42,6 +42,9 @@
 {% block coltype %}{% endblock %}
 
 {% block content %}
+  {% if is_popup and request.META.HTTP_X_ADMIN_RELATED == "1" %}
+    {% include "admin/includes/related_choices.html" %}
+  {% else %}
   {% if cl.has_filters %}{% admin_filter_summary cl as active_filters %}{% endif %}
   <div id="content-main">
     {% block object-tools %}
@@ -112,5 +115,6 @@
       {% endblock %}
     </div>
   </div>
+  {% endif %}
 {% endblock %}
 

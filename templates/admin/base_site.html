@@ -5,11 +5,28 @@
 
 {% block extrastyle %}
     {{ block.super }}
+    {% if is_popup %}<meta name="admin-related-user" content="{{ user.pk }}">{% endif %}
     <link rel="icon" href="{{ store.logo_url }}">
     <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'ui/brand.css' %}">
     <link rel="stylesheet" href="{% static 'my_admin/css/brand.css' %}">
     <script src="{% static 'my_admin/js/user_menu.js' %}" defer></script>
+{% endblock %}
+
+{% block extrabody %}
+    {{ block.super }}
+    {% if has_permission and not is_popup %}
+        <template id="admin-related-dialog">
+            <dialog class="related-dialog" hx-history="false">
+                <header>
+                    <h2></h2>
+                    <button type="button" class="related-close" aria-label="Đóng">{% icon "x" 20 %}</button>
+                </header>
+                <p class="errornote" role="alert" hidden></p>
+                <div class="related-body"></div>
+            </dialog>
+        </template>
+    {% endif %}
 {% endblock %}
 
 {% block branding %}

@@ -1,0 +1,16 @@
+{% load admin_list store_admin ui %}
+<section class="related-choices" aria-label="{{ opts.verbose_name_plural|capfirst }}">
+    {% search_form cl %}
+    <div class="related-options">
+        {% for item in cl.result_list %}
+            <button type="button" data-popup-opener="{% related_value cl item %}">
+                {% if opts.model_name == "product" %}{% photo item size="small" decorative=True %}{% endif %}
+                <span>{{ item }}</span>
+                <strong>Chọn</strong>
+            </button>
+        {% empty %}
+            <p>Không tìm thấy kết quả.</p>
+        {% endfor %}
+    </div>
+    {% pagination cl %}
+</section>

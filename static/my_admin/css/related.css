@@ -1,0 +1,102 @@
+.related-widget-wrapper .related-choose {
+    align-self: flex-start;
+    order: 3;
+    padding: 6px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--body-bg);
+    color: var(--link-fg);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+html:has(.related-dialog[open]) { overflow: hidden; }
+.related-dialog {
+    width: min(760px, calc(100% - 24px));
+    max-width: none;
+    max-height: min(90dvh, 950px);
+    border: 0;
+    border-radius: 14px;
+    padding: 0;
+    color: var(--body-fg);
+    background: var(--body-bg);
+    box-shadow: 0 20px 70px #051d1740;
+}
+.related-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+.related-dialog::backdrop { background: rgb(5 28 21 / 48%); }
+.related-dialog > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--hairline-color);
+}
+.related-dialog > header h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.related-close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--darkened-bg);
+    color: var(--body-fg);
+    cursor: pointer;
+}
+.related-body {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 16px 20px;
+}
+.related-body[aria-busy] { cursor: progress; opacity: .7; }
+.related-body[aria-busy]:empty::before { content: "Đang tải…"; }
+.related-dialog > .errornote { margin: 14px 18px 0; }
+.related-dialog > .errornote[hidden] { display: none; }
+.related-body fieldset, .related-body .flex-container > * { min-width: 0; }
+.related-body .form-row :is(input, textarea, select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.related-body .submit-row { margin-bottom: 0; }
+.related-body .related-widget-wrapper { min-width: 0; row-gap: 6px; }
+.related-choices form[role=search] > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.related-choices input[type=text] { flex: 1 1 128px; min-width: 0; padding: 9px; }
+.related-options button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 10px;
+    border: 0;
+    border-bottom: 1px solid var(--hairline-color);
+    text-align: left;
+    background: var(--body-bg);
+    color: var(--body-fg);
+    font: inherit;
+    cursor: pointer;
+}
+.related-options button span { flex: 1; overflow-wrap: anywhere; }
+.related-options button strong { color: var(--link-fg); }
+.related-options button[aria-current=true] { background: var(--darkened-bg); }
+.related-options img { height: 44px; width: 44px; border-radius: 6px; object-fit: cover; }
+.related-options button:hover, .related-widget-wrapper .related-choose:hover, .related-close:hover {
+    background: #3687571a;
+}
+.related-choices .paginator { white-space: normal; margin-bottom: 0; }
+@media (max-width: 767px) {
+    .related-body { padding: 12px; }
+    .related-dialog > header { padding: 8px 12px; }
+    .related-body .aligned .form-row > div, .related-body .aligned .flex-container { width: 100%; }
+    .related-body .form-row :is(.vTextField, .vLargeTextField) { width: 100%; }
+    .related-widget-wrapper .related-choose { margin-block: 4px; }
+}

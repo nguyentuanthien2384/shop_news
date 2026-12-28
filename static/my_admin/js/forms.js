@@ -22,7 +22,17 @@
             if (!field.isConnected) return;
             const options = JSON.parse(field.dataset.mceConf);
             delete options.selector;
-            await tinymce.init({...options, target: field});
+            // Menus outside a native modal are inert. Keep this editor's
+            // auxiliary UI inside the same dialog, separate from the draft.
+            const dialog = field.closest('.related-dialog');
+            const existing = new Set(document.querySelectorAll('body > .tox-tinymce-aux'));
+            const [editor] = await tinymce.init({...options, target: field});
+            if (!editor || !field.isConnected) return;
+            if (dialog && field.isConnected) {
+                for (const node of document.querySelectorAll('body > .tox-tinymce-aux')) {
+                    if (!existing.has(node)) dialog.append(node);
+                }
+            }
         } catch {
             if (!field.isConnected) return;
             editorScript = null;
@@ -79,7 +89,7 @@
 
     document.addEventListener('htmx:beforeSwap', event => {
         const root = event.target;
-        if (event.defaultPrevented || !root.matches('#content-start')) return;
+        if (event.defaultPrevented || !root.matches('#content-start, .related-body')) return;
         // The browser cannot repopulate a file input from the HTML returned
         // by Django. Keep a valid local selection if another field failed.
         const {requestConfig, pathInfo} = event.detail;
@@ -117,6 +127,9 @@
 
     initForm(content);
     document.addEventListener('htmx:afterSettle', ({target}) => {
-        if (target.matches('#content-start')) initForm(target);
+        if (target.matches('#content-start, .related-body')) initForm(target);
     });
+    document.addEventListener('close', ({target}) => {
+        if (target.matches('.related-dialog')) releaseWidgets(target);
+    }, true);
 }
