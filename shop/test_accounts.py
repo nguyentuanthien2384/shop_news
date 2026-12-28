@@ -1,8 +1,10 @@
 from secrets import token_urlsafe
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.db import transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -130,10 +132,15 @@ class PasswordResetTests(TestCase):
         form_url = response.request["PATH_INFO"]
         self.assertNotEqual(form_url, link)
         new_password = token_urlsafe()
-        response = self.client.post(
-            form_url, {"new_password1": new_password, "new_password2": new_password}
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                form_url, {"new_password1": new_password, "new_password2": new_password}
+            )
         self.assertRedirects(response, reverse("shop:password_reset_complete"))
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn("Mật khẩu đã được thay đổi", mail.outbox[-1].subject)
+        self.assertNotIn(new_password, mail.outbox[-1].body)
+        self.assertNotIn(link, mail.outbox[-1].body)
         self.assertFalse(self.client.login(username=self.user.username, password=self.password))
         self.assertTrue(self.client.login(username=self.user.username, password=new_password))
         self.assert_invalid_link(link)
@@ -207,14 +214,46 @@ class PasswordChangeTests(TestCase):
         self.assertTrue(self.user.check_password(self.password))
 
         new_password = token_urlsafe()
-        response = self.client.post(self.url, {
-            "old_password": self.password,
-            "new_password1": new_password,
-            "new_password2": new_password,
-        }, follow=True)
+        self.assertFalse(mail.outbox)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.url, {
+                "old_password": self.password,
+                "new_password1": new_password,
+                "new_password2": new_password,
+            }, follow=True)
+        self.assertEqual(len(mail.outbox), 1)
+        notice = mail.outbox[0]
+        self.assertEqual(notice.to, [self.user.email])
+        self.assertFalse(notice.cc or notice.bcc)
+        self.assertIn("Mật khẩu đã được thay đổi", notice.subject)
+        self.assertNotIn(new_password, notice.body)
+        self.assertNotIn(new_password, notice.alternatives[0].content)
+        self.assertIn("Nếu bạn không thực hiện", notice.body)
         self.assertRedirects(response, reverse("shop:profile"))
         self.assertContains(response, "Đã đổi mật khẩu thành công.")
         self.assertEqual(self.client.session["_auth_user_id"], str(self.user.pk))
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(new_password))
         self.assertFalse(self.user.check_password(self.password))
+
+    def test_no_notice_on_rollback_or_profile_save(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.user.first_name = "An"
+            self.user.save()
+            with transaction.atomic():
+                self.user.set_password(token_urlsafe())
+                self.user.save()
+                transaction.set_rollback(True)
+        self.assertFalse(mail.outbox)
+
+    def test_smtp_failure_does_not_undo_a_valid_change(self):
+        self.client.force_login(self.user)
+        new = token_urlsafe()
+        with patch("shop.send_mail.EmailMultiAlternatives.send", side_effect=OSError), self.assertLogs("shop.send_mail"):
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(self.url, {
+                    "old_password": self.password, "new_password1": new, "new_password2": new,
+                })
+        self.assertRedirects(response, reverse("shop:profile"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(new))
