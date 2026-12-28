@@ -12,6 +12,7 @@ from django.contrib.auth.views import (
 )
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -25,6 +26,8 @@ from shop.forms import (
     is_customer,
 )
 from shop.models import CustomerProfile, SiteSettings
+from shop.rate_limit import RATE_LIMIT_MESSAGE, email_rate_limited
+from shop.send_mail import MAIL_UNAVAILABLE, console_email
 
 
 @never_cache
@@ -99,25 +102,37 @@ class CustomerLogoutView(LogoutView):
     next_page = "shop:index"
 
 
+@method_decorator(never_cache, name="dispatch")
 class CustomerPasswordResetView(PasswordResetView):
     form_class = CustomerPasswordResetForm
     template_name = "shop/pages/account/password_reset.html"
     email_template_name = "shop/pages/account/reset_email.txt"
+    html_email_template_name = "shop/emails/reset.html"
     subject_template_name = "shop/pages/account/reset_subject.txt"
     success_url = reverse_lazy("shop:password_reset_done")
     extra_context = {"title_page": "Quên mật khẩu", "submit_label": "Gửi liên kết"}
 
     def form_valid(self, form):
-        self.extra_email_context = {"store": SiteSettings.current()}
+        if not settings.DEBUG and console_email():
+            form.add_error(None, MAIL_UNAVAILABLE)
+            return self.form_invalid(form)
+        if email_rate_limited(self.request, "customer_password_reset", form.cleaned_data["email"]):
+            form.add_error(None, RATE_LIMIT_MESSAGE)
+            return self.form_invalid(form)
+        self.extra_email_context = {
+            "store": SiteSettings.for_request(self.request),
+            "timeout_minutes": settings.PASSWORD_RESET_TIMEOUT // 60,
+        }
         return super().form_valid(form)
 
 
+@method_decorator(never_cache, name="dispatch")
 class CustomerPasswordResetDoneView(PasswordResetDoneView):
     template_name = "shop/pages/account/password_reset_done.html"
-    extra_context = {
-        "title_page": "Kiểm tra email",
-        "console_email": settings.DEBUG and settings.MAIL_MODE == "console",
-    }
+    extra_context = {"title_page": "Kiểm tra email"}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(console_email=settings.DEBUG and console_email(), **kwargs)
 
 
 class CustomerPasswordResetConfirmView(PasswordResetConfirmView):

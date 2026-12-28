@@ -11,6 +11,12 @@ from django.utils import timezone
 from .models import SiteSettings
 
 logger = logging.getLogger(__name__)
+CONSOLE_BACKEND = "django.core.mail.backends.console.EmailBackend"
+MAIL_UNAVAILABLE = "Chưa cấu hình gửi email. Vui lòng liên hệ người quản lý máy chủ."
+
+
+def console_email():
+    return settings.EMAIL_BACKEND == CONSOLE_BACKEND
 
 
 def _deliver(message):

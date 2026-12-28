@@ -2,11 +2,15 @@ from secrets import token_urlsafe
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
+from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.db import transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+
+from shop.rate_limit import RATE_LIMIT_MESSAGE
 
 User = get_user_model()
 
@@ -107,6 +111,10 @@ class RegistrationTests(TestCase):
 
 
 class PasswordResetTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
     @classmethod
     def setUpTestData(cls):
         cls.password = token_urlsafe()
@@ -123,7 +131,19 @@ class PasswordResetTests(TestCase):
         self.assertNotIn(self.password, message.body)
         self.assertIn("028 0000 6868 · chao@nopiko.example", message.body)
         link = next(line for line in message.body.splitlines() if line.startswith("http"))
+        html = BeautifulSoup(message.alternatives[0].content, "html.parser")
+        self.assertEqual(html.find("a")["href"], link)
         return urlsplit(link).path
+
+    def test_email_cooldown_and_ip_limit_apply_to_existing_and_unknown_accounts(self):
+        self.request_link()
+        repeat = self.client.post(self.url, {"email": self.user.email}, REMOTE_ADDR="192.0.2.21")
+        self.assertContains(repeat, RATE_LIMIT_MESSAGE)
+        for n in range(4):
+            response = self.client.post(self.url, {"email": f"user{n}@example.invalid"})
+            self.assertRedirects(response, reverse("shop:password_reset_done"))
+        self.assertContains(self.client.post(self.url, {"email": "other@example.invalid"}), RATE_LIMIT_MESSAGE)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_reset_changes_password_and_prevents_link_reuse(self):
         link = self.request_link()
