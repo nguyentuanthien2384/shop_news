@@ -1,0 +1,61 @@
+name: MySQL and browser tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: temporary-ci-only
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: shop_ci
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DJANGO_DEBUG: "1"
+      DB_ENGINE: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: shop_ci
+      DB_USER: root
+      DB_PASSWORD: temporary-ci-only
+      SHOP_E2E_MYSQL_PORT: "3306"
+      SHOP_E2E_MYSQL_USER: root
+      SHOP_E2E_MYSQL_PASSWORD: temporary-ci-only
+      MAIL_MODE: console
+      LIVE_RSS: "0"
+      LIVE_PRICES: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-libmysqlclient-dev pkg-config
+          python -m pip install -r requirements-mysql.txt
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Check migrations and run Django tests on a separate schema
+        run: |
+          python manage.py check --database default
+          python manage.py makemigrations --check --dry-run
+          python manage.py test --noinput
+      - name: Run Playwright on a fresh MySQL database
+        run: |
+          npm run build
+          python -m frontend.testserver --mysql

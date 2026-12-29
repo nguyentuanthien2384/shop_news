@@ -35,13 +35,16 @@ def _copy_sqlite(source, destination):
 def _dump_mysql(connection, destination):
     program = "mariadb-dump" if connection.mysql_is_mariadb else "mysqldump"
     binary = shutil.which(program)
+    if not binary and program == "mysqldump":
+        binary = shutil.which("mariadb-dump")
     if not binary:
         raise CommandError(f"Cần cài {program} và thêm vào PATH để sao lưu.")
 
     # Django supplies connection options and keeps the password out of argv.
     args, extra_env = connection.client.settings_to_cmd_args_env(connection.settings_dict, [])
     flags = ["--no-defaults", "--single-transaction", "--quick", "--no-tablespaces"]
-    if not connection.mysql_is_mariadb:
+    # Debian có thể cung cấp mysqldump qua liên kết tới mariadb-dump.
+    if not connection.mysql_is_mariadb and Path(binary).resolve().stem != "mariadb-dump":
         flags.append("--set-gtid-purged=OFF")
     env = os.environ.copy()
     env.pop("MYSQL_PWD", None)

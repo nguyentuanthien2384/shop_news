@@ -55,7 +55,9 @@ class ImageTests(TestCase):
         self.assertEqual(info["alt"], "Cây treo bên cửa")
         self.assertEqual(list(info["sources"]), [160, 480, 1000])
         request = RequestFactory().get(info["url"])
-        with closing(serve(request, variant(plant.image, "full.webp"), document_root=settings.MEDIA_ROOT)) as response:
+        response = serve(request, variant(plant.image, "full.webp"), document_root=settings.MEDIA_ROOT)
+        # RequestFactory không mở phiên HTTP. Chỉ đóng tệp, tránh phát request_finished giữa giao dịch test.
+        with closing(response.file_to_stream):
             self.assertEqual(response["Content-Type"], "image/webp")
         for suffix, size in [("160.webp", (160, 160)), ("480.webp", (480, 480)),
                              ("full.webp", (1000, 1000)), ("share.jpg", (1200, 630))]:

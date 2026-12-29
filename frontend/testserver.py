@@ -3,13 +3,45 @@
 import json
 import logging
 import os
+import re
+import secrets
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import django
 from django.conf import settings
 from django.core.management import call_command
+
+
+def run_mysql_tests():
+    """Only a brand new local database. Never migrate or reset a configured shop database."""
+    import MySQLdb
+
+    name = "test_shop_e2e_" + secrets.token_hex(8)
+    options = {
+        "host": "127.0.0.1", "port": int(os.environ["SHOP_E2E_MYSQL_PORT"]),
+        "user": os.environ["SHOP_E2E_MYSQL_USER"], "passwd": os.environ["SHOP_E2E_MYSQL_PASSWORD"],
+    }
+    def execute(sql):
+        db = MySQLdb.connect(**options)
+        try:
+            db.cursor().execute(sql)
+        finally:
+            db.close()
+
+    execute(f"CREATE DATABASE `{name}` CHARACTER SET utf8mb4")
+    # Playwright dừng tiến trình runserver khi kết thúc, nên dọn DB ở tiến trình cha.
+    try:
+        print(f"Playwright · MySQL {name}", flush=True)
+        return subprocess.call(
+            ["node", "node_modules/@playwright/test/cli.js", "test", *sys.argv[2:]],
+            env={**os.environ, "SHOP_E2E_DB": name},
+        )
+    finally:
+        execute(f"DROP DATABASE `{name}`")
 
 
 def main():
@@ -45,6 +77,13 @@ def main():
             LIVE_PRICES="0",
             LIVE_RSS="0",
         )
+        mysql_name = os.environ.get("SHOP_E2E_DB")
+        if mysql_name:
+            if not re.fullmatch(r"test_shop_e2e_[0-9a-f]{16}", mysql_name):
+                raise RuntimeError("Only a generated test database is allowed.")
+            os.environ.update(DB_ENGINE="mysql", DB_NAME=mysql_name, DB_HOST="127.0.0.1",
+                              DB_USER=os.environ["SHOP_E2E_MYSQL_USER"], DB_PORT=os.environ["SHOP_E2E_MYSQL_PORT"],
+                              DB_PASSWORD=os.environ["SHOP_E2E_MYSQL_PASSWORD"])
         # Upload, replace and delete files only in this test run's media tree.
         media = settings.MEDIA_ROOT
         settings.MEDIA_ROOT = Path(data) / "media"
@@ -57,7 +96,14 @@ def main():
         django.setup()
         logging.getLogger("django.server").setLevel(logging.WARNING)
         db = settings.DATABASES["default"]
-        if db["ENGINE"] != "django.db.backends.sqlite3" or db["NAME"] != Path(data) / "db.sqlite3":
+        if mysql_name:
+            if (db["ENGINE"] != "django.db.backends.mysql" or db["NAME"] != mysql_name
+                    or db["HOST"] != "127.0.0.1" or str(db["PORT"]) != os.environ["SHOP_E2E_MYSQL_PORT"]):
+                raise RuntimeError("Expected the new local test database.")
+            from django.db import connection
+            if connection.introspection.table_names():
+                raise RuntimeError("Expected an empty Playwright database.")
+        elif db["ENGINE"] != "django.db.backends.sqlite3" or db["NAME"] != Path(data) / "db.sqlite3":
             raise RuntimeError("Expected a temporary SQLite database.")
         call_command("migrate", interactive=False, verbosity=0)
         call_command("init_demo", verbosity=0)
@@ -78,4 +124,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--mysql"]:
+        sys.exit(run_mysql_tests())
     main()

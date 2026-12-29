@@ -132,7 +132,7 @@ class ShopTests(TestCase):
                     self.assertContains(page, quote(store.address, safe=""), count=2)
 
     def test_optional_contact_details_can_be_cleared(self):
-        SiteSettings.objects.update(email="", hours="")
+        SiteSettings.objects.update_or_create(defaults={"email": "", "hours": ""})
         page = self.client.get("/lien-he/")
         self.assertNotContains(page, "mailto:")
         self.assertContains(page, 'href="/lien-he/#loi-nhan"')

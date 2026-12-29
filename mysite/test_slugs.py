@@ -20,7 +20,10 @@ class SlugTests(TestCase):
         self.assertEqual(topic("Dat da de ban").slug, "dat-da-de-ban-2")
         self.assertEqual(topic("Tìm kiếm").slug, "tim-kiem-2")
         self.assertEqual(topic("a" * 100).slug, "a" * 100)
-        self.assertEqual(topic("A" * 100).slug, "a" * 98 + "-2")
+        # Tên duy nhất trên MySQL có thể không phân biệt chữ hoa và chữ thường.
+        self.assertEqual(Topic.new_slug("A" * 100), "a" * 98 + "-2")
+        other = Topic.objects.create(name="Chuyên mục khác", slug="A" * 100, is_homepage=False)
+        self.assertEqual(other.slug, "a" * 98 + "-2")
         with self.assertRaises(ValidationError):
             topic("---")
         first.name = "Tên mới"

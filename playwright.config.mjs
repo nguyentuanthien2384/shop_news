@@ -15,7 +15,7 @@ export default defineConfig({
     webServer: {
         command: `${existsSync(python) ? python : 'python'} -m frontend.testserver`,
         url: baseURL,
-        reuseExistingServer: false,
+        reuseExistingServer: false, timeout: 120000,
         stderr: 'pipe', env: { PYTHONUTF8: '1' },
     },
     projects: [

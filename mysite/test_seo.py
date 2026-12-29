@@ -54,7 +54,7 @@ class SEOTests(TestCase):
                 self.assertEqual(obj.get_absolute_url(), path)
 
     def test_home_uses_store_settings_and_request_origin(self):
-        SiteSettings.objects.update(name="Vườn Nhỏ", email="")
+        SiteSettings.objects.update_or_create(defaults={"name": "Vườn Nhỏ", "email": ""})
         page = self.client.get("/", secure=True)
         graph = self.schema(page)
         self.assertEqual(graph["WebSite"]["name"], "Vườn Nhỏ")

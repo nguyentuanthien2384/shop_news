@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import admin, messages
 from django.core.cache import cache
-from django.db import models, transaction
+from django.db import connection, models, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.html import format_html
@@ -125,6 +125,19 @@ class ArticleAdmin(SEOAdmin):
     list_per_page = 25
     show_facets = admin.ShowFacets.NEVER
     actions = ["publish_selected", "draft_selected"]
+
+    def get_list_filter(self, request):
+        filters = super().get_list_filter(request)
+        if not connection.features.has_zoneinfo_database:
+            return [*filters, "publish_date"]
+        return filters
+
+    def get_changelist_instance(self, request):
+        # MySQL chưa nạp múi giờ không thể nhóm ngày bằng CONVERT_TZ.
+        listing = super().get_changelist_instance(request)
+        if not connection.features.has_zoneinfo_database:
+            listing.date_hierarchy = None
+        return listing
 
     class Media:
         js = ADMIN_SRC_JS

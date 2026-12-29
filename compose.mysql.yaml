@@ -1,0 +1,14 @@
+# Optional overlay for a dedicated MySQL server reachable by the web container.
+services:
+  web:
+    build:
+      context: .
+      args:
+        WITH_MYSQL: "1"
+    environment:
+      DB_ENGINE: mysql
+      DB_HOST: "${DB_HOST:?Set the MySQL server host}"
+      DB_PORT: "${DB_PORT:-3306}"
+      DB_NAME: "${DB_NAME:?Set the MySQL database}"
+      DB_USER: "${DB_USER:?Set the MySQL account}"
+      DB_PASSWORD: "${DB_PASSWORD:?Set the MySQL password}"

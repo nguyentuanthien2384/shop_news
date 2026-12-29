@@ -172,6 +172,21 @@ class NewsTests(TestCase):
         self.assertEqual(list(filtered.context["cl"].result_list), [article])
         self.assertEqual(self.client.get("/cam-nang/").context["noteworthy_article"], article)
 
+    def test_admin_publish_date_filter_without_mysql_time_zone_tables(self):
+        self.client.force_login(get_user_model().objects.create_superuser("editor"))
+        start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+        Article.objects.update(publish_date=start - timedelta(seconds=1))
+        Article.objects.filter(pk=20).update(publish_date=start)
+        url = reverse("admin:news_article_changelist")
+        with patch.object(connection.features, "has_zoneinfo_database", False):
+            listing = self.client.get(url)
+            self.assertContains(listing, "publish_date__gte")
+            self.assertIsNone(listing.context["cl"].date_hierarchy)
+            filtered = self.client.get(url, {
+                "publish_date__gte": start.isoformat(), "publish_date__lt": (start + timedelta(days=1)).isoformat(),
+            })
+            self.assertEqual([row.pk for row in filtered.context["cl"].result_list], [20])
+
     def test_admin_article_filters_counts_and_bulk_actions(self):
         self.client.force_login(get_user_model().objects.create_superuser("editor"))
         live = Article.published().first()

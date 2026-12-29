@@ -5,8 +5,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DJANGO_DATA_DIR=/data
 
 WORKDIR /app
-COPY requirements.txt requirements-production.txt ./
-RUN python -m pip install --no-cache-dir -r requirements-production.txt && python -m pip check
+ARG WITH_MYSQL=0
+COPY requirements.txt requirements-production.txt requirements-mysql.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-production.txt \
+    && if [ "$WITH_MYSQL" = "1" ]; then \
+        apt-get update && apt-get install -y --no-install-recommends build-essential pkg-config default-libmysqlclient-dev default-mysql-client \
+        && python -m pip install --no-cache-dir -r requirements-mysql.txt \
+        && python -c "import MySQLdb" && (command -v mysqldump || command -v mariadb-dump) \
+        && apt-get clean; \
+    fi && python -m pip check
 
 RUN useradd --system --create-home shopnews \
     && mkdir /data /app/staticfiles /app/media \
