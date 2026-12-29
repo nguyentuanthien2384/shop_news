@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils.timezone import now
 
@@ -27,7 +28,20 @@ class PaymentAttempt(models.Model):
     next_check = models.DateTimeField(null=True, db_index=True)
     review_reason = models.CharField("Lý do đối soát", max_length=160, blank=True)
 
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        limit_choices_to={"is_staff": True, "is_active": True}, related_name="assigned_payments",
+        verbose_name="Người phụ trách",
+    )
+    review_memo = models.TextField("Ghi chú đang xử lý", max_length=500, blank=True)
+    review_note = models.TextField("Kết quả đối soát", max_length=500, blank=True,
+                                   help_text="Ghi kết luận để đóng việc kiểm tra nội bộ. Không thay đổi trạng thái thu tiền.")
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, editable=False,
+                                    verbose_name="Người đối soát")
+    reviewed_at = models.DateTimeField("Đã đối soát lúc", null=True, editable=False)
+
     class Meta:
+        permissions = [("reconcile_payment", "Đối soát giao dịch")]
         verbose_name = verbose_name_plural = "Giao dịch thanh toán"
         constraints = [
             models.UniqueConstraint(fields=["order", "active"], name="one_active_payment"),
@@ -36,7 +50,7 @@ class PaymentAttempt(models.Model):
 
     @classmethod
     def status_prefetch(cls):
-        return models.Prefetch("payments", queryset=cls.objects.only("order_id", "status", "expires_at"))
+        return models.Prefetch("payments", queryset=cls.objects.only("order_id", "status", "active", "expires_at", "reviewed_at"))
 
     def __str__(self):
         return self.reference

@@ -10,6 +10,8 @@ class CustomerProfile(models.Model):
     phone = models.CharField("Điện thoại", max_length=20, blank=True)
     address = models.TextField("Địa chỉ", blank=True)
 
+    note = models.TextField("Ghi chú chăm sóc nội bộ", max_length=1000, blank=True)
+
     class Meta:
         verbose_name = verbose_name_plural = "Hồ sơ khách hàng"
 

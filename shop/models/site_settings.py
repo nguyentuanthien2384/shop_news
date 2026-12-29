@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models
 from django.templatetags.static import static
+from django.utils import timezone
 
 from shop.define import DELIVERY_DAYS, FREE_SHIPPING_FROM, LOW_STOCK_THRESHOLD, SHIPPING_FEE
 
@@ -44,6 +45,13 @@ class SiteSettings(models.Model):
         default="",
         help_text="Để trống để hiển thị chính sách miễn phí giao hàng mặc định.",
     )
+    banner = models.ImageField("Ảnh bìa trang chủ", upload_to="shop/images/banner/", blank=True)
+    banner_title = models.CharField("Tiêu đề ảnh bìa", max_length=70, blank=True)
+    banner_text = models.CharField("Lời giới thiệu", max_length=180, blank=True)
+    banner_button = models.CharField("Nút kêu gọi", max_length=50, blank=True)
+    banner_link = models.URLField("Đích của nút", blank=True)
+    banner_start = models.DateField("Hiện từ ngày", null=True, blank=True)
+    banner_end = models.DateField("Đến hết ngày", null=True, blank=True)
     facebook_url = models.URLField(
         "Trang Facebook",
         max_length=250,
@@ -76,7 +84,9 @@ class SiteSettings(models.Model):
         super().clean()
         validator = URLValidator(schemes=["http", "https"])
         errors = {}
-        for field in ("facebook_url", "zalo_url", "tiktok_url"):
+        if self.banner_start and self.banner_end and self.banner_start > self.banner_end:
+            errors["banner_end"] = "Ngày kết thúc phải từ ngày bắt đầu."
+        for field in ("facebook_url", "zalo_url", "tiktok_url", "banner_link"):
             value = (getattr(self, field) or "").strip()
             setattr(self, field, value)
             if value:
@@ -86,6 +96,18 @@ class SiteSettings(models.Model):
                     errors[field] = "Liên kết phải bắt đầu bằng http:// hoặc https://."
         if errors:
             raise ValidationError(errors)
+
+    @property
+    def free_shipping_threshold(self):
+        # Phí bằng 0 thì mọi đơn đều được miễn phí, kể cả khi còn lưu ngưỡng cũ.
+        return self.free_shipping_from if self.shipping_fee else 0
+
+    @property
+    def active_banner(self):
+        today = timezone.localdate()
+        if (self.banner_start and today < self.banner_start) or (self.banner_end and today > self.banner_end):
+            return None
+        return self
 
     @property
     def social_links(self):

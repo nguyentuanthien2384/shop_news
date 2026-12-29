@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 
 from .define import APP_VALUE_STATUS_ACTIVE
+from .models.category import Category
 from .models.product import Product
 from .models.stock_movement import StockMovement
 
@@ -18,7 +19,7 @@ def record_order_movement(order, product_id, quantity, actor):
     after = Product.objects.values_list("stock", flat=True).get(pk=product_id)
     if quantity < 0:
         movement_type, note = StockMovement.SALE, ""
-    elif order.status == "returned":
+    elif order.status in ("returned", "paid_return"):
         movement_type, note = StockMovement.RETURN, order.admin_note
     else:
         movement_type, note = StockMovement.CANCEL, order.cancel_reason
@@ -32,11 +33,19 @@ def record_order_movement(order, product_id, quantity, actor):
 
 def deduct_stock(order, product, quantity):
     stock_filter = {"stock__isnull": True} if product.stock is None else {"stock__gte": quantity}
-    updated = Product.objects.filter(
-        pk=product.pk, price_real=product.price_real, status=APP_VALUE_STATUS_ACTIVE,
-        category__status=APP_VALUE_STATUS_ACTIVE, **stock_filter,
-    ).update(stock=F("stock") - quantity)
-    if not updated:
+    # JOIN khi update trên MySQL khiến Django đọc ID trước rồi mới trừ kho.
+    # Dùng truy vấn con để điều kiện tồn kho được kiểm tra ngay trong UPDATE.
+    active_categories = Category.objects.filter(status=APP_VALUE_STATUS_ACTIVE)
+    matching = Product.objects.filter(
+        pk=product.pk, price_real=product.price_real, category_id=product.category_id, cost_price=product.cost_price,
+        size=product.size, pot=product.pot,
+        status=APP_VALUE_STATUS_ACTIVE, category_id__in=active_categories, **stock_filter,
+    )
+    if order.is_test:
+        if not matching.exists():
+            raise InsufficientStock
+        return
+    if not matching.update(stock=F("stock") - quantity):
         raise InsufficientStock
     if product.stock is not None:
         record_order_movement(order, product.pk, -quantity, order.customer)

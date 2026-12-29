@@ -11,6 +11,7 @@ __pycache__/
 staticfiles/
 # Only the demo images already tracked in Git belong in the repository.
 /media/
+/private/
 *.log
 .DS_Store
 Thumbs.db

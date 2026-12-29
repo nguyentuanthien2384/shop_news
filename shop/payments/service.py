@@ -120,12 +120,13 @@ def review(attempt, reason):
     logger.warning("Cần đối soát %s: %s", attempt.reference, reason)
     if attempt.status == Status.CONFIRMED:
         # Giữ nguyên giao dịch đã thu, ghi chú nếu nhận thêm một khoản khác.
-        PaymentAttempt.objects.filter(pk=attempt.pk).update(review_reason=reason)
+        PaymentAttempt.objects.filter(pk=attempt.pk).update(review_reason=reason, reviewed_at=None, reviewed_by=None, review_note="")
         return "review"
     PaymentAttempt.objects.filter(
         pk=attempt.pk, status__in=(Status.PENDING, Status.FAILED, Status.CANCELLED, Status.EXPIRED)
     ).update(
         status=Status.REVIEW, review_reason=reason, next_check=None, payment_url="",
+        reviewed_at=None, reviewed_by=None, review_note="",
     )
     return "review"
 

@@ -21,6 +21,8 @@ APP_VALUE_STATUS_ORDER_CHOICES = (
     ("order", "Chờ xác nhận"),
     ("confirm", "Đã xác nhận"),
     ("delivery", "Đang giao hàng"),
+    ("failed_delivery", "Giao chưa thành công · Chờ xử lý"),
+    ("paid_return", "Đã nhận lại hàng trả trước"),
     ("finish", "Giao thành công"),
     ("returned", "Giao thất bại · Đã nhận lại hàng"),
     ("cancel", "Đã hủy"),
