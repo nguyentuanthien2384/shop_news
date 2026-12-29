@@ -280,7 +280,11 @@ function revealActiveTab() {
     }
 }
 
-function initArticle() {
+function initRichContent() {
+    // TinyMCE can retain a new-tab target when an editor pastes a link.
+    for (const link of document.querySelectorAll('main .prose a[target="_blank" i]')) {
+        link.removeAttribute('target');
+    }
     const index = document.querySelector('.article-index');
     if (!index || !index.hidden) return;
     const headings = [...document.querySelectorAll('.article .prose h2')].filter(h => h.textContent.trim());
@@ -807,36 +811,49 @@ function enableProductDrag(swiper) {
     swiper.once('destroy', () => events.abort());
 }
 
-function initSliders(root, positions = {}) {
+function initSliders(root, positions = {}, deferProducts = false) {
     root.querySelectorAll('[data-slider]').forEach(section => {
         const track = section.querySelector('.swiper');
         if (!track || track.swiper) return;
-        const lastSlide = track.querySelectorAll('.swiper-slide').length - 1;
         const products = section.classList.contains('pick-list');
-        const loopProducts = products && lastSlide > 0;
-        const duration = products ? 280 : 350;
-        new Swiper(track, {
-            modules: loopProducts ? [Navigation, A11y, Mousewheel] : [Navigation, A11y],
-            initialSlide: Math.min(positions[section.dataset.slider] ?? 0, lastSlide),
-            rewind: !products,
-            // Let WebKit deliver taps on headline links while Swiper handles swipes.
-            touchStartPreventDefault: products || !matchMedia('(pointer: coarse)').matches,
-            speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
-            ...(loopProducts && {
-                loop: true,
-                loopPreventsSliding: false,
-                simulateTouch: false,
-                mousewheel: { enabled: true, forceToAxis: true, thresholdDelta: 6 },
-                on: { init: enableProductDrag },
-            }),
-            spaceBetween: 20,
-            navigation: {
-                nextEl: section.querySelector('[data-next]'),
-                prevEl: section.querySelector('[data-prev]'),
-                addIcons: false,
-            },
-            a11y: {prevSlideMessage: 'Xem trước', nextSlideMessage: 'Xem tiếp'},
-        });
+        if (deferProducts && products) {
+            // Product carousels sit below the first screen. Paint the new page
+            // first, but restore existing slides synchronously on Back/Forward.
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (section.isConnected && !track.swiper) startSlider(section, track, positions);
+            }));
+        } else {
+            startSlider(section, track, positions);
+        }
+    });
+}
+
+function startSlider(section, track, positions) {
+    const products = section.classList.contains('pick-list');
+    const lastSlide = track.querySelectorAll('.swiper-slide').length - 1;
+    const loopProducts = products && lastSlide > 0;
+    const duration = products ? 280 : 350;
+    new Swiper(track, {
+        modules: loopProducts ? [Navigation, A11y, Mousewheel] : [Navigation, A11y],
+        initialSlide: Math.min(positions[section.dataset.slider] ?? 0, lastSlide),
+        rewind: !products,
+        // Let WebKit deliver taps on headline links while Swiper handles swipes.
+        touchStartPreventDefault: products || !matchMedia('(pointer: coarse)').matches,
+        speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
+        ...(loopProducts && {
+            loop: true,
+            loopPreventsSliding: false,
+            simulateTouch: false,
+            mousewheel: { enabled: true, forceToAxis: true, thresholdDelta: 6 },
+            on: { init: enableProductDrag },
+        }),
+        spaceBetween: 20,
+        navigation: {
+            nextEl: section.querySelector('[data-next]'),
+            prevEl: section.querySelector('[data-prev]'),
+            addIcons: false,
+        },
+        a11y: {prevSlideMessage: 'Xem trước', nextSlideMessage: 'Xem tiếp'},
     });
 }
 function initShare(root = document) {
@@ -847,11 +864,22 @@ function initShare(root = document) {
 }
 
 initSliders(document);
-initArticle();
+initRichContent();
 initShare(document);
 document.fonts.ready.then(revealActiveTab);
 document.addEventListener('htmx:beforeCleanupElement', e => {
-    e.detail.elt.swiper?.destroy();
+    // The entire track is about to be removed, so skip cleaning its styles.
+    e.detail.elt.swiper?.destroy(true, false);
+});
+
+// A staff session may have started in another tab after this page loaded.
+// Keep the normal link if the staff navigation script isn't available.
+window.addEventListener('htmx:confirm', event => {
+    const { elt } = event.detail;
+    if (!event.defaultPrevented && elt.matches('[data-admin-links] a')) {
+        event.preventDefault();
+        location.assign(elt.href);
+    }
 });
 
 const timers = new WeakMap();
@@ -872,8 +900,15 @@ function notify(message, retry) {
     timers.set(output, setTimeout(() => { output.textContent = ''; }, retry ? 10000 : 3000));
 }
 // Giữ các nhóm đang mở khi đổi danh mục hoặc điều kiện lọc.
-document.addEventListener('htmx:beforeSwap', ({ detail: { target, shouldSwap, requestConfig } }) => {
+document.addEventListener('htmx:beforeSwap', ({ detail }) => {
+    const { target, shouldSwap, requestConfig } = detail;
     if (!shouldSwap) return;
+    // A click at the top already has the right scroll position. Let Alpine
+    // finish its changes before the browser lays out the incoming page.
+    if (target === document.body && detail.boosted && !detail.swapOverride && !detail.pathInfo.anchor &&
+        requestConfig.elt.matches('a:not([hx-swap])') && !window.scrollY) {
+        detail.swapOverride = 'innerHTML show:none';
+    }
     const pager = requestConfig.elt.closest('[data-page-start]');
     if (pager || target.id === 'featured-products') {
         let grid = pager ? pager.previousElementSibling : target.firstElementChild;
@@ -905,6 +940,7 @@ document.addEventListener('htmx:beforeSwap', ({ detail: { target, shouldSwap, re
 document.addEventListener('htmx:afterSwap', e => {
     // HTMX provides the swapped element even on history restores, which omit detail.target.
     const node = e.detail.elt;
+    if (node === document.body && !document.getElementById('site-header')) return;
     // Dùng lại metadata của Django khi chuyển trang, quay lại hoặc lọc cửa hàng.
     const pageSwap = node === document.body || node.matches('#main, #catalog')
         || (node.id === 'catalog-products' && e.detail.target === node);
@@ -938,11 +974,12 @@ document.addEventListener('htmx:afterSwap', e => {
         node.textContent = '';
         notify(message);
     } else if (pageSwap) {
-        initSliders(node, history.state?.pageView?.positions);
+        initSliders(node, history.state?.pageView?.positions, node === document.body && !!e.detail.target);
         if (node === document.body) {
             document.querySelectorAll('.search-box.is-open').forEach(box => closeSearch(box));
-            initArticle();
-            revealActiveTab();
+            initRichContent();
+            if (e.detail.target) requestAnimationFrame(revealActiveTab);
+            else revealActiveTab();
         } else {
             const search = document.querySelector('.search-box input');
             if (document.activeElement !== search) search.value = document.querySelector('#catalog-heading').dataset.keyword;
@@ -987,6 +1024,7 @@ document.addEventListener('htmx:afterRequest', async ({detail: {target, xhr, suc
 });
 
 function requestFailed({detail: {xhr, requestConfig, target}}) {
+    if (!document.getElementById('notice')) return;
     if (!xhr.status && requestConfig.elt.matches('.checkout-form')) {
         return notify('Mất kết nối khi đặt hàng. Hãy kiểm tra đơn hàng trước khi gửi lại.');
     }
@@ -1078,8 +1116,24 @@ function openCart() {
     return true;
 }
 document.addEventListener('cartAdded', openCart);
-document.addEventListener('click', e => {
-    if (e.target.closest('[data-cart]') && !e.ctrlKey && !e.metaKey && !e.shiftKey && openCart()) {
-        e.preventDefault();
+document.addEventListener('htmx:confirm', event => {
+    if (event.detail.elt.matches('[data-cart]') && openCart()) event.preventDefault();
+});
+
+// Polling can finish after navigation. Refresh only the receipt or filtered
+// history that still owns this poll, without pushing another visit.
+document.addEventListener('paymentUpdated', event => {
+    const source = event.target;
+    if (!source.isConnected || !source.matches('[data-payment-poll]')) return;
+    htmx.ajax('GET', location.pathname + location.search, {
+        source, target: 'body', swap: 'innerHTML show:none', push: 'false',
+    }).catch(() => {
+        // The shared HTMX error handler reports failures. The next poll retries.
+    });
+});
+document.addEventListener('htmx:beforeSwap', event => {
+    const {requestConfig: {elt}, target} = event.detail;
+    if (target === document.body && elt.matches('[data-payment-poll]') && !elt.isConnected) {
+        event.preventDefault();
     }
 });

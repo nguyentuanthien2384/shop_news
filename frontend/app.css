@@ -23,7 +23,7 @@
 }
 
 @layer base {
-    html { scroll-padding-top: 24px; }
+    html { scroll-padding-top: 24px; scrollbar-gutter: stable; }
     body { @apply bg-white text-ink antialiased; font-size: 15px; line-height: 1.6; }
     body:has(dialog:modal) { overflow: hidden; }
     main { min-height: 48vh; overflow-wrap: anywhere; }
