@@ -24,9 +24,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.sitemaps",
     "django.contrib.messages",
-    "django.contrib.staticfiles",
     "news.apps.NewsConfig",
+    # Django ưu tiên lệnh runserver của shop khi shop đứng trước staticfiles.
     "shop.apps.ShopConfig",
+    "django.contrib.staticfiles",
     "tinymce",
     "django_cleanup.apps.CleanupConfig",
     "django.contrib.humanize",

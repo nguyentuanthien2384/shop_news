@@ -5,10 +5,10 @@ import re
 from threading import Thread
 from time import sleep
 
-from django.db import DEFAULT_DB_ALIAS, DatabaseError, connections
-from django.db.migrations.executor import MigrationExecutor
+from django.db import DatabaseError, connections
 from django.utils import timezone
 
+from shop.management.migrations import migrations_pending
 from shop.models import Order, PaymentAttempt
 
 from .config import local_sandbox, payment_profile
@@ -40,18 +40,12 @@ def check_due():
         reconcile(attempt, timezone.now())
 
 
-def _shop_migrations_pending():
-    executor = MigrationExecutor(connections[DEFAULT_DB_ALIAS])
-    return bool(executor.migration_plan(executor.loader.graph.leaf_nodes("shop")))
-
-
 def _run():
     schema_ready = False
     warned = False
     while True:
         try:
-            # runserver vẫn phục vụ HTTP khi còn migration chưa áp dụng.
-            if not schema_ready and _shop_migrations_pending():
+            if not schema_ready and migrations_pending(app="shop"):
                 if not warned:
                     logger.warning(
                         "Tạm dừng đối soát VNPAY Sandbox vì còn migration của shop. "

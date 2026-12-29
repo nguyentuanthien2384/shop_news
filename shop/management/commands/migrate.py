@@ -1,8 +1,7 @@
 from django.core.management.commands.migrate import Command as MigrateCommand
-from django.db import connections
-from django.db.migrations.executor import MigrationExecutor
 
 from shop.management.backups import backup_database
+from shop.management.migrations import migrations_pending
 
 
 def needs_backup(options):
@@ -14,8 +13,7 @@ def needs_backup(options):
     if options["app_label"] or options["run_syncdb"]:
         return True
     # The Windows and Docker launchers call migrate on every startup.
-    executor = MigrationExecutor(connections[options["database"]])
-    return bool(executor.migration_plan(executor.loader.graph.leaf_nodes()))
+    return migrations_pending(options["database"])
 
 
 class Command(MigrateCommand):
