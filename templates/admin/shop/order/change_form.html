@@ -4,7 +4,7 @@
     {% if original %}
         <div class="stock-tools">
             <strong>Đơn {{ original.code }}</strong>
-            <a href="{% url 'admin:shop_order_print' original.pk %}" class="button" target="_blank" rel="noopener">In phiếu giao hàng</a>
+            <a href="{% url 'admin:shop_order_print' original.pk %}" class="button">In phiếu giao hàng</a>
             {% if perms.shop.view_returnrequest %}
                 <a href="{% url 'admin:shop_returnrequest_changelist' %}?order__id__exact={{ original.pk }}">Đổi trả và hoàn tiền</a>
             {% endif %}

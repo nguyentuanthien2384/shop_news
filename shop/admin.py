@@ -780,6 +780,8 @@ class OrderAdmin(StatusMailAdmin):
             else 0
         )
         return render(request, "admin/shop/order/print.html", {
+            **self.admin_site.each_context(request),
+            "title": f"Phiếu giao hàng {order.code}",
             "order": order,
             "items": items,
             "store": SiteSettings.current(),

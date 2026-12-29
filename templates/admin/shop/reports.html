@@ -1,11 +1,6 @@
 {% extends "admin/base_site.html" %}
 {% load format_currency_vietnam %}
 
-{% block extrahead %}
-    {{ block.super }}
-    {% include "admin/includes/navigation.html" %}
-{% endblock %}
-
 {% block breadcrumbs %}
 <div class="breadcrumbs">
     <a href="{% url 'admin:index' %}">Trang quản trị</a> › Báo cáo kinh doanh
