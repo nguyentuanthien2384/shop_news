@@ -6,16 +6,23 @@
 {% block extrastyle %}
     {{ block.super }}
     {% if is_popup %}<meta name="admin-related-user" content="{{ user.pk }}">{% endif %}
-    <link rel="icon" href="{{ store.logo_url }}">
-    <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
-    <link rel="stylesheet" href="{% static 'ui/brand.css' %}">
-    <link rel="stylesheet" href="{% static 'my_admin/css/brand.css' %}">
-    <script src="{% static 'my_admin/js/user_menu.js' %}" defer></script>
+    {% if request.META.HTTP_HX_REQUEST != 'true' %}
+        <link rel="icon" href="{{ store.logo_url }}">
+        {% include "admin/includes/branding.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block nav-sidebar %}
+    {% if request.META.HTTP_HX_TARGET != 'content-start' %}{{ block.super }}{% endif %}
+{% endblock %}
+
+{% block extrahead %}
+    {% if has_permission and not is_popup %}{% include "admin/includes/navigation.html" %}{% endif %}
 {% endblock %}
 
 {% block extrabody %}
     {{ block.super }}
-    {% if has_permission and not is_popup %}
+    {% if has_permission and not is_popup and request.META.HTTP_HX_TARGET != 'content-start' %}
         <template id="admin-related-dialog">
             <dialog class="related-dialog" hx-history="false">
                 <header>
@@ -57,8 +64,9 @@
                     </div>
                     <div class="admin-dropdown-group">
                         {% if site_url %}
-                            <a class="admin-dropdown-item" href="{{ site_url }}" target="_blank" rel="noopener">
-                                {% icon "external-link" 16 %} <span>Xem cửa hàng</span>
+                            <a class="admin-dropdown-item" href="{{ site_url }}" data-store-link
+                               hx-target="body" hx-select="unset">
+                                {% icon "house" 16 %} <span>Xem cửa hàng</span>
                             </a>
                         {% endif %}
                         {% if perms.shop.view_reports %}
@@ -67,13 +75,14 @@
                             </a>
                         {% endif %}
                         {% if user.has_usable_password %}
-                            <a class="admin-dropdown-item" href="{% url 'admin:password_change' %}">
+                            <a class="admin-dropdown-item" href="{% url 'admin:password_change' %}" data-admin-password>
                                 {% icon "shield-check" 16 %} <span>Đổi mật khẩu</span>
                             </a>
                         {% endif %}
                     </div>
                     <div class="admin-dropdown-group admin-dropdown-footer">
-                        <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+                        <form id="logout-form" method="post" action="{% url 'admin:logout' %}"
+                              hx-boost="true" hx-target="body" hx-select="unset" hx-push-url="{% url 'admin:login' %}">
                             {% csrf_token %}
                             <button type="submit" class="admin-dropdown-item admin-logout-item">
                                 {% icon "log-out" 16 %} <span>Đăng xuất</span>

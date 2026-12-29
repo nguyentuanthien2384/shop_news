@@ -1,10 +1,9 @@
 'use strict';
 
 {
-    const content = document.getElementById('content-start');
     const filterKey = 'django.admin.filtersState';
 
-    function initFilters() {
+    function initFilters(content) {
         const filters = JSON.parse(sessionStorage.getItem(filterKey) || '{}');
         for (const group of content.querySelectorAll('details[data-filter-title]')) {
             const title = group.dataset.filterTitle;
@@ -85,12 +84,14 @@
     }
 
     let syncSelection;
-    function initList() {
+    function initList({target}) {
+        if (target.id !== 'content-start') return;
         syncSelection = initActions();
         syncSelection?.();
-        initFilters();
+        initFilters(target);
     }
-    initList();
-    content.addEventListener('htmx:afterSwap', initList);
+    document.addEventListener('admin:mount', initList);
+    document.addEventListener('htmx:afterSwap', initList);
+    document.addEventListener('admin:unmount', () => { syncSelection = null; });
     window.addEventListener('pageshow', () => syncSelection?.());
 }

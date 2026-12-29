@@ -12,6 +12,8 @@
         name.addEventListener('input', preview);
         preview();
     }
-    document.addEventListener('DOMContentLoaded', initSlug);
-    document.addEventListener('htmx:afterSwap', initSlug);
+    document.addEventListener('admin:mount', initSlug);
+    document.addEventListener('htmx:afterSwap', event => {
+        if (event.target.matches('#content-start, .related-body')) initSlug(event);
+    });
 }

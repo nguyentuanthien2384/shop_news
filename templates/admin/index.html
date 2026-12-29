@@ -1,10 +1,11 @@
 {% extends "admin/index.html" %}
 {% load store_admin format_currency_vietnam l10n %}
 {% block extrahead %}
-    {{ block.super }}
     {% include "admin/includes/navigation.html" with dashboard=True %}
 {% endblock %}
-{% block nav-sidebar %}{% include "admin/nav_sidebar.html" %}{% endblock %}
+{% block nav-sidebar %}
+    {% if request.META.HTTP_HX_TARGET != 'content-start' %}{% include "admin/nav_sidebar.html" %}{% endif %}
+{% endblock %}
 {% block content_title %}<h1>Tổng quan cửa hàng</h1>{% endblock %}
 {% block content %}
 <div id="content-main">

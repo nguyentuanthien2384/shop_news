@@ -1,6 +1,6 @@
 'use strict';
 
-for (const toggle of document.querySelectorAll('.password-toggle')) {
+function initPasswordToggle(toggle) {
     const password = document.getElementById(toggle.getAttribute('aria-controls'));
     const warning = toggle.closest('.auth-field').querySelector('.caps-warning');
 
@@ -14,7 +14,6 @@ for (const toggle of document.querySelectorAll('.password-toggle')) {
     toggle.hidden = false;
     toggle.addEventListener('click', () => showPassword(password.type === 'password'));
     password.form.addEventListener('submit', () => showPassword(false));
-    window.addEventListener('pageshow', () => showPassword(false));
 
     function checkCapsLock(event) {
         warning.hidden = !event.getModifierState('CapsLock');
@@ -23,3 +22,14 @@ for (const toggle of document.querySelectorAll('.password-toggle')) {
     password.addEventListener('keyup', checkCapsLock);
     password.addEventListener('blur', () => { warning.hidden = true; });
 }
+
+function initLogin() {
+    document.querySelectorAll('.auth-shell .password-toggle[hidden]').forEach(initPasswordToggle);
+}
+initLogin();
+document.addEventListener('auth:mount', initLogin);
+window.addEventListener('pageshow', () => {
+    for (const toggle of document.querySelectorAll('.auth-shell .password-toggle')) {
+        if (document.getElementById(toggle.getAttribute('aria-controls')).type === 'text') toggle.click();
+    }
+});

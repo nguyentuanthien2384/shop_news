@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>{% if form.errors %}Lỗi · {% endif %}{% block title %}{% endblock %} | Quản trị {{ store.name }}</title>
+    {% if request.META.HTTP_HX_REQUEST != 'true' and request.META.HTTP_HX_HISTORY_RESTORE_REQUEST != 'true' %}
     <link rel="icon" href="{{ store.logo_url }}">
-    <link rel="stylesheet" href="{% static 'ui/fonts.css' %}">
-    <link rel="stylesheet" href="{% static 'ui/brand.css' %}">
-    <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}">
     <script src="{% static 'admin/js/theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'my_admin/css/auth.css' %}">
+    {% include "admin/includes/auth_assets.html" %}
+    <meta name="htmx-config" content='{"allowScriptTags":false,"allowEval":false,"attributesToSettle":[],"defaultSettleDelay":0,"historyRestoreAsHxRequest":false}'>
+    <script src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}" defer></script>
+    {% include "shared/store-assets.html" with from_admin=True from_auth=True %}
     {% block extrahead %}{% endblock %}
+    {% endif %}
 </head>
-<body>
+<body hx-boost="true" hx-history="false">
     <main class="auth-shell">
         <div class="auth-photo" aria-hidden="true"></div>
         <header class="auth-header">
@@ -28,7 +30,7 @@
             {% block content %}{% endblock %}
         </div>
         {% block back_link %}
-            <a class="store-link" href="{% url 'shop:index' %}">{% icon "arrow-left" 17 %} Về cửa hàng</a>
+            <a class="store-link" data-store-link href="{% url 'shop:index' %}">{% icon "arrow-left" 17 %} Về cửa hàng</a>
         {% endblock %}
     </main>
 </body>

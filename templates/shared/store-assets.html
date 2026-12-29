@@ -1,0 +1,22 @@
+{% load static %}
+{% if from_admin %}<template id="store-assets">{% endif %}
+    <link rel="stylesheet" href="{% static 'site.css' %}" id="store-styles">
+    <script defer src="{% static 'site.js' %}"></script>
+{% if from_admin %}</template>{% endif %}
+{% if user.is_staff or from_auth %}
+    {% if not from_admin or from_auth %}
+        <template id="admin-assets">
+            <link rel="stylesheet" href="{% static 'admin/css/base.css' %}">
+            <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}">
+            <link rel="stylesheet" href="{% static 'admin/css/nav_sidebar.css' %}">
+            <script defer src="{% static 'admin/js/nav_sidebar.js' %}"></script>
+            {% include "admin/includes/branding.html" %}
+            {% include "admin/includes/navigation.html" with storefront=True %}
+            <link rel="stylesheet" href="{% static 'admin/css/responsive.css' %}">
+        </template>
+    {% endif %}
+    {% if not from_auth %}
+        <template id="auth-assets">{% include "admin/includes/auth_assets.html" %}</template>
+    {% endif %}
+    <script defer src="{% static 'my_admin/js/storefront.js' %}" data-root="{% url 'admin:index' %}"></script>
+{% endif %}

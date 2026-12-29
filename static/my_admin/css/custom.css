@@ -3,3 +3,14 @@
     gap: 16px;
     flex-wrap: wrap;
 }
+.upload-preview {
+    padding: 16px;
+    text-align: center;
+    border: 0;
+    border-radius: 10px;
+    background: var(--body-bg);
+    color: var(--body-fg);
+}
+.upload-preview::backdrop { background: rgb(0 0 0 / 65%); }
+.upload-preview img { display: block; max-width: 80vw; max-height: 75vh; margin-bottom: 12px; }
+.upload-preview button { cursor: pointer; padding: 6px 14px; }

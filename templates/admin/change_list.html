@@ -22,8 +22,6 @@
 {% if is_popup %}
   {{ media.js }}
   <script src="{% static 'admin/js/filters.js' %}" defer></script>
-{% else %}
-  {% include "admin/includes/navigation.html" %}
 {% endif %}
 {% endblock %}
 

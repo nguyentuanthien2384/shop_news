@@ -1,9 +1,8 @@
 {% extends "admin/auth_base.html" %}
-{% load static ui %}
+{% load ui %}
 {% block title %}Đăng nhập{% endblock %}
 {% block extrahead %}
     {{ form.media }}
-    <script src="{% static 'my_admin/js/login.js' %}" defer></script>
 {% endblock %}
 {% block content %}
     <h1>Đăng nhập</h1>

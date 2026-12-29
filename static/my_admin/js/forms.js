@@ -1,9 +1,31 @@
 'use strict';
 
 {
-    const content = document.getElementById('content-start');
     const editorSrc = document.getElementById('admin-forms').dataset.editor;
     let editorScript;
+
+    // Keep the edit form and its unsaved files in place while viewing an upload.
+    document.addEventListener('click', event => {
+        const link = event.target.closest('.file-upload a[href], .readonly a[href]');
+        const root = link?.closest('.related-dialog, #content-start');
+        if (!root || link.origin !== location.origin || !/\.(jpe?g|webp|gif|png)$/i.test(link.pathname) ||
+            event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const dialog = document.createElement('dialog');
+        dialog.className = 'upload-preview';
+        dialog.setAttribute('aria-label', 'Xem ảnh');
+        const image = new Image();
+        image.src = link.href;
+        image.alt = link.textContent;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = 'Đóng';
+        close.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.append(image, close);
+        root.append(dialog);
+        dialog.showModal();
+    }, true);
 
     // Only pages with a rich-text field need TinyMCE. Use the configuration
     // rendered on that specific textarea by django-tinymce.
@@ -97,11 +119,11 @@
 
     document.addEventListener('htmx:beforeSwap', event => {
         const root = event.target;
-        if (event.defaultPrevented || !root.matches('#content-start, .related-body')) return;
+        if (event.defaultPrevented || event.detail.target !== root || !root.matches('#content-start, .related-body')) return;
         // The browser cannot repopulate a file input from the HTML returned
         // by Django. Keep a valid local selection if another field failed.
         const {requestConfig, pathInfo} = event.detail;
-        if (requestConfig.verb === 'post' && (root !== content || pathInfo.responsePath === location.pathname + location.search)) {
+        if (requestConfig.verb === 'post' && (root.id !== 'content-start' || pathInfo.responsePath === location.pathname + location.search)) {
             const form = requestConfig.elt;
             for (const input of form.querySelectorAll('input[type=file]')) {
                 if (!input.files.length) continue;
@@ -113,7 +135,7 @@
             }
         }
         releaseWidgets(root, requestConfig.verb === 'post');
-        if (root === content) window.dismissChildPopups();
+        if (root.id === 'content-start') window.dismissChildPopups();
     });
 
     function initForm(root) {
@@ -130,14 +152,18 @@
         for (const field of root.querySelectorAll('textarea.tinymce[data-mce-conf]')) {
             initEditor(field, draftReady);
         }
-        if (root === content && location.pathname.endsWith('/add/')) {
-            const first = Array.from(content.querySelectorAll('#content-main form :is(input, textarea, select, button):enabled'))
+        if (root.id === 'content-start' && location.pathname.endsWith('/add/')) {
+            const first = Array.from(root.querySelectorAll('#content-main form :is(input, textarea, select, button):enabled'))
                 .find(input => input.offsetParent);
             first?.focus({preventScroll: true});
         }
     }
 
-    initForm(content);
+    document.addEventListener('admin:mount', ({target}) => initForm(target));
+    document.addEventListener('admin:unmount', ({target}) => {
+        releaseWidgets(target);
+        window.dismissChildPopups();
+    });
     document.addEventListener('htmx:afterSettle', ({target}) => {
         if (target.matches('#content-start, .related-body')) initForm(target);
     });

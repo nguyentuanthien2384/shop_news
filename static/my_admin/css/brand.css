@@ -1,4 +1,6 @@
 html[data-theme="light"] { color-scheme: light; }
+html { scrollbar-gutter: stable; }
+
 #header {
     --header-bg: #edf5ef;
     --header-link-color: #174832;

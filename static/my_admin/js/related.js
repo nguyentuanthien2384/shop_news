@@ -1,9 +1,7 @@
 'use strict';
 
 if (window.htmx && window.HTMLDialogElement) {
-    const template = document.getElementById('admin-related-dialog');
-    const user = document.getElementById('admin-navigation').dataset.user;
-    const listPaths = new Set(Array.from(document.querySelectorAll('#nav-sidebar th a'), a => a.pathname));
+    let listPaths;
     let sequence = 0;
 
     // Keep the native select. Offer a searchable list when Django also grants
@@ -76,7 +74,8 @@ if (window.htmx && window.HTMLDialogElement) {
     }
 
     function openRelated(trigger, field, url) {
-        const dialog = template.content.firstElementChild.cloneNode(true);
+        const user = document.getElementById('admin-navigation').dataset.user;
+        const dialog = document.getElementById('admin-related-dialog').content.firstElementChild.cloneNode(true);
         const title = dialog.querySelector('h2');
         const panel = dialog.querySelector('.related-body');
         const error = dialog.querySelector('[role=alert]');
@@ -219,8 +218,13 @@ if (window.htmx && window.HTMLDialogElement) {
         openRelated(trigger, field, new URL(href, location.href));
     }, true);
 
-    addLookups(document.getElementById('content-start'));
-    document.addEventListener('htmx:afterSettle', ({target}) => addLookups(target));
+    document.addEventListener('admin:mount', ({target}) => {
+        listPaths = new Set(Array.from(document.querySelectorAll('#nav-sidebar th a'), a => a.pathname));
+        addLookups(target);
+    });
+    document.addEventListener('htmx:afterSettle', ({target}) => {
+        if (target.matches('#content-start, .related-body')) addLookups(target);
+    });
     document.addEventListener('htmx:beforeSwap', event => {
         if (event.target.id !== 'content-start' || event.defaultPrevented) return;
         for (const dialog of document.querySelectorAll('.related-dialog[open]')) dialog.close();

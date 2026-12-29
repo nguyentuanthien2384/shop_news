@@ -1,15 +1,22 @@
 {% load static %}
+{% if request.META.HTTP_HX_REQUEST == 'true' or request.META.HTTP_HX_HISTORY_RESTORE_REQUEST == 'true' %}
+<meta id="admin-navigation" data-user="{{ user.pk }}" data-response-method="{{ request.method }}">
+{% else %}
 {% if not dashboard %}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endif %}
 <link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
-{% if not adminform %}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">{% endif %}
+{% if not adminform and not has_forms_css %}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">{% endif %}
 <link rel="stylesheet" href="{% static 'admin/css/unusable_password_field.css' %}">
 <link rel="stylesheet" href="{% static 'django_tinymce/admin_tinymce.css' %}">
 <link rel="stylesheet" href="{% static 'my_admin/css/custom.css' %}">
 <link rel="stylesheet" href="{% static 'my_admin/css/related.css' %}">
 <link rel="stylesheet" href="{% static 'my_admin/css/drafts.css' %}">
-<meta name="htmx-config" content='{"allowScriptTags":false,"allowEval":false,"attributesToSettle":[],"defaultSettleDelay":0}'>
-<script src="{% url 'admin:jsi18n' %}" defer></script>
+<link rel="stylesheet" href="{% static 'my_admin/css/order_print.css' %}">
+{% if not storefront %}
+<meta name="htmx-config" content='{"allowScriptTags":false,"allowEval":false,"attributesToSettle":[],"defaultSettleDelay":0,"historyRestoreAsHxRequest":false}'>
 <script src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}" defer></script>
+{% include "shared/store-assets.html" with from_admin=True %}
+{% endif %}
+<script id="admin-i18n" src="{% url 'admin:jsi18n' %}" defer></script>
 {# Django's prepopulate_init.js runs synchronously on a direct form load. #}
 <script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}"{% if not adminform %} defer{% endif %}></script>
 <script src="{% static 'admin/js/jquery.init.js' %}"{% if not adminform %} defer{% endif %}></script>
@@ -28,3 +35,4 @@
 <script src="{% static 'my_admin/js/related.js' %}" defer></script>
 <script id="admin-navigation" src="{% static 'my_admin/js/navigation.js' %}" defer
         hx-history="false" data-user="{{ user.pk }}" data-response-method="{{ request.method }}"></script>
+{% endif %}

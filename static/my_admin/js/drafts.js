@@ -3,7 +3,6 @@
 // Keep drafts in this browser. A key identifies the staff account, the
 // object (or add page), and, for a dialog, the chain of parent fields.
 window.adminDrafts = (() => {
-    const user = document.getElementById('admin-navigation').dataset.user;
     const active = new Map();
     const validation = new WeakMap();
     let database;
@@ -108,10 +107,11 @@ window.adminDrafts = (() => {
     }
 
     async function attach(root) {
+        const user = document.getElementById('admin-navigation').dataset.user;
         const previous = validation.get(root);
         validation.delete(root);
         const form = root.querySelector('form.stock-form[method=post], #changelist-form, .change-form form[method=post]');
-        if (!form || !user || active.has(form)) return;
+        if (!form || !user || active.has(form) || form.elements.namedItem('set-password')) return;
         const fields = controls(form);
         if (!fields.size) return;
         const path = root.dataset.draftPath || location.pathname;
@@ -284,6 +284,7 @@ window.adminDrafts = (() => {
         }
     }
     function saved(form) {
+        const user = document.getElementById('admin-navigation').dataset.user;
         const state = active.get(form);
         state?.stop();
         const path = form.closest('.related-body')?.dataset.draftPath || location.pathname;
