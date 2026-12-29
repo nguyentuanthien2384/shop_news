@@ -50,7 +50,7 @@ class StorefrontGrowthTests(TestCase):
             headers={"HX-Request": "true"},
         )
         self.assertEqual(htmx_resp.status_code, 200)
-        self.assertEqual(htmx_resp.headers["HX-Redirect"], reverse("shop:checkout"))
+        self.assertEqual(htmx_resp.headers["HX-Location"], reverse("shop:checkout"))
         self.assertNotIn("HX-Trigger-After-Swap", htmx_resp.headers)
         self.assertEqual(self.client.session["cart"], {str(self.product.pk): 2})
 
@@ -60,7 +60,7 @@ class StorefrontGrowthTests(TestCase):
             {"id": self.product.pk, "quantity": 1, "buy_now": "1"},
             headers={"HX-Request": "true"},
         )
-        self.assertNotIn("HX-Redirect", over.headers)
+        self.assertNotIn("HX-Location", over.headers)
         self.assertContains(over, "tối đa 2")
 
     def test_share_bar_present_on_product_and_article(self):
@@ -74,6 +74,19 @@ class StorefrontGrowthTests(TestCase):
                 self.assertContains(page, 'href="https://www.facebook.com/sharer/sharer.php?u=')
                 self.assertContains(page, 'href="https://sp.zalo.me/share?d=')
                 self.assertContains(page, f'data-native-share="http://testserver{path}"')
+                self.assertNotContains(page, 'target="_blank"')
+
+    def test_boosted_offer_opens_the_whole_cart(self):
+        self.client.force_login(self.buyer)
+        Coupon.objects.create(code="PUBLIC10", value=10, is_public=True)
+        self.client.post(reverse("shop:add_to_cart"), {"id": self.product.pk, "quantity": 1})
+        response = self.client.post(
+            reverse("shop:update_coupon"), {"code": "PUBLIC10"}, follow=True,
+            headers={"HX-Request": "true", "HX-Boosted": "true"},
+        )
+        self.assertRedirects(response, reverse("shop:cart"))
+        self.assertContains(response, 'id="site-header"')
+        self.assertContains(response, "Gỡ mã PUBLIC10")
 
     def test_public_coupons_suggested_in_cart_and_private_hidden(self):
         today = timezone.localdate()
@@ -252,7 +265,7 @@ class StorefrontGrowthTests(TestCase):
 
         in_stock = self.client.post(alert_url, {"email": "a@example.com"}, headers={"HX-Request": "true"})
         self.assertContains(in_stock, "đang có hàng")
-        self.assertEqual(in_stock.headers["HX-Redirect"], self.product.get_absolute_url())
+        self.assertEqual(in_stock.headers["HX-Location"], self.product.get_absolute_url())
         self.assertFalse(StockAlert.objects.exists())
 
         Product.objects.filter(pk=self.product.pk).update(stock=0)

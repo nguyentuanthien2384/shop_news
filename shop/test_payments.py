@@ -219,7 +219,7 @@ class PaymentTests(TestCase):
         self.post.assert_called_once()
         result = self.client.get(self.status, {"state": "resume"}, headers={"HX-Request": "true"})
         self.assertTrue(result.json()["paid"])
-        self.assertIn("HX-Redirect", result)
+        self.assertEqual(result["HX-Trigger"], "paymentUpdated")
         self.assert_paid()
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
@@ -402,9 +402,9 @@ class PaymentTests(TestCase):
         headers = {"HX-Request": "true"}
         status = self.client.get(self.status, {"state": "expired"}, headers=headers)
         self.assertEqual(status.json()["state"], "retry")
-        self.assertEqual(status["HX-Redirect"], self.receipt + "&code=" + self.order.code)
+        self.assertEqual(status["HX-Trigger"], "paymentUpdated")
         refresh = self.client.get(self.status, {"history": "expired"}, headers=headers)
-        self.assertEqual(refresh["HX-Refresh"], "true")
+        self.assertEqual(refresh["HX-Trigger"], "paymentUpdated")
         for path in (self.receipt, history):
             self.assertContains(self.client.get(path), "Thanh toán thất bại")
         self.assertEqual(self.stock.get().stock, 10)
@@ -785,7 +785,7 @@ class PaymentTests(TestCase):
         self.gateway_reply(return_code=2, sub_return_code=-217, is_processing=True, amount=0, zp_trans_id=0)
         for label in ("Thanh toán thất bại", "Đã thanh toán"):
             response = self.client.get(self.status, {"history": "pending"}, headers={"HX-Request": "true"})
-            self.assertEqual(response["HX-Refresh"], "true")
+            self.assertEqual(response["HX-Trigger"], "paymentUpdated")
             self.assertNotIn("HX-Redirect", response)
             for page in (self.client.get(history), self.client.get(self.receipt),
                          self.client.post(reverse("shop:check_order"), {"code": self.order.code})):

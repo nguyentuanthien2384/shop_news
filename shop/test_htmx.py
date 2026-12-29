@@ -1,8 +1,42 @@
+from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from .define import SETTING_PRODUCT_TOTAL_ITEMS_RANDOM_INDEX
 from .models import Product
+
+
+class NavigationResponseTests(TestCase):
+    def test_store_swap_sends_metadata_once_and_reuses_assets(self):
+        path = reverse("shop:about")
+        full = self.client.get(path)
+        self.assertContains(full, "site.js")
+        self.assertNotContains(full, 'id="page-seo"')
+        for header in ["HX-Request", "HX-History-Restore-Request"]:
+            with self.subTest(header=header):
+                page = self.client.get(path, headers={header: "true"})
+                self.assertContains(page, 'id="page-seo"', count=1)
+                self.assertContains(page, 'rel="canonical"', count=1)
+                self.assertNotContains(page, "site.js")
+                self.assertNotContains(page, "site.css")
+                self.assertIn(header, page.headers["Vary"])
+                self.assertIn(header, full.headers["Vary"])
+
+    def test_admin_reuses_sidebar_only_for_content_navigation(self):
+        user = get_user_model().objects.create_superuser(username="navigation", password=None)
+        self.client.force_login(user)
+        path = reverse("admin:shop_product_changelist")
+        full = self.client.get(path)
+        self.assertContains(full, "my_admin/js/navigation.js")
+        for target in ["top", "content-start"]:
+            with self.subTest(target=target):
+                page = self.client.get(path, headers={"HX-Request": "true", "HX-Target": target})
+                self.assertContains(page, f'id="admin-navigation" data-user="{user.pk}"')
+                self.assertContains(page, 'id="content-start"')
+                self.assertNotContains(page, "my_admin/js/navigation.js")
+                self.assertIn("HX-Target", page.headers["Vary"])
+                self.assertContains(page, 'id="nav-sidebar"', count=int(target == "top"))
+                self.assertLess(len(page.content), len(full.content))
 
 
 class CartFragmentTests(TestCase):
