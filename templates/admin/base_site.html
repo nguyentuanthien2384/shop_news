@@ -61,7 +61,7 @@
                                 {% icon "external-link" 16 %} <span>Xem cửa hàng</span>
                             </a>
                         {% endif %}
-                        {% if user.is_superuser %}
+                        {% if perms.shop.view_reports %}
                             <a class="admin-dropdown-item" href="{% url 'admin_store_reports' %}" data-admin-reports>
                                 {% icon "layout-grid" 16 %} <span>Báo cáo kinh doanh</span>
                             </a>

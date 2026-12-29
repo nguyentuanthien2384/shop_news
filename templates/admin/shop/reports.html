@@ -39,7 +39,7 @@
         <div class="metric">
             <span>Giá trị đơn trung bình</span>
             <strong>{{ avg_order }}</strong>
-            <small>Tổng thu gồm phí giao: {{ gross_revenue }}</small>
+            <small>Tổng thu trước hoàn, gồm phí giao · {{ gross_revenue }}</small>
         </div>
         <div class="metric delivery">
             <span>Giảm giá · Phí giao</span>
@@ -47,22 +47,48 @@
             <small>Phí vận chuyển đã thu: {{ total_shipping }}</small>
         </div>
         <div class="metric {% if loss_rate > 0 %}review{% endif %}">
-            <span>Tỷ lệ hủy / hoàn COD</span>
+            <span>Hoàn COD trên số đã gửi</span>
             <strong>{{ loss_rate }}%</strong>
-            <small>{{ cancelled_count }} hủy · {{ returned_count }} hoàn / {{ placed_count }} đơn đặt</small>
+            <small>{{ returned_count }} hoàn / {{ dispatched_cod }} COD đã gửi · Đơn đặt trong kỳ</small>
+            <small>Hủy mọi phương thức · {{ cancelled_count }}/{{ placed_count }} đơn đặt ({{ cancel_rate }}%)</small>
         </div>
     </div>
 
+    <div class="stock-tools">
+        <strong>Lãi gộp ước tính · {{ margin|default:"Chưa đủ dữ liệu giá nhập" }}</strong>
+        <span>Giá vốn đã ghi nhận {{ costs.total|default:0|format_currency_vietnam }} · Đã hoàn {{ refunds }}</span>
+        <small>Tính theo đơn giao trong kỳ, trừ tiền hoàn và giá nhập lúc đặt. Chưa tính chi phí vận hành và chi phí đổi cây.</small>
+    </div>
+    <section class="module report-card">
+        <h2>Tiền hoàn thực hiện trong kỳ · {{ period_refunds|format_currency_vietnam }}</h2>
+        <p class="report-meta">Theo ngày xử lý phiếu, kể cả đơn giao kỳ trước, đã hủy hoặc nhận lại. Khoản này được theo dõi riêng và không trừ thêm vào lãi gộp.</p>
+        {% if refund_rows %}
+            <div class="report-table">
+                <table>
+                    <thead><tr><th>Ngày hoàn</th><th class="num">Số phiếu</th><th class="num">Tiền hoàn</th></tr></thead>
+                    <tbody>
+                    {% for row in refund_rows %}
+                        <tr>
+                            <td data-label="Ngày hoàn">{{ row.day|date:"d/m/Y" }}</td>
+                            <td class="num" data-label="Số phiếu">{% if row.url %}<a href="{{ row.url }}">{{ row.count }} phiếu</a>{% else %}{{ row.count }}{% endif %}</td>
+                            <td class="num" data-label="Tiền hoàn">{{ row.amount|format_currency_vietnam }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}<p class="report-empty">Chưa có phiếu hoàn tiền trong kỳ.</p>{% endif %}
+    </section>
     <section class="module report-card">
         <h2>Doanh thu tiền hàng theo ngày</h2>
-        <div class="report-table">
+        <div class="report-table daily-table">
             {% if daily_rows %}
                 <table>
                     <thead>
                         <tr>
                             <th>Ngày</th>
                             <th>Số đơn</th>
-                            <th>Tỷ trọng</th>
+                            <th>So với ngày cao nhất</th>
                             <th class="num">Tiền hàng</th>
                         </tr>
                     </thead>
@@ -89,12 +115,29 @@
 
     <div class="report-grid">
         <section class="module report-card">
+            <h2>Khách yêu thích nhưng chưa mua · mọi thời điểm</h2>
+            <div class="report-table">
+                <table>
+                    <thead><tr><th>Cây</th><th>Tồn kho</th><th>Số khách</th></tr></thead>
+                    <tbody>
+                        {% for row in wanted %}
+                            <tr>
+                                <td><a href="{% url 'admin:shop_product_change' row.product_id %}">{{ row.product__name }}</a></td>
+                                <td>{{ row.product__stock|default_if_none:"—" }}</td>
+                                <td>{{ row.people }}</td>
+                            </tr>
+                        {% empty %}<tr><td colspan="3">Chưa có dữ liệu.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="module report-card">
             <h2>Top sản phẩm bán chạy</h2>
             <div class="report-table">
                 {% if top_products %}
                     <table>
                         <thead>
-                            <tr><th>Sản phẩm</th><th class="num">SL bán</th><th class="num">Doanh thu</th></tr>
+                            <tr><th>Sản phẩm</th><th class="num">SL bán</th><th class="num">Tiền hàng trước mã giảm</th></tr>
                         </thead>
                         <tbody>
                             {% for row in top_products %}
@@ -113,7 +156,7 @@
         </section>
 
         <section class="module report-card">
-            <h2>Top sản phẩm được yêu thích</h2>
+            <h2>Top sản phẩm đang được yêu thích · mọi thời điểm</h2>
             <div class="report-table">
                 {% if top_favorites %}
                     <table>
@@ -162,20 +205,21 @@
         </section>
 
         <section class="module report-card">
-            <h2>Hiệu quả mã giảm giá</h2>
-            <div class="report-table">
+            <h2>Mã giảm giá · đơn đặt trong kỳ chưa hủy hoặc hoàn</h2>
+            <div class="report-table coupon-table">
                 {% if coupon_rows %}
                     <table>
                         <thead>
-                            <tr><th>Mã</th><th class="num">Lượt dùng</th><th class="num">Đã giảm</th><th class="num">Tổng đơn</th></tr>
+                            <tr><th>Mã</th><th class="num">Lượt dùng</th><th class="num">Đã giao</th><th class="num">Đã giảm</th><th class="num">Tổng đơn</th></tr>
                         </thead>
                         <tbody>
                             {% for row in coupon_rows %}
                                 <tr>
-                                    <td><a href="{% url 'admin:shop_order_changelist' %}?q={{ row.coupon_code }}">{{ row.coupon_code }}</a></td>
-                                    <td class="num">{{ row.uses }}</td>
-                                    <td class="num">−{{ row.discounted|format_currency_vietnam }}</td>
-                                    <td class="num">{{ row.revenue|format_currency_vietnam }}</td>
+                                    <td><a href="{{ row.url }}">{{ row.coupon_code }}</a></td>
+                                    <td class="num" data-label="Lượt dùng">{{ row.uses }}</td>
+                                    <td class="num" data-label="Đã giao"><a href="{{ row.delivered_url }}">{{ row.delivered }}</a></td>
+                                    <td class="num" data-label="Đã giảm">−{{ row.discounted|format_currency_vietnam }}</td>
+                                    <td class="num" data-label="Tổng đơn">{{ row.revenue|format_currency_vietnam }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>

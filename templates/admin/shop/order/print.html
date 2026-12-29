@@ -134,6 +134,9 @@
                 <h1>PHIẾU GIAO HÀNG</h1>
                 <p>Mã đơn: <strong>{{ order.code }}</strong></p>
                 <p>Ngày đặt: {{ order.created|date:"d/m/Y H:i" }}</p>
+                {% if order.is_test %}<strong>ĐƠN THỬ · KHÔNG GIAO HÀNG</strong>{% endif %}
+                {% if order.carrier or order.tracking_code %}<p>{{ order.carrier }} · {{ order.tracking_code }}</p>{% endif %}
+                {% if order.delivery_date %}<p>{% if order.expected_delivery %}Hẹn giao{% else %}Dự kiến giao{% endif %} {{ order.delivery_date|date:"d/m/Y" }}</p>{% endif %}
                 <p>Trạng thái: {{ order.status_label }}</p>
             </div>
         </header>
@@ -177,10 +180,14 @@
             <div class="grand"><span>Tổng thanh toán</span><span>{{ order.total|format_currency_vietnam }}</span></div>
         </div>
 
-        {% if cod_collect %}
+        {% if order.is_test %}
+            <div class="payment-box"><strong>ĐƠN THỬ NGHIỆM · KHÔNG GIAO HÀNG, KHÔNG THU TIỀN</strong></div>
+        {% elif cod_collect %}
             <div class="payment-box cod">
                 <strong>Cần thu hộ (COD): {{ cod_collect|format_currency_vietnam }}</strong>
             </div>
+        {% elif order.refunded %}
+            <div class="payment-box">{{ order.payment_status }} · {{ order.refunded|format_currency_vietnam }}</div>
         {% elif order.paid_at %}
             <div class="payment-box">
                 <strong>Đã thanh toán — Không thu thêm</strong>

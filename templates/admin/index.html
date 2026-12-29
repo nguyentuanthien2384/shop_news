@@ -1,5 +1,5 @@
 {% extends "admin/index.html" %}
-{% load store_admin %}
+{% load store_admin format_currency_vietnam l10n %}
 {% block extrahead %}
     {{ block.super }}
     {% include "admin/includes/navigation.html" with dashboard=True %}
@@ -20,7 +20,40 @@
             {% endfor %}
         </div>
     {% endif %}
-    {% if user.is_superuser %}
+    {% daily_work user as work %}
+    <div class="daily-work">
+        {% if work.tasks %}
+            <section class="module">
+                <h2>Việc cần xử lý</h2>
+                {% for label, count, url in work.tasks %}
+                    <div class="store-entry"><a href="{{ url }}">{{ label }}</a><strong>{{ count }}</strong></div>
+                {% endfor %}
+            </section>
+        {% endif %}
+        {% if work.latest %}
+            <section class="module">
+                <h2>Đơn thực tế mới nhất</h2>
+                {% for order in work.latest %}
+                    <div class="store-entry"><a href="{% url 'admin:shop_order_change' order.pk %}">{{ order.code }}</a>
+                        <small>{{ order.created|date:"d/m H:i" }} · {{ order.status_label }}</small>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+        {% if work.chart %}
+            <section class="module">
+                <h2>Tiền hàng đã giao · 7 ngày</h2>
+                <div class="store-entry">Hôm nay {{ work.today }} · Hôm qua {{ work.yesterday }}</div>
+                {% for day, amount in work.chart %}
+                    <div class="store-entry">{{ day|date:"d/m" }}
+                        <meter aria-label="Doanh thu {{ day|date:'d/m' }}" value="{{ amount|unlocalize }}" max="{{ work.maximum|unlocalize }}"></meter>
+                        <strong>{{ amount|format_currency_vietnam }}</strong>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </div>
+    {% if perms.shop.view_reports %}
         <div class="stock-tools">
             <strong>Quản trị nâng cao</strong>
             <a href="{% url 'admin_store_reports' %}" class="button">Báo cáo kinh doanh</a>

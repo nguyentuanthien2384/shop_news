@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import PasswordResetForm
 
-from .models import Order, StockMovement
+from .models import Contact, Order, PaymentAttempt, Review, StockMovement
 
 
 class AdminLoginForm(AdminAuthenticationForm):
@@ -32,39 +32,99 @@ class AdminPasswordResetForm(PasswordResetForm):
         return (user for user in super().get_users(email) if user.is_staff)
 
 
+class ReviewAdminForm(forms.ModelForm):
+    confirm_reply = forms.BooleanField(label="Xác nhận dùng lại phản hồi cũ", required=False)
+
+    class Meta:
+        model = Review
+        fields = ("reply", "is_visible")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.reply_pending:
+            self.fields.pop("confirm_reply", None)
+
+
+class ContactAdminForm(forms.ModelForm):
+    send_reply = forms.BooleanField(label="Gửi nội dung phản hồi qua email sau khi lưu", required=False)
+
+    class Meta:
+        model = Contact
+        fields = ("contacted", "order", "assigned_to", "follow_up", "message_admin", "reply")
+
+    def clean(self):
+        data = super().clean()
+        order = data.get("order")
+        if order and self.instance.customer_id and order.customer_id != self.instance.customer_id:
+            self.add_error("order", "Hãy chọn đơn của đúng tài khoản gửi liên hệ.")
+        if data.get("send_reply") and not data.get("reply"):
+            self.add_error("reply", "Hãy nhập nội dung gửi khách.")
+        return data
+
+
+class PaymentReviewForm(forms.ModelForm):
+    class Meta:
+        model = PaymentAttempt
+        fields = ("assigned_to", "review_memo", "review_note")
+
+    def clean(self):
+        data = super().clean()
+        if not any(data.get(key) for key in self.Meta.fields):
+            self.add_error("review_note", "Hãy phân công, ghi chú xử lý hoặc nhập kết luận đối soát.")
+        return data
+
+
 class OrderAdminForm(forms.ModelForm):
     notify_customer = forms.BooleanField(
         label="Gửi email thông báo trạng thái cho khách hàng",
         required=False,
         initial=False,
-        help_text="Chỉ gửi khi trạng thái đơn thay đổi. Không kèm ghi chú nội bộ hay lý do hủy.",
+        help_text="Gửi khi đổi trạng thái, thông tin vận chuyển hoặc hẹn giao. Không kèm ghi chú nội bộ hay lý do hủy.",
     )
 
     class Meta:
         model = Order
-        fields = ("status", "admin_note", "cancel_reason")
+        fields = ("status", "admin_note", "cancel_reason", "carrier", "tracking_code", "tracking_url", "expected_delivery",
+                  "hold_return_stock")
         widgets = {"admin_note": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         current = self.instance.status
         allowed = (current, *self.instance.next_statuses(current))
+        if self.instance.online_payment and not self.instance.paid_at:
+            allowed = tuple(key for key in allowed if key not in ("delivery", "finish"))
         if "status" in self.fields:
             self.fields["status"].widget.choices = [
                 (key, name) for key, name in self.fields["status"].choices if key in allowed
             ]
+            if "paid_return" in allowed:
+                self.fields["status"].help_text = (
+                    "Có thể giao lại sau khi giao chưa thành công. Chỉ xác nhận nhận lại khi đã kiểm tra hàng. "
+                    "Hệ thống hoàn kho và đưa đơn vào danh sách chờ hoàn tiền."
+                )
             if current == "delivery" and "returned" in allowed:
                 self.fields["status"].help_text = (
                     "Chọn Giao thành công khi đã thu đủ tiền COD. "
-                    "Chỉ chọn Giao thất bại khi đã nhận lại hàng để hoàn kho."
+                    "Chọn Chờ xử lý nếu cần giao lại. Chỉ xác nhận nhận lại khi đã kiểm tra hàng để hoàn kho."
                 )
+        if "hold_return_stock" in self.fields and (current not in ("delivery", "failed_delivery") or self.instance.is_test):
+            self.fields["hold_return_stock"].disabled = True
         if "cancel_reason" in self.fields:
             reason = self.fields["cancel_reason"]
             reason.disabled = "cancel" not in allowed or current == "cancel"
             if not reason.disabled:
                 reason.help_text = "Bắt buộc khi chọn Đã hủy. Chỉ dùng nội bộ."
-        if "notify_customer" in self.fields and (not self.instance.next_statuses(current) or not self.instance.email):
+        if "notify_customer" in self.fields and (
+            not self.instance.next_statuses(current) or not self.instance.email or self.instance.is_test
+        ):
             self.fields["notify_customer"].disabled = True
+
+    def clean_hold_return_stock(self):
+        value = self.cleaned_data["hold_return_stock"]
+        if value and self.cleaned_data.get("status") not in ("returned", "paid_return"):
+            raise forms.ValidationError("Chỉ tách hàng khi đã nhận lại kiện giao thất bại.")
+        return value
 
     def clean_cancel_reason(self):
         reason = self.cleaned_data["cancel_reason"]

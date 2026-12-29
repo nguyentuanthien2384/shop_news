@@ -107,6 +107,9 @@ class CategoryAdmin(SEOAdmin):
 
 
 class ArticleAdmin(SEOAdmin):
+    def view_on_site(self, obj):
+        return obj.get_absolute_url() + "?preview=1"
+
     filter_horizontal = ("products",)
     formfield_overrides = {models.ImageField: {"form_class": AdminImageField}}
     list_display = (
@@ -145,7 +148,10 @@ class ArticleAdmin(SEOAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("category").annotate(
-            plant_count=Count("products", distinct=True)
+            plant_count=Count("products", distinct=True),
+            public_plants=Count("products", distinct=True, filter=Q(
+                products__status="published", products__category__status="published"
+            ))
         )
 
     def get_readonly_fields(self, request, obj=None):
@@ -166,7 +172,7 @@ class ArticleAdmin(SEOAdmin):
 
     @admin.display(description="Cây liên quan", ordering="plant_count")
     def linked_plants(self, obj):
-        return f"{obj.plant_count} cây" if obj.plant_count else "Chưa gắn"
+        return f"{obj.plant_count} cây · {obj.public_plants} công khai" if obj.plant_count else "Chưa gắn"
 
     @admin.display(description="Hiển thị", ordering="status")
     def visibility_badge(self, obj):

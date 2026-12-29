@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block extrahead %}{% include "admin/includes/navigation.html" %}{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Trang quản trị</a> ›
+    <a href="{% url 'admin:shop_returnrequest_changelist' %}">Đổi trả và hoàn tiền</a> › Lập phiếu
+</div>
+{% endblock %}
+{% block content %}
+<form method="get" class="stock-form module">
+    <div>
+        <label for="order-code">Mã đơn hàng</label>
+        <input id="order-code" class="vTextField" name="code" value="{{ code }}" maxlength="10" required>
+        {% if code %}<p class="errornote">Không tìm thấy mã đơn này.</p>{% endif %}
+        <div class="stock-tools">
+            <button type="submit" class="button">Tiếp tục</button>
+            <a href="{% url 'admin:shop_order_changelist' %}">Tìm đơn theo khách hàng</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

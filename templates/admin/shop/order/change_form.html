@@ -5,6 +5,15 @@
         <div class="stock-tools">
             <strong>Đơn {{ original.code }}</strong>
             <a href="{% url 'admin:shop_order_print' original.pk %}" class="button" target="_blank" rel="noopener">In phiếu giao hàng</a>
+            {% if perms.shop.view_returnrequest %}
+                <a href="{% url 'admin:shop_returnrequest_changelist' %}?order__id__exact={{ original.pk }}">Đổi trả và hoàn tiền</a>
+            {% endif %}
+            {% if perms.shop.add_returnrequest and original.can_open_ticket %}
+                <a href="{% url 'admin:shop_returnrequest_add' %}?order={{ original.pk }}&amp;resolution=refund">Lập phiếu</a>
+            {% endif %}
+            {% if original.hold_return_stock and perms.shop.manage_stock %}
+                <a href="{% url 'admin:shop_stockinspection_changelist' %}?q={{ original.code }}">Kiểm tra kiện hoàn</a>
+            {% endif %}
             {% if perms.shop.view_stockmovement %}
                 <a href="{% url 'admin:shop_stockmovement_changelist' %}?order__id__exact={{ original.pk }}">Biến động kho của đơn</a>
             {% endif %}
