@@ -1,0 +1,5 @@
+Đơn {{ code }}
+
+Xem chi tiết trong vòng 30 phút tại {{ link }}
+
+Không chuyển tiếp liên kết cho người khác. Nếu bạn không yêu cầu, hãy bỏ qua thư này.

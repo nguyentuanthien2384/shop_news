@@ -1,0 +1,14 @@
+{% extends "shop/emails/base.html" %}
+{% load format_currency_vietnam %}
+{% block category %}Đổi trả và hoàn tiền{% endblock %}
+{% block heading %}Phiếu #{{ ticket.pk }} · Đơn {{ order.code }}{% endblock %}
+{% block content %}
+    <p>Chào {{ order.name }},</p>
+    <p>{{ ticket.get_resolution_display }} · <strong>{{ ticket.get_status_display }}</strong></p>
+    {% if ticket.item_id %}<p>{{ ticket.item.display_name }} × {{ ticket.quantity }}</p>{% endif %}
+    {% if ticket.status == "done" and ticket.resolution == "refund" %}
+        <p>Đã hoàn {{ ticket.amount|format_currency_vietnam }} cho phiếu này.</p>
+    {% endif %}
+    {% if ticket.reply %}<p>{{ ticket.reply|linebreaksbr }}</p>{% endif %}
+    {% include "shop/emails/button.html" with label="Kiểm tra đơn hàng" %}
+{% endblock %}

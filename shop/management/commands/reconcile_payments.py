@@ -17,6 +17,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         now = timezone.now()
+        self.stdout.write(f"{timezone.localtime(now):%Y-%m-%d %H:%M:%S} · Đối soát giao dịch")
         if options["recheck_vnpay"]:
             profile = payment_profile(Order.VNPAY)
             if not local_sandbox() or not profile:

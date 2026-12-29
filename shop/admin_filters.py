@@ -345,6 +345,12 @@ class SubscriberStatusFilter(admin.SimpleListFilter):
             return queryset.filter(is_active=(self.value() == "1"))
 
 
+def ready_alerts():
+    return Q(notified=False, product__status="published", product__category__status="published") & (
+        Q(product__stock__isnull=True) | Q(product__stock__gt=0)
+    )
+
+
 class StockAlertStateFilter(admin.SimpleListFilter):
     title = "Tình trạng xử lý"
     parameter_name = "state"

@@ -7,6 +7,9 @@
     <p>Đơn hàng {{ order.code }} của bạn vừa được cập nhật.</p>
     <p style="background:#edf5ef;border-radius:10px;padding:16px">
         Trạng thái · <strong>{{ order.status_label }}</strong><br>
+        {% if order.carrier or order.tracking_code %}Vận chuyển · {{ order.carrier }} {{ order.tracking_code }}<br>{% endif %}
+        {% if order.show_delivery_date and order.delivery_date %}{% if order.expected_delivery %}Hẹn giao{% else %}Dự kiến giao{% endif %} {{ order.delivery_date|date:"d/m/Y" }}<br>{% endif %}
+        {% if order.tracking_url %}<a href="{{ order.tracking_url }}">Tra cứu vận đơn</a><br>{% endif %}
         Thanh toán · {{ order.payment_status }}<br>
         Tổng thanh toán · <strong>{{ order.total|format_currency_vietnam }}</strong>
     </p>

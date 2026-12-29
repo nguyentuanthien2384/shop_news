@@ -1,0 +1,7 @@
+{% extends "shop/emails/base.html" %}
+{% block category %}Bản tin{% endblock %}
+{% block heading %}{{ newsletter.title }}{% endblock %}
+{% block content %}
+    {{ newsletter.content|linebreaks }}
+    <p><a href="{{ link }}">Dừng nhận bản tin</a></p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "shop/emails/base.html" %}
+{% block category %}Chăm cây{% endblock %}
+{% block heading %}Đến lúc kiểm tra {{ line.display_name }}{% endblock %}
+{% block content %}
+    <p>Chào {{ line.order.name }}, hãy kiểm tra độ ẩm của đất và tình trạng lá trước khi tưới.</p>
+    {% if line.product.light %}<p>Ánh sáng · {{ line.product.light }}</p>{% endif %}
+    {% if line.product.watering %}<p>Cách tưới · {{ line.product.watering }}</p>{% endif %}
+    {% if guide %}<p>{{ guide.name }}</p>{% endif %}
+    {% include "shop/emails/button.html" with label="Xem hướng dẫn" %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "shop/emails/base.html" %}
+{% block category %}Tư vấn{% endblock %}
+{% block heading %}Phản hồi từ {{ store.name }}{% endblock %}
+{% block content %}
+    <p>Chào {{ contact.name }},</p>
+    <p>{{ contact.reply|linebreaksbr }}</p>
+{% endblock %}

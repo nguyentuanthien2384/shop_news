@@ -1,0 +1,7 @@
+{% extends "shop/emails/base.html" %}
+{% block category %}Tra cứu đơn hàng{% endblock %}
+{% block heading %}Đơn {{ code }}{% endblock %}
+{% block content %}
+    <p>Liên kết này có hiệu lực trong 30 phút. Không chuyển tiếp cho người khác. Nếu bạn không yêu cầu, hãy bỏ qua thư này.</p>
+    {% include "shop/emails/button.html" with label="Xem chi tiết đơn hàng" %}
+{% endblock %}
