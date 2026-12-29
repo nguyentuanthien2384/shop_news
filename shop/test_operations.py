@@ -7,7 +7,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -150,8 +150,8 @@ class OrderProcessingTests(TestCase):
             cards = {key: (value, url) for _, value, url, key in store_overview(self.actor)}
         self.assertEqual(cards["sales"][0], "170.000đ")
         self.assertEqual(cards["pending"][0], 4)
-        self.assertEqual(cards["today"][0], 6)
-        self.assertEqual(cards["completed"][0], 2)
+        self.assertEqual(cards["today"][0], 5)
+        self.assertEqual(cards["completed"][0], 1)
         self.assertEqual(cards["awaiting"][0], 2)
         self.assertEqual(cards["review"][0], 2)
         self.assertEqual(cards["contact"][0], 1)
@@ -328,8 +328,18 @@ class OrderProcessingTests(TestCase):
         self.client.post(change_url, {**base_post, "status": "delivery"})
         self.assertFalse(mail.outbox)
 
+        # Khi lưu đơn bị hoàn tác, khách không nhận thông báo sai.
+        with self.captureOnCommitCallbacks(execute=True):
+            with transaction.atomic():
+                self.client.post(change_url, {**base_post, "status": "finish", "notify_customer": "on"})
+                transaction.set_rollback(True)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "delivery")
+        self.assertFalse(mail.outbox)
+
         # Gửi email khi tích chọn và trạng thái thay đổi, tuyệt đối không kèm ghi chú nội bộ
-        self.client.post(change_url, {**base_post, "status": "finish", "notify_customer": "on"})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(change_url, {**base_post, "status": "finish", "notify_customer": "on"})
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn(self.order.code, mail.outbox[0].body)
         self.assertIn("Giao thành công", mail.outbox[0].body)

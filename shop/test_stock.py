@@ -90,9 +90,9 @@ class StockTests(TestCase):
         self.add(2)
         self.add(1, pk=24)
 
-        def sell_last_item(order, lines):
+        def sell_last_item(order, lines, **kwargs):
             Product.objects.filter(pk=24).update(stock=0)
-            place_order(order, lines)
+            place_order(order, lines, **kwargs)
 
         data = checkout_data(self.client, **self.details)
         with patch("shop.views.orders.place_order", side_effect=sell_last_item):

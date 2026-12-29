@@ -49,6 +49,15 @@ class CartFragmentTests(TestCase):
             self.assertContains(response, 'id="cart-content"', count=1)
             self.assertNotContains(response, "bootstrap.min.css")
 
+    def test_drawer_refreshes_the_header_when_staff_unpublish_an_item(self):
+        self.add(1)
+        Product.objects.filter(pk=22).update(status="draft")
+        fragment = self.client.get(reverse("shop:cart"), headers={"HX-Target": "cart-content"})
+        self.assertContains(fragment, "đã ngừng bán")
+        self.assertContains(fragment, 'hx-swap-oob="innerHTML:.cart-summary"')
+        self.assertContains(fragment, 'aria-label="Giỏ hàng, 0 sản phẩm"')
+        self.assertFalse(self.client.session["cart"])
+
     def test_limit_and_csrf(self):
         self.add(999)
         for response in [self.add(1), self.update("increase")]:

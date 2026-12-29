@@ -149,6 +149,19 @@ class StorefrontGrowthTests(TestCase):
         detail_after = self.client.get(self.product_two.get_absolute_url())
         self.assertNotContains(detail_after, "Sản phẩm vừa xem")
 
+    def test_recently_viewed_skips_hidden_plants_before_limiting_the_list(self):
+        ids = list(Product.objects.filter(status="published", category__status="published")
+                   .order_by("pk").values_list("pk", flat=True)[:5])
+        session = self.client.session
+        session["recently_viewed"] = ids
+        session.save()
+        Product.objects.filter(pk=ids[0]).update(status="draft")
+        Product.objects.filter(pk=ids[-1]).update(stock=0)
+        home = self.client.get(reverse("shop:index"))
+        self.assertEqual([item.pk for item in home.context["recently_viewed"]], ids[1:])
+        shelf = home.content.decode().split('class="recent-shelf"')[1].split("</section>")[0]
+        self.assertIn("Hết hàng", shelf)
+
     def test_social_promo_and_seo_same_as(self):
         store = SiteSettings.current()
         store.zalo_url = "javascript:alert(1)"
@@ -239,6 +252,7 @@ class StorefrontGrowthTests(TestCase):
 
         in_stock = self.client.post(alert_url, {"email": "a@example.com"}, headers={"HX-Request": "true"})
         self.assertContains(in_stock, "đang có hàng")
+        self.assertEqual(in_stock.headers["HX-Redirect"], self.product.get_absolute_url())
         self.assertFalse(StockAlert.objects.exists())
 
         Product.objects.filter(pk=self.product.pk).update(stock=0)
@@ -343,7 +357,7 @@ class StorefrontGrowthTests(TestCase):
         self.assertContains(history, "Mua lại đơn này")
 
         resp = self.client.post(url, {"cancel_reason": "Đổi địa chỉ giao"}, follow=True)
-        self.assertRedirects(resp, reverse("shop:order_history"))
+        self.assertRedirects(resp, reverse("shop:order_history", query={"code": order.code}))
         order.refresh_from_db()
         self.product.refresh_from_db()
         self.assertEqual(order.status, "cancel")
@@ -386,7 +400,9 @@ class StorefrontGrowthTests(TestCase):
         self.assertEqual(online.status, "cancel")
 
     def test_policy_page_and_article_newsletter(self):
-        SiteSettings.objects.update(shipping_fee=35000, free_shipping_from=450000, delivery_days=4)
+        SiteSettings.objects.update_or_create(
+            defaults={"shipping_fee": 35000, "free_shipping_from": 450000, "delivery_days": 4},
+        )
         self.assertRedirects(self.client.get("/chinh-sach.html"), "/chinh-sach/", status_code=301)
         page = self.client.get(reverse("shop:policy"))
         self.assertEqual(page.status_code, 200)

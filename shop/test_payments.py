@@ -256,7 +256,7 @@ class PaymentTests(TestCase):
             self.order.save()
         self.assert_paid()
         self.assertEqual(self.order.status, "delivery")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_old_simulation_fields_cannot_bypass_official_gateways(self):
@@ -318,7 +318,7 @@ class PaymentTests(TestCase):
         self.assertFalse(self.attempt.payment_url)
         self.assert_unpaid()
         self.assertEqual(self.order.status, "order")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_vnpay_99_ends_expired_link_only_and_requires_explicit_retry(self):
@@ -344,7 +344,7 @@ class PaymentTests(TestCase):
         self.attempt = new
         self.assert_paid()
         self.assertEqual(self.order.status, "confirm")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
         self.post.assert_called_once()
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
@@ -371,7 +371,7 @@ class PaymentTests(TestCase):
         self.assertEqual(refresh["HX-Refresh"], "true")
         for path in (self.receipt, history):
             self.assertContains(self.client.get(path), "Thanh toán thất bại")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
         self.post.assert_called_once()
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
@@ -394,7 +394,7 @@ class PaymentTests(TestCase):
         self.assert_unpaid()
         self.assertEqual(self.order.payments.filter(status="review").count(), 2)
         self.assertEqual(self.client.get(self.status).json()["state"], "review")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_extra_payment_for_old_link_after_retry_success_requires_review(self):
@@ -488,8 +488,8 @@ class PaymentTests(TestCase):
         self.assertEqual(self.client.post(self.retry).url, url)
         self.client.post(self.checkout, self.data)
         self.assertEqual(PaymentAttempt.objects.count(), 1)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertFalse(mail.outbox)
+        self.assertEqual(self.stock.get().stock, 10)
         self.assertEqual(self.gateway.get(reverse("shop:vnpay_return"), self.vnpay()).url, reverse("shop:check_order"))
         returned = self.client.get(reverse("shop:vnpay_return"), self.vnpay(), follow=True)
         self.assertContains(returned, "Đang chờ VNPAY xác nhận")
@@ -518,7 +518,7 @@ class PaymentTests(TestCase):
         self.assertNotEqual(self.client.post(self.retry).url, url)
         self.assertEqual(self.order.payments.filter(active=True).count(), 1)
         self.assertEqual(self.order.payments.filter(status="failed").count(), 1)
-        self.assertEqual(StockMovement.objects.count(), 1)
+        self.assertFalse(StockMovement.objects.exists())
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_local_vnpay_cancel_failure_retry_and_duplicate(self):
@@ -536,7 +536,7 @@ class PaymentTests(TestCase):
             label = "Đã hủy giao dịch" if outcome == "cancelled" else "Thanh toán thất bại"
             self.assertContains(self.client.get(self.receipt), label)
             self.assertContains(self.client.post(reverse("shop:check_order"), {"code": self.order.code}), label)
-            self.assertEqual(self.stock.get().stock, 9)
+            self.assertEqual(self.stock.get().stock, 10)
             self.attempt.refresh_from_db()
             self.assertIsNone(self.attempt.active)
             self.assertIsNone(self.attempt.next_check)
@@ -553,7 +553,7 @@ class PaymentTests(TestCase):
         self.assert_paid()
         self.assertEqual(self.order.status, "confirm")
         self.assertEqual(self.order.status_history.filter(new_status="confirm").count(), 1)
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     def test_late_success_from_a_replaced_attempt_blocks_further_charges(self):
         self.place("vnpay")
@@ -646,7 +646,7 @@ class PaymentTests(TestCase):
         self.assertEqual(self.order.payment_outcome, "pending")
         self.gateway_reply(return_code=4, is_processing=False)
         self.assertEqual(self.client.get(self.status).json()["payment_status"], "cancelled")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_zalopay_cancel_racing_with_success_uses_verified_query(self):
@@ -700,7 +700,7 @@ class PaymentTests(TestCase):
         self.client.get(self.zalo_return, params)
         self.assertEqual(self.post.call_count, 3)
         self.assertEqual(self.order.payments.get(active=True).status, "pending")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_zalopay_query_error_is_neither_a_decline_nor_a_cancellation(self):
@@ -738,7 +738,7 @@ class PaymentTests(TestCase):
         self.assert_unpaid()
         self.assertEqual(self.client.get(self.status).json()["state"], "retry")
         self.assertEqual(self.order.payment_outcome, "failed")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_history_refreshes_on_decline_and_success_without_leaving_the_page(self):
@@ -762,7 +762,7 @@ class PaymentTests(TestCase):
                 self.gateway_reply(return_code=1, amount=215000, zp_trans_id=12345678)
         self.assert_paid()
         self.assertEqual(self.order.status, "confirm")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_zalopay_uncertain_or_recoverable_error_does_not_open_second_payment(self):
@@ -801,7 +801,7 @@ class PaymentTests(TestCase):
         self.gateway_reply(return_code=1, order_url=self.zalo_url)
         self.assertEqual(self.client.post(self.retry).url, self.zalo_url)
         self.assertEqual(self.order.payments.count(), 2)
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
 
     @override_settings(LOCAL_PAYMENT_SANDBOX=True, PAYMENT_BASE_URL="http://localhost:8000")
     def test_zalopay_resolves_only_the_same_sandbox_order(self):
@@ -1112,7 +1112,7 @@ class PaymentTests(TestCase):
                 self.assertEqual(cli.call_count, 2)
             self.assert_unpaid()
             self.assertEqual(self.order.payment_outcome, "cancelled")
-            self.assertEqual(self.stock.get().stock, 9)
+            self.assertEqual(self.stock.get().stock, 10)
             if index == 0:
                 self.client.post(self.retry)
                 self.client.post(self.retry)
@@ -1222,7 +1222,7 @@ class PaymentTests(TestCase):
             self.assertTrue(self.transfer().json()["success"])
             self.assert_paid()
         self.assertEqual(self.attempt.transaction_id, "17345")
-        self.assertEqual(self.stock.get().stock, 9)
+        self.assertEqual(self.stock.get().stock, 10)
         self.assertEqual(self.order.status_history.count(), 1)
         self.place("bank")
         self.transfer()
