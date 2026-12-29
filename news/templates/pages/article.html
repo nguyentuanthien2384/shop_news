@@ -1,6 +1,7 @@
 {% extends "layout-sidebar.html" %}
 {% load ui %}
 {% block content %}
+{% if preview %}<p class="coupon-warning">Xem trước bài viết đã lưu · Chỉ dành cho nhân viên</p>{% endif %}
 <article class="article">
     <a href="{{ item_article.category.get_absolute_url }}" class="eyebrow">{{ item_article.category }}</a>
     <h1>{{ item_article.name }}</h1>

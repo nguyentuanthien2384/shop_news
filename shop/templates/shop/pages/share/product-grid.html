@@ -18,9 +18,17 @@
         <div class="plant-info">
             <div>
                 <h3><a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">{% if keyword %}{{ item.name|highlight_shop:keyword }}{% else %}{{ item.name }}{% endif %}</a></h3>
+                {% if item.variant_label %}<small class="block muted wrap-anywhere">{{ item.variant_label }}</small>{% endif %}
                 {% include 'shop/pages/share/price.html' %}
-                {% if item.card_reviews %}
-                    <p class="card-rating"><span aria-hidden="true">★</span> {{ item.card_rating|floatformat:1 }}/5 · {{ item.card_reviews }} đánh giá</p>
+                {% if item.card_reviews or favorite_page and item.stock == 0 %}
+                    <div class="col-span-full">
+                        {% if item.card_reviews %}
+                            <p class="card-rating"><span aria-hidden="true">★</span> {{ item.card_rating|floatformat:1 }}/5 · {{ item.card_reviews }} đánh giá</p>
+                        {% endif %}
+                        {% if favorite_page and item.stock == 0 %}
+                            <a class="text-link min-h-11" href="{{ item.get_absolute_url }}#stock-alert-email" hx-boost="false">Báo khi có hàng</a>
+                        {% endif %}
+                    </div>
                 {% endif %}
             </div>
             {% if item.stock != 0 %}

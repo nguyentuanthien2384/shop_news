@@ -25,6 +25,7 @@
                     <small class="muted">{{ review.updated|date:"d/m/Y" }}</small>
                 </div>
                 {% if review.comment %}<p class="mt-2">{{ review.comment|linebreaksbr }}</p>{% endif %}
+                {% if review.reply and not review.reply_pending %}<blockquote><strong>{{ store.name }} phản hồi</strong><br>{{ review.reply|linebreaksbr }}</blockquote>{% endif %}
             </article>
         {% empty %}
             <p class="muted">Chưa có đánh giá nào cho sản phẩm này.</p>

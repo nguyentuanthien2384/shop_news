@@ -5,7 +5,7 @@
             {% if store.promo_text %}
                 <a class="utility-promo" href="{% url 'shop:shop' %}?onSale=1">{% icon "tag" 15 %} {{ store.promo_text }}</a>
             {% else %}
-                <span class="inline-flex items-center gap-2">{% icon "truck" 17 %} {% if store.free_shipping_from %}Miễn phí giao hàng từ {{ store.free_shipping_from|format_currency_vietnam }} sau giảm giá{% else %}Miễn phí giao hàng cho mọi đơn{% endif %}</span>
+                <span class="inline-flex items-center gap-2">{% icon "truck" 17 %} {% if store.free_shipping_threshold %}Miễn phí giao hàng từ {{ store.free_shipping_threshold|format_currency_vietnam }} sau giảm giá{% else %}Miễn phí giao hàng cho mọi đơn{% endif %}</span>
             {% endif %}
             <div class="hidden items-center gap-6 md:flex">
                 <a href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 14 %} {{ store.phone }}</a>
@@ -20,6 +20,7 @@
                 {% include "navigation.html" %}
                 <a href="{% url 'shop:check_order' %}">Tra cứu đơn hàng</a>
                 <a href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 16 %} {{ store.phone }}</a>
+                {% include "shared/social-links.html" %}
             </nav>
         </details>
         {% include "brand.html" %}

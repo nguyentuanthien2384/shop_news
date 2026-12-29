@@ -1,0 +1,34 @@
+{% extends "shop/layout.html" %}
+{% block content %}
+<div class="page-heading text-center"><h1>{{ title_page }}</h1></div>
+{% include "shop/elements/account-nav.html" %}
+<section class="mx-auto max-w-3xl space-y-6">
+    {% for contact in contacts %}
+        <article class="panel space-y-3 wrap-anywhere">
+            <div class="flex flex-wrap justify-between gap-2">
+                <strong>Lời nhắn · {{ contact.created|date:"H:i d/m/Y" }}</strong>
+                {% if contact.order_id and contact.order.customer_id == user.pk %}
+                    <a class="text-link" href="{% url 'shop:success' %}?code={{ contact.order.code }}">Đơn {{ contact.order.code }}</a>
+                {% endif %}
+            </div>
+            {% if contact.visible_plant %}
+                <a class="text-link" href="{{ contact.visible_plant.get_absolute_url }}">{{ contact.visible_plant.name }} {{ contact.visible_plant.variant_label }}</a>
+            {% endif %}
+            <p>{{ contact.message|linebreaksbr }}</p>
+            {% for reply in contact.replies.all %}
+                <div class="bg-mint rounded-xl p-4">
+                    <strong>Đã trả lời · {{ reply.sent_at|date:"H:i d/m/Y" }}</strong>
+                    <p>{{ reply.content|linebreaksbr }}</p>
+                </div>
+            {% empty %}
+                <p class="muted">{% if contact.contacted %}Tiệm đã liên hệ{% else %}Đang chờ phản hồi{% endif %}</p>
+            {% endfor %}
+            <a class="text-link" href="{% url 'shop:contact' %}?tiep={{ contact.pk }}#loi-nhan" hx-boost="false">Hỏi thêm</a>
+        </article>
+    {% empty %}
+        <p class="text-center">Bạn chưa gửi lời nhắn nào từ tài khoản này.</p>
+    {% endfor %}
+    {% include "pagination.html" with page=contacts page_start=".chips" %}
+    <p class="text-center"><a class="text-link" href="{% url 'shop:contact' %}#loi-nhan" hx-boost="false">Gửi lời nhắn mới</a></p>
+</section>
+{% endblock %}

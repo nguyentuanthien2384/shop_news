@@ -1,0 +1,28 @@
+{% load format_currency_vietnam %}
+{% for line in order.orderitem_set.all %}
+    <div class="mb-3 wrap-anywhere">
+        <div class="flex justify-between gap-4">
+            <div>{{ line.display_name }}<small class="block muted">{{ line.quantity }} × {{ line.price|format_currency_vietnam }}</small></div>
+            <span class="shrink-0">{{ line.total|format_currency_vietnam }}</span>
+        </div>
+        {% if line.plant %}
+            {% if line.plant.guides or line.can_review %}
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+                    {% if line.plant.guides %}
+                        <a class="text-link" href="{{ line.plant.guides.0.get_absolute_url }}">Xem cẩm nang</a>
+                    {% endif %}
+                    {% if line.can_review %}
+                        <a class="text-link" href="{{ line.plant.get_absolute_url }}#reviews" hx-boost="false">{% if line.reviewed %}Sửa đánh giá{% else %}Viết đánh giá{% endif %}</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+        {% if line.care_message %}<small class="block muted">{{ line.care_message }}</small>{% endif %}
+    </div>
+{% endfor %}
+{% if order.can_stop_care %}
+    <form method="post" class="mb-3" action="{% url 'shop:stop_care' order.code %}">
+        {% csrf_token %}
+        <button class="text-link">Dừng nhắc chăm cây cho đơn này</button>
+    </form>
+{% endif %}

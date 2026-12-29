@@ -21,7 +21,7 @@ def cart_context(request):
         "cart_removed": request.session.pop("cart_removed", False),
         "insufficient_stock": any(line["insufficient_stock"] for line in lines),
         "totals": totals,
-        "suggested_coupons": public_coupons(totals["subtotal"], totals["coupon_code"]) if lines else [],
+        "suggested_coupons": public_coupons(lines, totals["coupon_code"], request.user.pk) if lines else [],
     }
 
 
@@ -30,7 +30,8 @@ def cart_context(request):
 def cart(request):
     context = cart_context(request)
     if request.headers.get("HX-Target") == "cart-content":
-        return render(request, APP_PATH_PAGES + "cart/items.html", context)
+        context["drawer"] = True
+        return render(request, APP_PATH_PAGES + "cart/update.html", context)
     context["title_page"] = "Giỏ Hàng"
     return render(request, APP_PATH_PAGES + "cart.html", context)
 
@@ -122,7 +123,7 @@ def update_coupon(request):
     code = request.POST.get("code", "").strip().upper()
     if not lines or not code or len(code) > 32 or not code.isascii():
         return cart_response(request, "Mã giảm giá không hợp lệ.", update_items=True, error=True)
-    totals = calculate_totals(lines, code)
+    totals = calculate_totals(lines, code, request.user.pk)
     if totals["coupon_error"]:
         return cart_response(request, totals["coupon_error"], update_items=True, error=True)
     request.session["coupon_code"] = code

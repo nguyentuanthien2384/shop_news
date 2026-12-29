@@ -1,7 +1,31 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 
-from .models import Contact, CustomerProfile, Order, Review
+from mysite.forms import AdminImageField
+
+from .models import Contact, CustomerProfile, Order, ReturnRequest, Review
+
+
+class ReturnForm(forms.ModelForm):
+    photo = AdminImageField(label="Ảnh minh chứng (nếu có)", required=False)
+
+    class Meta:
+        model = ReturnRequest
+        fields = ("item", "quantity", "resolution", "reason", "photo")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["item"].required = True
+        order = self.instance.order
+        remaining = order.returnable_quantities()
+        self.fields["item"].queryset = order.orderitem_set.filter(pk__in=remaining).select_related("product")
+        self.fields["item"].label_from_instance = lambda line: f"Còn {remaining[line.pk]} cây · {line.display_name}"
+        self.fields["item"].empty_label = "Chọn cây"
+        self.fields["resolution"].choices = [("", "Chọn cách xử lý"), *ReturnRequest._meta.get_field("resolution").choices]
+        if not any(line.remaining_refund for line, count in order.returnable_items):
+            self.fields["resolution"].choices = [("exchange", "Đổi cây")]
+        self.fields["reason"].widget.attrs["rows"] = 4
+        self.fields["item"].help_text = ""
 
 
 class ReviewForm(forms.ModelForm):

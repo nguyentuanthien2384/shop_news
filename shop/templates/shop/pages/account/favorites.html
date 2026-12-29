@@ -8,7 +8,7 @@
         {% include 'shop/pages/share/product-grid.html' with items=favorite_page %}
     </div>
     {% include "pagination.html" with page=favorite_page page_start=".chips" %}
-{% else %}
+{% elif not hidden_favorites %}
     <div class="empty">
         {% icon "heart" 42 %}
         <p>Bạn chưa có sản phẩm yêu thích nào.</p>
@@ -16,4 +16,12 @@
         <a href="{% url 'shop:shop' %}" class="btn">Xem sản phẩm</a>
     </div>
 {% endif %}
+{% for favorite in hidden_favorites %}
+    <form method="post" class="panel flex flex-wrap justify-between items-center gap-3 mt-3" action="{% url 'shop:update_favorite' %}">
+        {% csrf_token %}
+        <input type="hidden" name="favorite_id" value="{{ favorite }}">
+        <span>Cây tạm ngừng bán</span>
+        <button class="btn secondary" name="action" value="remove">Bỏ yêu thích</button>
+    </form>
+{% endfor %}
 {% endblock %}

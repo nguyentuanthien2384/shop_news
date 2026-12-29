@@ -44,9 +44,13 @@
         </dl>
     </section>
 
-    <form id="loi-nhan" class="contact-form" method="post" action="{% url 'shop:contact' %}{% if consultation_plant %}?cay={{ consultation_plant.slug }}{% endif %}" hx-disabled-elt="find button" aria-labelledby="message-heading">
+    <form id="loi-nhan" class="contact-form" method="post" action="{% url 'shop:contact' %}{% if consultation_order %}?don={{ consultation_order.code }}{% elif consultation_plant %}?cay={{ consultation_plant.slug }}{% endif %}" hx-disabled-elt="find button" aria-labelledby="message-heading">
         <h2 id="message-heading">Gửi lời nhắn</h2>
-        {% if consultation_plant %}
+        {% if consultation_order %}
+            <a class="consultation" href="{% url 'shop:success' %}?t=order&amp;code={{ consultation_order.code }}">
+                Đơn hàng {{ consultation_order.code }} {% icon "arrow-right" 17 %}
+            </a>
+        {% elif consultation_plant %}
             <a class="consultation" href="{{ consultation_plant.get_absolute_url }}">
                 {% photo consultation_plant "small" css="size-14 rounded-xl object-cover" decorative=True %}
                 <span><small class="block muted">Bạn đang hỏi về</small>{{ consultation_plant.name }}</span>

@@ -2,17 +2,24 @@
 {% load ui %}
 {% load static %}
 {% block content %}
+{% if preview %}<p class="coupon-warning">Xem trước ảnh bìa đã lưu · Bỏ qua lịch hiển thị</p>{% endif %}
+{% with offer=preview_banner|default:store.active_banner %}
 <section class="garden-hero">
+    {% if offer.banner %}
+    <img src="{{ offer.banner.url }}" alt="" width="2172" height="724" fetchpriority="high">
+    {% else %}
     <img src="{% static 'ui/garden.webp' %}" alt="" width="2172" height="724" fetchpriority="high"
          srcset="{% static 'ui/garden-720.webp' %} 720w, {% static 'ui/garden-1200.webp' %} 1200w, {% static 'ui/garden-1440.webp' %} 1440w, {% static 'ui/garden.webp' %} 2172w"
          sizes="(max-width: 680px) 137vw, (max-width: 1250px) 1155px, 1350px">
+    {% endif %}
     <div class="hero-copy">
         <p class="eyebrow">{% icon "sprout" 21 %} Cây cảnh {{ store.name }}</p>
-        <h1>Mang sắc xanh<br><em>vào tổ ấm</em></h1>
-        <p>Từ góc làm việc đến ban công, tìm chậu cây phù hợp với không gian của bạn.</p>
-        <a class="btn" href="{% url 'shop:shop' %}">Khám phá cửa hàng {% icon "arrow-right" 19 %}</a>
+        <h1>{% if offer.banner_title %}{{ offer.banner_title }}{% else %}Mang sắc xanh<br><em>vào tổ ấm</em>{% endif %}</h1>
+        <p>{{ offer.banner_text|default:"Từ góc làm việc đến ban công, tìm chậu cây phù hợp với không gian của bạn." }}</p>
+        <a class="btn" href="{% if offer.banner_link %}{{ offer.banner_link }}{% else %}{% url 'shop:shop' %}{% endif %}">{{ offer.banner_button|default:"Khám phá cửa hàng" }} {% icon "arrow-right" 19 %}</a>
     </div>
 </section>
+{% endwith %}
 
 {% include 'shop/pages/index/product-feature.html' %}
 

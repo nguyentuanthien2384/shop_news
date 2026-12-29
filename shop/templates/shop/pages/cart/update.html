@@ -2,7 +2,9 @@
 <div hx-swap-oob="innerHTML:.cart-summary">
     {% include 'shop/elements/share-cart.html' %}
 </div>
-{% if update_items %}
+{% if drawer %}
+    {% include 'shop/pages/cart/items.html' %}
+{% elif update_items %}
     <div hx-swap-oob="innerHTML:#cart-content">
         {% include 'shop/pages/cart/items.html' %}
     </div>

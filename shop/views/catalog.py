@@ -2,12 +2,15 @@ import re
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.core import signing
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Exists, OuterRef, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.cache import add_never_cache_headers
+from django.utils.html import escape
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
@@ -33,11 +36,12 @@ from shop.define import (
 )
 from shop.forms import ReviewForm, StockAlertForm, SubscriberForm, is_customer
 from shop.helpers import chunked, format_currency_vietnam, numeric
-from shop.models import Category, Favorite, OrderItem, PlantingMethod, Product, StockAlert, Subscriber
+from shop.models import Category, Favorite, OrderItem, PlantingMethod, Product, SiteSettings, StockAlert, Subscriber
 from shop.rate_limit import RATE_LIMIT_MESSAGE, is_rate_limited
 
 RECENTLY_VIEWED_LIMIT = 8
 RECENTLY_VIEWED_DISPLAY = 4
+DIFFICULTIES = dict(Product._meta.get_field("difficulty").choices)
 
 
 def _valid_viewed_ids(raw):
@@ -64,11 +68,11 @@ def recently_viewed_products(request, exclude_id=None, limit=RECENTLY_VIEWED_DIS
     raw = request.session.get("recently_viewed")
     if not raw:
         return []
-    ids = [pk for pk in _valid_viewed_ids(raw) if pk != exclude_id][:limit]
+    ids = [pk for pk in _valid_viewed_ids(raw) if pk != exclude_id][:RECENTLY_VIEWED_LIMIT]
     if not ids:
         return []
     available = products().defer("content", "summary").in_bulk(ids)
-    return [available[pk] for pk in ids if pk in available]
+    return [available[pk] for pk in ids if pk in available][:limit]
 
 
 def about(request):
@@ -83,6 +87,11 @@ def policy(request):
         "title_page": "Chính sách giao hàng & đổi trả",
         "description": "Thông tin phí vận chuyển, thời gian giao cây, quy định kiểm tra khi nhận hàng và bảo hành đổi trả tại cửa hàng.",
     })
+
+
+def staff_preview(request, permission):
+    return (request.method == "GET" and request.GET.get("preview") == "1"
+            and request.user.is_staff and request.user.has_perm(permission))
 
 
 def products():
@@ -115,13 +124,23 @@ def favorites(request):
     return render(
         request,
         APP_PATH_PAGES + "account/favorites.html",
-        {"title_page": "Sản phẩm yêu thích", "favorite_page": page},
+        {"title_page": "Sản phẩm yêu thích", "favorite_page": page,
+         "hidden_favorites": Favorite.objects.filter(customer=request.user).exclude(
+             product_id__in=products().values("pk")
+         ).values_list("pk", flat=True)},
     )
 
 
 @require_POST
 def update_favorite(request):
     product_id = numeric(request.POST.get("product_id", ""), 18)
+    if is_customer(request.user) and request.POST.get("action") == "remove":
+        hidden_id = numeric(request.POST.get("favorite_id", ""), 18)
+        if hidden_id or not products().filter(pk=product_id).exists():
+            owned = Favorite.objects.filter(customer=request.user)
+            lookup = {"pk": hidden_id} if hidden_id else {"product_id": product_id}
+            owned.filter(**lookup).delete()
+            return redirect("shop:favorites")
     item = get_object_or_404(products(), pk=product_id or 0)
     if not is_customer(request.user):
         # Khi phiên hết hạn, mở trang đăng nhập thay vì chèn biểu mẫu vào nút tim.
@@ -196,10 +215,13 @@ def index(request):
 
     items_product_random = chunked(items_product_random, SETTING_PRODUCT_TOTAL_ITEMS_PER_SLIDE)
 
-    return render(
+    preview = staff_preview(request, "shop.view_sitesettings")
+    response = render(
         request,
         APP_PATH_PAGES + "index.html",
         {
+            "preview": preview,
+            "preview_banner": SiteSettings.for_request(request) if preview else None,
             "title_page": "Cây cảnh cho nhà và văn phòng",
             "description": "Chọn cây cảnh cho góc làm việc, ban công và sân vườn. Khám phá cây mới về và cẩm nang chăm sóc cây tại nhà.",
             "favorite_ids": favorite_ids(request),
@@ -213,6 +235,9 @@ def index(request):
             "recently_viewed": recently_viewed_products(request),
         },
     )
+    if preview:
+        add_never_cache_headers(response)
+    return response
 
 
 def old_product(request, product_slug, product_id):
@@ -228,7 +253,9 @@ def old_category(request, category_slug):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def product(request, product_slug):
-    item_product = get_object_or_404(products().select_related("category"), slug=product_slug)
+    preview = staff_preview(request, "shop.view_product")
+    available = Product.objects.all() if preview else products()
+    item_product = get_object_or_404(available.select_related("category"), slug=product_slug)
     review_form = None
     if is_customer(request.user):
         own_review = item_product.reviews.filter(customer=request.user).first()
@@ -236,9 +263,10 @@ def product(request, product_slug):
             request.POST if request.method == "POST" else None, instance=own_review
         )
         if review_form.is_valid():
-            item_product.reviews.update_or_create(
-                customer=request.user, defaults=review_form.cleaned_data
-            )
+            changes = review_form.cleaned_data.copy()
+            if own_review and own_review.reply and review_form.has_changed():
+                changes["reply_pending"] = True
+            item_product.reviews.update_or_create(customer=request.user, defaults=changes)
             return redirect(item_product.get_absolute_url() + "#reviews")
     elif request.method == "POST":
         if not request.user.is_authenticated:
@@ -249,14 +277,14 @@ def product(request, product_slug):
     purchased = OrderItem.objects.filter(
         product_id=OuterRef("product_id"),
         order__customer_id=OuterRef("customer_id"),
-        order__status="finish",
+        order__status="finish", order__is_test=False,
     )
     review_page = Paginator(
         reviews.select_related("customer").annotate(has_purchased=Exists(purchased)).order_by("-updated", "-pk"), 5
     ).get_page(request.GET.get("page"))
 
     recently_viewed = recently_viewed_products(request, exclude_id=item_product.pk)
-    if request.method == "GET":
+    if request.method == "GET" and not preview:
         remember_viewed_product(request, item_product.pk)
 
     items_product_related = (
@@ -273,6 +301,9 @@ def product(request, product_slug):
             "title_page": item_product.name,
             "favorite_ids": favorite_ids(request),
             "item_product": item_product,
+            "preview": preview,
+            "variants": products().filter(variant_group=item_product.variant_group).order_by("ordering", "pk")
+            if item_product.variant_group else [],
             "guides": Article.published().defer("content").filter(products=item_product)[:3],
             "items_product_related": items_product_related,
             "recently_viewed": recently_viewed,
@@ -281,6 +312,20 @@ def product(request, product_slug):
             "average_rating": reviews.aggregate(average=Avg("rating"))["average"],
         },
     )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def unsubscribe(request, token):
+    try:
+        pk, email = signing.loads(token, salt="shop.unsubscribe")
+    except signing.BadSignature:
+        raise Http404
+    if request.method == "POST":
+        Subscriber.objects.filter(pk=pk, email=email).update(is_active=False)
+        messages.success(request, "Đã dừng nhận bản tin.")
+        return redirect("shop:index")
+    return render(request, "shop/pages/unsubscribe.html", {"title_page": "Dừng nhận tin"})
 
 
 @require_POST
@@ -344,25 +389,29 @@ def stock_alert(request, product_slug):
     item = get_object_or_404(products(), slug=product_slug)
     if item.stock != 0:
         message = f"{item.name} hiện đang có hàng, bạn có thể đặt mua ngay."
-        ok = True
+        messages.success(request, message)
+        if request.headers.get("HX-Request") == "true":
+            return HttpResponse(escape(message), headers={"HX-Redirect": item.get_absolute_url()})
+        return redirect(item)
+
+    form = StockAlertForm(request.POST)
+    if not form.is_valid():
+        message = "Vui lòng nhập địa chỉ email hợp lệ."
+        ok = False
     else:
-        form = StockAlertForm(request.POST)
-        if not form.is_valid():
-            message = "Vui lòng nhập địa chỉ email hợp lệ."
-            ok = False
-        else:
-            email = form.cleaned_data["email"].strip().lower()
-            alert, created = StockAlert.objects.get_or_create(
-                product=item, email=email, defaults={"notified": False}
-            )
-            if not created and alert.notified:
-                alert.notified = False
-                alert.save(update_fields=["notified"])
-            message = f"Đã lưu email. Chúng mình sẽ báo ngay khi {item.name} có hàng lại."
-            ok = True
+        email = form.cleaned_data["email"].strip().lower()
+        alert, created = StockAlert.objects.get_or_create(
+            product=item, email=email, defaults={"notified": False}
+        )
+        if not created and alert.notified:
+            alert.notified = False
+            alert.last_attempt, alert.last_error = None, ""
+            alert.save(update_fields=["notified", "last_attempt", "last_error"])
+        message = f"Đã lưu email. Chúng mình sẽ báo ngay khi {item.name} có hàng lại."
+        ok = True
 
     if request.headers.get("HX-Request") == "true":
-        return HttpResponse(message, headers={"HX-Trigger": "formReset"} if ok else {})
+        return HttpResponse(escape(message), headers={"HX-Trigger": "formReset"} if ok else {})
 
     (messages.success if ok else messages.error)(request, message)
     return redirect(item)
@@ -394,6 +443,10 @@ def active_filters(path, params, method):
         add(label, "minPrice", "maxPrice")
     if method:
         add(method.name, "planting")
+    if params["difficulty"]:
+        add(DIFFICULTIES[params["difficulty"]], "difficulty")
+    if params["hasGuide"]:
+        add("Có cẩm nang", "hasGuide")
     if params["inStock"]:
         add("Còn hàng", "inStock")
     if params["onSale"]:
@@ -422,12 +475,17 @@ def filtered_products(params):
         items = items.filter(price_real__lte=params["maxPrice"])
     if params["planting"]:
         items = items.filter(planting_methods__id=params["planting"])
+    if params["difficulty"]:
+        items = items.filter(difficulty=params["difficulty"])
+    if params["hasGuide"]:
+        items = items.filter(Exists(Article.published().filter(products=OuterRef("pk"))))
     if params["inStock"]:
         items = items.exclude(stock=0)
     if params["onSale"]:
         items = items.filter(price_sale__gt=0)
     if params["keyword"]:
-        items = items.filter(name__iregex=re.escape(params["keyword"]))
+        keyword = re.escape(params["keyword"])
+        items = items.filter(Q(name__iregex=keyword) | Q(size__iregex=keyword) | Q(pot__iregex=keyword))
     return items
 
 
@@ -476,6 +534,7 @@ def category(request, category_slug=None):
     sorting = {"newest": "-pk", "price": "price_real", "-price": "-price_real"}
     order = request.GET.get("order")
     planting = request.GET.get("planting")
+    difficulty = request.GET.get("difficulty")
     method = next((m for m in methods if str(m.pk) == planting), None) if planting else None
     low = request.GET.get("minPrice", "").strip()
     high = request.GET.get("maxPrice", "").strip()
@@ -484,6 +543,8 @@ def category(request, category_slug=None):
         "minPrice": filter_price(low),
         "maxPrice": filter_price(high),
         "planting": planting if method else "",
+        "difficulty": difficulty if difficulty in DIFFICULTIES else "",
+        "hasGuide": "1" if request.GET.get("hasGuide") == "1" else "",
         "inStock": "1" if request.GET.get("inStock") == "1" else "",
         "onSale": "1" if request.GET.get("onSale") == "1" else "",
         "keyword": request.GET.get("keyword", "").strip()[:100],
@@ -570,6 +631,7 @@ def category(request, category_slug=None):
             "min_price": price_input(low, params["minPrice"]),
             "max_price": price_input(high, params["maxPrice"]),
             "items_planting_methods": methods,
+            "difficulties": DIFFICULTIES,
             **links,
             "paginator": paginator,
             "page_numbers": (

@@ -11,6 +11,7 @@
                     <a href="{{ item.product.get_absolute_url }}">{% photo item.product "small" %}</a>
                     <div>
                         <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+                        {% if item.product.variant_label %}<small>{{ item.product.variant_label }}</small>{% endif %}
                         {% include 'shop/pages/share/price.html' with item=item.product %}
                         {% if item.insufficient_stock %}
                             <p class="error-message">{% if item.product.stock %}Chỉ còn {{ item.product.stock }} sản phẩm.{% else %}Hết hàng.{% endif %}</p>

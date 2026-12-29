@@ -38,6 +38,16 @@
                 </div>
                 <p class="filter-error" id="price-error" role="alert" x-text="error">{{ price_error }}</p>
             </details>
+            <details class="filter-group" open>
+                <summary>Chăm cây {% icon "chevron-down" 17 %}</summary>
+                <div class="difficulty-list" role="radiogroup" aria-label="Độ khó">
+                    <label><input type="radio" name="difficulty" value="" {% if not params.difficulty %}checked{% endif %}>Mọi mức độ</label>
+                    {% for key, label in difficulties.items %}
+                        <label><input type="radio" name="difficulty" value="{{ key }}" {% if params.difficulty == key %}checked{% endif %}>{{ label }}</label>
+                    {% endfor %}
+                </div>
+                <label><input type="checkbox" name="hasGuide" value="1" {% if params.hasGuide %}checked{% endif %}>Có cẩm nang</label>
+            </details>
             {% if items_planting_methods %}
                 <details class="filter-group" open>
                     <summary>Phương pháp trồng {% icon "chevron-down" 17 %}</summary>

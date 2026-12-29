@@ -4,6 +4,7 @@
 {% block content %}
 {% include "shop/pages/share/checkout-steps.html" with step=2 %}
 <div class="page-heading"><h1>Thanh toán</h1></div>
+{% if sample_order %}<p class="panel">Đơn mẫu · Không trừ kho hoặc tính vào doanh thu thực tế.</p>{% endif %}
 <form method="post" action="{% url 'shop:checkout' %}" class="two-col checkout-form" hx-disabled-elt="find button">
     {% csrf_token %}
     <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
@@ -11,6 +12,12 @@
     <section class="panel">
         <h2>Thông tin người nhận</h2>
         {% include "shop/elements/fields.html" %}
+        {% if offer_address %}
+            <label><input type="checkbox" name="save_address" value="1" {% if request.POST.save_address %}checked{% endif %}> Lưu tên, điện thoại và địa chỉ làm mặc định cho lần mua sau</label>
+        {% endif %}
+        {% if offer_care %}
+            <label><input type="checkbox" name="care_opt_in" value="1" {% if request.POST.care_opt_in %}checked{% endif %}> Nhận email nhắc chăm cây kèm bài hướng dẫn sau khi giao</label>
+        {% endif %}
         <div class="order-method">
             {% icon "truck" 22 %}
             <div><h3>Giao hàng tiêu chuẩn</h3>
@@ -25,7 +32,10 @@
             {% for item in items_product_checkout %}
                 <div class="checkout-item">
                     {% photo item.product "small" css="size-14 rounded-xl object-cover" decorative=True %}
-                    <div>{{ item.product.name }}<small class="block muted">Số lượng {{ item.quantity }}</small></div>
+                    <div>{{ item.product.name }}
+                        {% if item.product.variant_label %}<small class="block muted">{{ item.product.variant_label }}</small>{% endif %}
+                        <small class="block muted">Số lượng {{ item.quantity }}</small>
+                    </div>
                     <strong>{{ item.item_price|format_currency_vietnam }}</strong>
                 </div>
             {% endfor %}

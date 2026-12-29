@@ -4,13 +4,14 @@ from collections import Counter
 from django.core.paginator import Paginator
 from django.db.models import Case, Max, Prefetch, Q, When
 from django.shortcuts import get_object_or_404, render
+from django.utils.cache import add_never_cache_headers
 from django.utils.html import strip_tags
 from django.views.decorators.vary import vary_on_headers
 
 from mysite.public_cache import RECENT, public_data
 from mysite.redirects import moved
 from mysite.seo import listing_page
-from shop.views.catalog import favorite_ids, product_cards, products
+from shop.views.catalog import favorite_ids, product_cards, products, staff_preview
 
 from .define import (
     APP_PATH_PAGES,
@@ -195,7 +196,9 @@ def old_article(request, article_slug, article_id):
 
 
 def article(request, category_slug, article_slug):
-    item_article = get_object_or_404(Article.published(), slug=article_slug)
+    preview = staff_preview(request, "news.view_article")
+    available = Article.objects.select_related("category") if preview else Article.published()
+    item_article = get_object_or_404(available, slug=article_slug)
     # Bài đã chuyển chuyên mục vẫn mở được từ liên kết đã chia sẻ.
     if category_slug != item_article.category.slug:
         return moved(request, item_article.get_absolute_url())
@@ -203,10 +206,11 @@ def article(request, category_slug, article_slug):
     plants = product_cards().filter(articles=item_article).order_by("ordering", "pk")
     items_article_related = related_articles(item_article, plants)
 
-    return render(
+    response = render(
         request,
         APP_PATH_PAGES + "article.html",
         {
+            "preview": preview,
             "title_page": item_article.name,
             "item_article": item_article,
             "reading_minutes": max(1, (len(strip_tags(item_article.content).split()) + 199) // 200),
@@ -217,6 +221,9 @@ def article(request, category_slug, article_slug):
             "items_article_sidebar_recent": recent_articles([item_article, *items_article_related]),
         },
     )
+    if preview:
+        add_never_cache_headers(response)
+    return response
 
 
 def feed(request, feed_slug):
@@ -238,7 +245,9 @@ def feed(request, feed_slug):
 def search(request):
     keyword = request.GET.get("keyword", "").strip()[:100]
 
-    matches = Article.published().filter(name__iregex=re.escape(keyword))
+    matches = Article.published()
+    if keyword:
+        matches = matches.filter(name__iregex=re.escape(keyword))
     target = request.headers.get("HX-Target") if request.headers.get("HX-Request") == "true" else None
     if target == "article-suggestions":
         return render(request, APP_PATH_PAGES + "share/suggestions.html", {

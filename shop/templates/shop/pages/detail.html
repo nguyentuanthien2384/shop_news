@@ -1,6 +1,7 @@
 {% extends "shop/layout.html" %}
 {% load ui format_currency_vietnam %}
 {% block content %}
+{% if preview %}<p class="coupon-warning">Xem trước sản phẩm đã lưu · Chỉ dành cho nhân viên</p>{% endif %}
 {% with item=item_product %}
 <section class="product-detail" x-data="productDetail">
     <div class="plant-photo">
@@ -18,6 +19,23 @@
         {% endif %}
         {% include 'shop/pages/share/price.html' %}
         <p class="product-summary">{{ item.summary }}</p>
+        {% if item.size or item.pot %}<p class="variant-description">{{ item.size }}{% if item.size and item.pot %} · {% endif %}{{ item.pot }}</p>{% endif %}
+        {% if variants %}
+            <nav class="chips plant-variants" aria-label="Chọn kích thước và chậu">
+                {% for variant in variants %}
+                    <a href="{{ variant.get_absolute_url }}" {% if variant.pk == item.pk %}aria-current="page"{% endif %}>
+                        {{ variant.size|default:variant.name }} {{ variant.pot }} · {{ variant.price_real|format_currency_vietnam }}{% if variant.stock == 0 %} · Hết hàng{% endif %}
+                    </a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        {% if item.light or item.watering or item.difficulty %}
+            <ul class="perks">
+                {% if item.light %}<li>Ánh sáng · {{ item.light }}</li>{% endif %}
+                {% if item.watering %}<li>Cách tưới · {{ item.watering }}</li>{% endif %}
+                {% if item.difficulty %}<li>Độ khó · {{ item.get_difficulty_display }}</li>{% endif %}
+            </ul>
+        {% endif %}
         {% if item.stock == 0 %}
             <div class="out-of-stock-box">
                 <p class="error-message mt-0">Hết hàng</p>
@@ -55,7 +73,7 @@
         {% endif %}
         <ul class="perks">
             <li>{% icon "shield-check" %} Cam kết cây cảnh đạt tiêu chuẩn</li>
-            <li>{% icon "truck" %} <span>Dự kiến giao trong {{ store.delivery_days }} ngày · {% if store.free_shipping_from %}Phí {{ store.shipping_fee|format_currency_vietnam }}, miễn phí từ {{ store.free_shipping_from|format_currency_vietnam }} sau giảm giá{% else %}Miễn phí giao hàng cho mọi đơn{% endif %}</span></li>
+            <li>{% icon "truck" %} <span>Dự kiến giao trong {{ store.delivery_days }} ngày · {% if store.free_shipping_threshold %}Phí {{ store.shipping_fee|format_currency_vietnam }}, miễn phí từ {{ store.free_shipping_threshold|format_currency_vietnam }} sau giảm giá{% else %}Miễn phí giao hàng cho mọi đơn{% endif %}</span></li>
             <li>{% icon "headphones" %} <a class="text-link" href="{% url 'shop:contact' %}?cay={{ item.slug }}">Tư vấn về {{ item.name }} {% icon "arrow-right" 16 %}</a></li>
         </ul>
         {% include "shared/share.html" with share_url=seo.canonical|default:request.build_absolute_uri share_title=item.name %}

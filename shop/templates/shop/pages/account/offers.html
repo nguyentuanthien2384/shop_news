@@ -1,0 +1,30 @@
+{% extends "shop/layout.html" %}
+{% load format_currency_vietnam %}
+{% block content %}
+<div class="page-heading text-center"><h1>{{ title_page }}</h1></div>
+{% include "shop/elements/account-nav.html" %}
+<section class="mx-auto max-w-3xl space-y-5">
+    {% for pick in coupons %}
+        <article class="panel space-y-2" data-coupon="{{ pick.coupon.code }}">
+            <h2 class="break-all">{{ pick.coupon.code }}</h2>
+            <strong>{{ pick.label }}{% if pick.coupon.customer_id %} · Dành riêng cho bạn{% endif %}</strong>
+            <p>{% if not pick.coupon.category_id %}Toàn bộ sản phẩm · {% endif %}{% if pick.coupon.minimum_order %}Tối thiểu {{ pick.coupon.minimum_order|format_currency_vietnam }}{% else %}Không yêu cầu giá trị tối thiểu{% endif %}
+                · {% if pick.coupon.expires_on %}Đến hết {{ pick.coupon.expires_on|date:"d/m/Y" }}{% else %}Không giới hạn ngày dùng{% endif %}</p>
+            <p class="muted">Tiền hàng đủ điều kiện · {{ pick.subtotal|format_currency_vietnam }}
+                {% if pick.missing %} · Còn thiếu {{ pick.missing|format_currency_vietnam }}{% endif %}</p>
+            {% if pick.eligible and pick.applied %}
+                <a class="text-link" href="{% url 'shop:cart' %}">Đã áp dụng · Xem giỏ hàng</a>
+            {% elif pick.eligible %}
+                <form method="post" action="{% url 'shop:update_coupon' %}" hx-boost="false">
+                    {% csrf_token %}
+                    <button class="btn" name="code" value="{{ pick.coupon.code }}">Áp dụng vào giỏ</button>
+                </form>
+            {% else %}
+                <a class="text-link" href="{% if pick.coupon.category_id %}{{ pick.coupon.category.get_absolute_url }}{% else %}{% url 'shop:shop' %}{% endif %}">Chọn thêm cây</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p class="text-center">Hiện chưa có mã ưu đãi dành cho bạn.</p>
+    {% endfor %}
+</section>
+{% endblock %}

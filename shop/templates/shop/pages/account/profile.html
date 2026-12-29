@@ -1,4 +1,5 @@
 {% extends "shop/pages/account/base.html" %}
+{% load format_currency_vietnam %}
 
 {% block navigation %}{% include 'shop/elements/account-nav.html' %}{% endblock %}
 
@@ -7,5 +8,17 @@
         <strong>Tên đăng nhập</strong> {{ user.username }}<br>
         <strong>Email</strong> {{ user.email }}
     </p>
+    <section class="purchase-summary">
+        <h2>Đơn đã giao</h2>
+        <dl class="mt-3 space-y-2">
+            <div class="flex flex-wrap justify-between gap-2"><dt>Số đơn</dt><dd>{{ purchases.count }}</dd></div>
+            {% if purchases.last_delivery %}
+                <div class="flex flex-wrap justify-between gap-2"><dt>Giao gần nhất</dt><dd>{{ purchases.last_delivery|date:"H:i d/m/Y" }}</dd></div>
+            {% endif %}
+            <div class="flex flex-wrap justify-between gap-2"><dt>Tổng tiền sau hoàn</dt><dd><strong>{{ purchases.total_spent|format_currency_vietnam }}</strong></dd></div>
+        </dl>
+        <small class="block muted mt-2">Gồm phí giao hàng, đã trừ tiền hoàn. Thống kê không tính đơn thử nghiệm.</small>
+        <a class="text-link mt-3" href="{% url 'shop:order_history' %}">Xem lịch sử mua hàng</a>
+    </section>
     <p>Thông tin dưới đây sẽ được điền sẵn khi bạn thanh toán.</p>
 {% endblock %}

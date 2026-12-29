@@ -11,6 +11,7 @@ from django.contrib.auth.views import (
     PasswordResetView,
 )
 from django.db import IntegrityError, transaction
+from django.db.models import Count, F, Max, Sum
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
@@ -18,6 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
 
+from shop.cart import cart_lines, public_coupons
 from shop.decorators import customer_required
 from shop.forms import (
     CustomerLoginForm,
@@ -27,11 +29,52 @@ from shop.forms import (
     RegistrationEmailForm,
     is_customer,
 )
-from shop.models import CustomerProfile, PendingRegistration, SiteSettings
+from shop.helpers import numeric
+from shop.models import CustomerProfile, PendingRegistration, SiteSettings, StockAlert, Subscriber
 from shop.rate_limit import RATE_LIMIT_MESSAGE, email_rate_limited
 from shop.send_mail import MAIL_UNAVAILABLE, console_email, send_account_email
 
 REGISTRATION_SESSION = "registration_token"
+
+
+@never_cache
+@customer_required
+@require_GET
+def offers(request):
+    coupons = public_coupons(cart_lines(request), request.session.get("coupon_code", ""), request.user.pk, show_all=True)
+    return render(request, "shop/pages/account/offers.html", {"title_page": "Ưu đãi của tôi", "coupons": coupons})
+
+
+@never_cache
+@customer_required
+@require_http_methods(["GET", "POST"])
+def subscriptions(request):
+    email = request.user.email.strip().lower()
+    # Đăng ký tài khoản đã xác minh email. Không dùng địa chỉ khách nhập khi mua hàng.
+    if not email or get_user_model().objects.filter(email__iexact=email).exclude(pk=request.user.pk).exists():
+        return render(request, "shop/pages/account/subscriptions.html", {"title_page": "Quản lý nhận tin"})
+
+    # Cho phép dừng cả đăng ký đang tạm ẩn, không công khai thông tin cây.
+    alerts = StockAlert.objects.filter(email=email, notified=False)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "subscribe":
+            Subscriber.objects.update_or_create(email=email, defaults={"is_active": True})
+            messages.success(request, "Bạn đã đăng ký nhận bản tin.")
+        elif action == "unsubscribe":
+            Subscriber.objects.filter(email=email).update(is_active=False)
+            messages.success(request, "Đã dừng nhận bản tin.")
+        elif action == "stop_alert":
+            pk = numeric(request.POST.get("alert", ""), 18)
+            if pk and alerts.filter(pk=pk).delete()[0]:
+                messages.success(request, "Đã dừng báo có hàng.")
+            else:
+                messages.info(request, "Đăng ký này không còn trong danh sách chờ.")
+        return redirect("shop:subscriptions")
+    return render(request, "shop/pages/account/subscriptions.html", {
+        "title_page": "Quản lý nhận tin", "email": email, "alerts": alerts.select_related("product__category"),
+        "subscribed": Subscriber.objects.filter(email=email, is_active=True).exists(),
+    })
 
 
 @never_cache
@@ -48,10 +91,13 @@ def profile(request):
         messages.success(request, "Đã cập nhật hồ sơ cá nhân.")
         return redirect("shop:profile")
 
+    purchases = request.user.orders.filter(is_test=False, status="finish").aggregate(
+        count=Count("pk"), last_delivery=Max("completed_at"), total_spent=Sum(F("total") - F("refunded"), default=0),
+    )
     return render(
         request,
         "shop/pages/account/profile.html",
-        {"title_page": "Hồ sơ cá nhân", "form": form, "submit_label": "Lưu thay đổi"},
+        {"title_page": "Hồ sơ cá nhân", "form": form, "submit_label": "Lưu thay đổi", "purchases": purchases},
     )
 
 

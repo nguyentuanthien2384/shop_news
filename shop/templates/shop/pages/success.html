@@ -3,51 +3,70 @@
 {% block content %}
 {% if order_code %}
     {% include "shop/pages/share/checkout-steps.html" with step=3 %}
-    <section class="order-receipt {{ outcome }}">
-        {% if order.status == "cancel" or outcome == "failed" or outcome == "cancelled" %}
+    <section class="order-receipt {{ outcome }} {{ order.status }}">
+        {% if order.status == "cancel" or order.status == "failed_delivery" or outcome == "failed" or outcome == "cancelled" %}
             {% icon "circle-x" 48 %}
         {% elif order.awaiting_payment %}{% icon "clock-3" 48 %}{% else %}{% icon "circle-check" 48 %}{% endif %}
         <h1>
             {% if order.status == "cancel" %}Đơn hàng đã hủy
+            {% elif order.status == "failed_delivery" or order.status == "returned" %}{{ order.status_label }}
             {% elif outcome == "expired" %}Phiên VNPAY đã hết hạn
             {% elif outcome == "failed" or outcome == "cancelled" or outcome == "review" or outcome == "checking" %}{{ order.payment_status }}
+            {% elif order.status == "paid_return" or order.refunded %}{{ order.payment_status }}
             {% elif order.awaiting_payment %}Đã nhận đơn hàng
             {% elif order.paid_at %}Đã thanh toán
             {% else %}{{ notify }}{% endif %}
         </h1>
         {% if order.status == "cancel" %}
-            {% if order.paid_at %}<p>Đơn đã thu tiền. Vui lòng liên hệ cửa hàng để kiểm tra hoàn tiền.</p>{% endif %}
+            {% if order.paid_at and not order.refunded %}<p>Đơn đã thu tiền. Vui lòng liên hệ cửa hàng để kiểm tra hoàn tiền.</p>{% endif %}
+        {% elif order.status == "failed_delivery" %}
+            <p>Vui lòng liên hệ cửa hàng để kiểm tra thông tin giao hàng.</p>
+        {% elif order.status == "paid_return" %}
+            <p>Cửa hàng đã nhận lại kiện hàng. Bạn có thể theo dõi thông tin hoàn tiền bên dưới.</p>
         {% elif order.status == "returned" %}
             <p>Cửa hàng đã nhận lại hàng và đóng đơn. Bạn không cần thanh toán.</p>
         {% elif outcome == "failed" or outcome == "cancelled" %}
             <p>Đơn hàng vẫn được giữ để bạn thử lại.</p>
         {% elif outcome != "review" and outcome != "expired" %}<p>Cảm ơn bạn đã chọn {{ store.name }}.</p>{% endif %}
-        {% if local_sandbox %}<p class="coupon-warning">Đơn thử trên localhost · Không gửi hàng hay thu tiền thật.</p>{% endif %}
+        {% if order.is_test %}<p class="coupon-warning">Đơn thử nghiệm · Không gửi hàng hay thu tiền thật.</p>{% endif %}
         <div class="panel">
             <div class="receipt-code">
                 <span>Mã đơn hàng <strong id="order-code">{{ order_code }}</strong></span>
                 <button type="button" class="text-link" data-copy-order="order-code" x-data x-cloak>Sao chép</button>
             </div>
             <p class="receipt-status">Trạng thái đơn hàng <strong class="order-status {{ order.status }}">{{ order.status_label }}</strong></p>
-            {% include "shop/pages/share/totals.html" with totals=order receipt=True %}
+            {% include "shop/pages/share/order-lines.html" %}
+            {% include "shop/pages/share/totals.html" with totals=order receipt=True show_lines=True %}
             {% if sandbox_transaction %}
                 <p class="sandbox-transaction">Mã giao dịch {% if order.payment_method == "bank" %}SePay{% else %}{{ order.get_payment_method_display }}{% endif %} Sandbox <strong>{{ sandbox_transaction }}</strong></p>
             {% endif %}
             {% if order.awaiting_payment %}
                 {% include "shop/pages/share/payment.html" %}
+                <a class="text-link" href="{% url 'shop:success' %}?t=order&amp;code={{ order.code }}">Cập nhật thanh toán</a>
             {% endif %}
-            {% if can_cancel_order %}
+            {% if events %}
+                <details class="recipient order-events" {% if not order.awaiting_payment %}open{% endif %}>
+                    <summary>Lịch sử xử lý đơn</summary>
+                    <ol>
+                        {% for event in events %}
+                            <li><time>{{ event.created|date:"d/m/Y H:i" }}</time>
+                                <span>{{ event.get_new_status_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </details>
+            {% endif %}
+            {% if order.customer_id and order.customer_id == user.pk and order.can_cancel %}
+                {% include "shop/pages/share/cancel-order.html" %}
+            {% elif can_cancel_order %}
                 <details class="mt-4">
                     <summary class="text-link">Hủy đơn hàng</summary>
                     <form method="post" action="{% url 'shop:cancel_order' order.code %}" hx-boost="false">
                         {% csrf_token %}
-                        <p class="my-3">Hủy đơn sẽ trả sản phẩm về kho. Bạn sẽ cần đặt đơn mới nếu muốn mua lại.</p>
+                        <p class="my-3">{% if order.is_test %}Hủy đơn thử không làm thay đổi tồn kho.{% else %}Hủy đơn sẽ trả sản phẩm về kho.{% endif %} Bạn sẽ cần đặt đơn mới nếu muốn mua lại.</p>
                         <button class="btn secondary">Xác nhận hủy đơn</button>
                     </form>
                 </details>
-            {% endif %}
-            {% if order.status != 'cancel' and order.status != 'finish' and not order.awaiting_payment and outcome != "failed" %}
-                <p class="shipping-note">{% icon "truck" 18 %} Dự kiến giao trong vòng {{ store.delivery_days }} ngày từ ngày đặt.</p>
             {% endif %}
         </div>
         {% if local_sandbox %}
@@ -61,7 +80,7 @@
             {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
                 <a class="text-link" href="{% url 'shop:order_history' %}">Xem lịch sử mua hàng</a>
             {% endif %}
-            <a class="text-link" href="{% url 'shop:contact' %}">Liên hệ hỗ trợ</a>
+            <a class="text-link" hx-boost="false" href="{% url 'shop:contact' %}?don={{ order.code }}#loi-nhan">Liên hệ hỗ trợ</a>
         </div>
     </section>
 {% else %}
@@ -69,6 +88,9 @@
         {% icon "circle-check" 56 %}
         <h1>{{ notify }}</h1>
         <p>{{ store.name }} đã nhận được lời nhắn. Chúng mình sẽ liên hệ lại qua số điện thoại hoặc email bạn đã để lại.</p>
+        {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+            <a class="text-link" href="{% url 'shop:consultations' %}">Lịch sử tư vấn</a>
+        {% endif %}
         <a class="btn" href="{% url 'shop:index' %}">Về trang chủ</a>
     </div>
 {% endif %}

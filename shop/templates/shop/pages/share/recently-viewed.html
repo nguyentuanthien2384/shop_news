@@ -14,6 +14,7 @@
                     <div class="recent-meta">
                         <h3><a href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">{{ item.name }}</a></h3>
                         {% include 'shop/pages/share/price.html' %}
+                        {% if item.stock == 0 %}<small class="muted">Hết hàng</small>{% endif %}
                     </div>
                 </article>
             {% endfor %}

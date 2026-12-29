@@ -1,6 +1,6 @@
 """Phiên lưu ID, số lượng và mã giảm giá. Django tính lại số tiền từ dữ liệu hiện tại."""
 
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
 from .define import APP_VALUE_STATUS_ACTIVE, MAX_QUANTITY
@@ -10,7 +10,7 @@ from .models import Coupon, Product, SiteSettings
 
 def shipping_policy():
     store = SiteSettings.cached()
-    return store.shipping_fee, store.free_shipping_from
+    return store.shipping_fee, store.free_shipping_threshold
 
 
 def cart_lines(request):
@@ -51,20 +51,36 @@ def cart_lines(request):
     return request._cart_lines
 
 
-def calculate_totals(lines, code):
+def coupon_subtotal(coupon, lines):
+    return sum(line["item_price"] for line in lines
+               if not coupon.category_id or line["product"].category_id == coupon.category_id)
+
+
+def coupon_amount(coupon, lines, user_id):
+    today = timezone.localdate()
+    if not coupon or not coupon.is_active or (coupon.customer_id and coupon.customer_id != user_id):
+        return 0, "Mã giảm giá không hợp lệ."
+    if coupon.starts_on and coupon.starts_on > today:
+        return 0, "Mã giảm giá chưa đến ngày áp dụng."
+    if coupon.expires_on and coupon.expires_on < today:
+        return 0, "Mã giảm giá đã hết hạn."
+    if coupon.usage_limit and Coupon.used_orders(coupon.code).count() >= coupon.usage_limit:
+        return 0, "Mã giảm giá đã hết lượt dùng."
+    amount = coupon_subtotal(coupon, lines)
+    if coupon.category_id and not amount:
+        return 0, "Giỏ hàng chưa có sản phẩm thuộc danh mục được giảm."
+    if amount < coupon.minimum_order:
+        return 0, f"Mã áp dụng cho đơn từ {format_currency_vietnam(coupon.minimum_order)}."
+    return coupon.discount_for(amount), ""
+
+
+def calculate_totals(lines, code, user_id=None):
     subtotal = sum(line["item_price"] for line in lines)
     discount = 0
     error = ""
     if code:
         coupon = Coupon.objects.filter(code=code, is_active=True).first()
-        if not coupon:
-            error = "Mã giảm giá không hợp lệ."
-        elif coupon.expires_on and coupon.expires_on < timezone.localdate():
-            error = "Mã giảm giá đã hết hạn."
-        elif subtotal < coupon.minimum_order:
-            error = f"Mã áp dụng cho đơn từ {format_currency_vietnam(coupon.minimum_order)}."
-        else:
-            discount = coupon.discount_for(subtotal)
+        discount, error = coupon_amount(coupon, lines, user_id)
     fee, free_from = shipping_policy()
     after_discount = subtotal - discount
     remaining = max(0, free_from - after_discount) if free_from > 0 else 0
@@ -84,15 +100,25 @@ def calculate_totals(lines, code):
     }
 
 
-def public_coupons(subtotal, applied_code=""):
+def public_coupons(lines, applied_code="", user_id=None, *, show_all=False):
     today = timezone.localdate()
     coupons = (
         Coupon.objects.filter(is_active=True, is_public=True)
+        .filter(Q(starts_on__isnull=True) | Q(starts_on__lte=today))
+        .filter(Q(customer__isnull=True) | Q(customer_id=user_id))
+        .filter(Q(category__isnull=True) | Q(category__status=APP_VALUE_STATUS_ACTIVE))
+        .select_related("category")
         .filter(Q(expires_on__isnull=True) | Q(expires_on__gte=today))
-        .order_by("minimum_order", "-value", "code")[:4]
+        .alias(uses=Coupon.usage_count())
+        .filter(Q(usage_limit__isnull=True) | Q(usage_limit__gt=F("uses")))
+        .order_by("minimum_order", "-value", "code")
     )
+    if not show_all:
+        categories = {line["product"].category_id for line in lines}
+        coupons = coupons.filter(Q(category__isnull=True) | Q(category_id__in=categories))[:4]
     items = []
     for coupon in coupons:
+        subtotal = coupon_subtotal(coupon, lines)
         label = (
             f"Giảm {coupon.value}%"
             if coupon.discount_type == Coupon.PERCENT
@@ -102,9 +128,10 @@ def public_coupons(subtotal, applied_code=""):
         items.append({
             "coupon": coupon,
             "applied": coupon.code == applied_code,
-            "eligible": missing == 0,
+            "eligible": subtotal > 0 and missing == 0,
+            "subtotal": subtotal,
             "missing": missing,
-            "label": label,
+            "label": f"{label} · {coupon.category.name}" if coupon.category_id else label,
         })
     return items
 
@@ -112,5 +139,5 @@ def public_coupons(subtotal, applied_code=""):
 def cart_totals(request):
     if not hasattr(request, "_cart_totals"):
         lines = cart_lines(request)
-        request._cart_totals = calculate_totals(lines, request.session.get("coupon_code", ""))
+        request._cart_totals = calculate_totals(lines, request.session.get("coupon_code", ""), request.user.pk)
     return request._cart_totals

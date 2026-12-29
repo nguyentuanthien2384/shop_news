@@ -57,7 +57,7 @@ def cancel_order(request, code):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.paid_at or order.status in ("cancel", "finish"):
         return redirect(receipt_url(order))
-    if order.status not in ("order", "confirm") or service.current_attempt(order):
+    if (order.customer_id and not order.is_test) or order.status not in ("order", "confirm") or service.current_attempt(order):
         raise Http404
     order.status = "cancel"
     order.cancel_reason = "Người đặt hàng đã hủy đơn thử trên localhost."

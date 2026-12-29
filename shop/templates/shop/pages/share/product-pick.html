@@ -1,5 +1,8 @@
 {% load ui %}
 <a class="pick" data-product-id="{{ item.pk }}" href="{{ item.get_absolute_url }}" hx-swap="innerHTML settle:0ms">
     {% photo item "small" decorative=True %}
-    <div>{{ item.name }}{% include 'shop/pages/share/price.html' %}</div>
+    <div>
+        {{ item.name }}{% include 'shop/pages/share/price.html' %}
+        {% if item.stock == 0 %}<small class="muted">Hết hàng</small>{% endif %}
+    </div>
 </a>

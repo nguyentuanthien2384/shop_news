@@ -1,0 +1,18 @@
+{% extends "shop/layout.html" %}
+{% load format_currency_vietnam %}
+{% block content %}
+<div class="page-heading"><h1>Đổi trả · {{ order.code }}</h1></div>
+<form method="post" enctype="multipart/form-data" class="panel return-form mx-auto max-w-3xl" hx-boost="false">
+    {% csrf_token %}
+    <p>Hạn gửi yêu cầu đến {{ order.return_deadline|date:"H:i:s d/m/Y" }}. Mỗi phiếu áp dụng cho một loại cây.</p>
+    <ul class="muted text-sm wrap-anywhere">
+        {% for line, count in order.returnable_items %}
+            <li>{{ line.display_name }} · Còn {{ count }} cây
+                <small class="block muted">{% if line.remaining_refund %}Tối đa {{ line.remaining_refund|format_currency_vietnam }} cho số lượng còn lại{% else %}Chỉ có thể đổi cây, đã hết số tiền được hoàn{% endif %}</small>
+            </li>
+        {% endfor %}
+    </ul>
+    {% include "shop/elements/fields.html" %}
+    <button class="btn">Gửi yêu cầu</button>
+</form>
+{% endblock %}
