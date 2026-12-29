@@ -19,6 +19,62 @@ async function fits(page) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 }
 
+function watchNavigation(page) {
+    const navigations = [];
+    page.on('request', request => {
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations.push(request.url());
+    });
+    page.on('popup', popup => navigations.push(popup.url()));
+    return navigations;
+}
+
+test('the first frame of a new storefront page starts at the top', async ({ page }) => {
+    await page.goto('/');
+    const loads = watchNavigation(page);
+    const link = page.locator('.site-footer a[href="/gioi-thieu/"]');
+    await link.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => {
+        window.headerLogo = document.querySelector('#site-header .brand img');
+        window.firstFrame = new Promise(resolve => {
+            document.addEventListener('htmx:afterSwap', () => {
+                requestAnimationFrame(() => resolve(scrollY));
+            }, { once: true });
+        });
+    });
+    await link.click();
+    await expect(page).toHaveURL('/gioi-thieu/');
+    expect(await page.evaluate(() => window.firstFrame)).toBe(0);
+    expect(await page.locator('#site-header .brand img').evaluate(img => img === window.headerLogo)).toBe(true);
+    expect(loads).toEqual([]);
+});
+
+test('a slow storefront request cannot replace the last menu selection', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const loads = watchNavigation(page);
+    const menu = page.locator(isMobile ? '.mobile-menu nav' : '.desktop-nav');
+    if (isMobile) await page.locator('.mobile-menu > summary').click();
+    let finish;
+    const delayed = new Promise(resolve => { finish = resolve; });
+    await page.route('**/gioi-thieu/', async route => {
+        await delayed;
+        await route.continue();
+    });
+    const requested = page.waitForRequest(request => request.url().endsWith('/gioi-thieu/'));
+    const cancelled = page.waitForEvent('requestfailed', request => request.url().endsWith('/gioi-thieu/'));
+    try {
+        await menu.getByText('Giới thiệu').click();
+        await requested;
+        await menu.getByText('Liên hệ').click();
+        await expect(page).toHaveURL('/lien-he/');
+        await cancelled;
+    } finally {
+        finish();
+    }
+    await expect(menu.locator('a[aria-current="page"]')).toHaveAttribute('href', '/lien-he/');
+    expect(loads).toEqual([]);
+});
+
 async function expectPageMetadata(page, type) {
     const url = new URL(page.url());
     const number = url.searchParams.get('page');
@@ -1152,6 +1208,7 @@ test('stock limits on the product page and in the cart drawer', async ({ page })
 
 test('cart drawer, full cart, checkout and order tracking', async ({ page }) => {
     await page.goto('/');
+    const loads = watchNavigation(page);
     await page.locator('.plant:visible .add').first().click();
     const drawer = page.locator('#cart-drawer');
     await expect(drawer).toBeVisible();
@@ -1204,6 +1261,7 @@ test('cart drawer, full cart, checkout and order tracking', async ({ page }) => 
     await expect(page.locator('main')).toContainText('Thủ Đức');
     await expect(page.locator('main')).toContainText('Gọi trước khi giao cây');
     await expect(page.locator('.total')).toContainText('196.000đ');
+    expect(loads).toEqual([]);
 });
 
 async function paymentCheckout(page) {
@@ -1235,6 +1293,7 @@ test('VietQR payment updates after the authenticated SePay webhook', async ({pag
     await expect(page.getByRole('button', {name: 'Chuyển khoản thử qua SePay'})).toBeVisible();
     await expect(page.getByRole('button', {name: 'Mô phỏng nhận tiền'})).toHaveCount(0);
     await fits(page);
+    const loads = watchNavigation(page);
     const result = await page.request.post('/thanh-toan/sepay/webhook/', {
         headers: {Authorization: 'Apikey test-sepay'},
         data: {transferType: 'in', accountNumber: 'SBSEPAY1234', transferAmount: 215000,
@@ -1243,6 +1302,7 @@ test('VietQR payment updates after the authenticated SePay webhook', async ({pag
     expect(await result.json()).toEqual({success: true});
     await expect(page.locator('.payment-label')).toContainText('Đã thanh toán', {timeout: 12000});
     await expect(page.locator('.online-payment')).toHaveCount(0);
+    expect(loads).toEqual([]);
 });
 
 test('VietQR updates the order history when a different tab completes the payment', async ({page}) => {
@@ -1255,6 +1315,7 @@ test('VietQR updates the order history when a different tab completes the paymen
     const history = await page.context().newPage();
     try {
         await history.goto('/lich-su-mua-hang/');
+        const loads = watchNavigation(history);
         await expect(history.locator('article .payment-label strong')).toHaveText('Chờ thanh toán');
         const result = await page.request.post('/thanh-toan/sepay/webhook/', {
             headers: {Authorization: 'Apikey test-sepay'},
@@ -1268,6 +1329,7 @@ test('VietQR updates the order history when a different tab completes the paymen
         await expect(history.locator('article .order-status')).toHaveText('Đã xác nhận');
         await expect(history.getByText('Xem thanh toán')).toHaveCount(0);
         await expect(page.locator('.receipt-status .order-status')).toHaveText('Đã xác nhận');
+        expect(loads).toEqual([]);
     } finally {
         await history.close();
     }
@@ -1436,6 +1498,7 @@ test('Back from a favorite keeps the page, product and scroll position', async (
 test('account, favorites, product reviews and logout', async ({ page, browser, baseURL, viewport }) => {
     test.setTimeout(60000);
     const name = await registerCustomer(page);
+    const loads = watchNavigation(page);
     await page.locator('.plant:visible .favorite-button').first().click();
     await expect(page.locator('.favorite-button[aria-pressed=true]')).toHaveCount(1);
     await expect(page.locator('#notice')).toContainText('Đã lưu vào yêu thích.');
@@ -1457,6 +1520,7 @@ test('account, favorites, product reviews and logout', async ({ page, browser, b
     await expect(page.locator('main button[value=subscribe]')).toBeVisible();
     await page.locator('.chips').getByText('Lịch sử tư vấn').click();
     await expect(page.locator('main')).toContainText('Bạn chưa gửi lời nhắn');
+    expect(loads).toEqual([]);
     await page.goto('/san-pham/cay-van-loc/');
     await page.getByLabel('Số sao').selectOption('5');
     await page.getByLabel('Nhận xét').fill('Cây rất đẹp');
@@ -1528,6 +1592,7 @@ test('storefront, guides and admin share the store brand', async ({ page }) => {
 
 test('admin login supports password visibility, help and theme switching', async ({page, isMobile}) => {
     await page.goto('/admin/login/');
+    const loads = watchNavigation(page);
     await expect(page.getByRole('heading', {name: 'Đăng nhập'})).toBeVisible();
     await expect(page.locator('.admin-user-menu')).toHaveCount(0);
     const password = page.getByLabel('Mật khẩu', {exact: true});
@@ -1549,10 +1614,12 @@ test('admin login supports password visibility, help and theme switching', async
     await page.setViewportSize(isMobile ? {width: 320, height: 640} : {width: 891, height: 517});
     await fits(page);
     await expect(page.getByRole('button', {name: 'Đăng nhập', exact: true})).toBeInViewport({ratio: 1});
+    expect(loads).toEqual([]);
 });
 
 test('admin password recovery stays in admin and offers a new link', async ({page}) => {
     await page.goto('/admin/password_reset/');
+    const loads = watchNavigation(page);
     await expect(page.getByRole('heading', {name: 'Quên mật khẩu?'})).toBeVisible();
     const email = page.getByLabel('Email tài khoản quản trị');
     await expect(email).toHaveAttribute('autocomplete', 'email');
@@ -1565,6 +1632,7 @@ test('admin password recovery stays in admin and offers a new link', async ({pag
     await fits(page);
     await page.getByRole('link', {name: 'Nhập lại email'}).click();
     await expect(email).toHaveValue('');
+    expect(loads).toEqual([]);
     await page.goto('/admin/reset/invalid/invalid/');
     await expect(page.getByRole('heading', {name: 'Liên kết không hợp lệ'})).toBeVisible();
     await fits(page);
@@ -1589,9 +1657,16 @@ test('storefront admin menu edits the current product and signs out', async ({pa
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
     await trigger.click();
+    const edit = page.waitForRequest(request => request.url().endsWith('/change/'));
     await menu.getByRole('link', {name: 'Sửa sản phẩm này'}).click();
+    expect((await edit).headers()['hx-request']).toBe('true');
     await expect(page).toHaveURL(/\/admin\/shop\/product\/\d+\/change\/$/);
     await expect(page.locator('#id_name')).toHaveValue('Cây Vạn Lộc');
+    await expect(page.locator('.field-category .related-choose')).toBeVisible();
+    await expect(page.locator('#id_content_ifr')).toBeAttached();
+    await page.goBack();
+    await expect(page.locator('#buy-product')).toBeVisible();
+    await expect(page.locator('.tox-tinymce, .tox-tinymce-aux')).toHaveCount(0);
     await page.goto('/cua-hang/');
     if (isMobile) await page.setViewportSize({width: 320, height: 568});
     await trigger.click();
@@ -1604,6 +1679,7 @@ test('storefront admin menu edits the current product and signs out', async ({pa
 
 test('admin authentication keeps the requested page and ends the staff session', async ({page}) => {
     await page.goto('/admin/password_change/');
+    const loads = watchNavigation(page);
     await expect(page.locator('#login-form input[name=next]')).toHaveValue('/admin/password_change/');
     const username = page.getByLabel('Tên đăng nhập');
     const password = page.getByLabel('Mật khẩu', {exact: true});
@@ -1616,6 +1692,11 @@ test('admin authentication keeps the requested page and ends the staff session',
     await password.fill('staff-test-only');
     await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
     await expect(page).toHaveURL('/admin/password_change/');
+    await page.locator('#id_old_password').fill('incorrect');
+    await page.locator('#id_new_password1').fill('test');
+    await page.locator('#id_new_password2').fill('mismatch');
+    await page.locator('.submit-row input').click();
+    await expect(page.locator('.errornote')).toBeVisible();
     await page.locator('.admin-user-trigger').click();
     await page.getByRole('button', {name: 'Đăng xuất'}).click();
     await expect(page.getByRole('heading', {name: 'Đã đăng xuất'})).toBeVisible();
@@ -1632,6 +1713,8 @@ test('admin authentication keeps the requested page and ends the staff session',
     await expect(password).toHaveAttribute('type', 'password');
     await page.getByRole('link', {name: 'Về cửa hàng'}).click();
     await expect(page).toHaveURL('/');
+    await expect(page.locator('.garden-hero')).toBeVisible();
+    expect(loads).toEqual([]);
 });
 
 test('about page links to the shop, guides and contact form', async ({ page, isMobile }) => {
@@ -1653,6 +1736,7 @@ test('about page links to the shop, guides and contact form', async ({ page, isM
 
 test('primary navigation, both submenus and metadata stay in sync', async ({ page, isMobile }) => {
     await page.goto('/');
+    const loads = watchNavigation(page);
     const menu = page.locator(isMobile ? '.mobile-menu nav' : '.desktop-nav');
     async function showMenu() {
         if (isMobile) await page.locator('.mobile-menu > summary').click();
@@ -1688,6 +1772,7 @@ test('primary navigation, both submenus and metadata stay in sync', async ({ pag
         await fits(page);
         await expect(menu.locator('a[aria-current=true]')).toHaveText(label);
     }
+    expect(loads).toEqual([]);
     if (isMobile) {
         await page.setViewportSize({width:320, height:640});
         await fits(page);
@@ -2185,6 +2270,12 @@ test.describe('Django fallback', () => {
         await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
         await expect(page).toHaveURL('/admin/');
         await page.locator('.admin-user-trigger').click();
+        await page.getByRole('link', {name: 'Xem cửa hàng', exact: true}).click();
+        await expect(page).toHaveURL('/');
+        await page.getByLabel('Tài khoản staff_e2e').click();
+        await page.getByRole('link', {name: 'Trang quản trị'}).click();
+        await expect(page).toHaveURL('/admin/');
+        await page.locator('.admin-user-trigger').click();
         await page.getByRole('button', {name: 'Đăng xuất'}).click();
         await expect(page.getByRole('heading', {name: 'Đã đăng xuất'})).toBeVisible();
     });
@@ -2250,22 +2341,34 @@ test.describe('Django fallback', () => {
     });
 });
 
-test('Zalo opens the current product or article in a new share tab', async ({ page, context }) => {
-    await context.route('https://sp.zalo.me/share?*', route => route.fulfill({ contentType: 'text/html', body: 'Zalo' }));
+test('a pasted link in a product description follows storefront navigation', async ({ page }) => {
+    await page.route('**/san-pham/cay-van-loc/', async route => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace('<div class="prose" x-ignore>',
+            '$&<a href="/lien-he/" target="_blank">Tư vấn riêng</a>');
+        await route.fulfill({response, body});
+    });
+    await page.goto('/san-pham/cay-van-loc/');
+    const loads = watchNavigation(page);
+    await page.getByRole('link', {name: 'Tư vấn riêng'}).click();
+    await expect(page.locator('#loi-nhan')).toBeVisible();
+    expect(loads).toEqual([]);
+});
+
+test('Zalo opens the current product or article in the same tab', async ({ page }) => {
+    await page.route('https://sp.zalo.me/share?*', route => route.fulfill({ contentType: 'text/html', body: 'Zalo' }));
 
     async function checkZaloShare() {
         const bar = page.locator('.share-bar');
         await expect(bar).toBeVisible();
         const canonical = await page.locator('head link[rel=canonical]').getAttribute('href');
-        const opened = page.waitForEvent('popup');
         await bar.getByRole('link', { name: 'Zalo' }).click();
-        const tab = await opened;
-        const url = new URL(tab.url());
+        await expect(page).toHaveURL(/^https:\/\/sp\.zalo\.me\/share\?/);
+        const url = new URL(page.url());
         expect(url.origin + url.pathname).toBe('https://sp.zalo.me/share');
         const payload = Buffer.from(url.searchParams.get('d'), 'base64').toString('utf8');
         expect(JSON.parse(payload)).toEqual({ url: canonical });
-        await tab.close();
-        await expect(page.locator('#notice')).toBeEmpty();
+        expect(page.context().pages()).toHaveLength(1);
     }
 
     await page.goto('/san-pham/cay-van-loc/?utm_source=test');
@@ -2300,10 +2403,14 @@ test('buy now, share link, recently viewed, and newsletter signup', async ({ pag
     await expect(page.locator('#notice')).toContainText('Cảm ơn bạn đã đăng ký nhận tin!');
     await expect(newsletter.locator('input[name="email"]')).toHaveValue('');
 
+    const loads = watchNavigation(page);
     await page.getByRole('button', { name: 'Mua ngay' }).click();
     await expect(page).toHaveURL('/thanh-toan/');
     await expect(page.locator('.checkout-item')).toContainText('Cây Nha Đam');
     await expect(page.locator('.place-order a[href="/chinh-sach/"]')).toBeVisible();
+    await page.locator('[data-cart]').click();
+    await expect(page).toHaveURL('/gio-hang/');
+    expect(loads).toEqual([]);
     await fits(page);
 });
 
@@ -2334,8 +2441,12 @@ test('customer saves delivery address and continues a plant consultation', async
     await page.locator('#loi-nhan button[type=submit]').click();
     await expect(page.locator('main')).toContainText('đã nhận được lời nhắn');
     await page.goto('/lich-su-tu-van/');
+    const loads = watchNavigation(page);
     await page.getByRole('link',{name:'Hỏi thêm'}).click();
     await expect(page.locator('.consultation')).toContainText('Vạn Lộc');
+    await expect(page).toHaveURL(/#loi-nhan$/);
+    await expect(page.locator('#loi-nhan')).toBeInViewport();
+    expect(loads).toEqual([]);
     await page.goto('/san-pham/cay-van-loc/');
     await page.locator('#buy-product button[type=submit]').click();
     await expect(page.locator('#cart-drawer .total')).toBeVisible();
@@ -2352,9 +2463,11 @@ test('customer saves delivery address and continues a plant consultation', async
     await page.goto('/lich-su-mua-hang/');
     await fits(page);
     await page.locator('.order-cancel summary').first().click();
+    const cancellations = watchNavigation(page);
     await page.getByRole('button',{name:'Xác nhận hủy đơn'}).click();
     await expect(page.locator('.order-filters [name=code]')).toHaveValue(code);
     await expect(page.locator('.order-status')).toHaveText('Đã hủy');
+    expect(cancellations).toEqual([]);
     await page.locator('.order-filters select').selectOption('returning');
     await page.getByRole('button',{name:'Lọc đơn'}).click();
     await expect(page.locator('main')).toContainText('Không có đơn phù hợp');

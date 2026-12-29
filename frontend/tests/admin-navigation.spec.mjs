@@ -11,11 +11,17 @@ const errors = new WeakMap();
 
 async function login(page, account = 'admin') {
     await page.goto('/admin/login/');
+    await signIn(page, account);
+}
+
+async function signIn(page, account) {
     await page.getByLabel('Tên đăng nhập').fill(account + '_e2e');
     await page.getByLabel('Mật khẩu', {exact: true}).fill(account + '-test-only');
     await page.getByRole('button', {name: 'Đăng nhập', exact: true}).click();
     await expect(page).toHaveURL('/admin/');
-    await page.waitForLoadState('load');
+    if (await page.evaluate(() => !!window.htmx)) {
+        await expect(page.locator('#site-name .brand')).toHaveAttribute('hx-boost', 'true');
+    }
 }
 
 test.beforeEach(async ({page}) => {
@@ -25,6 +31,165 @@ test.beforeEach(async ({page}) => {
     await login(page);
 });
 test.afterEach(async ({page}) => expect(errors.get(page)).toEqual([]));
+
+test('Xem cửa hàng switches layouts in the same tab without reloading', async ({page}) => {
+    const loads = watchPageLoads(page);
+    const popups = [];
+    page.on('popup', popup => popups.push(popup));
+    const viewStore = async () => {
+        await page.locator('.admin-user-trigger').click();
+        const link = page.getByRole('link', {name: 'Xem cửa hàng', exact: true});
+        await expect(link).not.toHaveAttribute('target', '_blank');
+        await link.click();
+        await expect(page).toHaveURL('/');
+        await expect(page.locator('.garden-hero')).toBeVisible();
+        await expect(page.locator('#site-header .masthead')).toHaveCSS('display', 'flex');
+        await expect(page.locator('#header, #nav-sidebar')).toHaveCount(0);
+        await expect(page.locator('link[rel=canonical]')).toHaveCount(1);
+        expect(popups).toEqual([]);
+        expect(loads).toEqual([]);
+    };
+    await viewStore();
+    await page.locator('[data-cart]').click();
+    await expect(page.locator('#cart-drawer')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.goBack();
+    await expect(page.locator('.store-sections')).toBeVisible();
+    await page.goForward();
+    await expect(page.locator('.garden-hero')).toBeVisible();
+    await page.getByLabel('Tài khoản admin_e2e').click();
+    await page.getByRole('link', {name: 'Quản lý sản phẩm'}).click();
+    await expect(page.locator('#result_list')).toBeVisible();
+    await viewStore();
+    await page.goBack();
+    await expect(page).toHaveURL(products);
+    await expect(page.locator('.model-product #result_list')).toBeVisible();
+    await expect(page.locator('#header')).toHaveCSS('display', 'flex');
+    await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+    expect(loads).toEqual([]);
+});
+
+test('storefront staff links open admin in place and restore the shop on Back', async ({page}) => {
+    await page.goto('/');
+    const loads = watchPageLoads(page);
+    const title = await page.title();
+    const menu = page.getByRole('navigation', {name: 'Quản lý cửa hàng'});
+    for (const [label, path, selector] of [
+        ['Trang quản trị', '/admin/', '.store-sections'],
+        ['Quản lý sản phẩm', products, '.model-product #result_list'],
+        ['Quản lý đơn hàng', '/admin/shop/order/', '.model-order #changelist'],
+        ['Đổi mật khẩu', '/admin/password_change/', '#id_old_password'],
+    ]) {
+        await page.getByLabel('Tài khoản admin_e2e').click();
+        await menu.getByRole('link', {name: label}).click();
+        await expect(page).toHaveURL(path);
+        await expect(page.locator(selector)).toBeVisible();
+        expect(loads).toEqual([]);
+        await expect(page.locator('#header')).toHaveCSS('display', 'flex');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'auto');
+        await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /NOARCHIVE/);
+        await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+        await expect(page.locator('#site-name .brand')).toHaveAttribute('hx-boost', 'true');
+        await page.goBack();
+        await expect(page.locator('.garden-hero')).toBeVisible();
+        await expect(page.locator('#site-header .masthead')).toHaveCSS('display', 'flex');
+        await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+        await expect(page).toHaveTitle(title);
+        await expect(page.locator('link[rel=canonical]')).toHaveCount(1);
+    }
+    await page.goForward();
+    await expect(page.locator('#id_new_password1')).toBeVisible();
+    await page.locator('#header .theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('.breadcrumbs a').click();
+    await page.locator(entry(products)).click();
+    await page.locator('#action-toggle').check();
+    await expect(page.locator('.action-select').first()).toBeChecked();
+    await page.locator('.admin-user-trigger').click();
+    await page.getByRole('link', {name: 'Đổi mật khẩu'}).click();
+    await expect(page.locator('#id_old_password')).toBeVisible();
+    await page.locator('.admin-user-trigger').click();
+    await page.getByRole('link', {name: 'Xem cửa hàng', exact: true}).click();
+    await expect(page.locator('.garden-hero')).toBeVisible();
+    expect(loads).toEqual([]);
+});
+
+test('the admin sidebar reserves its width before scripts finish and keeps its state', async ({page, isMobile}) => {
+    await page.goto('/');
+    const loads = watchPageLoads(page);
+    let finish;
+    const delayed = new Promise(resolve => { finish = resolve; });
+    let sidebarRequests = 0;
+    await page.route('**/admin/js/nav_sidebar.js', async route => {
+        sidebarRequests++;
+        await delayed;
+        await route.continue();
+    });
+    const openProducts = async () => {
+        await page.locator('.staff-account summary').click();
+        await page.locator('[data-admin-links]').getByText('Quản lý sản phẩm').click();
+        await expect(page.locator('.model-product #result_list')).toBeVisible();
+    };
+    const left = () => page.locator('#content-start').evaluate(el => el.getBoundingClientRect().left);
+    let initial;
+    try {
+        await openProducts();
+        await expect(page.locator('body')).toHaveJSProperty('inert', true);
+        await expect(page.locator('#main')).toHaveClass(/shifted/);
+        initial = await left();
+    } finally {
+        finish();
+    }
+    await expect(page.locator('body')).toHaveJSProperty('inert', false);
+    expect(await left()).toBe(initial);
+    const toggle = page.locator('#toggle-nav-sidebar');
+    if (!isMobile) {
+        await toggle.click();
+        await expect(page.locator('#nav-sidebar')).toHaveAttribute('aria-expanded', 'false');
+    }
+    await page.locator('.admin-user-trigger').click();
+    await page.locator('[data-store-link]').click();
+    await openProducts();
+    if (!isMobile) {
+        await expect(page.locator('#main')).not.toHaveClass(/shifted/);
+        await toggle.click();
+        await expect(page.locator('#nav-sidebar')).toHaveAttribute('aria-expanded', 'true');
+        expect(await left()).toBe(initial);
+    }
+    expect(sidebarRequests).toBe(1);
+    expect(loads).toEqual([]);
+});
+
+test('Xem cửa hàng keeps the product draft when returning to a directly opened form', async ({page}) => {
+    const edit = products + '22/change/';
+    await page.goto(edit);
+    const loads = watchPageLoads(page);
+    const editor = page.frameLocator('#id_content_ifr').locator('body');
+    await expect(editor).toBeVisible();
+    await page.locator('#id_name').fill('Tên cây đang chỉnh sửa');
+    await page.locator('.admin-user-trigger').click();
+    await page.getByRole('link', {name: 'Xem cửa hàng', exact: true}).click();
+    await expect(page.locator('.garden-hero')).toBeVisible();
+    await expect(page.locator('.tox-tinymce, .tox-tinymce-aux')).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(edit);
+    await expect(page.locator('#id_name')).toHaveValue('Tên cây đang chỉnh sửa');
+    await expect(editor).toBeVisible();
+    expect(loads).toEqual([]);
+});
+
+test('expired storefront staff links keep the requested admin destination', async ({page, context}) => {
+    await page.goto('/');
+    const loads = watchPageLoads(page);
+    await context.clearCookies();
+    await page.getByLabel('Tài khoản admin_e2e').click();
+    await page.getByRole('link', {name: 'Quản lý sản phẩm'}).click();
+    await expect(page.locator('#login-form input[name=next]')).toHaveValue(products);
+    await expect(page.locator('#site-header, #nav-sidebar')).toHaveCount(0);
+    await page.getByRole('button', {name: 'Hiện mật khẩu'}).click();
+    await expect(page.locator('#id_password')).toHaveAttribute('type', 'text');
+    expect(loads).toEqual([]);
+});
 
 test('admin navigation keeps the header, sidebar and history across lists and reports', async ({page, isMobile}) => {
     const loads = [];
@@ -76,6 +241,46 @@ test('admin navigation keeps the header, sidebar and history across lists and re
     expect(await page.evaluate(() => originalHeader === document.querySelector('#header') &&
         originalSidebar === document.querySelector('#nav-sidebar'))).toBe(true);
     expect(await page.evaluate(() => sessionStorage.getItem('htmx-history-cache'))).toBeNull();
+    expect(loads).toEqual([]);
+});
+
+test('every admin dashboard section and its list links use in-page navigation', async ({page}) => {
+    test.setTimeout(90000);
+    const loads = watchPageLoads(page);
+    const links = page.locator('.store-sections a:not(.addlink)');
+    const paths = await links.evaluateAll(items => items.map(a => a.pathname));
+    expect(paths).toContain(products);
+    await expect(page.locator('#container a[target="_blank"]')).toHaveCount(0);
+    for (const path of paths) {
+        await page.locator(entry(path)).click();
+        await expect(page.locator('#changelist, #content-main > form')).toBeVisible();
+        const ordinary = await page.locator('#container a[href]:not([hx-boost], [href^="#"], [download])')
+            .evaluateAll(items => items.filter(a => a.origin === location.origin &&
+                !a.matches('.related-widget-wrapper-link, .related-lookup, .file-upload a'))
+                .map(a => a.pathname));
+        expect(ordinary, path).toEqual([]);
+        await page.locator('#site-name .brand').click();
+        await expect(page.locator('.store-sections')).toBeVisible();
+        expect(loads, path).toEqual([]);
+    }
+});
+
+test('admin product history, image and storefront preview stay in the same tab', async ({page}) => {
+    const loads = watchPageLoads(page);
+    await page.locator(entry(products)).click();
+    await page.locator('#result_list .field-name a').first().click();
+    await page.locator('.file-upload a').first().click();
+    await expect(page.locator('.upload-preview img')).toBeVisible();
+    await page.getByRole('button', {name: 'Đóng', exact: true}).click();
+    await page.locator('.historylink').click();
+    await expect(page).toHaveURL(/\/history\//);
+    await page.goBack();
+    await expect(page.locator('#product_form')).toBeVisible();
+    await page.locator('.viewsitelink').click();
+    await expect(page).toHaveURL(/preview=1/);
+    await expect(page.locator('#site-header')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#id_content_ifr')).toBeAttached();
     expect(loads).toEqual([]);
 });
 
@@ -152,7 +357,19 @@ async function deliverSample(page, stages = ['confirm', 'delivery', 'finish']) {
 
 test('admin delivery and return request stay in sync with the sample receipt', async ({page}) => {
     const {code, receipt} = await deliverSample(page, ['confirm', 'delivery', 'failed_delivery', 'delivery', 'finish']);
+    const loads = watchPageLoads(page);
+    await page.getByRole('link', {name: 'In phiếu giao hàng'}).click();
+    await expect(page.locator('.sheet')).toContainText(code);
+    await page.emulateMedia({media: 'print'});
+    await expect(page.locator('#header')).toBeHidden();
+    await expect(page.locator('.no-print')).toBeHidden();
+    await expect(page.locator('.sheet')).toBeVisible();
+    await page.emulateMedia({media: 'screen'});
+    await page.getByRole('link', {name: 'Quay lại đơn hàng'}).click();
+    await expect(page.locator('#id_tracking_code')).toHaveValue('SHIP-' + code);
+    expect(loads).toEqual([]);
     await page.goto(receipt);
+    loads.length = 0;
     await expect(page.locator('.bill')).toContainText('SHIP-' + code);
     await page.getByRole('link', {name: /Yêu cầu đổi trả/}).click();
     await page.locator('#id_item').selectOption({index: 1});
@@ -160,6 +377,7 @@ test('admin delivery and return request stay in sync with the sample receipt', a
     await page.locator('#id_reason').fill('Chậu bị nứt');
     await page.getByRole('button', {name: 'Gửi yêu cầu'}).click();
     await expect(page.locator('.bill')).toContainText('Đổi cây · Chờ xử lý');
+    expect(loads).toEqual([]);
     await page.goto('/admin/shop/returnrequest/?q=' + code);
     await expect(page.locator('#result_list')).toContainText(code);
     await expect(page.locator('#result_list')).toContainText('Đổi cây');
@@ -172,12 +390,14 @@ test('admin drafts keep new return requests separate by order', async ({page}) =
     const add = '/admin/shop/returnrequest/add/';
     async function openTicket(code) {
         await page.goto(add);
+        const loads = watchPageLoads(page);
         await page.locator('#order-code').fill(code);
         await expect(page.locator('.draft-notice')).toHaveCount(0);
         await page.getByRole('button', {name: 'Tiếp tục'}).click();
         await expect(page.locator('#id_order option:checked')).toHaveText(code);
         await expect(page.locator('#id_order')).toBeDisabled();
         await expect(page.locator('#returnrequest_form .draft-notice')).toBeAttached();
+        expect(loads).toEqual([]);
     }
     const reason = page.locator('#id_reason');
     for (const {code} of [first, second]) {
@@ -373,6 +593,7 @@ test('admin add and edit pages keep the Django fields across swaps', async ({pag
 
 function watchPageLoads(page) {
     const loads = [];
+    page.on('popup', popup => loads.push(popup.url()));
     page.on('request', request => {
         if (request.isNavigationRequest() && request.frame() === page.mainFrame()) loads.push(request.url());
     });
@@ -478,10 +699,12 @@ test('admin article keeps linked products, calendars and the editor after repeat
 });
 
 test('expired admin sessions navigate to login with the requested destination', async ({page, context}) => {
+    const loads = watchPageLoads(page);
     await context.clearCookies();
     await page.locator(entry(products)).click();
     await expect(page.locator('#login-form input[name=next]')).toHaveValue(products);
     await expect(page.locator('#user-tools, #nav-sidebar')).toHaveCount(0);
+    expect(loads).toEqual([]);
 });
 
 test('admin related choices, validation, add and edit keep the unsaved product in place', async ({page, context, isMobile}) => {
@@ -670,6 +893,14 @@ test('admin creates a subscriber, exports filtered rows and confirms deletion', 
     await page.locator('#searchbar').press('Enter');
     await expect(page.locator('.messagelist')).toHaveCount(0);
     await page.locator('input.action-select').check();
+    await page.locator('select[name=action]').selectOption('deactivate_selected');
+    await page.locator('button[name=index]').click();
+    await expect(page.locator('.messagelist')).toContainText('Đã tạm dừng 1 email');
+    await page.locator('select[name=action]').selectOption('export_csv');
+    await page.locator('button[name=index]').click();
+    await expect(page.locator('.messagelist .warning')).toBeVisible();
+    expect(loads).toEqual([]);
+    await page.locator('input.action-select').check();
     await page.locator('select[name=action]').selectOption('export_csv');
     const download = page.waitForEvent('download');
     await page.locator('button[name=index]').click();
@@ -837,7 +1068,7 @@ test('admin drafts restore the article selector and the unsaved related form ind
     await expect(page.locator('#id_name')).toHaveValue('Bài viết chưa lưu');
 });
 
-test('admin drafts are account-specific and ask before replacing newer server data', async ({page, context, isMobile}) => {
+test('admin drafts are account-specific and ask before replacing newer server data', async ({page, isMobile}) => {
     const path = '/admin/shop/subscriber/';
     const address = (isMobile ? 'mobile' : 'desktop') + '@example.invalid';
     const email = page.locator('#id_email');
@@ -847,18 +1078,25 @@ test('admin drafts are account-specific and ask before replacing newer server da
     await save.click();
     await expect(page).toHaveURL(/\/subscriber\/\d+\/change\//);
     const edit = page.url();
+    async function switchAccount(account) {
+        const loads = watchPageLoads(page);
+        await page.locator('.admin-user-trigger').click();
+        await page.getByRole('button', {name: 'Đăng xuất'}).click();
+        await page.getByRole('link', {name: 'Đăng nhập lại'}).click();
+        await signIn(page, account);
+        await page.locator(entry(path)).click();
+        await page.locator('#result_list a[href="' + new URL(edit).pathname + '"]').first().click();
+        await expect(page).toHaveURL(edit);
+        expect(loads).toEqual([]);
+    }
     await email.fill('draft-' + address);
     await expect(page.locator('.draft-notice')).toContainText('Đã lưu nháp');
-    await context.clearCookies();
-    await login(page, 'editor');
-    await page.goto(edit);
+    await switchAccount('editor');
     await expect(email).toHaveValue('original-' + address);
     await email.fill('editor-' + address);
     await save.click();
     await expect(page.locator('.messagelist .success')).toBeVisible();
-    await context.clearCookies();
-    await login(page);
-    await page.goto(edit);
+    await switchAccount('admin');
     await expect(page.locator('.draft-notice')).toContainText('đã thay đổi trên máy chủ');
     await expect(page.locator('.draft-notice')).toBeFocused();
     await expect(email).toHaveValue('editor-' + address);
@@ -875,6 +1113,13 @@ test('admin drafts are account-specific and ask before replacing newer server da
 });
 
 test('admin drafts skip credentials, CSRF, row actions and hidden values', async ({page}) => {
+    const loads = watchPageLoads(page);
+    await page.locator(entry('/admin/auth/user/')).click();
+    await page.locator('#result_list .field-username a').filter({hasText: 'staff_e2e'}).click();
+    await page.locator('.field-password a[href$="/password/"]').click();
+    await expect(page.locator('#id_password1')).toBeVisible();
+    await expect(page.locator('.draft-notice')).toHaveCount(0);
+    expect(loads).toEqual([]);
     await page.goto('/admin/auth/user/add/');
     await page.locator('#id_username').fill('draft_test');
     await page.locator('#id_password1').fill('never-persist-this');
