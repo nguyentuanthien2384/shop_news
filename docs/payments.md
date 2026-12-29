@@ -16,7 +16,7 @@ Chạy [CHAY-WINDOWS.bat](../CHAY-WINDOWS.bat) hoặc `python start.py`, rồi m
 
 Các phương thức trực tuyến dùng cổng sandbox chính thức. Để thử thanh toán rồi quay lại ShopNews, chỉ cần chạy máy chủ trên máy cá nhân. Khi khách mở lại trang đơn, Django truy vấn các phiên SePay, VNPAY và ZaloPay đang chờ nếu đã đến hạn. Riêng VNPAY có thêm tra cứu nền và [tùy chọn nhận IPN khi đóng tab](#ipn-vnpay-trên-localhost).
 
-**Đơn thử được lưu trong cửa hàng mặc định** và có thể làm thay đổi tồn kho, báo cáo. Cửa hàng giữ nguyên tài khoản, giỏ hàng và cấu hình email trong `.env`. Dữ liệu thử cũ ở `.sandbox/db.sqlite3` vẫn nằm riêng. Nếu cần tạo quản trị viên, chạy `python start.py --admin`.
+**Đơn thử vẫn được lưu trong cửa hàng mặc định.** Đơn trực tuyến dùng cấu hình sandbox và đơn COD đặt từ trang mẫu trên localhost được gắn cờ thử ngay khi tạo. Các đơn này vẫn kiểm tra giá và số lượng có thể đặt, không trừ kho, không tăng số đã bán, không xác thực lượt mua, không tiêu lượt mã, không gửi thư đơn hàng và không tính vào tổng quan thực tế. **Đơn COD từ trang thanh toán thông thường vẫn là đơn thực tế.** Có thể lọc theo môi trường trong Admin. Xem thêm [quy tắc dữ liệu cũ](admin.md). Dữ liệu thử cũ ở `.sandbox/db.sqlite3` vẫn nằm riêng. Nếu cần tạo quản trị viên, chạy `python start.py --admin`.
 
 Trên máy mới, giữ `DJANGO_DEBUG=1`, để trống `PAYMENT_MODE` và `PAYMENT_BASE_URL` trong `.env`, rồi tạo `.env.sandbox` tại thư mục gốc với các khóa và thông tin tài khoản trong bảng cấu hình kênh bên dưới. Chỉ dùng khóa sandbox và tài khoản SePay Test Mode. Các URL cổng thử và địa chỉ localhost được ấn định trong [cấu hình sandbox](../mysite/settings_development.py). Khởi động lại sau khi đổi khóa. Không đưa tệp chứa khóa lên Git.
 
@@ -27,16 +27,16 @@ Biên nhận, trang tra cứu và lịch sử mua hàng hiển thị riêng tìn
 | Kết quả | Thanh toán | Đơn hàng |
 | --- | --- | --- |
 | VNPAY, ZaloPay hoặc SePay xác nhận đã nhận đủ tiền | Đã thanh toán | Đã xác nhận |
-| Cổng xác nhận giao dịch thất bại hoặc đã hủy | Thanh toán thất bại hoặc Đã hủy giao dịch | Giữ nguyên đơn và số lượng đã trừ kho. Có thể thử lại trên cùng mã đơn. |
+| Cổng xác nhận giao dịch thất bại hoặc đã hủy | Thanh toán thất bại hoặc Đã hủy giao dịch | Giữ nguyên đơn. Có thể thử lại trên cùng mã đơn. |
 | VNPAY hết hạn và API tra cứu trả lỗi chung `99` | Phiên hết hạn, chưa xác nhận thanh toán | Giữ đơn. Chỉ chọn **Tạo phiên VNPAY mới** nếu chắc chắn chưa trả tiền. |
 | Cổng chưa trả kết quả tin cậy trong các trường hợp khác | Đang xác minh kết quả | Giữ đơn và chờ đối soát. Tránh thanh toán thêm. |
 | VietQR nhận sai số tiền | Cần đối soát | Chưa xác nhận đã thu tiền. Tạm dừng chuyển khoản và kiểm tra giao dịch. |
 | Đơn COD mới | Thu khi giao hàng | Chờ xác nhận |
 | COD giao hàng và thu tiền thành công | Đã thanh toán | Giao thành công |
-| COD giao thất bại và cửa hàng đã nhận lại đủ hàng | Chưa thu được tiền COD | Giao thất bại · Đã nhận lại hàng. Hoàn kho một lần, không tăng số đã bán. |
-| Chọn **Hủy đơn hàng** rồi **Xác nhận hủy đơn** | Đã hủy · Chưa thu tiền | Đã hủy. Hoàn kho một lần và đóng các thao tác thanh toán. |
+| COD giao thất bại và cửa hàng đã nhận lại đủ hàng | Chưa thu được tiền COD | Giao thất bại · Đã nhận lại hàng. Đơn thử không thay đổi tồn kho hoặc số đã bán. |
+| Chọn **Hủy đơn hàng** rồi **Xác nhận hủy đơn** | Đã hủy · Chưa thu tiền | Đã hủy. Đóng các thao tác thanh toán. |
 
-Với COD, nhân viên cập nhật **Đã xác nhận** rồi **Đang giao hàng** trong trang quản trị. Chỉ chọn **Giao thành công** khi đã nhận đủ tiền. Chọn **Giao thất bại · Đã nhận lại hàng** khi nhận lại đủ hàng chưa thu tiền. Nếu đang chờ giao lại, giữ **Đang giao hàng** và ghi chú nội bộ.
+Với COD, nhân viên cập nhật **Đã xác nhận** rồi **Đang giao hàng** trong trang quản trị. Chỉ chọn **Giao thành công** khi đã nhận đủ tiền. Chọn **Giao thất bại · Đã nhận lại hàng** khi nhận lại đủ hàng chưa thu tiền. Nếu đang chờ giao lại, chọn **Giao chưa thành công · Chờ xử lý** rồi chuyển về **Đang giao hàng** khi gửi lại.
 
 Khi cổng báo lỗi nhập thẻ và vẫn cho nhập lại, ShopNews chờ kết quả chính thức. Đóng tab không đồng nghĩa với hủy giao dịch.
 
@@ -46,7 +46,7 @@ Với đơn trực tuyến, nút hủy đơn chỉ xuất hiện sau khi phiên 
 
 1. Chọn VNPAY hoặc ZaloPay ở [trang đặt hàng mẫu](http://localhost:8000/thanh-toan/?mau=1) rồi bấm **Đặt hàng**.
 2. Giữ trang chọn phương thức thanh toán của cổng mở đến khi hết thời gian (mặc định 15 phút). Không bấm hủy hoặc đóng tab. Chờ cổng tự chuyển về cửa hàng.
-3. Biên nhận và tra cứu đơn hiển thị **Thanh toán thất bại** và **Chờ xác nhận**. Chọn nút thanh toán lại để dùng chính đơn đó. Đơn vẫn giữ hàng và không bị trừ kho thêm.
+3. Biên nhận và tra cứu đơn hiển thị **Thanh toán thất bại** và **Chờ xác nhận**. Chọn nút thanh toán lại để dùng chính đơn đó. Đơn thử không làm thay đổi tồn bán.
 
 VNPAY Sandbox đã trả về mã `15/02` khi phiên hết hạn và `24/02` khi người mua bấm hủy. Lỗi nhập thẻ hoặc OTP hiển thị tại ngân hàng có thể chưa có kết quả cuối cùng. Nếu trang tra cứu đang mở trong tab khác, tải lại để xem kết quả. Biên nhận và lịch sử mua hàng sẽ tự cập nhật khi có kết quả đã xác thực.
 
@@ -181,7 +181,7 @@ docker compose --env-file .env.production -f compose.production.yaml exec -T web
 
 Lệnh kiểm tra tối đa 20 giao dịch mỗi cổng mỗi lượt. ZaloPay bắt đầu sau một phút. VNPAY bắt đầu sau khi phiên hết hạn năm phút. Nếu chưa có kết quả sau 47 giờ, giao dịch được đánh dấu **Cần đối soát**. Với SePay, hãy kiểm tra lịch sử webhook và gửi lại thông báo hợp lệ nếu bị gián đoạn.
 
-Trong Django Admin, tìm theo mã đơn, mã thanh toán hoặc mã giao dịch ở **Giao dịch thanh toán**. Kiểm tra lý do đối soát và đối chiếu với nhà cung cấp trước khi xử lý. Đơn chưa thu tiền trực tuyến không thể chuyển sang **Đang giao hàng**. Đơn chưa trả tiền vẫn giữ tồn kho đến khi bị hủy. Hủy đơn sẽ hoàn kho theo quy tắc hiện có. Nếu đã thu tiền, cửa hàng cần xử lý hoàn tiền riêng tại nhà cung cấp.
+Trong Django Admin, tìm theo mã đơn, mã thanh toán hoặc mã giao dịch ở **Giao dịch thanh toán**. Kiểm tra lý do đối soát và đối chiếu với nhà cung cấp trước khi xử lý. Đơn chưa thu tiền trực tuyến không thể chuyển sang **Đang giao hàng**. Đơn thực tế chưa trả tiền vẫn giữ tồn kho đến khi bị hủy. Với đơn đã thu tiền cần hoàn, xử lý tại nhà cung cấp rồi nhập kết quả vào phiếu **Đổi trả và hoàn tiền**. Thao tác đối soát trong Admin duyệt đủ các giao dịch được chọn, kể cả khi chọn nhiều trang. Kết luận đối soát chỉ đóng việc kiểm tra nội bộ.
 
 ## Đưa vào sử dụng
 

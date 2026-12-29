@@ -222,3 +222,19 @@ erDiagram
 `news_feed` stores the source URL. Feed entries come from the cache, the remote feed or the local sample. A contact message can be submitted without an account.
 
 For field definitions and deletion rules, see the [shop models](../shop/models/) and [news models](../news/models/). Use `python manage.py showmigrations` to check the schema applied to your database.
+
+## Orders, support and operations through shop.0040
+
+| Records | Relationship and meaning |
+| --- | --- |
+| `shop_order`, `shop_orderitem` | The order keeps its initial delivery estimate, any later agreed date, paid time, cumulative refunded amount and test flag. Item rows retain product name, size, pot, cost, discount allocation and care reminder times. A null item discount marks a legacy row. |
+| `shop_orderstatushistory`, `shop_paymentattempt` | Status changes belong to one order. Payment attempts store provider facts and separate internal review metadata. A review note never confirms collection. |
+| `shop_returnrequest` | One order, optionally one item for delivered orders. A completed refund has its own reference, amount and closing time. The evidence file lives in the private data directory. |
+| `shop_stockinspection`, `shop_stockmovement` | A tracked item held after failed delivery gets one inspection. Only resaleable units are returned to available inventory. A movement records the order, product, actor, before and after stock. Older manual adjustments remain unchanged. |
+| `shop_supplier`, `shop_product` | Products optionally reference a supplier. Each variant keeps independent price, availability, pot and size. |
+| `shop_customerprofile`, `shop_contact`, `shop_contactreply` | Profile and internal note belong to an account. Support contacts may link an account, order, product and assigned staff. Reply records only contain delivered content. |
+| `shop_review`, `shop_favorite` | An edited review can put an existing response on hold. Hidden products can be removed from the owner's favorites without displaying unpublished data. |
+| `shop_subscriber`, `shop_newsletter`, `shop_newsletterdelivery`, `shop_stockalert` | Delivery is unique per subscriber and newsletter. Audience selection checks the original and latest opt-in dates. Restock alerts are unique per product and email. |
+| Order and return email delivery | `mail_attempted` and `mail_sent` record the latest known attempt. Null means unknown or never attempted. A retry sends the current status without replaying business operations. |
+
+Migrations 0037–0040 add fields and an inspection table. Historical discounts, promised dates, email outcomes and manually processed inspections are not reconstructed from today's catalog or settings.

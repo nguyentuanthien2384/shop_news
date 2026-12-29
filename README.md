@@ -83,7 +83,7 @@
 - **Danh mục & Bộ lọc thông minh**: lọc theo danh mục, mốc giá nhanh hoặc khoảng giá VND, phương pháp trồng, tình trạng còn hàng, đang giảm giá và sắp xếp theo mới nhất / giá thực bán. Hỗ trợ cập nhật từng phần bằng HTMX và hoạt động đầy đủ ngay cả khi tắt JavaScript.
 - **Trang chi tiết sản phẩm tối ưu chuyển đổi**: phóng to ảnh WebP, cảnh báo sắp hết hàng theo ngưỡng động, thanh mua nhanh cố định trên di động, hai nút **Thêm vào giỏ hàng** và **Mua ngay** (chuyển thẳng sang `/thanh-toan/`), đăng ký **Báo khi có hàng** khi tồn kho bằng `0`, thanh **Chia sẻ nhanh** (Sao chép liên kết, Facebook, Zalo, Web Share API), đánh giá gắn nhãn **Đã mua hàng** (*Verified Buyer*), cây liên quan và kệ **Sản phẩm vừa xem** theo phiên.
 - **Giỏ hàng trượt & Trang `/gio-hang/`**: đồng bộ số lượng và tổng tiền theo thời gian thực, thanh tiến độ miễn phí giao hàng, **gợi ý mã giảm giá công khai 1 chạm** (`Coupon.is_public`), cảnh báo nếu mã giảm làm mất ưu đãi miễn phí vận chuyển bất lợi hơn, và tự động ẩn thanh bước thanh toán khi giỏ hàng trống.
-- **Tài khoản & Tự phục vụ**: đăng ký, đăng nhập, quên mật khẩu, **đổi mật khẩu** (`/doi-mat-khau/`), lưu thông tin giao hàng, sản phẩm yêu thích, lịch sử đơn mua hỗ trợ **Mua lại 1 chạm** và **Tự hủy đơn** (khi đang *Chờ xác nhận* và chưa thanh toán). Trang `/kiem-tra-don-hang/` chỉ hiển thị địa chỉ người nhận cho đúng phiên hoặc tài khoản đã đặt đơn.
+- **Tài khoản & Tự phục vụ**: đăng ký, đăng nhập, quên mật khẩu, **đổi mật khẩu** (`/doi-mat-khau/`), lưu thông tin giao hàng, sản phẩm yêu thích, lịch sử đơn mua hỗ trợ **Mua lại 1 chạm** và **Tự hủy đơn** (khi đang *Chờ xác nhận*, chưa thanh toán và không có giao dịch đang chờ hoặc cần đối soát). Trang `/kiem-tra-don-hang/` chỉ hiển thị địa chỉ người nhận cho đúng phiên hoặc tài khoản đã đặt đơn.
 
 ### 📖 Cẩm nang chăm cây, Nội dung & SEO
 - **Liên kết hai chiều `shop` ↔ `news`**: dữ liệu mẫu gồm **58 sản phẩm** và **18 bài cẩm nang**; tự tính thời gian đọc (200 từ/phút), tạo mục lục từ tiêu đề `H2`, gợi ý cây liên quan và nút **Tư vấn** điền sẵn sản phẩm vào trang liên hệ (`?cay=<slug>`).
@@ -96,12 +96,14 @@
 - **Bảo vệ biểu mẫu công khai**: giới hạn tần suất yêu cầu (*Rate Limiting* bằng Django cache, trả HTTP `429`) cho biểu mẫu liên hệ, tra cứu đơn, nhận tin và báo có hàng; kèm đầy đủ trang lỗi `403.html`, `404.html` và `500.html` độc lập.
 
 ### 🛠️ Quản trị & Vận hành cửa hàng (Django Admin nâng cấp)
+
+[Xem hướng dẫn phân quyền, giao lại, đổi trả, hoàn tiền, báo cáo và gửi thư](docs/admin.md).
 - **Tự động lưu nháp** khi chỉnh sửa trong admin. Mở lại cùng biểu mẫu bằng cùng tài khoản và hồ sơ trình duyệt để khôi phục nội dung TinyMCE, ảnh đã chọn và các trường đã sửa. Mở lại đúng hộp thoại để tiếp tục nhập dữ liệu liên quan. Chọn **Bỏ bản nháp** để quay lại dữ liệu ban đầu. Khi lưu thành công trên máy chủ, nháp tương ứng được xóa.
 - Nháp nằm trong IndexedDB của trang web, có thể còn trên máy sau khi đăng xuất và mất khi xóa dữ liệu trang web. Trên máy dùng chung, hãy lưu hoặc bỏ nháp trước khi rời máy. Mật khẩu, mã CSRF và lựa chọn thao tác hàng loạt được loại khỏi nháp.
 - **Tổng quan & Báo cáo kinh doanh**: trang chủ Admin hiển thị các thẻ tác vụ trực tiếp; trang **Báo cáo kinh doanh** (`/admin/bao-cao/`) thống kê doanh thu tiền hàng 7/30/90 ngày & theo tháng (tính theo ngày giao thành công, không gồm phí giao hàng), top cây bán chạy / yêu thích, cơ cấu thanh toán và hiệu quả mã giảm giá.
 - **Cấu hình trực tiếp tại `SiteSettings` (*Thông tin cửa hàng*)**: chỉnh sửa tên thương hiệu, logo, hotline, email, địa chỉ, giờ mở cửa, **phí vận chuyển mặc định** (`25.000đ`), **mốc miễn phí giao hàng** (`300.000đ`), **số ngày giao dự kiến** (`3` ngày), **ngưỡng cảnh báo sắp hết hàng** (`5`), dòng ưu đãi đầu trang và liên kết Facebook / Zalo / TikTok mà không cần sửa mã nguồn. *(Các hằng số trong [`shop/define.py`](shop/define.py) chỉ đóng vai trò giá trị mặc định ban đầu.)*
-- **Quy trình đơn hàng & tồn kho chặt chẽ**: chuyển trạng thái COD một chiều (`Chờ xác nhận → Đã xác nhận → Đang giao hàng → Giao thành công`), hỗ trợ **Giao thất bại · Đã nhận lại hàng** hoàn kho đúng một lần, **in phiếu giao hàng**, **xuất CSV**, công cụ **Nhập hàng & Kiểm kê** với nhật ký `StockMovement` chỉ đọc.
-- **Chăm sóc & Phân quyền**: thao tác **gửi email báo có hàng lại 1 chạm** ngay trong danh sách chờ hàng, xuất CSV người đăng ký nhận tin, phân quyền nhóm **Nhân viên cửa hàng** (`manage.py setup_shop_staff`).
+- **Đơn hàng và tồn kho** hỗ trợ vận đơn, hẹn giao, giao lại, nhận hàng về, đổi trả trong 48 giờ, xác nhận hoàn tiền, in phiếu, xuất CSV, nhập hàng và kiểm kê có nhật ký.
+- **Chăm sóc khách hàng** gồm hồ sơ mua hàng, tư vấn theo cây và đơn, phản hồi đánh giá, báo có hàng, nhắc chăm cây theo đăng ký và bản tin hẹn giờ.
 - **Giao diện Admin Nopiko**: thanh header tích hợp menu tài khoản sổ xuống, nút chuyển chế độ Sáng / Tối / Tự động (icon Lucide), bộ lọc chuyên biệt kèm **chip bộ lọc đang áp dụng**, và hiển thị responsive trên điện thoại.
 - **Sao lưu tự động**: các lệnh `migrate`, `loaddata`, `init_demo` và `optimize_images --apply` đều tự tạo bản sao cơ sở dữ liệu có kiểm tra toàn vẹn vào `backups/` trước khi thay đổi dữ liệu (hoặc chạy thủ công `manage.py backup_db`).
 
@@ -238,7 +240,8 @@ ShopNews-Django/
   | --- | --- |
   | `python manage.py backup_db` | Tạo bản sao cơ sở dữ liệu thủ công vào `backups/` (tự kiểm tra toàn vẹn) |
   | `python manage.py optimize_images --apply` | Sao lưu và sinh thêm các kích thước ảnh WebP / ảnh chia sẻ Open Graph còn thiếu |
-  | `python manage.py setup_shop_staff` | Khởi tạo nhóm quyền **Nhân viên cửa hàng** (an toàn khi chạy lại) |
+  | `python manage.py setup_shop_staff` | Khởi tạo các nhóm nhân viên còn thiếu, giữ quyền đã tùy chỉnh |
+  | `python manage.py send_shop_mail` | Đếm thư đến hạn, chưa gửi thư |
   | `python manage.py reconcile_payments` | Truy vấn và đối soát các giao dịch thanh toán trực tuyến đang chờ |
   | `python manage.py update_demo_content --apply` | Sao lưu và cập nhật nội dung mẫu trên bản cài 58 sản phẩm / 18 bài viết cũ |
 
@@ -247,6 +250,11 @@ ShopNews-Django/
 ---
 
 ## 🧪 Kiểm thử & Hiệu năng
+
+- [Vận hành sau cập nhật](docs/admin.md) bao gồm phân bổ giảm giá, kiểm tra kiện hoàn, gửi lại thông báo và lịch chạy tác vụ.
+- [MySQL riêng cho kiểm thử và triển khai](docs/deployment.md#optional-mysql-configuration) hướng dẫn dùng `python -m frontend.testserver --mysql`. Cấu hình mặc định của Playwright vẫn chạy SQLite tạm.
+- [Quy trình kiểm thử MySQL](.github/workflows/mysql.yml) có thể chạy thủ công trên GitHub Actions. Cơ sở dữ liệu chỉ tồn tại trong lượt chạy.
+
 
 Chạy đúng bộ kiểm tra tự động của [GitHub Actions](.github/workflows/tests.yml) (trên Windows thay `.venv/bin/python` bằng `.venv\Scripts\python.exe`):
 

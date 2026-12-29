@@ -1,0 +1,3 @@
+# Example for the service account's crontab. Set paths and public URL before enabling.
+* * * * * cd /srv/shop && flock -n /tmp/shop-payment.lock .venv/bin/python manage.py reconcile_payments >> /var/log/shop/payments.log 2>&1
+*/10 * * * * cd /srv/shop && flock -n /tmp/shop-mail.lock .venv/bin/python manage.py send_shop_mail --send --base-url https://shop.example >> /var/log/shop/mail.log 2>&1

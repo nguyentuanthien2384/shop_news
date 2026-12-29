@@ -72,3 +72,27 @@ For existing media, run `python manage.py optimize_images` inside the web contai
 Django stores automatic SQLite snapshots in `/data/backups/` before migrations and fixture loads. A failed backup stops startup before that operation. To create an additional snapshot, run `docker compose --env-file .env.production -f compose.production.yaml exec web python manage.py backup_db`. Copy completed snapshots to private storage outside the volume. They share its lifetime and there is no automatic cleanup.
 
 Before upgrades, pause writes, take consistent backups of the database and uploaded files, and verify the backups can be restored. Keep a secure copy of the environment file. After updating the source, repeat step 2 without creating another admin. Avoid `down -v` on an installation you want to keep because it removes the named volumes.
+
+## Optional MySQL configuration
+
+SQLite remains the default. The [MySQL override](../compose.mysql.yaml) targets a dedicated, reachable MySQL server. It does not copy data from SQLite. Prepare a separate schema, credentials and a tested backup before switching an existing installation. Keep the original project name and data volumes for private return images and backups. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in your private production environment file. The host must be reachable from inside the container.
+
+Validate the merged configuration before building.
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml -f compose.mysql.yaml config --quiet
+docker compose --env-file .env.production -f compose.production.yaml -f compose.mysql.yaml build web
+```
+
+Include both files in the same order for the regular production commands. The override enables the MySQL Python driver and dump utility. The normal startup applies migrations. Use the migration and backup commands in the target environment only after selecting the intended schema. Include media and `/data/private/returns` in file backups separately from database dumps.
+
+### Isolated local tests
+
+Use a disposable local MySQL instance with a dedicated account that can create and drop test schemas. Never use production credentials. Install `requirements-mysql.txt` and the frontend packages. Make the selected virtual environment's Python available and install Chrome or the Chromium build used by Playwright.
+
+- Django reads the existing `DB_*` settings. Set these to a dedicated local instance and an empty schema such as `shop_ci`. Run `python manage.py test` to let Django create `test_shop_ci`.
+- The Playwright wrapper uses independent variables `SHOP_E2E_MYSQL_PORT`, `SHOP_E2E_MYSQL_USER` and `SHOP_E2E_MYSQL_PASSWORD`. It connects only to `127.0.0.1` and creates a random `test_shop_e2e_` database. The child server validates the empty schema, uses sample data, a temporary media directory, local file mail and sandbox payments. The wrapper removes the schema when Playwright exits normally or returns a test failure. If a machine shuts down mid-run, check the exact generated name in that run's output before any manual cleanup.
+- Run `python -m frontend.testserver --mysql` from the repository root. Extra Playwright arguments are supported, for example `python -m frontend.testserver --mysql --project=Desktop`. Keep port 8029 free. Run only one suite on this port at a time.
+- The [manual workflow](../.github/workflows/mysql.yml) provisions its own MySQL service, builds the frontend and runs both suites. The standard workflow and `npm test` keep their existing SQLite behavior.
+
+See the [operations guide](admin.md) for payment checks, email schedules and failed delivery handling.
