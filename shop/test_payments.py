@@ -12,8 +12,9 @@ from django.core import mail
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import OperationalError
 from django.http import Http404
-from django.test import Client, RequestFactory, TestCase, override_settings
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -27,6 +28,41 @@ from .views.sandbox import cancel_order, sepay_transfer
 
 def mac(key, data, algorithm="sha256"):
     return hmac.digest(key.encode(), data.encode(), algorithm).hex()
+
+
+class VnpayWorkerTests(SimpleTestCase):
+    def setUp(self):
+        self.close = self.enterContext(patch.object(local_vnpay.connections, "close_all"))
+        self.pending = self.enterContext(patch.object(local_vnpay, "_shop_migrations_pending"))
+        self.check_due = self.enterContext(patch.object(local_vnpay, "check_due"))
+
+    def run_cycles(self, count):
+        with (
+            patch.object(local_vnpay, "sleep", side_effect=[None] * (count - 1) + [StopIteration]),
+            self.assertLogs(local_vnpay.logger, level="WARNING") as logs,
+            self.assertRaises(StopIteration),
+        ):
+            local_vnpay._run()
+        self.assertEqual(self.close.call_count, count)
+        return logs.output
+
+    def test_waits_for_migrations_warns_once_and_resumes_without_restart(self):
+        self.pending.side_effect = [True, True, False]
+        logs = self.run_cycles(4)
+        self.assertEqual(len(logs), 1)
+        self.assertIn("python manage.py migrate", logs[0])
+        self.assertEqual(self.check_due.call_count, 2)
+        self.assertEqual(self.pending.call_count, 3)
+
+    def test_transient_database_error_rechecks_schema_and_retries(self):
+        self.pending.return_value = False
+        self.check_due.side_effect = [OperationalError("private details"), None]
+        logs = self.run_cycles(2)
+        self.assertEqual(len(logs), 1)
+        self.assertIn("OperationalError", logs[0])
+        self.assertNotIn("private details", logs[0])
+        self.assertEqual(self.pending.call_count, 2)
+        self.assertEqual(self.check_due.call_count, 2)
 
 
 @override_settings(
