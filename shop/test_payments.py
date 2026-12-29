@@ -33,7 +33,7 @@ def mac(key, data, algorithm="sha256"):
 class VnpayWorkerTests(SimpleTestCase):
     def setUp(self):
         self.close = self.enterContext(patch.object(local_vnpay.connections, "close_all"))
-        self.pending = self.enterContext(patch.object(local_vnpay, "_shop_migrations_pending"))
+        self.pending = self.enterContext(patch.object(local_vnpay, "migrations_pending"))
         self.check_due = self.enterContext(patch.object(local_vnpay, "check_due"))
 
     def run_cycles(self, count):
