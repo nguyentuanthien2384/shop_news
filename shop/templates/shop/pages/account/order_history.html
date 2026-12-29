@@ -20,7 +20,7 @@
             {% if local_sandbox and order.awaiting_payment %}
                 {% with outcome=order.payment_outcome %}
                 {% if outcome == "pending" or outcome == "checking" or outcome == "expired" %}
-                    <span hidden hx-get="{% url 'shop:payment_status' order.code %}?history={{ outcome }}"
+                    <span hidden data-payment-poll hx-get="{% url 'shop:payment_status' order.code %}?history={{ outcome }}"
                           hx-trigger="load, every 15s" hx-swap="none" hx-push-url="false"></span>
                 {% endif %}
                 {% endwith %}

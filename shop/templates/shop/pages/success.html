@@ -61,7 +61,7 @@
             {% elif can_cancel_order %}
                 <details class="mt-4">
                     <summary class="text-link">Hủy đơn hàng</summary>
-                    <form method="post" action="{% url 'shop:cancel_order' order.code %}" hx-boost="false">
+                    <form method="post" action="{% url 'shop:cancel_order' order.code %}" hx-disabled-elt="find button">
                         {% csrf_token %}
                         <p class="my-3">{% if order.is_test %}Hủy đơn thử không làm thay đổi tồn kho.{% else %}Hủy đơn sẽ trả sản phẩm về kho.{% endif %} Bạn sẽ cần đặt đơn mới nếu muốn mua lại.</p>
                         <button class="btn secondary">Xác nhận hủy đơn</button>
@@ -80,7 +80,7 @@
             {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
                 <a class="text-link" href="{% url 'shop:order_history' %}">Xem lịch sử mua hàng</a>
             {% endif %}
-            <a class="text-link" hx-boost="false" href="{% url 'shop:contact' %}?don={{ order.code }}#loi-nhan">Liên hệ hỗ trợ</a>
+            <a class="text-link" hx-swap="innerHTML show:none" href="{% url 'shop:contact' %}?don={{ order.code }}#loi-nhan">Liên hệ hỗ trợ</a>
         </div>
     </section>
 {% else %}

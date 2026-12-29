@@ -23,7 +23,7 @@
                 <a class="text-link" href="{% url 'shop:success' %}?t=order&amp;code={{ item_order.code }}">Xem chi tiết đơn hàng</a>
             {% elif not item_order.is_test %}
                 <p>Đăng nhập bằng tài khoản đã đặt hàng để xem chi tiết. Nếu mua không cần tài khoản, bạn có thể nhận liên kết qua email đặt hàng.</p>
-                <form method="post" action="{% url 'shop:send_order_link' item_order.code %}" hx-boost="false">
+                <form method="post" action="{% url 'shop:send_order_link' item_order.code %}" hx-disabled-elt="find button">
                     {% csrf_token %}
                     <button class="text-link">Gửi liên kết xem đơn qua email</button>
                 </form>

@@ -35,7 +35,7 @@
         {% if totals.carrier or totals.tracking_code %}
             <p>Vận chuyển · {{ totals.carrier }} {{ totals.tracking_code }}</p>
         {% endif %}
-        {% if totals.tracking_url %}<a class="text-link" href="{{ totals.tracking_url }}" target="_blank" rel="noopener noreferrer">Tra cứu vận đơn</a>{% endif %}
+        {% if totals.tracking_url %}<a class="text-link" href="{{ totals.tracking_url }}" rel="noreferrer">Tra cứu vận đơn</a>{% endif %}
         {% if totals.show_delivery_date %}
             {% if totals.expected_delivery %}<p>Hẹn giao {{ totals.expected_delivery|date:"d/m/Y" }}</p>
             {% elif totals.initial_delivery %}<p>Dự kiến giao {{ totals.initial_delivery|date:"d/m/Y" }}</p>
@@ -68,7 +68,7 @@
             <small class="block muted">Toàn bộ số lượng đã có phiếu đổi trả.</small>
         {% endif %}
         {% if not receipt %}
-            <p><a class="text-link" hx-boost="false" href="{% url 'shop:contact' %}?don={{ totals.code }}#loi-nhan">Liên hệ về đơn này</a></p>
+            <p><a class="text-link" hx-swap="innerHTML show:none" href="{% url 'shop:contact' %}?don={{ totals.code }}#loi-nhan">Liên hệ về đơn này</a></p>
         {% endif %}
     {% endif %}
     {% if totals.coupon_increases_total %}

@@ -2,7 +2,7 @@
 {% load format_currency_vietnam %}
 {% block content %}
 <div class="page-heading"><h1>Đổi trả · {{ order.code }}</h1></div>
-<form method="post" enctype="multipart/form-data" class="panel return-form mx-auto max-w-3xl" hx-boost="false">
+<form method="post" enctype="multipart/form-data" class="panel return-form mx-auto max-w-3xl" hx-disabled-elt="find button">
     {% csrf_token %}
     <p>Hạn gửi yêu cầu đến {{ order.return_deadline|date:"H:i:s d/m/Y" }}. Mỗi phiếu áp dụng cho một loại cây.</p>
     <ul class="muted text-sm wrap-anywhere">

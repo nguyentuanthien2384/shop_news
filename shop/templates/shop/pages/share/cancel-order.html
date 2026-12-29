@@ -1,6 +1,6 @@
 <details class="order-cancel">
     <summary class="text-link">Hủy đơn hàng</summary>
-    <form method="post" action="{% url 'shop:customer_cancel_order' order.code %}" class="order-cancel-form" hx-boost="false">
+    <form method="post" action="{% url 'shop:customer_cancel_order' order.code %}" class="order-cancel-form" hx-disabled-elt="find button">
         {% csrf_token %}
         <p class="muted">{% if order.is_test %}Hủy đơn thử không thay đổi tồn kho.{% else %}Đơn đang chờ xác nhận, bạn có thể hủy ngay và sản phẩm sẽ được hoàn về kho.{% endif %}</p>
         <input type="text" name="cancel_reason" maxlength="200" aria-label="Lý do hủy đơn" placeholder="Lý do hủy (không bắt buộc)">

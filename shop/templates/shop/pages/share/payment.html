@@ -20,7 +20,7 @@
         <button class="text-link" type="button" data-copy-order="transfer-code" x-data x-cloak>Sao chép nội dung</button>
         {% if local_sandbox %}
             <p>Không quét mã bằng ứng dụng ngân hàng thật. Nút bên dưới tạo giao dịch thử tại SePay với đúng số tiền và nội dung trên mã QR.</p>
-            <form class="grid gap-3" method="post" action="{% url 'shop:sepay_transfer' order.code %}" hx-boost="false">
+            <form class="grid gap-3" method="post" action="{% url 'shop:sepay_transfer' order.code %}" hx-disabled-elt="find button">
                 {% csrf_token %}
                 <input type="hidden" name="reference" value="{{ transfer.reference }}">
                 <button class="btn w-full" name="action" value="transfer">Chuyển khoản thử qua SePay</button>
@@ -38,7 +38,7 @@
     {% elif payment_state == "expired" %}
         <p>Liên kết VNPAY cũ đã hết hạn. ShopNews chưa nhận được kết quả từ cổng thử.</p>
         <p>Nếu đã thanh toán, hãy giữ biên nhận và chờ đối soát. Chỉ tạo phiên mới khi bạn chưa thanh toán.</p>
-        <form method="post" action="{% url 'shop:retry_payment' order.code %}" hx-boost="false">
+        <form method="post" action="{% url 'shop:retry_payment' order.code %}" hx-disabled-elt="find button">
             {% csrf_token %}
             <button class="btn w-full" name="expired_reference" value="{{ expired_reference }}">Tạo phiên VNPAY mới {% icon "arrow-right" 18 %}</button>
         </form>
@@ -50,13 +50,13 @@
         {% else %}
             <p>Đơn đã được lưu. Bạn có thể thử thanh toán lại mà không cần đặt đơn mới.</p>
         {% endif %}
-        <form method="post" action="{% url 'shop:retry_payment' order.code %}" hx-boost="false">
+        <form method="post" action="{% url 'shop:retry_payment' order.code %}" hx-disabled-elt="find button">
             {% csrf_token %}
             <button class="btn w-full">{% if payment_state == "checking" %}Kiểm tra giao dịch{% elif order.payment_method == "bank" %}Tạo mã VietQR mới{% else %}Thanh toán qua {{ order.get_payment_method_display }}{% endif %} {% icon "arrow-right" 18 %}</button>
         </form>
     {% endif %}
     {% if payment_state == "checking" or payment_state == "resume" or payment_state == "transfer" or payment_state == "review" or payment_state == "expired" %}
-        <p role="status" class="muted" hx-get="{% url 'shop:payment_status' order.code %}?state={{ payment_state }}"
+        <p role="status" class="muted" data-payment-poll hx-get="{% url 'shop:payment_status' order.code %}?state={{ payment_state }}"
            hx-trigger="every {% if payment_state == 'expired' %}15{% else %}5{% endif %}s" hx-swap="none" hx-push-url="false" x-data x-cloak>Trạng thái sẽ tự cập nhật khi có kết quả mới.</p>
     {% endif %}
 </section>

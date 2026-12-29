@@ -15,7 +15,7 @@
             {% if pick.eligible and pick.applied %}
                 <a class="text-link" href="{% url 'shop:cart' %}">Đã áp dụng · Xem giỏ hàng</a>
             {% elif pick.eligible %}
-                <form method="post" action="{% url 'shop:update_coupon' %}" hx-boost="false">
+                <form method="post" action="{% url 'shop:update_coupon' %}" hx-disabled-elt="find button">
                     {% csrf_token %}
                     <button class="btn" name="code" value="{{ pick.coupon.code }}">Áp dụng vào giỏ</button>
                 </form>

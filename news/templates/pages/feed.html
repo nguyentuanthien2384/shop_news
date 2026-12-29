@@ -10,7 +10,7 @@
     {% for item in items_feed %}
         <article class="panel feed-entry">
             {% if not sample %}<img loading="lazy" class="aspect-video object-cover w-full rounded-xl mb-5" src="{{ item.img }}" alt="">{% endif %}
-            <h3><a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }} {% icon "arrow-up-right" 17 %}</a></h3>
+            <h3><a href="{{ item.link }}" rel="noreferrer">{{ item.title }} {% icon "arrow-up-right" 17 %}</a></h3>
             <p class="byline">{{ item.pub_date }}</p>
         </article>
     {% empty %}

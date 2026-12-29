@@ -391,7 +391,7 @@ def stock_alert(request, product_slug):
         message = f"{item.name} hiện đang có hàng, bạn có thể đặt mua ngay."
         messages.success(request, message)
         if request.headers.get("HX-Request") == "true":
-            return HttpResponse(escape(message), headers={"HX-Redirect": item.get_absolute_url()})
+            return HttpResponse(escape(message), headers={"HX-Location": item.get_absolute_url()})
         return redirect(item)
 
     form = StockAlertForm(request.POST)

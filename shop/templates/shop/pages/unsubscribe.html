@@ -2,6 +2,6 @@
 {% block content %}
     <section class="panel mx-auto max-w-3xl">
         <h1>Dừng nhận bản tin</h1>
-        <form method="post" hx-boost="false">{% csrf_token %}<button class="btn">Xác nhận dừng nhận tin</button></form>
+        <form method="post" hx-disabled-elt="find button">{% csrf_token %}<button class="btn">Xác nhận dừng nhận tin</button></form>
     </section>
 {% endblock %}

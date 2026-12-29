@@ -7,12 +7,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ seo.title }}</title>
+    {% if not seo.htmx %}
     {% include "seo/meta.html" %}
-    <meta name="htmx-config" content='{"allowScriptTags":false,"attributesToSettle":[],"historyRestoreAsHxRequest":false}'>
+    <meta name="htmx-config" content='{"allowScriptTags":false,"attributesToSettle":[],"defaultSettleDelay":0,"historyRestoreAsHxRequest":false}'>
     <link rel="icon" href="{{ store.logo_url }}">
-    <link rel="stylesheet" href="{% static 'site.css' %}">
     <script defer src="{% static 'vendor/htmx/htmx-2.0.11.min.js' %}"></script>
-    <script defer src="{% static 'site.js' %}"></script>
+    {% include "shared/store-assets.html" %}
+    {% endif %}
 </head>
 <body hx-boost="true" hx-history="false" id="top">
     <a class="skip" href="#main">Đến nội dung chính</a>
@@ -48,9 +49,9 @@
     {% if store.zalo_url or store.facebook_url or store.tiktok_url %}
         <nav class="quick-contact" aria-label="Kênh tư vấn nhanh">
             {% if store.phone %}<a class="round qc-phone" href="tel:{{ store.phone|cut:' ' }}" aria-label="Gọi {{ store.phone }}" title="Gọi {{ store.phone }}">{% icon "phone" 19 %}</a>{% endif %}
-            {% if store.zalo_url %}<a class="round qc-zalo" href="{{ store.zalo_url }}" target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo" title="Nhắn Zalo">{% icon "message-circle" 20 %}</a>{% endif %}
-            {% if store.facebook_url %}<a class="round qc-fb" href="{{ store.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Trang Facebook" title="Trang Facebook">{% icon "external-link" 19 %}</a>{% endif %}
-            {% if store.tiktok_url %}<a class="round qc-tiktok" href="{{ store.tiktok_url }}" target="_blank" rel="noopener noreferrer" aria-label="Kênh TikTok" title="Kênh TikTok">{% icon "sparkles" 19 %}</a>{% endif %}
+            {% if store.zalo_url %}<a class="round qc-zalo" href="{{ store.zalo_url }}" rel="noreferrer" aria-label="Nhắn Zalo" title="Nhắn Zalo">{% icon "message-circle" 20 %}</a>{% endif %}
+            {% if store.facebook_url %}<a class="round qc-fb" href="{{ store.facebook_url }}" rel="noreferrer" aria-label="Trang Facebook" title="Trang Facebook">{% icon "external-link" 19 %}</a>{% endif %}
+            {% if store.tiktok_url %}<a class="round qc-tiktok" href="{{ store.tiktok_url }}" rel="noreferrer" aria-label="Kênh TikTok" title="Kênh TikTok">{% icon "sparkles" 19 %}</a>{% endif %}
         </nav>
     {% endif %}
     <a class="round back-top" href="#top" aria-label="Về đầu trang" hx-boost="false"

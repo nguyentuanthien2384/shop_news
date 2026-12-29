@@ -37,7 +37,9 @@ def cart(request):
 
 
 def cart_response(request, notice, *, update_items=False, error=False):
-    if request.headers.get("HX-Request") != "true":
+    # The offers page submits a whole-page form. Only the cart controls
+    # request the notice and the out-of-band cart fragments.
+    if request.headers.get("HX-Request") != "true" or request.headers.get("HX-Boosted") == "true":
         if error:
             messages.error(request, notice)
         return redirect("shop:cart")
@@ -76,7 +78,7 @@ def add_to_cart(request):
     if request.POST.get("buy_now") == "1":
         checkout_url = reverse("shop:checkout")
         if request.headers.get("HX-Request") == "true":
-            return HttpResponse(headers={"HX-Redirect": checkout_url})
+            return HttpResponse(headers={"HX-Location": checkout_url})
         return redirect("shop:checkout")
     return cart_response(request, f"Đã thêm {quantity} × {product.name} vào giỏ hàng.")
 

@@ -116,9 +116,9 @@ def status(request, code):
     if request.headers.get("HX-Request"):
         if local_sandbox() and "history" in request.GET:
             if request.GET["history"] != outcome:
-                response["HX-Refresh"] = "true"
+                response["HX-Trigger"] = "paymentUpdated"
         elif request.GET.get("state") != state:
-            response["HX-Redirect"] = receipt_url(order)
+            response["HX-Trigger"] = "paymentUpdated"
     return response
 
 

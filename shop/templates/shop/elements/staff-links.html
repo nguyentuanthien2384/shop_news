@@ -7,7 +7,7 @@
     </div>
     {% icon "sprout" 72 %}
 </div>
-<nav aria-label="Quản lý cửa hàng" hx-boost="false">
+<nav aria-label="Quản lý cửa hàng" data-admin-links hx-sync="this:replace">
     <a href="{% url 'admin:index' %}">{% icon "layout-grid" 18 %} Trang quản trị</a>
     {% if item_product and perms.shop.change_product %}
         <a href="{% url 'admin:shop_product_change' item_product.pk %}">{% icon "pencil-line" 18 %} Sửa sản phẩm này</a>

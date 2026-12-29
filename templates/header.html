@@ -16,15 +16,15 @@
     <div class="wrap masthead">
         <details class="mobile-menu pop" @click.outside="$el.open = false">
             <summary class="round" aria-label="Menu">{% icon "menu" 23 %}</summary>
-            <nav class="popup" aria-label="Menu điện thoại">
+            <nav class="popup" aria-label="Menu điện thoại" hx-sync="this:replace">
                 {% include "navigation.html" %}
                 <a href="{% url 'shop:check_order' %}">Tra cứu đơn hàng</a>
                 <a href="tel:{{ store.phone|cut:' ' }}">{% icon "phone" 16 %} {{ store.phone }}</a>
                 {% include "shared/social-links.html" %}
             </nav>
         </details>
-        {% include "brand.html" %}
-        <nav class="desktop-nav" aria-label="Điều hướng chính">
+        {% include "brand.html" with preserve_logo=True %}
+        <nav class="desktop-nav" aria-label="Điều hướng chính" hx-sync="this:replace">
             {% include "navigation.html" %}
         </nav>
         {% include "search.html" %}
