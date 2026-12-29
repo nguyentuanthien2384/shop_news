@@ -110,12 +110,15 @@ window.adminDrafts = (() => {
     async function attach(root) {
         const previous = validation.get(root);
         validation.delete(root);
-        const form = root.querySelector('form.stock-form, #changelist-form, .change-form form[method=post]');
+        const form = root.querySelector('form.stock-form[method=post], #changelist-form, .change-form form[method=post]');
         if (!form || !user || active.has(form)) return;
         const fields = controls(form);
         if (!fields.size) return;
         const path = root.dataset.draftPath || location.pathname;
         const key = [user, path];
+        // Các phiếu mới có chung đường dẫn, nhưng mỗi đơn phải có bản nháp riêng.
+        const order = form.querySelector('select[name=order]:disabled');
+        if (form.id === 'returnrequest_form' && order) key.push(order.value);
         if (form.id === 'changelist-form') {
             // Formset indexes can point to different rows after sorting.
             key.push(Array.from(form.querySelectorAll('input[name^="form-"][name$="-id"]'), f => f.value));
