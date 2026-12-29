@@ -137,6 +137,10 @@ Trình khởi động tự tạo môi trường `.venv`, cài gói từ [`requir
 .\TAO-ADMIN.bat
 ```
 
+Nếu đã cài các gói trong môi trường Python, bạn có thể chạy trực tiếp `python manage.py runserver`. Ở chế độ phát triển, mỗi lần khởi động hoặc tải lại mã, Django tự tạo migration cho thay đổi model trong `shop` và `news`, sao lưu cơ sở dữ liệu hiện có rồi áp dụng các migration còn thiếu. Khi không có thay đổi, Django không tạo thêm tệp hay bản sao lưu. Hãy kiểm tra và đưa các tệp migration mới vào Git cùng với model.
+
+Nếu Django cần giá trị mặc định hoặc dự định xóa trường hay model, máy chủ sẽ dừng trước khi ghi migration. Hãy chạy `python manage.py makemigrations` để xử lý thủ công, kiểm tra tệp vừa tạo rồi chạy lại `python manage.py runserver`. Nếu sao lưu hoặc cập nhật thất bại, hãy xử lý lỗi trước khi khởi động lại.
+
 ### 2. Chạy trên macOS / Linux (cổng `8000`)
 
 ```sh

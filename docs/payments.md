@@ -6,7 +6,7 @@ COD luôn có sẵn. Cửa hàng chỉ hiển thị các kênh trực tuyến đ
 
 Chạy [CHAY-WINDOWS.bat](../CHAY-WINDOWS.bat) hoặc `python start.py`, rồi mở [cửa hàng](http://localhost:8000/). Thêm sản phẩm vào giỏ và chọn **Tiến hành thanh toán**. COD được chọn sẵn. Khi có đủ khóa trong `.env.sandbox`, bạn có thể chọn VietQR, VNPAY hoặc ZaloPay ngay trên cùng trang.
 
-Nếu dùng trực tiếp `python manage.py runserver` và thấy cảnh báo tạm dừng đối soát VNPAY Sandbox vì còn migration, hãy chạy `python manage.py migrate` trong cửa sổ khác với cùng môi trường Python. Tác vụ kiểm tra lại mỗi 10 giây và tự tiếp tục khi cập nhật xong. `CHAY-WINDOWS.bat` và `python start.py` đã có sẵn bước cập nhật này.
+Ở chế độ phát triển, `python manage.py runserver` tự tạo migration khi model trong `shop` hoặc `news` thay đổi và áp dụng các migration còn thiếu trước khi bắt đầu đối soát VNPAY Sandbox. Nếu cần quyết định cách xử lý dữ liệu cũ, hãy làm theo hướng dẫn trong cửa sổ lệnh rồi chạy lại `python manage.py runserver`.
 
 Để thử nhanh, mở [đơn mẫu](http://localhost:8000/thanh-toan/?mau=1). Trang điền thông tin người nhận mẫu và thêm một cây Vạn Lộc nếu giỏ trống. Chọn **Thử đơn mẫu khác** sau mỗi lần thử. Giữ cửa sổ máy chủ mở trong lúc thanh toán. Dùng `Ctrl+C` để dừng.
 
