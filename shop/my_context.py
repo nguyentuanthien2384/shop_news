@@ -23,12 +23,14 @@ def items_category_menu(request):
 
 
 def item_cart_info(request):
-    if not request.session.get("cart"):
-        return {"item_cart_info": {"total_cart": 0, "quantity_cart": 0}}
-    lines = cart_lines(request)
-    return {
-        "item_cart_info": {
+    # Admin and partial responses do not render the storefront cart badge.
+    def summary():
+        if not request.session.get("cart"):
+            return {"total_cart": 0, "quantity_cart": 0}
+        lines = cart_lines(request)
+        return {
             "total_cart": cart_totals(request)["total"],
             "quantity_cart": sum(row["quantity"] for row in lines),
         }
-    }
+
+    return {"item_cart_info": SimpleLazyObject(summary)}
