@@ -169,7 +169,7 @@ Alpine.data('filters', () => ({
         const params = Object.fromEntries(new FormData(sort));
         form.action = sort.getAttribute('action');
         form.elements.keyword.value = params.keyword || '';
-        for (const input of form.querySelectorAll('[type=checkbox], [name=planting]')) {
+        for (const input of form.querySelectorAll('[type=checkbox], [name=planting], [name=difficulty]')) {
             input.defaultChecked = (params[input.name] || '') === input.value;
         }
         for (const name of ['minPrice', 'maxPrice']) {
@@ -204,6 +204,7 @@ Alpine.data('filters', () => ({
         formData.delete('category');
         if (!formData.get('keyword')) formData.delete('keyword');
         if (!formData.get('planting')) formData.delete('planting');
+        if (!formData.get('difficulty')) formData.delete('difficulty');
         for (const [name, price] of [['minPrice', this.low], ['maxPrice', this.high]]) {
             const value = priceDigits(price);
             if (value) formData.set(name, value);
