@@ -650,6 +650,25 @@ test('catalog reset, clear all and removing individual filters keep the viewport
     }
 });
 
+test('care filters survive sorting and can be removed independently', async ({ page, isMobile }) => {
+    await page.goto('/cua-hang/');
+    const panel = page.locator('#catalog-filters');
+    if (isMobile) await page.locator('.filter-open').click();
+    await panel.getByLabel('Dễ chăm', {exact: true}).check();
+    if (!isMobile) await expect(page).toHaveURL(/difficulty=easy/);
+    await panel.getByLabel('Có cẩm nang', {exact: true}).check();
+    if (isMobile) await viewProducts(page).click();
+    await expect(page).toHaveURL(/hasGuide=1/);
+    await page.locator('#sort-product').selectOption('price');
+    await expect(page).toHaveURL(/order=price/);
+    await expect(page).toHaveURL(/difficulty=easy/);
+    await page.getByRole('link', {name: 'Bỏ lọc Có cẩm nang'}).click();
+    await expect(page).not.toHaveURL(/hasGuide/);
+    await expect(panel.getByLabel('Dễ chăm', {exact: true})).toBeChecked();
+    await expect(panel.getByLabel('Có cẩm nang', {exact: true})).not.toBeChecked();
+    await fits(page);
+});
+
 test('catalog planting and availability toggles stay in place', async ({ page, isMobile }) => {
     await page.goto('/cua-hang/');
     await fits(page);
@@ -1201,6 +1220,8 @@ async function paymentCheckout(page) {
 }
 
 test('VietQR payment updates after the authenticated SePay webhook', async ({page}) => {
+    await page.route('https://vietqr.app/**', route => route.abort());
+    await page.route('https://img.vietqr.io/**', route => route.abort());
     await paymentCheckout(page);
     await page.getByRole('radio', {name: /VietQR/}).check();
     await page.getByRole('button', {name: 'Đặt hàng'}).click();
@@ -1208,6 +1229,9 @@ test('VietQR payment updates after the authenticated SePay webhook', async ({pag
     const reference = await page.locator('#transfer-code').innerText();
     expect(reference).toMatch(/^NP\d{12}$/);
     await expect(page.locator('.online-payment img')).toHaveAttribute('src', /amount=215000&des=NP/);
+    await expect(page.locator('.online-payment img')).toBeHidden();
+    await expect(page.getByText(/Không tải được mã VietQR/)).toBeVisible();
+    await expect(page.getByRole('link', {name: 'Cập nhật thanh toán'})).toHaveCount(1);
     await expect(page.getByRole('button', {name: 'Chuyển khoản thử qua SePay'})).toBeVisible();
     await expect(page.getByRole('button', {name: 'Mô phỏng nhận tiền'})).toHaveCount(0);
     await fits(page);
@@ -1409,7 +1433,8 @@ test('Back from a favorite keeps the page, product and scroll position', async (
     await expect(page.locator('.plant h3')).not.toContainText([title]);
 });
 
-test('account, favorites, product reviews and logout', async ({ page }) => {
+test('account, favorites, product reviews and logout', async ({ page, browser, baseURL, viewport }) => {
+    test.setTimeout(60000);
     const name = await registerCustomer(page);
     await page.locator('.plant:visible .favorite-button').first().click();
     await expect(page.locator('.favorite-button[aria-pressed=true]')).toHaveCount(1);
@@ -1422,12 +1447,46 @@ test('account, favorites, product reviews and logout', async ({ page }) => {
     await page.getByLabel('Họ và tên').fill('Nguyễn An');
     await page.getByRole('button', {name:'Lưu thay đổi'}).click();
     await expect(page.locator('.message')).toContainText('Đã cập nhật hồ sơ');
+    await expect(page.locator('.purchase-summary')).toContainText('Tổng tiền sau hoàn');
+    await page.locator('.chips').getByText('Ưu đãi của tôi').click();
+    await expect(page.locator('main h1')).toHaveText('Ưu đãi của tôi');
+    await expect(page.locator('main')).not.toContainText('XANH10');
+    await page.locator('.chips').getByText('Quản lý nhận tin').click();
+    await page.locator('main button[value=subscribe]').click();
+    await page.locator('main button[value=unsubscribe]').click();
+    await expect(page.locator('main button[value=subscribe]')).toBeVisible();
+    await page.locator('.chips').getByText('Lịch sử tư vấn').click();
+    await expect(page.locator('main')).toContainText('Bạn chưa gửi lời nhắn');
     await page.goto('/san-pham/cay-van-loc/');
     await page.getByLabel('Số sao').selectOption('5');
     await page.getByLabel('Nhận xét').fill('Cây rất đẹp');
     await page.getByRole('button', {name: 'Gửi đánh giá'}).click();
     const review = page.locator('#reviews article').filter({hasText: name});
     await expect(review).toContainText('Cây rất đẹp');
+    const admin = await browser.newPage({baseURL, viewport});
+    await admin.route('https://**/*', route => route.abort());
+    try {
+        await admin.goto('/admin/login/');
+        await admin.locator('#id_username').fill('admin_e2e');
+        await admin.locator('#id_password').fill('admin-test-only');
+        await admin.getByRole('button', {name:'Đăng nhập', exact:true}).click();
+        await expect(admin).toHaveURL('/admin/');
+        const listing = '/admin/shop/review/?q=' + name;
+        await admin.goto(listing);
+        await admin.locator('#result_list tbody th a').first().click();
+        await admin.locator('#id_reply').fill('Cảm ơn bạn đã chấm 5 sao');
+        await admin.locator('input[name=_save]').click();
+        await expect(admin.locator('.messagelist .success')).toBeVisible();
+        await page.reload();
+        await expect(review).toContainText('Cảm ơn bạn đã chấm 5 sao');
+        await page.getByLabel('Số sao').selectOption('1');
+        await page.getByRole('button', {name: 'Cập nhật đánh giá'}).click();
+        await expect(review).not.toContainText('Cảm ơn bạn đã chấm 5 sao');
+        await admin.goto(listing + '&low_rating=yes');
+        await expect(admin.locator('#result_list')).toContainText(name);
+    } finally {
+        await admin.close();
+    }
     await page.getByLabel('Số sao').selectOption('4');
     await page.getByRole('button', {name: 'Cập nhật đánh giá'}).click();
     await expect(review.getByRole('img')).toHaveAccessibleName('4 sao');
@@ -2099,9 +2158,11 @@ test('shop layouts fit phone, tablet and desktop widths', async ({ page, isMobil
         '/cam-nang/cham-soc-cay/tuoi-cay-luoi-ho-the-nao-de-tranh-ung-re/',
     ]) {
         await page.goto(path);
-        for (const width of isMobile ? [320, 360, 375, 390, 430] : [768, 1024, 1366, 1440, 1920]) {
+        for (const width of isMobile ? [320, 360, 375, 390, 430] : [768, 990, 1024, 1141, 1366, 1440, 1920]) {
             await page.setViewportSize({width, height: 812});
             await fits(page);
+            const newsletter = page.locator('.footer-newsletter');
+            expect(await newsletter.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
             if (isMobile) {
                 const targets = page.locator('.actions .round, .plant .add, .favorite-button, .buy-form .stepper button, .news-links a');
                 expect(await targets.evaluateAll(elements => elements.every(el => el.offsetWidth >= 44 && el.offsetHeight >= 44))).toBeTruthy();
@@ -2260,5 +2321,42 @@ test('policy page and article newsletter signup', async ({ page }) => {
     await form.locator('button[type="submit"]').click();
     await expect(page.locator('#notice')).toContainText('Cảm ơn bạn đã đăng ký nhận tin!');
     await expect(form.locator('input[name="email"]')).toHaveValue('');
+    await fits(page);
+});
+
+test('customer saves delivery address and continues a plant consultation', async ({page}) => {
+    test.setTimeout(60000);
+    await registerCustomer(page);
+    await page.goto('/lien-he/?cay=cay-van-loc');
+    await page.locator('#loi-nhan [name=name]').fill('An');
+    await page.locator('#loi-nhan [name=phone]').fill('0912345678');
+    await page.locator('#loi-nhan [name=message]').fill('Xin tư vấn cách tưới');
+    await page.locator('#loi-nhan button[type=submit]').click();
+    await expect(page.locator('main')).toContainText('đã nhận được lời nhắn');
+    await page.goto('/lich-su-tu-van/');
+    await page.getByRole('link',{name:'Hỏi thêm'}).click();
+    await expect(page.locator('.consultation')).toContainText('Vạn Lộc');
+    await page.goto('/san-pham/cay-van-loc/');
+    await page.locator('#buy-product button[type=submit]').click();
+    await expect(page.locator('#cart-drawer .total')).toBeVisible();
+    await page.goto('/thanh-toan/');
+    await page.getByLabel('Họ và tên').fill('Bình An');
+    await page.getByLabel('Số điện thoại').fill('0912345678');
+    await page.getByLabel('Địa chỉ giao hàng').fill('Huế');
+    await expect(page.locator('[name=save_address]')).not.toBeChecked();
+    await page.locator('[name=save_address]').check();
+    await page.getByRole('button',{name:'Đặt hàng'}).click();
+    const code = await page.locator('#order-code').innerText();
+    await page.goto('/ho-so-ca-nhan/');
+    await expect(page.locator('[name=address]')).toHaveValue('Huế');
+    await page.goto('/lich-su-mua-hang/');
+    await fits(page);
+    await page.locator('.order-cancel summary').first().click();
+    await page.getByRole('button',{name:'Xác nhận hủy đơn'}).click();
+    await expect(page.locator('.order-filters [name=code]')).toHaveValue(code);
+    await expect(page.locator('.order-status')).toHaveText('Đã hủy');
+    await page.locator('.order-filters select').selectOption('returning');
+    await page.getByRole('button',{name:'Lọc đơn'}).click();
+    await expect(page.locator('main')).toContainText('Không có đơn phù hợp');
     await fits(page);
 });

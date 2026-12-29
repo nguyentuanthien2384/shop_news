@@ -107,11 +107,12 @@ test('admin pagination, filters, sorting and search keep working with bulk actio
     await page.locator('.actions .clear a').click();
     await expect(page.locator('input.action-select:checked')).toHaveCount(0);
     await boxes.first().check();
-    await page.locator('#searchbar').fill('Vạn Lộc');
+    // Cây Vạn Lộc đã được đặt trong các ca checkout, nên Django chặn xóa.
+    await page.locator('#searchbar').fill('Cẩm Tú Mai');
     await page.locator('#searchbar').press('Enter');
     await expect(boxes).toHaveCount(1);
-    await expect(page.locator('#result_list')).toContainText('Cây Vạn Lộc');
-    expect(new URL(page.url()).searchParams.get('q')).toBe('Vạn Lộc');
+    await expect(page.locator('#result_list')).toContainText('Cây Cẩm Tú Mai');
+    expect(new URL(page.url()).searchParams.get('q')).toBe('Cẩm Tú Mai');
     await page.goBack();
     await expect(boxes).toHaveCount(25);
     await expect(page.locator('.action-counter')).toHaveText(/^\s*0\D+25/);
@@ -124,8 +125,211 @@ test('admin pagination, filters, sorting and search keep working with bulk actio
     await page.locator('button[name=index]').click();
     await expect(page.locator('input[name=post]')).toHaveValue('yes');
     await page.locator('.cancel-link').click();
-    await expect(page.locator('#searchbar')).toHaveValue('Vạn Lộc');
+    await expect(page.locator('#searchbar')).toHaveValue('Cẩm Tú Mai');
     expect(loads).toEqual([]);
+});
+
+async function deliverSample(page, stages = ['confirm', 'delivery', 'finish']) {
+    await page.goto('/thanh-toan/?mau=1');
+    await page.getByRole('button', {name: 'Đặt hàng'}).click();
+    const code = await page.locator('#order-code').innerText();
+    const receipt = page.url();
+    await page.goto('/admin/shop/order/?env=sandbox&q=' + code);
+    await page.locator('#result_list .field-code a').click();
+    await expect(page.locator('#id_notify_customer')).toBeDisabled();
+    await page.locator('#id_carrier').fill('Giao cây');
+    await page.locator('#id_tracking_code').fill('SHIP-' + code);
+    for (const status of stages) {
+        await page.locator('#id_status').selectOption(status);
+        const save = page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/admin/shop/order/'));
+        await page.locator('input[name=_continue]').click();
+        expect((await save).status()).toBe(302);
+        await expect(page.locator('#id_status option:checked')).toHaveAttribute('selected', '');
+        await expect(page.locator('#id_status')).toHaveValue(status);
+    }
+    return {code, receipt};
+}
+
+test('admin delivery and return request stay in sync with the sample receipt', async ({page}) => {
+    const {code, receipt} = await deliverSample(page, ['confirm', 'delivery', 'failed_delivery', 'delivery', 'finish']);
+    await page.goto(receipt);
+    await expect(page.locator('.bill')).toContainText('SHIP-' + code);
+    await page.getByRole('link', {name: /Yêu cầu đổi trả/}).click();
+    await page.locator('#id_item').selectOption({index: 1});
+    await page.locator('#id_resolution').selectOption('exchange');
+    await page.locator('#id_reason').fill('Chậu bị nứt');
+    await page.getByRole('button', {name: 'Gửi yêu cầu'}).click();
+    await expect(page.locator('.bill')).toContainText('Đổi cây · Chờ xử lý');
+    await page.goto('/admin/shop/returnrequest/?q=' + code);
+    await expect(page.locator('#result_list')).toContainText(code);
+    await expect(page.locator('#result_list')).toContainText('Đổi cây');
+});
+
+test('admin drafts keep new return requests separate by order', async ({page}) => {
+    test.setTimeout(60000);
+    const first = await deliverSample(page);
+    const second = await deliverSample(page);
+    const add = '/admin/shop/returnrequest/add/';
+    async function openTicket(code) {
+        await page.goto(add);
+        await page.locator('#order-code').fill(code);
+        await expect(page.locator('.draft-notice')).toHaveCount(0);
+        await page.getByRole('button', {name: 'Tiếp tục'}).click();
+        await expect(page.locator('#id_order option:checked')).toHaveText(code);
+        await expect(page.locator('#id_order')).toBeDisabled();
+        await expect(page.locator('#returnrequest_form .draft-notice')).toBeAttached();
+    }
+    const reason = page.locator('#id_reason');
+    for (const {code} of [first, second]) {
+        await openTicket(code);
+        await expect(reason).toHaveValue('');
+        await reason.fill('Cần đổi chậu ' + code);
+        await expect(page.locator('.draft-notice')).toContainText('Đã lưu');
+    }
+    await openTicket(first.code);
+    await expect(reason).toHaveValue('Cần đổi chậu ' + first.code);
+});
+
+test('admin refund matches the customer receipt, coupon report and saleable stock', async ({page, browser, baseURL, viewport}) => {
+    test.setTimeout(60000);
+    const customer = await browser.newPage({baseURL, viewport});
+    await customer.route('https://**/*', route => route.abort());
+    try {
+        await page.goto(products + '23/stock/');
+        await page.locator('#id_movement_type').selectOption('adjust');
+        const current = Number(await page.locator('#id_expected_stock').inputValue());
+        const stock = current + 3;
+        await page.locator('#id_quantity').fill(String(stock));
+        await page.locator('#id_note').fill('Kiểm đếm cây trước khi bán');
+        await page.locator('.stock-form button[type=submit]').click();
+        await expect(page.locator('.stock-tools').first()).toContainText('Tồn kho · ' + stock);
+
+        const plant = '/san-pham/cay-truong-sinh/';
+        await customer.goto(plant);
+        await expect(customer.locator('.availability')).toContainText('Còn ' + stock);
+        await customer.locator('#buy-product button[type=submit]').click();
+        const drawer = customer.locator('#cart-drawer');
+        await drawer.getByLabel('Mã giảm giá').fill('XANH10');
+        await drawer.getByRole('button', {name: 'Áp dụng'}).click();
+        await expect(drawer.locator('.total')).toContainText('196.000đ');
+        await customer.goto('/thanh-toan/');
+        await customer.getByLabel('Họ và tên').fill('Minh An');
+        await customer.getByLabel('Email', {exact: true}).fill('minhan@example.invalid');
+        await customer.getByLabel('Số điện thoại').fill('0912345678');
+        await customer.getByLabel('Địa chỉ giao hàng').fill('Hà Nội');
+        await customer.getByRole('button', {name: 'Đặt hàng'}).click();
+        const code = await customer.locator('#order-code').innerText();
+        const receipt = customer.url();
+        await page.goto('/admin/shop/order/?env=live&q=' + code);
+        await page.locator('#result_list .field-code a').click();
+        await page.locator('#id_admin_note').fill('Chỉ lưu nội bộ');
+        await page.locator('#id_tracking_code').fill('VC-' + code);
+        for (const status of ['confirm', 'delivery', 'finish']) {
+            await page.locator('#id_status').selectOption(status);
+            await page.locator('input[name=_continue]').click();
+            await expect(page.locator('#id_status option:checked')).toHaveAttribute('selected', '');
+            await expect(page.locator('#id_status')).toHaveValue(status);
+        }
+        await customer.goto(plant);
+        await expect(customer.locator('.availability')).toContainText('Còn ' + (stock - 1));
+        await customer.goto(receipt);
+        await expect(customer.locator('.bill')).toContainText('VC-' + code);
+        await expect(customer.locator('.order-events li')).toHaveCount(4);
+        await expect(customer.locator('main')).not.toContainText('Chỉ lưu nội bộ');
+        await expect(customer.locator('.bill')).toContainText('Còn có thể đổi trả 1');
+        await expect(customer.locator('.bill')).toContainText('Hạn đổi trả');
+        await customer.getByRole('link', {name: /Yêu cầu đổi trả/}).click();
+        await customer.locator('#id_item').selectOption({index: 1});
+        await customer.locator('#id_resolution').selectOption('refund');
+        await expect(customer.locator('.return-form')).toContainText('Tối đa 171.000đ');
+        await customer.locator('#id_reason').fill('Giao nhầm loại cây');
+        await customer.getByRole('button', {name: 'Gửi yêu cầu'}).click();
+        await expect(customer.locator('.return-ticket')).toContainText('Chờ xử lý');
+        await expect(customer.getByRole('link', {name: /Yêu cầu đổi trả/})).toHaveCount(0);
+
+        await page.locator('.stock-tools a[href*="returnrequest/?"]').click();
+        await expect(page.locator('#result_list')).toContainText(code);
+        await page.locator('#result_list tbody th a').click();
+        await expect(page.locator('.field-reason')).toContainText('Giao nhầm loại cây');
+        await page.locator('#id_condition').selectOption('good');
+        await page.locator('#id_status').selectOption('done');
+        await expect(page.locator('.field-balance')).toContainText('171.000đ');
+        await page.locator('#id_amount').fill('171000');
+        await page.locator('#id_reference').fill('REF-' + code);
+        await page.locator('#id_reply').fill('Đã nhận lại cây và hoàn tiền hàng.');
+        await page.locator('input[name=_save]').click();
+        await expect(page.locator('.messagelist .success')).toBeVisible();
+
+        await customer.goto(receipt);
+        await expect(customer.locator('.return-ticket')).toContainText('Đã nhận lại cây và hoàn tiền hàng.');
+        await expect(customer.locator('.bill')).toContainText('Đã trả sau hoàn · 25.000đ');
+        await page.goto(reports);
+        const refunds = page.locator('.report-card').filter({hasText:'Tiền hoàn thực hiện trong kỳ'});
+        await refunds.getByRole('link', {name:/phiếu/}).first().click();
+        await expect(page.locator('#result_list')).toContainText(code);
+        await expect(customer.locator('.return-ticket')).toContainText('Đóng lúc');
+        await expect(customer.locator('.return-ticket')).not.toContainText('REF-' + code);
+        await expect(customer.locator('.bill')).toContainText('Đã hoàn 171.000đ');
+        await expect(customer.locator('body')).not.toContainText('Chỉ lưu nội bộ');
+        await expect(customer.locator('body')).not.toContainText('REF-' + code);
+        await customer.goto(plant);
+        await expect(customer.locator('.availability')).toContainText('Còn ' + stock);
+        await page.goto(reports);
+        const coupons = page.locator('.coupon-table');
+        await expect(coupons).toContainText('XANH10');
+        for (const width of [viewport.width, 768]) {
+            await page.setViewportSize({width, height: viewport.height});
+            for (const table of await page.locator('.report-table').all()) {
+                expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+            }
+        }
+        await page.setViewportSize(viewport);
+        await coupons.locator('a[href*="status__exact=finish"]').first().click();
+        await expect(page.locator('#result_list')).toContainText(code);
+    } finally {
+        await customer.close();
+    }
+});
+
+test('zero shipping fee and contact links follow the store settings', async ({page, browser, baseURL, viewport, isMobile}) => {
+    const customer = await browser.newPage({baseURL, viewport, isMobile, hasTouch: isMobile});
+    await customer.route('https://**/*', route => route.abort());
+    await page.goto('/admin/shop/sitesettings/');
+    const settings = await page.locator('#result_list tbody th a').first().getAttribute('href');
+    await page.goto(settings);
+    const fee = await page.locator('#id_shipping_fee').inputValue();
+    const zalo = await page.locator('#id_zalo_url').inputValue();
+    async function save(fee, zalo) {
+        await page.locator('#id_shipping_fee').fill(fee);
+        if (!await page.locator('#id_zalo_url').isVisible()) {
+            await page.locator('details:has(#id_zalo_url) > summary').click();
+        }
+        await page.locator('#id_zalo_url').fill(zalo);
+        await page.locator('input[name=_save]').click();
+        await expect(page.locator('.messagelist .success')).toBeVisible();
+    }
+    try {
+        const link = 'https://zalo.me/0901234567';
+        await save('0', link);
+        await expect(page.locator('#result_list')).toContainText('Miễn phí mọi đơn');
+        await customer.goto('/san-pham/cay-van-loc/');
+        await expect(customer.locator('.utility')).toContainText('Miễn phí giao hàng cho mọi đơn');
+        if (isMobile) {
+            await expect(customer.locator('.quick-contact')).toBeHidden();
+            await customer.getByLabel('Menu', {exact: true}).click();
+            await expect(customer.locator('.mobile-menu a').filter({hasText: 'Zalo'})).toHaveAttribute('href', link);
+            await customer.getByLabel('Menu', {exact: true}).click();
+        } else {
+            await expect(customer.locator('.quick-contact .qc-zalo')).toBeVisible();
+        }
+        await customer.locator('#buy-product button[type=submit]').click();
+        await expect(customer.locator('#cart-drawer .shipping-note')).toContainText('Đơn hàng được miễn phí giao hàng');
+        await expect(customer.locator('#cart-drawer .total')).toContainText('190.000đ');
+    } finally {
+        await customer.close();
+        await page.goto(settings);
+        await save(fee, zalo);
+    }
 });
 
 test('admin editable rows still warn before bulk actions and save by POST', async ({page}) => {
@@ -733,4 +937,49 @@ test.describe('native admin navigation', () => {
         await expect(page.locator('#result_list tbody tr')).toHaveCount(1);
         await expect(page.locator('#result_list')).toContainText('Cây Vạn Lộc');
     });
+});
+
+test('warehouse inspects failed delivery once and customer sees original delivery date', async ({page, browser, baseURL, viewport}) => {
+    test.setTimeout(60000);
+    const customer = await browser.newPage({baseURL, viewport});
+    await customer.route('https://**/*', route => route.abort());
+    try {
+        await page.goto(products + '23/stock/');
+        await page.locator('#id_movement_type').selectOption('adjust');
+        const stock = Number(await page.locator('#id_expected_stock').inputValue()) + 3;
+        await page.locator('#id_quantity').fill(String(stock));
+        await page.locator('#id_note').fill('Kiểm kê kiện');
+        await page.locator('.stock-form button[type=submit]').click();
+        await expect(page.locator('.stock-tools').first()).toContainText('Tồn kho · ' + stock);
+        await customer.goto('/san-pham/cay-truong-sinh/');
+        await customer.locator('#buy-product button[type=submit]').click();
+        await expect(customer.locator('#cart-drawer .total')).toBeVisible();
+        await customer.goto('/thanh-toan/');
+        await customer.getByLabel('Họ và tên').fill('Minh An');
+        await customer.getByLabel('Email', {exact:true}).fill('stock@example.invalid');
+        await customer.getByLabel('Số điện thoại').fill('0912345678');
+        await customer.getByLabel('Địa chỉ giao hàng').fill('Hà Nội');
+        await customer.getByRole('button', {name:'Đặt hàng'}).click();
+        const code = await customer.locator('#order-code').innerText();
+        await expect(customer.locator('.bill')).toContainText('Dự kiến giao');
+        await page.goto('/admin/shop/order/?q=' + code);
+        await page.locator('#result_list .field-code a').click();
+        for (const status of ['confirm','delivery','returned']) {
+            await page.locator('#id_status').selectOption(status);
+            if (status === 'returned') await page.locator('#id_hold_return_stock').check();
+            await page.locator('input[name=_continue]').click();
+            await expect(page.locator('#id_status option:checked')).toHaveAttribute('selected','');
+        }
+        await page.getByRole('link',{name:'Kiểm tra kiện hoàn',exact:true}).last().click();
+        await page.locator('#result_list tbody th a').click();
+        await page.locator('#id_good').fill('1');
+        await page.locator('input[name=_save]').click();
+        await expect(page.locator('.messagelist .success')).toBeVisible();
+        await customer.reload();
+        await expect(customer.locator('main')).toContainText('Bạn không cần thanh toán');
+        await customer.goto('/san-pham/cay-truong-sinh/');
+        await expect(customer.locator('.availability')).toContainText('Còn ' + stock);
+    } finally {
+        await customer.close();
+    }
 });
